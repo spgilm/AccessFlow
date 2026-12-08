@@ -6,8 +6,9 @@
 import { getFirstThenActivities } from "../../../utils/activityHelpers.js";
 import EmptyState from "../../shared/EmptyState.jsx";
 import VisualSupport from "../../shared/VisualSupport.jsx";
+import { shouldShowVisuals } from "../../../data/displaySettings.js";
 
-function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleActivityComplete }) {
+function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleActivityComplete, displaySettings }) {
   if (!activity) {
     return (
       <div className={`first-then-card ${variant}`}>
@@ -26,10 +27,10 @@ function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleAct
         onClick={() => onSelectActivity(activity.id)}
         aria-label={`Open ${label}: ${activity.label}`}
       >
-        <VisualSupport
-          visual={activity.completed ? "✅" : activity.visual}
+        {shouldShowVisuals(displaySettings)?<VisualSupport
+          visual={activity.completed ? "✅" : activity.visual ?? activity.emoji}
           className="first-then-visual"
-        />
+        />:null}
         <span className="first-then-title">{activity.label}</span>
         <span className="first-then-summary">{activity.summary}</span>
       </button>
@@ -50,6 +51,7 @@ export default function FirstThenView({
   activities,
   onSelectActivity,
   onToggleActivityComplete,
+  displaySettings,
 }) {
   if (activities.length === 0) {
     return <EmptyState />;
@@ -79,6 +81,7 @@ export default function FirstThenView({
           variant="first"
           onSelectActivity={onSelectActivity}
           onToggleActivityComplete={onToggleActivityComplete}
+          displaySettings={displaySettings}
         />
         <FirstThenCard
           label="Then"
@@ -86,6 +89,7 @@ export default function FirstThenView({
           variant="then"
           onSelectActivity={onSelectActivity}
           onToggleActivityComplete={onToggleActivityComplete}
+          displaySettings={displaySettings}
         />
       </div>
     </section>

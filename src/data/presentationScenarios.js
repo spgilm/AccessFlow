@@ -42,6 +42,15 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
  // Include a timer and a partially completed task in the live walkthrough.
  m.activities[1].timerMinutes=5;
  m.activities[1].steps[1].timerMinutes=2;
+ m.visualLibrary=[...m.visualLibrary,
+  {id:"demo-visual-photo",label:"Laundry machine",category:"Custom",visual:m.activities[2].visual},
+  {id:"demo-visual-book",label:"Library book",category:"Custom",visual:m.activities[1].visual}
+ ];
+ if(scenario.id==="forms"){
+   m.visualLibrary.push(
+    {id:"demo-visual-missing-image",label:"Unavailable photo (test)",category:"Custom",visual:{type:"image",value:"data:image/png;base64,AAAA",altText:"Unavailable photo"}},
+    {id:"demo-visual-missing-icon",label:"Unavailable icon (test)",category:"Custom",visual:{type:"fontawesome",value:"__proto__",altText:"Unavailable icon"}});
+ }
  m.careSelfReportEnabled=true;
  m.activityBank=[activity("m-bank-music","Listen to music","🎵",["Choose music","Listen"]),activity("m-bank-walk","Take a walk","🚶",["Choose a route","Take a walk"]),activity("m-bank-art","Drawing","🎨",["Choose materials","Draw"])];
  m.careSchedule={...defaultCareSchedule(),bedCheckInterval:0};
@@ -51,6 +60,7 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
   createCareObservation({id:"m-drink-b",kind:"drink",source:"member",status:"drank",occurredAt:at(.75),recordedAt:now,quantity:{value:180,unit:"mL"},notes:"Member reported a separate drink."}),
   createCareObservation({id:"m-bowel",kind:"bowel",source:"member",status:"occurred",occurredAt:at(.6),recordedAt:now,notes:"Optional self-report."})
  ];
+ if(scenario.id==="forms")m.careObservations.push(createCareObservation({id:"m-drink-review",kind:"drink",source:"reported",status:"drank",occurredAt:at(.45),recordedAt:now,quantity:{value:250,unit:"mL"},notes:"Member described water with breakfast; compare original staff observation."}));
  m.formSubmissions=[createSubmission(conditionalFormTemplates[0],{meal:"breakfast",participated:"yes",consumption:85,assistance:"independent",notes:"Member selected breakfast."},{id:"m-meal-form",recordedAt:at(.4)})];
  const r=profile("demo-riley","Riley (demo)","Adult member who prefers large visual communication buttons and additional processing time.",date,now,[
   activity("r-arrival","Arrive at program","🏠",["Put bag away","Choose first activity"],2),

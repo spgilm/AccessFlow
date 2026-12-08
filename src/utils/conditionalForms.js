@@ -108,3 +108,10 @@ export function normalizeSubmissions(items) {
   }
   return result;
 }
+
+// Stepper actions obey the same nonnegative integer bounds as validation.
+export function adjustCount(question,value,direction){
+ const min=Math.max(0,Math.ceil(question.min??0)),max=Math.min(Number.MAX_SAFE_INTEGER,Math.floor(question.max??Number.MAX_SAFE_INTEGER));
+ const n=Number(value),current=Number.isSafeInteger(n)?n:min;
+ return Math.min(max,Math.max(min,current+(direction<0?-1:1)));
+}

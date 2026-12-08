@@ -28,7 +28,8 @@ export function careReviewCounts(rows,date,schedule){
 }
 // A candidate is a prompt to review two original records, not a duplicate
 // verdict. Never collapse source categories or alter the recorded totals.
-export function possibleCarePairs(rows,limit=30){
+export function possibleCarePairs(rows,limit=30,sourceGroup="all"){
+  if(!Number.isSafeInteger(limit)||limit<1)return [];
   const groups=new Map(),candidates=[];
   for(const row of rows){
     if(!Number.isFinite(row.occurredAt)||row.kind==="bed-check")continue;
@@ -41,6 +42,8 @@ export function possibleCarePairs(rows,limit=30){
     for(let i=0;i<sorted.length;i++){
       for(let j=i+1;j<sorted.length&&sorted[j].occurredAt-sorted[i].occurredAt<=300000;j++){
         if(sorted[i].id===sorted[j].id)continue;
+        // Retain the other original account when filtering by source.
+        if(sourceGroup!=="all"&&careSourceGroup(sorted[i].source)!==sourceGroup&&careSourceGroup(sorted[j].source)!==sourceGroup)continue;
         candidates.push({first:sorted[i],second:sorted[j]});
         if(candidates.length>=limit)return candidates;
       }

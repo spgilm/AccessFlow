@@ -2,7 +2,7 @@ import { useState } from "react";
 import { conditionalFormTemplates } from "../../../data/conditionalFormTemplates.js";
 import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate, saveDesignerDraft, clearDesignerDraft } from "../../../utils/formWorkspace.js";
 import FormDesigner from "./FormDesigner.jsx";
-import { createSubmission, validateAnswers, visibleQuestions } from "../../../utils/conditionalForms.js";
+import { createSubmission, validateAnswers, visibleQuestions, adjustCount } from "../../../utils/conditionalForms.js";
 import { createId } from "../../../utils/formatters.js";
 import { convertMeasurement, units } from "../../../utils/measurement.js";
 import { elapsedMilliseconds, trackingForProfile } from "../../../utils/tracking.js";
@@ -29,8 +29,8 @@ function QuestionInput({question:q,value,onChange,tracking,inputId}) {
   return <div>
     <input id={inputId} type="number" step={integer?1:"any"} min={q.min??(integer?0:undefined)} max={q.max} value={value??""} onChange={e=>onChange(e.target.value)}/>
     {q.type==="count"?<div className="row-actions">
-      <button type="button" className="secondary-button" aria-label={"Decrease "+q.label} onClick={()=>onChange(Math.max(0,(Number(value)||0)-1))}>−1</button>
-      <button type="button" className="secondary-button" aria-label={"Increase "+q.label} onClick={()=>onChange((Number(value)||0)+1)}>+1</button>
+      <button type="button" className="secondary-button" aria-label={"Decrease "+q.label} onClick={()=>onChange(adjustCount(q,value,-1))}>−1</button>
+      <button type="button" className="secondary-button" aria-label={"Increase "+q.label} onClick={()=>onChange(adjustCount(q,value,1))}>+1</button>
     </div>:null}
     {q.type==="duration"&&tracking.timers.some(t=>t.endedAt!==null)?<label>Copy duration from a stopped event timer
       <select value="" onChange={e=>{const t=tracking.timers.find(t=>t.id===e.target.value);if(t?.endedAt!==null&&t)onChange(Math.floor(elapsedMilliseconds(t,t.endedAt)/1000));}}>
@@ -61,7 +61,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     createSubmission(template,answers,metadata);
     onSaveSubmission(template,metadata);setAttempted(false);setMessage("Fictional form submitted.");
   }
-  return <section className="panel" aria-label="Conditional documentation forms">
+  return <section className="panel af-conditional-forms" aria-label="Conditional documentation forms">
     <h2>Conditional documentation forms</h2>
     <p className="field-help">Fictional observations only. Changing an answer removes any now-hidden follow-up answers.</p>
     <FormDesigner templates={templates.map(t=>({...t,custom:workspace.templates.some(x=>x.id===t.id)}))} savedDraft={workspace.designerDraft} onSaveDraft={candidate=>onUpdateFormWorkspace(current=>saveDesignerDraft(current,candidate))} onDiscardDraft={()=>onUpdateFormWorkspace(clearDesignerDraft)} onPublish={candidate=>onUpdateFormWorkspace(current=>publishTemplate(current,candidate))}/>
@@ -69,14 +69,14 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
     {draft?<p role="status">Draft stored in this profile.</p>:null}
-    <form noValidate onSubmit={submit}>
-      {fields.map(({question:q,depth})=><div key={q.id} style={{marginInlineStart:Math.min(depth,4)*12,borderInlineStart:depth?"2px solid currentColor":undefined,paddingInlineStart:depth?8:0,marginBlock:12}}>
+    <form className="af-observation-form" noValidate onSubmit={submit}>
+      {fields.map(({question:q,depth})=><div key={q.id} className={"af-form-question"+(depth?" af-form-followup":"")} style={{"--af-question-depth":Math.min(depth,4)}}>
         <label htmlFor={"conditional-"+q.id}>{q.label}{q.required?" (required)":""}</label>
         <QuestionInput inputId={"conditional-"+q.id} question={q} value={answers[q.id]} tracking={tracking} onChange={value=>{const entry={id:createId("form"),questionId:q.id,value,now:Date.now()};onUpdateFormWorkspace(current=>setDraftAnswer(current,template,entry));setMessage("");}}/>
         {attempted&&result.errors[q.id]?<p role="alert">{result.errors[q.id]}</p>:null}
       </div>)}
-      <button type="submit" className="secondary-button">Submit observation</button>
-      <button type="button" className="secondary-button" onClick={()=>{onUpdateFormWorkspace(current=>clearDraft(current,template));setAttempted(false);setMessage("");}}>Reset form</button>
+      <div className="row-actions"><button type="submit" className="secondary-button">Submit observation</button>
+      <button type="button" className="secondary-button" onClick={()=>{onUpdateFormWorkspace(current=>clearDraft(current,template));setAttempted(false);setMessage("");}}>Reset form</button></div>
     </form>
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>

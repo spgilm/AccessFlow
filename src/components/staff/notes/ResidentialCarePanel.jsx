@@ -15,12 +15,13 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   const [source,setSource] = useState("all");
   const [kind,setKind] = useState("all");
   const timeline = useMemo(()=>careTimeline(profile),[profile?.careObservations,profile?.formSubmissions]);
-  const filtered = recordsInWindow(timeline,date,period,"occurredAt",profile?.careSchedule).filter(r=>(kind==="all"||r.kind===kind)&&(source==="all"||careSourceGroup(r.source)===source));
-  const candidates=useMemo(()=>possibleCarePairs(filtered),[filtered]);
+  const windowRows=useMemo(()=>recordsInWindow(timeline,date,period,"occurredAt",profile?.careSchedule).filter(r=>kind==="all"||r.kind===kind),[timeline,date,period,kind,profile?.careSchedule]);
+  const filtered=useMemo(()=>windowRows.filter(r=>source==="all"||careSourceGroup(r.source)===source),[windowRows,source]);
+  const candidates=useMemo(()=>possibleCarePairs(windowRows,30,source),[windowRows,source]);
   const unit=volumeUnit(profile?.tracking?.unitSystem);
   const totals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careSchedule,date,period,unit]);
   if(!profile)return null;
-  return <section className="panel" aria-label="Residential care dashboard">
+  return <section className="panel af-care-dashboard" aria-label="Residential care dashboard">
     <h2>Residential care dashboard</h2>
     <p>Fictional records only. Member reports remain separate from direct staff observations; neither is automatically verified.</p>
     <details open className="af-care-entry"><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord}/></details>
@@ -43,7 +44,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
         </li>)}</ul>:<p>No entries in this selection.</p>}
       </section>;
     })}
-    <details className="af-reconciliation"><summary>Review possible repeated entries ({candidates.length}{candidates.length===30?"+":""})</summary><p>Same category and status within five minutes. These may be separate events or different accounts of one event. Compare originals; no automatic merge, deletion or total adjustment occurs.</p>{candidates.length?<ul className="af-training-history">{candidates.map(({first,second})=><li key={first.id+":"+second.id}><strong>{careKinds[first.kind]} — {first.status}</strong>{[first,second].map(row=><span key={row.id}>{new Date(row.occurredAt).toLocaleString()} · {careSources[row.source]}{row.quantity?" · "+row.quantity.originalValue+" "+units[row.quantity.originalUnit].label:""}{row.notes?" · "+row.notes:""}</span>)}</li>)}</ul>:<p>No candidates in the selected view.</p>}</details>
+    <details className="af-reconciliation"><summary>Review possible repeated entries ({candidates.length}{candidates.length===30?"+":""})</summary><p>Same category and status within five minutes. A selected source shows pairs involving that source, including the other original account. These may be separate events or different accounts of one event. No automatic merge, deletion or total adjustment occurs.</p>{candidates.length?<ul className="af-training-history">{candidates.map(({first,second})=><li key={first.id+":"+second.id}><strong>{careKinds[first.kind]} — {first.status}</strong>{[first,second].map(row=><span key={row.id}>{new Date(row.occurredAt).toLocaleString()} · {careSources[row.source]}{row.quantity?" · "+row.quantity.originalValue+" "+units[row.quantity.originalUnit].label:""}{row.notes?" · "+row.notes:""}</span>)}</li>)}</ul>:<p>No candidates in the selected view.</p>}</details>
     <p className="field-help">Care observations and legacy forms share a timeline. Intake subtotals project existing records without writing duplicate measurements. Independently entered duplicate events are not reconciled yet. The older tracking panel remains unchanged. This demo does not enforce private member accounts.</p>
   </section>;
 }

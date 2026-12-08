@@ -350,6 +350,7 @@ useEffect(() => {
           {todayView === "firstThen" ? (
             <div className="workspace-grid first-then-workspace">
               <FirstThenView
+                displaySettings={displaySettings}
                 activities={activities}
                 onSelectActivity={onSelectActivity}
                 onToggleActivityComplete={onToggleActivityComplete}
@@ -363,6 +364,7 @@ useEffect(() => {
                 onToggleActivityComplete={onToggleActivityComplete}
                 onUpdateActivityVisual={onUpdateActivityVisual}
                 onUpdateStepVisual={onUpdateStepVisual}
+                onUpdateStepPrompt={onUpdateStepPrompt}
               />
             </div>
           ) : (

@@ -147,7 +147,7 @@ export const curatedIconLibrary = [
 ];
 
 export function getIconDefinition(iconName) {
-  return iconMap[iconName] ?? null;
+  return typeof iconName==="string"&&Object.hasOwn(iconMap,iconName)?iconMap[iconName]??null:null;
 }
 
 export function getFlatIconLibrary() {

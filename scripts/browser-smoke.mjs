@@ -520,6 +520,79 @@ try {
     const shot=await send("Page.captureScreenshot",{format:"png"});
     await writeFile(join(output,"accessible-schedule-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
   }
+
+  // Populated state audit across all six viewport sizes.
+  const auditExpanded=async(name,selector,minimum=1)=>{
+    for(const [width,height] of sizes){
+      await resize(width,height);
+      const g=await evaluate(`(()=>{
+        const panel=document.querySelector(${JSON.stringify(selector)});
+        const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
+        const controls=[...panel.querySelectorAll('button,input,select,textarea,summary')].filter(visible);
+        const offenders=[...panel.querySelectorAll('button,input,select,textarea,fieldset,legend,summary,.visual-library-card,.first-then-card')].filter(e=>visible(e)&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({tag:e.tagName,text:(e.textContent||e.getAttribute("aria-label")||"").trim().slice(0,70),width:e.clientWidth,scroll:e.scrollWidth})).filter(e=>!['INPUT','SELECT','TEXTAREA'].includes(e.tag)).slice(0,12);
+        return {controls:controls.length,overflow:panel.scrollWidth-panel.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,offenders};
+      })()`);
+      console.log("AUDIT populated",name,width,height,JSON.stringify(g));
+      assert.ok(g.controls>=minimum&&g.overflow<=2&&g.documentOverflow<=2,JSON.stringify({name,width,height,...g}));
+      const shot=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"populated-"+name+"-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+    }
+  };
+  // First/Then must reuse task-step settings and preserve meaningful labels.
+  await resize(1440,900);
+  await click(".view-mini-toggle button","First / Then");
+  await poll(()=>evaluate("document.querySelectorAll('.first-then-main').length===2"),"populated first then");
+  await evaluate("document.querySelector('.first-then-main').click()");
+  await poll(()=>evaluate("document.querySelectorAll('.detail-panel .step-button').length===3"),"first then task detail");
+  assert.equal(await evaluate("document.querySelectorAll('.first-then-main .visual-support,.detail-panel .emoji-picker-trigger,.detail-panel .timer-button').length"),0);
+  assert.equal(await evaluate("document.querySelectorAll('.detail-panel .prompt-select-label select').length"),3);
+  await auditExpanded("first-then-accessible",".first-then-workspace",5);
+  // Start the guided forms scenario, preserving sandbox isolation.
+  await resize(1440,900);
+  await chooseScenario("forms");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-conditional-forms'))"),"guided populated forms");
+  const setSelect=async(selector,value)=>{
+    await poll(()=>evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return false;el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('change',{bubbles:true}));return true})()`),"set "+selector);
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  };
+  await setSelect("#conditional-meal","breakfast");
+  await setSelect("#conditional-participated","yes");
+  await setSelect("#conditional-assistance","verbal");
+  await poll(()=>evaluate("Boolean(document.querySelector('#conditional-verbal-count'))"),"nested follow-up");
+  await evaluate("document.querySelector('[aria-label=\"Increase Number of prompts\"]').click()");
+  await setSelect("#conditional-assistance","other");
+  assert.equal(await evaluate("document.querySelector('#conditional-verbal-count')===null"),true);
+  await setSelect("#conditional-assistance","verbal");
+  assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
+  await evaluate("document.querySelector('.af-conditional-forms details:last-child').open=true");
+  await auditExpanded("conditional-form",".af-conditional-forms",8);
+  await evaluate("document.querySelector('.af-form-designer').open=true");
+  await setSelect(".af-form-designer select","meal-observation");
+  await poll(()=>evaluate("document.querySelectorAll('.af-question-editor').length>=7"),"populated nested designer");
+  await auditExpanded("form-designer",".af-form-designer",20);
+  await resize(1440,900);
+  await click(".af-staff-nav button","Residential care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-dashboard'))"),"populated care");
+  await evaluate("[...document.querySelectorAll('.af-care-dashboard details')].forEach(e=>e.open=true)");
+  const sourceSelector=await evaluate("(()=>{const e=[...document.querySelectorAll('.af-care-dashboard label')].find(e=>e.firstChild?.textContent.trim()==='Source'&&e.querySelector('select'));if(!e)return false;e.querySelector('select').id='audit-source';return true})()");
+  assert.equal(sourceSelector,true);
+  await setSelect("#audit-source","observed");
+  await poll(()=>evaluate("document.querySelector('.af-reconciliation').textContent.includes('Member described water with breakfast')"),"cross-source reconciliation");
+  await auditExpanded("care-reconciliation",".af-care-dashboard",10);
+  await resize(1440,900);
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"populated report");
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Morgan/);
+  await auditExpanded("handoff",".handoff-report-panel",1);
+  await resize(1440,900);
+  await click(".af-staff-nav button","Activities & AAC");
+  await poll(()=>evaluate("Boolean(document.querySelector('.visual-library-panel'))"),"visual library route");
+  await evaluate("[...document.querySelectorAll('.staff-tool-group')].forEach(e=>{if(e.querySelector('.visual-library-panel'))e.open=true})");
+  await poll(()=>evaluate("document.querySelectorAll('.visual-library-card [data-visual-fallback=image]').length>=2&&document.querySelectorAll('.visual-library-card [data-visual-fallback=fontawesome]').length>=2"),"broken image and unknown SVG fallback");
+  assert.ok(await evaluate("[...document.querySelectorAll('.visual-library-card [data-visual-fallback]')].every(e=>e.textContent.trim()==='⭐'&&e.getAttribute('aria-label'))"));
+  await poll(()=>evaluate("[...document.querySelectorAll('.visual-library-card img')].some(e=>e.naturalWidth>0)&&Boolean(document.querySelector('.visual-library-card svg'))"),"valid raster and SVG previews");
+  await auditExpanded("visual-library",".visual-library-panel",20);
+  console.log("PASS populated First/Then, conditional branches, designer, care reconciliation, handoff and visual fallback");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

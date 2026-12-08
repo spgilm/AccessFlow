@@ -26,6 +26,7 @@ export default function StudentInlineSteps({
   showPromptControls = true,
   showStepNumbers = true,
   showTimers = true,
+  showHelp = true,
 }) {
   if (!activity) {
     return null;
@@ -100,9 +101,7 @@ export default function StudentInlineSteps({
         ))}
       </ol>
 
-      <p className="inline-steps-help">
-        Finish all steps to close this card.
-      </p>
+      {showHelp?<p className="inline-steps-help">Finish all steps to close this card.</p>:null}
     </div>
   );
 }

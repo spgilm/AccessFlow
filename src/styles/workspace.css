@@ -492,3 +492,38 @@
 .af-shell .student-flow :is(.detail-header,.detail-title-group) {min-width:0;flex-wrap:wrap}
 .af-shell .student-flow .detail-title-group > div {min-width:0;overflow-wrap:anywhere}
 .af-shell .student-flow :is(.first-then-title,.first-then-summary,.step-label) {overflow-wrap:anywhere}
+
+/* Shared adaptive task/form layout: constrain intrinsic tracks, not content. */
+.af-shell .student-flow .first-then-workspace {grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+.af-shell .student-flow :is(.first-then-section,.first-then-grid,.first-then-card,.first-then-main,.detail-panel) {min-width:0;max-width:100%}
+.af-shell .student-flow .first-then-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.af-shell .student-flow .first-then-main {grid-template-columns:minmax(0,1fr);padding:0}
+.af-shell .student-flow .first-then-visual {width:100%;height:clamp(5rem,24vw,10rem);font-size:clamp(3rem,12vw,5rem)}
+.af-shell .student-flow .first-then-title {font-size:clamp(1.35rem,3vw,2rem);line-height:1.2}
+.af-shell .student-flow .detail-panel {position:static}
+.af-shell .student-flow .view-mini-toggle {max-width:100%;min-width:0;flex-wrap:wrap}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms,.af-form-designer,.af-question-editor,.af-answer-branch,.af-form-question,.af-observation-form,.visual-library-card,.visual-library-add-form,.visual-library-toolbar) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms,.af-form-designer) {padding:clamp(.65rem,2vw,1rem)}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms) > * {min-width:0;max-width:100%}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms) :is(fieldset,legend,label,dd,dl) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms) fieldset {margin-inline:0;padding:clamp(.35rem,1.5vw,.75rem)}
+.af-shell .af-staff-content .af-question-editor {margin-block:.5rem;display:grid;gap:.5rem}
+.af-shell .af-staff-content .af-answer-branch {border-inline-start:2px solid var(--border);padding-inline-start:clamp(.2rem,1vw,.5rem);margin-block:.5rem}
+.af-shell .af-staff-content .af-form-question {margin-block:.75rem;display:grid;gap:.35rem}
+.af-shell .af-staff-content .af-form-followup {margin-inline-start:calc(var(--af-question-depth)*clamp(2px,1vw,12px));border-inline-start:2px solid var(--border);padding-inline-start:.4rem}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms,.visual-library-panel,.handoff-report-panel) :is(button,summary) {max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .af-staff-content :is(.af-care-dashboard,.af-conditional-forms) ul {padding-inline-start:clamp(.8rem,3vw,1.5rem)}
+.af-shell .af-staff-content .af-conditional-forms dd {margin-inline-start:clamp(.25rem,2vw,1rem)}
+.af-shell .af-staff-content .af-conditional-forms .checkbox-row {grid-template-columns:auto minmax(0,1fr);align-items:center;min-height:44px}
+.af-shell .af-staff-content .visual-library-add-form,.af-shell .af-staff-content .visual-library-toolbar {grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));align-items:end}
+.af-shell .af-staff-content .visual-library-preview {min-width:0;flex-wrap:wrap}
+.af-shell .af-staff-content .visual-library-preview .visual-support {flex:none}
+.af-shell .af-staff-content .section-heading-row {flex-wrap:wrap;min-width:0}
+.af-shell .af-staff-content .section-heading-row > div {min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .af-shell .af-staff-content .staff-tool-group-body {padding-inline:.5rem}
+ .af-shell .af-staff-content .staff-tool-group > summary {padding-inline:.5rem}
+ .af-shell .af-staff-content .af-form-designer .af-question-editor {padding-inline:.3rem}
+ .af-shell .af-staff-content .af-answer-branch {padding-inline-start:.2rem}
+ .af-shell .student-flow .first-then-workspace {grid-template-columns:minmax(0,1fr)}
+}

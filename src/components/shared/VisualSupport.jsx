@@ -39,7 +39,11 @@ export default function VisualSupport({ visual, className = "", fallback = "⭐"
   }
 
   return (
-    <span className={`visual-support visual-emoji ${className}`} aria-hidden="true">
+    <span className={`visual-support visual-emoji ${className}`}
+      aria-hidden={safeVisual.type==="emoji"?true:undefined}
+      role={safeVisual.type==="emoji"?undefined:"img"}
+      aria-label={safeVisual.type==="emoji"?undefined:safeVisual.altText}
+      data-visual-fallback={safeVisual.type==="emoji"?undefined:safeVisual.type}>
       {safeVisual.type === "emoji" ? safeVisual.value || fallback : fallback}
     </span>
   );

@@ -5,6 +5,7 @@
  */
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
+import StudentInlineSteps from "./StudentInlineSteps.jsx";
 
 export default function StudentActivityDetail({
   activity,
@@ -14,6 +15,7 @@ export default function StudentActivityDetail({
   onToggleActivityComplete,
   onUpdateActivityVisual,
   onUpdateStepVisual,
+  onUpdateStepPrompt,
 }) {
   if (!activity) {
     return (
@@ -22,9 +24,6 @@ export default function StudentActivityDetail({
       </section>
     );
   }
-
-  const completeSteps = activity.steps.filter((step) => step.completed).length;
-  const totalSteps = activity.steps.length;
 
   return (
     <section className="panel detail-panel" aria-labelledby="detail-heading">
@@ -50,39 +49,13 @@ export default function StudentActivityDetail({
 
       <p className="detail-summary">{activity.summary}</p>
 
-      <div className="step-progress" aria-live="polite">
-        {completeSteps} of {totalSteps} steps complete
-      </div>
-
-      <ol className="step-list">
-        {activity.steps.map((step, index) => (
-          <li key={step.id} className={`step-item ${step.completed ? "is-complete" : ""}`}>
-            <div className="inline-step-row">
-              <span className="step-number">{index + 1}</span>
-              {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
-                visual={step.visual ?? step.emoji}
-                displayVisual={step.completed ? "✅" : undefined}
-                label={step.label}
-                className="step-visual-picker"
-                onChange={(visual) => onUpdateStepVisual?.(activity.id, step.id, visual)}
-              /> : null}
-              <button
-                type="button"
-                className="step-button"
-                onClick={() => onToggleStep(activity.id, step.id)}
-                aria-label={
-                  step.completed
-                    ? `Mark step ${index + 1}, ${step.label}, as not complete`
-                    : `Mark step ${index + 1}, ${step.label}, as complete`
-                }
-              >
-                <span className="step-label">{step.label}</span>
-                <span className="step-state">{step.completed ? "Done" : "Tap"}</span>
-              </button>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <StudentInlineSteps activity={activity} displaySettings={displaySettings}
+        onToggleStep={onToggleStep} onUpdateStepVisual={onUpdateStepVisual} onUpdateStepPrompt={onUpdateStepPrompt}
+        showPromptControls={displaySettings?.showPromptControls!==false}
+        showStepNumbers={displaySettings?.showStepNumbers!==false}
+        showTimers={displaySettings?.showTimers!==false}
+        showHelp={false}
+      />
 
       <button
         className="primary-wide-button"
