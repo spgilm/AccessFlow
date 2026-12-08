@@ -1,3 +1,4 @@
+import {saveUnitNight,appendBedCheck} from "../utils/unitBedChecks.js";
 import {createBlankProfile} from "./starterProfiles.js";
 import {localDateKey,defaultCareSchedule} from "../utils/careSchedule.js";
 import {createCareObservation} from "../utils/careObservations.js";
@@ -15,6 +16,7 @@ export const presentationScenarios=[
  {id:"communication",title:"Accessible communication",memberId:"demo-riley",mode:"student",description:"Explore a simplified communication board and use a request or choice. The member controls their message."},
  {id:"handoff",title:"Daily support & handoff",memberId:"demo-jordan",mode:"staff",staffPage:"dashboard",description:"Review remaining activities, open Daily notes and inspect the dated handoff under Reports."},
  {id:"forms",title:"Conditional documentation",memberId:"demo-morgan",mode:"staff",staffPage:"forms",description:"Choose the meal observation template and switch answers to reveal follow-up questions. Explore the custom form designer."},
+ {id:"bedchecks",title:"Overnight unit bed checks",memberId:"demo-morgan",mode:"staff",staffPage:"bedchecks",description:"Review a fictional overnight unit with individual 15-, 30- and 60-minute schedules. Record a check or a correction without changing the original entry."},
  {id:"training",title:"Staff training & assignments",memberId:"demo-jordan",mode:"staff",staffPage:"training",description:"Review the assigned knowledge check, pass history and renewal interval. Staff assignments show advisory training readiness."}
 ];
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -82,5 +84,12 @@ export function buildPresentationSeed(scenarioId,now=Date.now(),{testFixtures=fa
  const assignments=[validateAssignment({id:"demo-shift-a",memberId:j.id,alias:"Demo staff Avery",task:"Community participation",startAt:now+3600000,endAt:now+9*3600000,trainingRequirement:{moduleId:sampleModule.id,moduleVersion:1}}),
  validateAssignment({id:"demo-shift-b",memberId:m.id,alias:"Demo staff Casey",task:"Residential support",startAt:now+2*3600000,endAt:now+10*3600000,trainingRequirement:{moduleId:sampleModule.id,moduleVersion:1}})];
  if(scenario.id==="independence")m.displaySettings.defaultStudentView="care";
+ if(scenario.id==="bedchecks"){
+  const prior=new Date(now);prior.setDate(prior.getDate()-2);const bedCheckDate=localDateKey(prior);
+  let profiles=saveUnitNight([m,r,j],[{memberId:m.id,start:"20:00",end:"06:00",interval:15},{memberId:r.id,start:"21:00",end:"07:00",interval:30},{memberId:j.id,start:"22:00",end:"06:00",interval:60}],bedCheckDate,"Unit A",now);
+  const slot=profiles[0].bedCheckNights[0].startAt;
+  profiles=appendBedCheck(profiles,m.id,bedCheckDate,{id:"demo-night-first",scheduledFor:slot,status:"awake",staff:"Demo staff Avery",note:"Fictional observation"},slot+60000);
+  return {scenario,date,profiles,training,assignments,bedCheckDate};
+ }
  return {scenario,date,profiles:[m,r,j],training,assignments};
 }

@@ -1,0 +1,104 @@
+import {localDateKey,parseMinute} from "./careSchedule.js";
+
+export const checkStatuses=Object.freeze({awake:"Awake",asleep:"Asleep",toilet:"Toilet",loa:"LOA (leave of absence)",other:"Other",unobserved:"Not observed"});
+const intervals=[15,30,60];
+const timestamp=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
+const text=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
+const validId=v=>typeof v==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
+function dayParts(date){
+ if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error("Choose a valid night date");
+ const [y,m,d]=date.split("-").map(Number),utc=new Date(Date.UTC(y,m-1,d));
+ if(utc.toISOString().slice(0,10)!==date||y<1900||y>9998)throw Error("Choose a valid night date");
+ return [y,m,d];
+}
+export function defaultNightDate(now=Date.now()){
+ const d=new Date(now);if(d.getHours()<7)d.setDate(d.getDate()-1);
+ return localDateKey(d);
+}
+function wallTime(t,zone){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(t);
+ const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return {date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute};
+}
+function validatePlan(raw){
+ const [y,m,d]=dayParts(raw.date);
+ const unit=text(raw.unit,80),start=parseMinute(raw.start),end=parseMinute(raw.end);
+ if(!unit||!intervals.includes(raw.interval)||start===end||!timestamp(raw.startAt)||!timestamp(raw.endAt)||raw.endAt<=raw.startAt||raw.endAt-raw.startAt>25*3600000||!timestamp(raw.createdAt)||typeof raw.zone!=="string")throw Error("Choose a unit, 15/30/60 minute interval and different start/end times");
+ const a=wallTime(raw.startAt,raw.zone),b=wallTime(raw.endAt,raw.zone);
+ const endDate=new Date(Date.UTC(y,m-1,d+(end<start?1:0))).toISOString().slice(0,10);
+ if(a.date!==raw.date||a.time!==raw.start||b.date!==endDate||b.time!==raw.end)throw Error("Invalid or nonexistent local start/end time");
+ return {date:raw.date,unit,start:raw.start,end:raw.end,interval:raw.interval,startAt:raw.startAt,endAt:raw.endAt,zone:raw.zone,createdAt:raw.createdAt};
+}
+export function createNightPlan({date,unit,start,end,interval},now=Date.now()){
+ const [y,m,d]=dayParts(date),a=parseMinute(start),b=parseMinute(end);
+ return validatePlan({date,unit,start,end,interval,startAt:new Date(y,m-1,d,0,a).getTime(),endAt:new Date(y,m-1,d+(b<a?1:0),0,b).getTime(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,createdAt:now});
+}
+export function nightSlots(plan){
+ const slots=[];
+ for(let t=plan.startAt;t<=plan.endAt;t+=plan.interval*60000)slots.push(t);
+ return slots;
+}
+function validateEntry(entry,plan,history){
+ const {id,scheduledFor,recordedAt,status}=entry??{};
+ const staff=text(entry?.staff,80),note=text(entry?.note,1000);
+ if(!validId(id)||!timestamp(recordedAt)||!nightSlots(plan).includes(scheduledFor)||recordedAt<scheduledFor||!Object.hasOwn(checkStatuses,status)||!staff)throw Error("Choose a due check, status and staff display name");
+ const prior=history.filter(e=>e.scheduledFor===scheduledFor).at(-1);
+ if(prior&&(!note||recordedAt<prior.recordedAt))throw Error("Corrections require a reason and a later recording time");
+ if((status==="other"||status==="unobserved")&&!note)throw Error("Explain other or not observed");
+ return {id,scheduledFor,recordedAt,status,staff,note,source:["loa","unobserved"].includes(status)?"staff-status-report":"staff-observation",supersedes:prior?.id??null};
+}
+export function normalizeBedCheckNights(raw){
+ const nights=[],dates=new Set();
+ for(const item of Array.isArray(raw)?raw:[]){
+  try{
+   const plan=validatePlan(item);if(dates.has(plan.date))continue;
+   const entries=[],ids=new Set();
+   for(const e of Array.isArray(item.entries)?item.entries:[]){
+    try{if(ids.has(e?.id))continue;const entry=validateEntry(e,plan,entries);if((e.supersedes??null)!==entry.supersedes)continue;entries.push(entry);ids.add(entry.id);}catch{/* Invalid or orphaned correction excluded. */}
+   }
+   nights.push({...plan,entries});dates.add(plan.date);
+  }catch{/* Invalid imported plan excluded. */}
+ }
+ return nights;
+}
+export function saveUnitNight(profiles,roster,date,unit,now=Date.now()){
+ if(!Array.isArray(roster)||!roster.length||new Set(roster.map(r=>r.memberId)).size!==roster.length)throw Error("Choose at least one distinct member");
+ const plans=new Map(roster.map(r=>{
+  const profile=profiles.find(p=>p.id===r.memberId);
+  if(!profile||normalizeBedCheckNights(profile.bedCheckNights).some(n=>n.date===date))throw Error("A member already has a saved chart for this night");
+  return [r.memberId,createNightPlan({...r,date,unit},now)];
+ }));
+ return profiles.map(p=>plans.has(p.id)?{...p,bedCheckNights:[...normalizeBedCheckNights(p.bedCheckNights),{...plans.get(p.id),entries:[]}]}:p);
+}
+export function appendBedCheck(profiles,memberId,date,input,now=Date.now()){
+ const p=profiles.find(p=>p.id===memberId),nights=normalizeBedCheckNights(p?.bedCheckNights),night=nights.find(n=>n.date===date);
+ if(!night)throw Error("Saved night chart unavailable");
+ if(night.entries.some(e=>e.id===input.id))return profiles;
+ const entry=validateEntry({...input,recordedAt:now},night,night.entries);
+ return profiles.map(row=>row.id===memberId?{...row,bedCheckNights:nights.map(n=>n.date===date?{...n,entries:[...n.entries,entry]}:n)}:row);
+}
+export function currentCheck(night,slot){
+ return night.entries.filter(e=>e.scheduledFor===slot).at(-1);
+}
+export function nightSummary(night,now=Date.now()){
+ const counts={scheduled:0,observed:0,loa:0,unobserved:0,pending:0,upcoming:0};
+ for(const slot of nightSlots(night)){
+  counts.scheduled++;
+  const entry=currentCheck(night,slot);
+  if(entry)counts[entry.source==="staff-observation"?"observed":entry.status]++;
+  else counts[slot<=now?"pending":"upcoming"]++;
+ }
+ return counts;
+}
+export function unitNightRows(profiles,date,unit){
+ const members=profiles.flatMap(p=>normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.date===date&&n.unit===unit).map(n=>({memberId:p.id,name:p.name,night:n})));
+ const rows=new Map();
+ for(const member of members)for(const slot of nightSlots(member.night)){
+  if(!rows.has(slot))rows.set(slot,[]);
+  rows.get(slot).push({...member,slot});
+ }
+ return {members,rows:[...rows].sort((a,b)=>a[0]-b[0])};
+}
+export function nightTimeLabel(t,zone){
+ return new Intl.DateTimeFormat(undefined,{timeZone:zone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
+}

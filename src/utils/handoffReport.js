@@ -3,6 +3,7 @@
  */
 import { getCompletionStats } from "./documentationHelpers.js";
 import {careReviewActivityCounts} from "./careReviewEvents.js";
+import {normalizeBedCheckNights,nightSummary} from "./unitBedChecks.js";
 import {careTimeline} from "./careObservations.js";
 import {careReviewCounts} from "./datedReview.js";
 import {dailyNoteState,reviewCounts} from "./workspaceReview.js";
@@ -22,6 +23,8 @@ export function buildHandoffReport({
   const latestCheckIn = Array.isArray(checkIns) ? checkIns[checkIns.length - 1] : null;
   const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,profile?.careSchedule);
   const careReviews=careReviewActivityCounts(profile,dailyNote?.date);
+  const night=normalizeBedCheckNights(profile?.bedCheckNights).find(n=>n.date===dailyNote?.date);
+  const bedChecks=night?nightSummary(night):null;
   const review=reviewCounts(profile,activities,dailyNote);
   const activeGoals = (progressGoals ?? []).filter((goal) => goal.isActive !== false);
 
@@ -45,6 +48,9 @@ export function buildHandoffReport({
     "Staff care review decisions recorded on this date: "+careReviews.dispositions,
     "Staff care addenda recorded on this date: "+careReviews.addenda,
     "Review activity does not change original source counts.",
+    ...(bedChecks?["Unit bed checks (night starting "+night.date+"; separate from calendar-day care records): "+night.unit,
+      "Scheduled: "+bedChecks.scheduled+"; directly observed: "+bedChecks.observed+"; LOA: "+bedChecks.loa+"; not observed: "+bedChecks.unobserved+"; due/unrecorded: "+bedChecks.pending+"; upcoming: "+bedChecks.upcoming,
+      "Latest entry per slot; corrections retain original history. Status reports do not establish direct observation."]:[]),
     "",
     "Latest Check-In:",
     latestCheckIn

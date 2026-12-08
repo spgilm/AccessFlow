@@ -6,6 +6,7 @@
  */
 import { trackingForProfile } from "./tracking.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
+import { normalizeBedCheckNights } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import { normalizeCareSchedule } from "./careSchedule.js";
 
@@ -23,6 +24,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     careObservations: [],
     careReviewEvents: [],
     careSchedules: [],
+    bedCheckNights: [],
     eventTimers: [],
     eventCounters: [],
     measurementCorrections: [],
@@ -76,6 +78,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     });
 
     for(const submission of profile.formSubmissions ?? []) normalized.formSubmissions.push({ ...submission, profileId: profile.id });
+    normalized.bedCheckNights.push(...normalizeBedCheckNights(profile.bedCheckNights).map(n=>({...n,profileId:profile.id})));
     normalized.careSchedules.push({profileId:profile.id,...normalizeCareSchedule(profile.careSchedule)});
     normalized.careReviewEvents.push(...normalizeCareReviewEvents(profile).map(row=>({...row,profileId:profile.id})));
     normalized.careObservations.push(...normalizeCareObservations(profile.careObservations).map(row=>({...row,profileId:profile.id})));

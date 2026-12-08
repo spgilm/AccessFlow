@@ -536,3 +536,22 @@
 .af-shell .af-review-history {display:grid;gap:.5rem;margin:.5rem 0;padding-inline-start:1rem}
 .af-shell .af-review-history p {margin:.25rem 0;white-space:pre-wrap}
 .af-shell .af-observation-form [aria-invalid=true] {border-color:var(--danger)}
+
+/* Responsive overnight chart: time rows share the same adaptive card grid. */
+.af-shell .af-night-dashboard,.af-shell .af-night-dashboard :is(form,fieldset,legend,label,article,section,details) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-night-dashboard {padding:clamp(.65rem,2vw,1rem)}
+.af-shell .af-night-roster {border:1px solid var(--border);padding:clamp(.35rem,1vw,.75rem);border-radius:var(--af-radius)}
+.af-shell .af-night-roster-grid,.af-shell .af-night-grid,.af-shell .af-night-counts {display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.af-shell .af-night-counts {grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));margin-block:.75rem}
+.af-shell .af-night-counts > div,.af-shell .af-night-cell,.af-shell .af-night-member {display:grid;gap:.35rem;padding:.65rem;border:1px solid var(--border);border-radius:var(--af-radius);background:var(--surface)}
+.af-shell .af-night-counts strong {font-size:1.4rem}
+.af-shell .af-night-member .checkbox-row {grid-template-columns:auto minmax(0,1fr);align-items:center;min-height:44px}
+.af-shell .af-night-row {border-top:1px solid var(--border);padding-block:.65rem}
+.af-shell .af-night-row h4 {margin:0 0 .5rem;font-size:1rem}
+.af-shell .af-night-entry {display:grid;gap:.5rem}
+.af-shell .af-night-entry textarea {min-height:4rem}
+.af-shell .af-night-dashboard :is(button,summary) {min-height:44px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .af-night-status {font-weight:750}
+.af-shell .af-night-cell[data-check-state=pending] {border-inline-start:4px solid var(--primary)}
+.af-shell .af-night-cell[data-check-state=upcoming] {background:var(--surface-strong)}
+.af-shell .af-night-cell[data-check-state=unobserved] {border-inline-start:4px solid var(--danger)}

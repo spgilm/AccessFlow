@@ -58,6 +58,7 @@ import SessionNoteWizardPanel from "./notes/SessionNoteWizardPanel.jsx";
 import StaffObservationLogPanel from "./notes/StaffObservationLogPanel.jsx";
 import StructuredTrackingPanel from "./notes/StructuredTrackingPanel.jsx";
 import ResidentialCarePanel from "./notes/ResidentialCarePanel.jsx";
+import UnitBedChecks from "./notes/UnitBedChecks.jsx";
 import ConditionalFormsPanel from "./notes/ConditionalFormsPanel.jsx";
 import RegulationPlanPanel from "./students/RegulationPlanPanel.jsx";
 import StaffReinforcementPanel from "./students/StaffReinforcementPanel.jsx";
@@ -178,6 +179,8 @@ export default function StaffView({
   onSetCareSelfReport,
   onSaveCareSchedule,
   onRecordCareReview,
+  onSaveUnitNight,
+  onRecordUnitCheck,
   onSaveSubmission,
   onUpdateFormWorkspace,
   onAddSessionNote,
@@ -618,6 +621,7 @@ export default function StaffView({
       <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule} onRecordReview={onRecordCareReview}/>
   </section>
 ) : null}
+{activeStaffTab === "bedchecks" ? <UnitBedChecks profiles={profiles} onSave={onSaveUnitNight} onRecord={onRecordUnitCheck} initialDate={demoSeed?.bedCheckDate}/> : null}
 {activeStaffTab === "forms" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-forms-heading">
     <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading">Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>
