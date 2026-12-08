@@ -44,6 +44,16 @@ export function localDateKey(time) {
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 }
 export function deviceScheduleZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone;}
+export function scheduleDateKey(time,zone){
+ if(!zone)return localDateKey(time);
+ const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(time).map(x=>[x.type,x.value]));
+ return p.year+"-"+p.month+"-"+p.day;
+}
+// A recording cutoff is a named calendar date in an explicitly chosen zone,
+// independent of any schedule revision being evaluated.
+export function recordedThrough(date,zone){
+ return reportingWindow(date,"day",{...defaultCareSchedule(),zone}).end-1;
+}
 function zonedWallEpoch(y,m,d,minute,zone){
  const target=Date.UTC(y,m-1,d,0,minute);
  const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
@@ -60,8 +70,8 @@ export function reportingWindow(date,period,schedule) {
   if(period==="all")return {start:-Infinity,end:Infinity};
   if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error("Choose a valid date");
   const [y,m,d]=date.split("-").map(Number),startDate=new Date(y,m-1,d);
-  if(localDateKey(startDate.getTime())!==date)throw Error("Choose a valid date");
   const settings=normalizeCareSchedule(schedule);
+  if(settings.zone?new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10)!==date:localDateKey(startDate.getTime())!==date)throw Error("Choose a valid date");
   const shift=period==="day"?{startMinute:0,endMinute:1440}:settings.shifts.find(s=>s.id===period);
   if(!shift)throw Error("Invalid reporting period");
   const endMinute=shift.endMinute<=shift.startMinute?shift.endMinute+1440:shift.endMinute;
@@ -101,7 +111,18 @@ function validateScheduleRevision(input,history){
  const prior=history.at(-1);
  if(prior&&input.recordedAt<prior.recordedAt)throw Error("Revision cannot precede the preceding recording");
  if(input.version!==(prior?.version??0)+1||input.supersedes!==(prior?.id??null))throw Error("Schedule revision history has changed");
- return {id:input.id,version:input.version,supersedes:input.supersedes,effectiveDate:input.effectiveDate,recordedAt:input.recordedAt,reason,schedule:validateCareSchedule(input.schedule)};
+ const reviewer=typeof input.reviewer==="string"?input.reviewer.trim():"";
+ if(reviewer.length>80)throw Error("Reviewer name is too long");
+ const common={id:input.id,version:input.version,supersedes:input.supersedes,effectiveDate:input.effectiveDate,recordedAt:input.recordedAt,reason,...(reviewer?{reviewer,reviewerAttribution:"self-entered"}:{})};
+ if(input.action==="cancel"){
+  const target=history.filter(r=>r.effectiveDate===input.effectiveDate).at(-1);
+  if(!target||target.action==="cancel"||target.id!==input.targetId)throw Error("Only the latest planned version for this date can be canceled");
+  const zone=target.schedule.zone??input.zone;
+  if(!zone||input.effectiveDate<=scheduleDateKey(input.recordedAt,zone))throw Error("Only future-effective schedules can be canceled");
+  return {...common,action:"cancel",targetId:target.id,zone};
+ }
+ if(input.action!==undefined&&input.action!=="revision")throw Error("Invalid schedule action");
+ return {...common,schedule:validateCareSchedule(input.schedule)};
 }
 export function normalizeCareScheduleRevisions(raw){
  const out=[],seen=new Set();
@@ -111,12 +132,15 @@ export function normalizeCareScheduleRevisions(raw){
 export function appendCareScheduleRevision(profile,input){
  const history=normalizeCareScheduleRevisions(profile.careScheduleRevisions);
  if(history.some(r=>r.id===input.id))return profile;
- if(input.effectiveDate<localDateKey(input.recordedAt))throw Error("Choose today or a future effective date; past dates cannot be rewritten");
- const prior=history.at(-1),row=validateScheduleRevision({...input,schedule:{...input.schedule,zone:input.schedule?.zone??deviceScheduleZone()},version:(prior?.version??0)+1,supersedes:prior?.id??null},history);
+ const zone=input.schedule?.zone??deviceScheduleZone();
+ if(input.action!=="cancel"&&input.effectiveDate<scheduleDateKey(input.recordedAt,zone))throw Error("Choose today or a future effective date; past dates cannot be rewritten");
+ const prior=history.at(-1),row=validateScheduleRevision({...input,zone,schedule:{...input.schedule,zone},version:(prior?.version??0)+1,supersedes:prior?.id??null},history);
  return {...profile,careSchedule:normalizeCareSchedule(profile.careSchedule),careScheduleRevisions:[...history,row]};
 }
 export function careScheduleAt(profile,date,asOf=Infinity){
  const history=normalizeCareScheduleRevisions(profile?.careScheduleRevisions);
- const revision=history.filter(r=>r.effectiveDate<=date&&r.recordedAt<=asOf).sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate)||a.version-b.version).at(-1);
+ const byDate=new Map();
+ for(const r of history)if(r.effectiveDate<=date&&r.recordedAt<=asOf)byDate.set(r.effectiveDate,r);
+ const revision=[...byDate.values()].filter(r=>r.action!=="cancel").sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate)).at(-1);
  return revision?{schedule:revision.schedule,revision}:{schedule:normalizeCareSchedule(profile?.careSchedule),revision:null};
 }

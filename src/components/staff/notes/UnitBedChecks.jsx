@@ -77,7 +77,7 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
 }
 const shortStatus={awake:"Awake",asleep:"Asleep",toilet:"Toilet",loa:"LOA",other:"Other",unobserved:"Not observed"};
 function NightMatrix({chart,now,date,staff,onRecord,filter}){
- const [selection,setSelection]=useState(null);
+ const [selection,setSelection]=useState(null),[advance,setAdvance]=useState(false),[recordedId,setRecordedId]=useState(null);
  const editor=useRef(null),trigger=useRef(null),restoreFrame=useRef(null);
  const active=selection?chart.rows.find(([t])=>t===selection.slot)?.[1].find(m=>m.memberId===selection.memberId):null;
  useEffect(()=>{if(active)editor.current?.focus();},[selection]);
@@ -86,6 +86,12 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
  const matrix=useRef(null);
  const nextDue=active?outstandingRounds(chart,now).flatMap(([,members])=>members).find(m=>m.slot>active.slot||(m.slot===active.slot&&chart.members.findIndex(x=>x.memberId===m.memberId)>chart.members.findIndex(x=>x.memberId===active.memberId))):null;
  function nextEditor(){if(!nextDue)return;const button=[...matrix.current.querySelectorAll(".af-night-matrix-box")].find(b=>b.dataset.member===nextDue.memberId&&Number(b.dataset.slot)===nextDue.slot);if(button){trigger.current=button;setSelection({memberId:nextDue.memberId,slot:nextDue.slot});}}
+ useEffect(()=>{
+  if(!recordedId||!active||!active.night.entries.some(e=>e.id===recordedId))return;
+  setRecordedId(null);
+  if(advance){if(nextDue)nextEditor();else close();}
+ },[recordedId,active,advance,nextDue]);
+ function recordAndAdvance(memberId,date,input){onRecord(memberId,date,input);if(advance)setRecordedId(input.id);}
  function navigate(e){
   if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   const current=e.target.closest(".af-night-matrix-box");if(!current)return;
@@ -96,6 +102,7 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
  function open(e,memberId,slot){if(restoreFrame.current!==null){cancelAnimationFrame(restoreFrame.current);restoreFrame.current=null;}trigger.current=e.currentTarget;setSelection({memberId,slot});}
  return <section className="af-night-matrix-panel" aria-label="Compact overnight matrix">
   <p className="field-help">Select any scheduled box to record or review a check. Dashed boxes are suggestions, not observations. Scroll inside the matrix for additional members or times. Arrow keys move between scheduled boxes; Home and End move within a row. Enter opens a check. Moving focus never records an observation.</p>
+  <label className="checkbox-row af-night-auto-advance"><input type="checkbox" checked={advance} onChange={e=>setAdvance(e.target.checked)}/> Open next outstanding editor after recording</label>
   <div className="af-night-matrix-scroll" ref={matrix} tabIndex={0} role="region" aria-label="Scrollable overnight chart">
    <table className="af-night-matrix" onKeyDown={navigate}><caption className="sr-only">Overnight checks by time and member</caption><thead><tr><th scope="col">Time</th>{chart.members.map(m=><th scope="col" key={m.memberId}>{m.name}<small>{m.night.interval} min</small></th>)}</tr></thead>
     <tbody>{chart.rows.map(([slot,members])=>{
@@ -112,7 +119,7 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
      })}</tr>;
     })}</tbody></table>
   </div>
-  {active?<section className="af-night-matrix-editor" ref={editor} tabIndex={-1} aria-label="Selected check editor" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();close();}}}><div className="section-heading-row"><h3>Selected check</h3><button type="button" className="secondary-button" onClick={close}>Close check editor</button>{nextDue&&filter!=="recorded"?<button type="button" className="secondary-button" onClick={nextEditor}>Open next outstanding check</button>:null}</div><CheckCell key={active.memberId+"-"+active.slot} member={active} date={date} staff={staff} now={now} onRecord={onRecord}/></section>:null}
+  {active?<section className="af-night-matrix-editor" ref={editor} tabIndex={-1} aria-label="Selected check editor" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();close();}}}><div className="section-heading-row"><h3>Selected check</h3><button type="button" className="secondary-button" onClick={close}>Close check editor</button>{nextDue&&filter!=="recorded"?<button type="button" className="secondary-button" onClick={nextEditor}>Open next outstanding check</button>:null}</div><CheckCell key={active.memberId+"-"+active.slot} member={active} date={date} staff={staff} now={now} onRecord={recordAndAdvance}/></section>:null}
  </section>;
 }
 function HandoffSummary({chart,now}){

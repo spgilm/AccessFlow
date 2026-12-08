@@ -646,3 +646,15 @@
 .af-shell .af-night-matrix-editor .section-heading-row {flex-wrap:wrap;gap:.5rem}
 .af-shell .af-night-matrix-editor :is(button,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 .af-shell .af-future-schedule-load {display:block;margin-block:.4rem;max-width:100%;white-space:normal}
+
+.af-shell .af-night-cell :is(button,select) {min-height:44px;max-width:100%}
+.af-shell .af-night-auto-advance {min-height:44px;align-items:center}
+.af-shell .af-schedule-cancel-form {border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem;min-width:0}
+.af-shell .af-schedule-history button {max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+@media print {
+ body:has(.af-care-print-target) *:not(:has(.af-care-print-target)):not(.af-care-print-target):not(.af-care-print-target *) {display:none!important}
+ body:has(.af-care-print-target) :has(.af-care-print-target) {display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;background:white!important;color:black!important}
+ body:has(.af-care-print-target) .af-care-print-target {display:block!important;background:white;color:black;font:11pt sans-serif;overflow-wrap:anywhere}
+ .af-care-print-target li {break-inside:avoid}
+ .af-care-print-target :is(h1,h2,h3,h4) {break-after:avoid}
+}
