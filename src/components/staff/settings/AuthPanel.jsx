@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { getSupabaseStatus } from "../../../services/supabaseWorkspace.js";
+import { deploymentMode } from "../../../utils/deploymentMode.js";
 
 export default function AuthPanel({
   session,
@@ -51,8 +52,8 @@ export default function AuthPanel({
       {!supabaseStatus.configured ? (
         <div className="backend-status-card is-local">
           <span>Status</span>
-          <strong>Supabase not configured</strong>
-          <p>Add Supabase environment variables in Render to enable accounts.</p>
+          <strong>{deploymentMode === "demo" ? "Public demo: no account needed" : "Supabase not configured"}</strong>
+          <p>{deploymentMode === "demo" ? "Cloud authentication is disabled in this build." : "Add Supabase environment variables in Render to enable accounts."}</p>
         </div>
       ) : signedInEmail ? (
         <div className="signed-in-card">

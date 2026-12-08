@@ -6,6 +6,7 @@
 import { useState } from "react";
 import AuthPanel from "../staff/settings/AuthPanel.jsx";
 import { getSupabaseStatus } from "../../services/supabaseWorkspace.js";
+import { deploymentMode } from "../../utils/deploymentMode.js";
 
 export default function StaffAccessPanel({
   session,
@@ -20,6 +21,12 @@ export default function StaffAccessPanel({
   const [isOpen, setIsOpen] = useState(false);
   const signedInEmail = session?.user?.email;
   const supabaseStatus = getSupabaseStatus();
+
+  if (deploymentMode === "demo") {
+    return <section className="staff-access-mini" aria-label="Demo staff access">
+      <button type="button" className="secondary-button" onClick={onOpenStaffMode}>Explore Staff Demo</button>
+    </section>;
+  }
 
   if (signedInEmail) {
     return (

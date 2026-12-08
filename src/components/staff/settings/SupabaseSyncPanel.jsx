@@ -4,6 +4,7 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { getSupabaseStatus } from "../../../services/supabaseWorkspace.js";
+import { deploymentMode } from "../../../utils/deploymentMode.js";
 
 function formatDateTime(value) {
   if (!value) {
@@ -30,6 +31,7 @@ export default function SupabaseSyncPanel({
   onLoadCloudSnapshot,
 }) {
   const status = getSupabaseStatus();
+  if (deploymentMode === "demo") return <section className="panel" aria-label="Demo storage"><h2>Browser-local demonstration</h2><p>Cloud save and load are disabled. Use fictional records only.</p></section>;
   const signedIn = Boolean(session?.user?.id);
   const canSync = status.configured && signedIn && !isSyncing;
   const currentEmail = session?.user?.email ?? "No staff account signed in";

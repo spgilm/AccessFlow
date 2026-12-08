@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import StaffView from "./components/staff/StaffView.jsx";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
+import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
 import StudentView from "./components/student/StudentView.jsx";
 import { starterProfiles } from "./data/starterProfiles.js";
 import { getIndependenceSettings } from "./data/independenceSettings.js";
@@ -603,6 +604,12 @@ const {
         />
       </header>
 
+      {deploymentMode === "demo" ? (
+        <aside className="prototype-warning" role="note">
+          <strong>Public demonstration — fictional data only</strong>
+          <p>No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information.</p>
+        </aside>
+      ) : null}
       <div className="sr-only" aria-live="polite">
         {announcement}
       </div>
@@ -654,7 +661,7 @@ const {
           onSignOut={handleSignOut}
           onOpenStaffMode={() => handleModeChange("staff")}
         />
-      ) : session ? (
+      ) : canOpenStaff(deploymentMode, session) ? (
         <StaffView
           profiles={profiles}
           selectedProfile={selectedProfile}

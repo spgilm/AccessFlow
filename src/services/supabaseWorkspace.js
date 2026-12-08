@@ -5,8 +5,9 @@
  */
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+import { backendConfig } from "../utils/deploymentMode.js";
+
+const { url: supabaseUrl, key: supabaseAnonKey } = backendConfig(import.meta.env);
 const workspaceLabel = import.meta.env.VITE_ACCESSFLOW_WORKSPACE_LABEL || "prototype";
 
 let client = null;

@@ -28,3 +28,8 @@ refactors/    Historical refactor notes
 ## Safety
 
 AccessFlow remains a prototype. It is not HIPAA certified and not FERPA certified. Do not use real student/client data.
+
+## Current development
+- [Standing development rules](project/DEVELOPMENT_RULES.md)
+- [Development checkpoint](project/DEVELOPMENT_CHECKPOINT.md)
+- [Fresh deployment plan](deployment/FRESH_DEPLOYMENT.md)
