@@ -62,3 +62,5 @@ Shared controls, source-aware intake subtotals, explicit saved designer drafts, 
 
 ## v57.7 progress
 Workflow and FAQ modernization, responsive grouped staff navigation and persistent member selection, dedicated care/forms destinations and optional member self-report/help routes. Catalog 387; future handoff-resume idea queued. Next: browser usability and visual validation, further care workflow consolidation, persistent draft handoff, observation reconciliation, normalized authorization/storage. Public demo remains independent of backend.
+
+Training foundation: basic module authoring and quiz scoring implemented for fictional demo use. Next learning priorities: versioned revisions, staff identities and assignments, prerequisites, supervisor-reviewed competency, real completion reports. Video hosting deferred.

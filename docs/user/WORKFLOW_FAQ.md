@@ -128,3 +128,9 @@ On a small screen, staff select Help & FAQ from the Workspace page dropdown; on 
 2. Open Edit choices to change the choices, or use the examples.
 3. Choose Spin the wheel. The arrow points to the result.
 4. You can choose a different activity if you prefer.
+
+### How do I use training assessments?
+1. Choose Training & assessments under Support.
+2. Read a module's instructions or follow the optional external video link.
+3. Answer every question and submit to receive a score and feedback.
+4. Create a training module with custom questions and pass mark. Use fictional aliases. Browser-local results do not verify actual attendance or competency.

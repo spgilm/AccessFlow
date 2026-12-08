@@ -423,3 +423,6 @@ Optional member care reporting, assisted-report provenance and separate intake s
 
 ## v57.7 notes
 Role-specific searchable help, profile-aware guide routes and responsive intent-grouped navigation (#384–386) have prototype implementations; browser/accessibility validation and future help authoring remain outstanding. #387 is a proposal for resuming incomplete work from a handoff.
+
+## Training assessment prototype
+Concepts #1, #3, #4 and #15 now have a fictional browser-local foundation; #2 video uploads deferred in favor of external links. Full LMS, attendance and practical competency verification remain proposed.

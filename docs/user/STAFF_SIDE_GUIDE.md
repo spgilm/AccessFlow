@@ -461,3 +461,6 @@ Select a member from the sidebar. Daily work: Overview, Schedule, Residential ca
 On narrow screens, use the member selector and Workspace page dropdown rather than the desktop sidebar. The same grouped destinations and selected member are retained.
 
 Member profile and display settings now precede optional interface presets. Nested panels indicate Open or Close according to their own state. Dense editor fields wrap according to available panel width.
+
+## Staff training and knowledge checks
+Open Training & assessments from Support. Choose the example or create a fictional module with instructions, optional HTTPS video link, 2–10 questions and pass mark. Answer all questions and submit. Review the score and feedback, retry, and open Assessment history. Use fictional staff aliases only. The separate browser-local training data is not included in member backups; reset it from Demo training data. No attendance, formal certification or verified staff identity.

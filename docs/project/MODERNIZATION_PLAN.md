@@ -35,3 +35,5 @@ Choice Wheel replaced the collapsed legacy grid/translated chip design with an e
 Limit game development to maintenance and accessible optional leisure; prioritize core IDD workflows. Choice wheel and existing game fixes remove redundant wheel styles and improve reset behavior.
 
 Recording audit (0–580 seconds sampled): corrected ancestor disclosure selectors and fixed-width editor columns, reduced settings clutter and redundant Add content. Expand browser coverage beyond these checks; no claim of full accessibility conformance.
+
+Added a separate training workflow rather than placing training controls in member documentation. Keep video links external; authenticated staff learning records require future organization authorization.

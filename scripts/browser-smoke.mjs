@@ -199,6 +199,16 @@ try {
   }
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:900,deviceScaleFactor:1,mobile:false});
   await poll(()=>evaluate("Boolean(document.querySelector('.af-compact-navigation select')?.getClientRects().length)"),"mobile page selector");
+  await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await click(".af-staff-nav button","Training & assessments");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-training-assessment'))"),"training route");
+  await evaluate("Array.from(document.querySelectorAll('.af-training-assessment fieldset')).forEach((field,i)=>field.querySelectorAll('input[type=radio]')[[1,2,0][i]].click())");
+  await click(".af-training-assessment button","Submit assessment");
+  await poll(()=>evaluate("document.querySelector('.af-training-result')?.textContent.includes('Assessment passed')"),"training passed");
+  await poll(()=>evaluate("Array.from(document.querySelectorAll('.af-training-page summary')).some(e=>e.textContent.includes('Assessment history (1)'))"),"training history");
+  const shot=await send("Page.captureScreenshot",{format:"png"});
+  await writeFile(join(output,"training-assessment.png"),Buffer.from(shot.data,"base64"));
+  console.log("PASS sample training assessment and attempt history");
   console.log("PASS member/staff help and compact navigation");
 } finally {
   socket?.close();

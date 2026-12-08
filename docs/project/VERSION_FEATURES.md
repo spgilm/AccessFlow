@@ -433,3 +433,6 @@ Minor existing-game quality fixes: memory shuffle/reset, Tic Tac Toe accessibili
 
 ### Recording-driven usability fixes
 Correct nested disclosure actions, responsive communication editors, non-stretched settings cards, member profile/preset separation and removal of redundant Add content on Schedule.
+
+### Training assessment prototype
+External video links, sample/custom modules, multiple-choice questions, configurable pass marks, scoring and browser-local attempt history. No video hosting or verified staff completion.

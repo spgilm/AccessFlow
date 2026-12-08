@@ -3,25 +3,29 @@
     "id": 1,
     "title": "Custom course builder",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Prototype foundation: external-link training modules, 2–10 multiple-choice questions, configurable pass mark, automatic scoring and fictional browser-local attempt history. No authenticated certification, assigned training or production analytics."
   },
   {
     "id": 2,
     "title": "Video uploads",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Deferred: use external HTTPS training video links; no video upload or playback tracking in this prototype."
   },
   {
     "id": 3,
     "title": "Course assessments",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Prototype foundation: external-link training modules, 2–10 multiple-choice questions, configurable pass mark, automatic scoring and fictional browser-local attempt history. No authenticated certification, assigned training or production analytics."
   },
   {
     "id": 4,
     "title": "Automatic grading",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Prototype foundation: external-link training modules, 2–10 multiple-choice questions, configurable pass mark, automatic scoring and fictional browser-local attempt history. No authenticated certification, assigned training or production analytics."
   },
   {
     "id": 5,
@@ -87,7 +91,8 @@
     "id": 15,
     "title": "Training analytics",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Prototype foundation: external-link training modules, 2–10 multiple-choice questions, configurable pass mark, automatic scoring and fictional browser-local attempt history. No authenticated certification, assigned training or production analytics."
   },
   {
     "id": 16,

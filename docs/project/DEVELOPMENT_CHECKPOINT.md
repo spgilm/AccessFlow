@@ -77,3 +77,8 @@ Choice-wheel follow-up: initial CI 48097659470 passed 50/50 Node tests and both 
 
 ## Recording audit: disclosures and responsive editors
 Parent d03c2d0 CI 48098062127 completed successfully. Reviewed sampled frames 0–580 seconds from user ZIP recording; nested Close labels, overflowing AAC/visual editors and stretched settings columns confirmed. Scoped old staff disclosure selectors to direct summaries; independent native Open/Close styling; removed fixed viewport editor rules and added intrinsic-width responsive grids, start alignment, wrapping and report text constraints. Member profile first; presets in separate group. Schedule Add duplication removed when primary Add destination exists. Browser checks add nested disclosure and visible dense editor overflow at 390/768/1440. New CI/Render evidence pending. No backend or paid infrastructure changes.
+
+## Staff training prototype
+Verified recording cleanup commit 45570c1: CI 48103122002 passed 50/50 tests, zero skips/failures, both builds; nested disclosures correct and 100 visible editor cards zero overflow at all three widths. Added separate Training & assessments route, sample member-reporting lesson, custom module builder with optional external HTTPS video link, 2–10 multiple-choice questions and pass mark, automatic scoring, immutable module version, local fictional alias and attempt history, reset and input validation. Demo-only storage separate from member backups; no production authentication, video upload/tracking or certification. Added unit/browser checks and FAQ. New CI/deploy verification pending at commit. No infrastructure or costs.
+
+Exact-source precommit scoring/history harness: 5 checks passed. URL validation requires standard Node runtime and is covered by CI tests.

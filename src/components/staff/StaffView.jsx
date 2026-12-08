@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import StaffNavigation from "./StaffNavigation.jsx";
+import TrainingPanel from "./training/TrainingPanel.jsx";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {staffRouteIds} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
@@ -783,6 +784,7 @@ export default function StaffView({
   </section>
 ) : null}
 
+      {activeStaffTab === "training" ? <TrainingPanel/> : null}
       {activeStaffTab === "faq" ? <section className="staff-tab-screen"><HelpCenter audience="staff" availableRoutes={staffRouteIds} onNavigate={setActiveStaffTab}/>
     <ToolGroup staff
       title="Feature guide"
