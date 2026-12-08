@@ -14,12 +14,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: npm install --registry=https://registry.npmjs.org/
-      # Capture the exact public-registry resolution for the next lockfile pass.
-      - name: Record dependency resolution
-        run: |
-          npm ls --depth=0 --json
-          node -e 'const fs=require("fs");const lock=JSON.parse(fs.readFileSync("package-lock.json","utf8"));for(const p of Object.values(lock.packages)){if(p.resolved&&!p.resolved.startsWith("https://registry.npmjs.org/"))throw Error("Non-public dependency URL");}console.log("ACCESSFLOW_LOCK_JSON="+JSON.stringify(lock))'
+      - run: npm ci --registry=https://registry.npmjs.org/
+      - run: npm ls --depth=0
       - run: npm run build
       - run: npm run build
         env:

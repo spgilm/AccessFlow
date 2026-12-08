@@ -198,7 +198,7 @@ Use an existing or new Render Static Site connected to GitHub.
 Use:
 
 ```txt
-Build Command: npm install --registry=https://registry.npmjs.org/ && npm run build
+Build Command: npm ci --registry=https://registry.npmjs.org/ && npm run build
 Publish Directory: dist
 ```
 
@@ -215,7 +215,7 @@ Historical v10 workaround (superseded in v57.1): this package previously exclude
 
 Reason: a lockfile generated in some hosted environments can contain internal registry tarball URLs. Render cannot fetch those URLs and may fail with `ETIMEDOUT`.
 
-Do not delete the new public-registry lockfile. v57.1 re-enables lockfile generation and pins direct dependencies; the next verified lockfile commit will allow npm ci.
+Do not delete the new public-registry lockfile. v57.1 re-enables lockfile generation and pins direct dependencies; the generated public-registry lockfile is now committed; use npm ci.
 
 ## Recommended v11
 

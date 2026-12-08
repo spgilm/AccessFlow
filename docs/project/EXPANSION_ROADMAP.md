@@ -40,3 +40,5 @@ Baseline v56.1: 50268b0. Keep original member independence tools available. The 
 
 ## v57.1 early implementation
 Measurement and timer core moved forward from v59 to v57.1; staff panel demonstrates volume inputs, concurrent elapsed timers and counters. General measurement UI, shift aggregation, audits, configurable presets and full observation/form engine remain open. The main-only rule supersedes any branch-based workflow suggestion.
+
+Dependency stabilization: exact direct dependency versions and npm-generated lockfile committed; both build modes passed with pinned versions, final locked install CI pending.
