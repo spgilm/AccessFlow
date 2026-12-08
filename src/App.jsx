@@ -84,7 +84,7 @@ const ROLE_PERMISSIONS_STORAGE_KEY = "accessflow.rolePermissions.v20";
 const StaffView = lazy(() => import("./components/staff/StaffView.jsx"));
 const StudentView = lazy(() => import("./components/student/StudentView.jsx"));
 
-export default function App() {
+export default function App({initialSession=null,workspaceMembership=null}={}) {
   const [profiles, setProfiles] = useLocalStorage(PROFILES_STORAGE_KEY, starterProfiles);
   const [selectedProfileId, setSelectedProfileId] = useLocalStorage(
     SELECTED_PROFILE_STORAGE_KEY,
@@ -115,7 +115,7 @@ export default function App() {
   const [importStatus, setImportStatus] = useState("");
   const [syncStatus, setSyncStatus] = useState("");
   const [isSyncing, setIsSyncing] = useState(false);
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(initialSession);
   const [authStatus, setAuthStatus] = useState("");
   const [isAuthWorking, setIsAuthWorking] = useState(false);
   const [syncMetadata, setSyncMetadata] = useLocalStorage(SYNC_METADATA_STORAGE_KEY, {
@@ -359,6 +359,7 @@ function playStudentAudioFeedback(message) {
     handleSaveCloudSnapshot,
     handleLoadCloudSnapshot,
   } = useCloudSnapshotActions({
+    workspaceMembership,
     workspaceData,
     workspaceDataFingerprint,
     setProfiles,
@@ -677,7 +678,7 @@ const {
           onSignOut={handleSignOut}
           onOpenStaffMode={() => handleModeChange("staff")}
         />
-      ) : canOpenStaff(deploymentMode, session) ? (
+      ) : canOpenStaff(deploymentMode, session, workspaceMembership) ? (
         <StaffView
           profiles={profiles}
           selectedProfile={selectedProfile}

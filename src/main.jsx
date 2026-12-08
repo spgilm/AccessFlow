@@ -6,13 +6,15 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import WorkspaceAdmission from "./components/app/WorkspaceAdmission.jsx";
+import {deploymentMode} from "./utils/deploymentMode.js";
 import { registerServiceWorker } from "./utils/registerServiceWorker.js";
 import "./styles.css";
 import "./styles/workspace.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    {deploymentMode==="demo"?<App/>:<WorkspaceAdmission renderWorkspace={(session,membership)=><App initialSession={session} workspaceMembership={membership}/>}/>}
   </React.StrictMode>
 );
 

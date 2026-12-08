@@ -53,3 +53,6 @@ BACKEND_MIGRATION_NOTES.md
 ```
 
 These help inspect prototype data and prepare for normalized backend migration.
+
+## Next normalized milestone
+The fresh organization/membership RLS bridge is the only approved backend foundation. Admission now verifies identity and membership before mounting App; snapshot operations recheck the same scope. Next create record-level member grants with composite organization/member foreign keys and explicit read/write policies for staff and assigned member accounts; store provenance and append-only amendments separately, validate mutation paths against auth.uid() and actual membership, deny direct membership writes, and test cross-organization access and self-report restrictions using synthetic users. No migration applied here. Refer to https://supabase.com/docs/guides/database/postgres/row-level-security and https://supabase.com/changelog.md (reviewed 2026-12-08). No production clinical-data readiness claim.

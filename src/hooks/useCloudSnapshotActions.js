@@ -17,6 +17,7 @@ import {
 import { formatCloudError } from "../utils/cloudErrorHelpers.js";
 
 export function useCloudSnapshotActions({
+  workspaceMembership,
   workspaceData,
   workspaceDataFingerprint,
   setProfiles,
@@ -124,7 +125,7 @@ export function useCloudSnapshotActions({
 
     try {
       const payload = buildCurrentWorkspacePayload(workspaceData);
-      const saved = await saveWorkspaceSnapshot(payload);
+      const saved = await saveWorkspaceSnapshot(payload,workspaceMembership);
       const savedAt = saved?.updated_at ?? new Date().toISOString();
 
       markWorkspaceClean(workspaceDataFingerprint);
@@ -155,7 +156,7 @@ export function useCloudSnapshotActions({
     setSyncStatus("");
 
     try {
-      const snapshot = await loadLatestWorkspaceSnapshot();
+      const snapshot = await loadLatestWorkspaceSnapshot(workspaceMembership);
 
       if (!snapshot?.payload) {
         setSyncStatus("No shared staff workspace snapshot found yet. Save one from any staff account first.");

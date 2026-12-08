@@ -1,12 +1,17 @@
+import {staffAdmissionMatches} from "./workspaceAdmission.js";
 // Deployment mode is a build-time setting, not a URL or local storage flag.
 export function getDeploymentMode(env = {}) {
   return env.VITE_ACCESSFLOW_DEMO === "true" ? "demo" : "workspace";
 }
-export function canOpenStaff(mode, session) {
-  return mode === "demo" || Boolean(session);
+export function canOpenStaff(mode,session,membership) {
+  return mode==="demo"||staffAdmissionMatches(session,membership);
 }
 export function scopedStorageKey(key, mode) {
   return mode === "demo" ? `accessflow.public-demo.v1:${key}` : key;
+}
+// Authenticated records stay memory-only until durable scoped storage is validated.
+export function activeStorageKey(key,mode){
+  return mode==="demo"?scopedStorageKey(key,mode):null;
 }
 export function backendConfig(env = {}) {
   if (getDeploymentMode(env) === "demo") return { url: "", key: "" };

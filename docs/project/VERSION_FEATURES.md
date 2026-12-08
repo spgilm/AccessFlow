@@ -450,3 +450,6 @@ Date-specific notes/handoffs, source-separated care summary, read-only repeated-
 
 ### Training renewal and staffing review
 Shared local training state, optional renewal periods, version-pinned staffing checks, preserved assessment history, no credential certification.
+
+### Workspace admission
+Membership-aware root gate, server identity and RLS membership lookup, scope-bound snapshot access, memory-only authenticated state. Public demo remains isolated.

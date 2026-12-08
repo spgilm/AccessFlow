@@ -6,6 +6,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { backendConfig } from "../utils/deploymentMode.js";
+import {validStaffMembership} from "../utils/workspaceAdmission.js";
 
 const { url: supabaseUrl, key: supabaseAnonKey } = backendConfig(import.meta.env);
 const workspaceLabel = import.meta.env.VITE_ACCESSFLOW_WORKSPACE_LABEL || "prototype";
@@ -130,19 +131,36 @@ export async function signOut() {
   }
 }
 
-export async function saveWorkspaceSnapshot(payload) {
-  const supabase = getSupabaseClient();
-  const session = await getCurrentSession();
+export async function getStaffMembership(expectedUserId) {
+  if(!expectedUserId||!isSupabaseConfigured())return null;
+  const supabase=getSupabaseClient();
+  // Verify identity with Auth, then read membership under database RLS.
+  const {data:identity,error:identityError}=await supabase.auth.getUser();
+  if(identityError)throw new Error(identityError.message);
+  if(identity?.user?.id!==expectedUserId)return null;
+  const {data:organization,error:orgError}=await supabase.from("organizations").select("id,workspace_label").eq("workspace_label",workspaceLabel).maybeSingle();
+  if(orgError)throw new Error(orgError.message);
+  if(!organization)return null;
+  const {data:membership,error:memberError}=await supabase.from("organization_memberships").select("organization_id,user_id,role").eq("organization_id",organization.id).eq("user_id",expectedUserId).maybeSingle();
+  if(memberError)throw new Error(memberError.message);
+  return validStaffMembership(expectedUserId,organization,membership);
+}
 
-  if (!session?.user?.id) {
-    throw new Error("Sign in before saving to the shared staff workspace.");
-  }
+async function requireStaffMembership(expected){
+  const current=await getStaffMembership(expected?.userId);
+  if(!current||current.organizationId!==expected?.organizationId||current.workspaceLabel!==expected?.workspaceLabel)throw Error("Verified staff membership is required for this workspace.");
+  return current;
+}
+
+export async function saveWorkspaceSnapshot(payload,expectedMembership) {
+  const supabase = getSupabaseClient();
+  const membership=await requireStaffMembership(expectedMembership);
 
   const { data, error } = await supabase
     .from("accessflow_workspace_snapshots")
     .insert({
-      workspace_label: workspaceLabel,
-      user_id: session.user.id,
+      workspace_label: membership.workspaceLabel,
+      user_id: membership.userId,
       payload,
     })
     .select("id, updated_at, user_id")
@@ -155,18 +173,14 @@ export async function saveWorkspaceSnapshot(payload) {
   return data;
 }
 
-export async function loadLatestWorkspaceSnapshot() {
+export async function loadLatestWorkspaceSnapshot(expectedMembership) {
   const supabase = getSupabaseClient();
-  const session = await getCurrentSession();
-
-  if (!session?.user?.id) {
-    throw new Error("Sign in before loading the shared staff workspace.");
-  }
+  const membership=await requireStaffMembership(expectedMembership);
 
   const { data, error } = await supabase
     .from("accessflow_workspace_snapshots")
     .select("id, payload, created_at, updated_at, user_id")
-    .eq("workspace_label", workspaceLabel)
+    .eq("workspace_label", membership.workspaceLabel)
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle();

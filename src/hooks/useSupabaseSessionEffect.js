@@ -50,7 +50,7 @@ export function useSupabaseSessionEffect({
 
       if (nextUserId && nextUserId !== previousUserId) {
         setMode("staff");
-        setAnnouncement("Staff signed in. Staff Mode opened.");
+        setAnnouncement("Signed in. Staff membership is required.");
       }
 
       lastSessionUserIdRef.current = nextUserId;

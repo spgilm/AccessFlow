@@ -4,11 +4,12 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useEffect, useState } from "react";
-import { deploymentMode, scopedStorageKey } from "../utils/deploymentMode.js";
+import { deploymentMode, activeStorageKey } from "../utils/deploymentMode.js";
 
 export function useLocalStorage(key, fallbackValue) {
-  const storageKey = scopedStorageKey(key, deploymentMode);
+  const storageKey = activeStorageKey(key, deploymentMode);
   const [value, setValue] = useState(() => {
+    if(!storageKey)return fallbackValue;
     try {
       const stored = window.localStorage.getItem(storageKey);
       return stored ? JSON.parse(stored) : fallbackValue;
@@ -18,6 +19,7 @@ export function useLocalStorage(key, fallbackValue) {
   });
 
   useEffect(() => {
+    if(!storageKey)return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(value));
     } catch {

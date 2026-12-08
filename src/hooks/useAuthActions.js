@@ -30,8 +30,8 @@ export function useAuthActions({
         setSession(data.session);
         lastSessionUserIdRef.current = data.session.user?.id ?? null;
         setMode("staff");
-        setAuthStatus("Account created. Staff Mode opened.");
-        setAnnouncement("Staff account created. Staff Mode opened.");
+        setAuthStatus("Account created. Membership is required for staff access.");
+        setAnnouncement("Staff account created. Membership is required for staff access.");
       } else {
         setAuthStatus("Account created. Check your email if confirmation is required, then sign in.");
       }
@@ -66,8 +66,8 @@ export function useAuthActions({
       setSession(data.session ?? null);
       lastSessionUserIdRef.current = data.session?.user?.id ?? null;
       setMode("staff");
-      setAuthStatus("Signed in. Staff Mode opened.");
-      setAnnouncement("Staff signed in. Staff Mode opened.");
+      setAuthStatus("Signed in. Staff membership is required.");
+      setAnnouncement("Signed in. Staff membership is required.");
     } catch (error) {
       setAuthStatus(`Sign-in failed: ${error.message}`);
     } finally {

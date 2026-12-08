@@ -41,3 +41,5 @@ Added a separate training workflow rather than placing training controls in memb
 Portrait monitor recording is 1080x1872; media queries now consider orientation as well as width. Add all-staff route browser screenshots and overflow audits in phone, portrait monitor and desktop layouts. Review work and direct care categories reduce daily navigation and explicit provenance prevents an accidental direct-observation default. Future: resolve audited overflow, test member routes and implement assignment planning.
 
 Verified 1df207c: 57 route/layout measurements (39 staff, 18 default member), all zero horizontal overflow; 60/60 Node tests, both builds, successful workflow browser tests and live deployment. Follow-up makes member reflow assertions mandatory and exercises native disclosure keyboard behavior plus actual mobile touch emulation. Orientation is first-class, not inferred solely from width.
+
+Auth admission boundary implemented; real synthetic-account Auth/REST and normalized member-level RLS remain required before deploying a separate workspace.
