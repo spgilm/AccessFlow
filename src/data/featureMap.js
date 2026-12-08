@@ -4,7 +4,7 @@
 export const staffFeatureMap = [
   {
     group: "Student setup",
-    tab: "Students",
+    tab: "Members", route: "students",
     features: [
       "Feature presets",
       "Profile and display settings",
@@ -21,7 +21,7 @@ export const staffFeatureMap = [
   },
   {
     group: "Choices and communication",
-    tab: "Choices",
+    tab: "Activities & AAC", route: "choices",
     features: [
       "Student activity choices",
       "AAC / choice board",
@@ -32,7 +32,7 @@ export const staffFeatureMap = [
   },
   {
     group: "Daily schedule",
-    tab: "Schedule",
+    tab: "Schedule", route: "schedule",
     features: [
       "Schedule by date",
       "Daily templates",
@@ -44,21 +44,20 @@ export const staffFeatureMap = [
   },
   {
     group: "Documentation",
-    tab: "Notes",
+    tab: "Daily notes", route: "notes",
     features: [
       "Daily notes",
       "Progress goals",
-      "Weekly progress",
-      "Communication history",
-      "Goal-aware recommendations",
-      "Caregiver handoff",
       "Event log",
       "Accessibility review",
     ],
   },
+  {group:"Residential care",tab:"Residential care",route:"care",features:["Care observations","Member reports","Shift and bed-check planning"]},
+  {group:"Forms and tracking",tab:"Forms & tracking",route:"forms",features:["Conditional forms","Designer drafts","Measurements","Timers and counters"]},
+  {group:"Reports",tab:"Reports",route:"reports",features:["Weekly progress","Communication history","Goal-aware recommendations","Caregiver handoff"]},
   {
     group: "Data and backend",
-    tab: "Save",
+    tab: "Settings & data", route: "save",
     features: [
       "Prototype warning",
       "Supabase snapshot sync",

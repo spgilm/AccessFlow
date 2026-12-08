@@ -583,14 +583,14 @@ const {
   
   
   return (
-    <main id="accessflow-main" className="app-shell">
+    <main id="accessflow-main" className={`app-shell af-shell af-mode-${mode}`}>
       <a className="skip-link" href="#accessflow-content">Skip to main content</a>
       <header className="app-header">
         <div>
-          <p className="app-kicker">Adaptive visual schedule</p>
+          <p className="app-kicker">Independence & support</p>
           <h1>AccessFlow</h1>
           <p className="app-description">
-            Build independence with student-planned visual schedules, step-by-step supports, staff documentation, and optional cloud snapshots.
+            {mode==="staff"?"Daily support, documentation and member management.":"My day, my choices, my communication."}
           </p>
         </div>
 

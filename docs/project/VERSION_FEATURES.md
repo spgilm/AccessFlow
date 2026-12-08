@@ -419,3 +419,6 @@ Explicit persistent designer draft save/restore/discard, shared workspace contro
 
 ### v57.6 care scheduling follow-up
 Profile-local configurable shift boundaries, shared report controls, optional derived bed-check planning and explicitly linked completion records, backup/export support.
+
+## v57.7
+Grouped staff navigation, dedicated care/forms routes, member picker, simplified dashboard, optional My reports and How to use, searchable staff and plain-language member FAQ. Scoped workspace design tokens; no backend changes.

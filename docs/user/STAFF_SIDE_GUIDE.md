@@ -454,3 +454,6 @@ Save designer draft explicitly to restore incomplete template edits after naviga
 
 ## Configurable shifts and fictional bed-check planning
 In Residential care and member reports, expand Configure shifts and bed-check plan. Rename three shifts, enter start/end times, optionally select a bed-check shift and interval (0 disables), and save. Both care and measurement reports use the same profile schedule. Overnight reports use shift start date. Slots start at shift start, then elapsed intervals; use Refresh due status and explicitly record a completed check after performing it. The plan is derived, not proof of observation, and is not a safety reminder. Schedule changes can alter historical derived slots; completed records retain scheduled timestamps. Fictional data only.
+
+## v57.7 navigation (supersedes earlier paths)
+Select a member from the sidebar. Daily work: Overview, Schedule, Residential care, Daily notes, Forms & tracking, Reports. Manage: Members, Activities & AAC, Guided setup, Settings & data. Support: Help & FAQ. Care contains shift planning and member reports; Forms & tracking contains conditional forms, measurements and timers. Diagnostics now under Settings; feature map in FAQ. See [workflow FAQ](WORKFLOW_FAQ.md).

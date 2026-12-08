@@ -23,9 +23,8 @@ export default function StaffAccessPanel({
   const supabaseStatus = getSupabaseStatus();
 
   if (deploymentMode === "demo") {
-    return <section className="staff-access-mini" aria-label="Demo staff access">
-      <button type="button" className="secondary-button" onClick={onOpenStaffMode}>Explore Staff Demo</button>
-    </section>;
+    // The app header already provides the demo mode switch.
+    return null;
   }
 
   if (signedInEmail) {

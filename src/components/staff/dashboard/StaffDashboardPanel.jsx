@@ -1,6 +1,7 @@
 /**
  * Staff dashboard landing panel.
  */
+import {deploymentMode} from "../../../utils/deploymentMode.js";
 export default function StaffDashboardPanel({
   selectedProfile,
   activities,
@@ -12,6 +13,7 @@ export default function StaffDashboardPanel({
   onOpenStudentMode,
   onGoToTab,
 }) {
+  const isDemo=deploymentMode==="demo";
   const incompleteDailyNote =
     !dailyNote?.observation?.trim() &&
     !dailyNote?.supportStrategies?.trim() &&
@@ -44,16 +46,16 @@ export default function StaffDashboardPanel({
           <small>total logged</small>
         </article>
 
-        <article className={`dashboard-card ${hasUnsavedCloudChanges ? "needs-attention" : ""}`}>
-          <span>Cloud save</span>
-          <strong>{hasUnsavedCloudChanges ? "Unsaved" : "Saved"}</strong>
-          <small>{syncMetadata?.lastSavedAt ? `Last save ${new Date(syncMetadata.lastSavedAt).toLocaleString()}` : "No cloud save yet"}</small>
+        <article className={`dashboard-card ${!isDemo && hasUnsavedCloudChanges ? "needs-attention" : ""}`}>
+          <span>Data storage</span>
+          <strong>{isDemo?"Local demo":hasUnsavedCloudChanges?"Unsaved":"Saved"}</strong>
+          <small>{isDemo?"Browser only — no cloud":syncMetadata?.lastSavedAt ? `Last save ${new Date(syncMetadata.lastSavedAt).toLocaleString()}` : "No cloud save yet"}</small>
         </article>
       </div>
 
       <div className="dashboard-action-grid">
         <button type="button" className="primary-wide-button" onClick={onOpenStudentMode}>
-          Open Student Mode
+          Open member mode
         </button>
         <button type="button" className="secondary-button" onClick={() => onGoToTab("schedule")}>
           Edit schedule
@@ -61,9 +63,9 @@ export default function StaffDashboardPanel({
         <button type="button" className="secondary-button" onClick={() => onGoToTab("notes")}>
           Review notes
         </button>
-        <button type="button" className="secondary-button" onClick={() => onGoToTab("save")}>
-          Save / sync
-        </button>
+        <button type="button" className="secondary-button" onClick={()=>onGoToTab("care")}>Residential care</button>
+        <button type="button" className="secondary-button" onClick={()=>onGoToTab("forms")}>Forms & tracking</button>
+        <button type="button" className="secondary-button" onClick={()=>onGoToTab("faq")}>Help & FAQ</button>
       </div>
 
       {incompleteDailyNote ? (

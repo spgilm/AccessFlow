@@ -4,7 +4,9 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useState } from "react";
-import WorkflowTabs from "../shared/WorkflowTabs.jsx";
+import StaffNavigation from "./StaffNavigation.jsx";
+import HelpCenter from "../shared/HelpCenter.jsx";
+import {staffRouteIds} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
 import AddActivityForm from "./schedule/AddActivityForm.jsx";
 import AuthPanel from "./settings/AuthPanel.jsx";
@@ -71,16 +73,6 @@ import BackendNormalizationStartPanel from "./settings/BackendNormalizationStart
 import ComplianceReadinessPanel from "./settings/ComplianceReadinessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 
-const staffTabs = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "setup", label: "Setup" },
-  { id: "students", label: "Students" },
-  { id: "choices", label: "Choices" },
-  { id: "schedule", label: "Schedule" },
-  { id: "notes", label: "Notes" },
-  { id: "reports", label: "Reports" },
-  { id: "save", label: "Settings" },
-];
 
 
 export default function StaffView({
@@ -215,32 +207,12 @@ export default function StaffView({
   const [activeStaffTab, setActiveStaffTab] = useState("dashboard");
 
   return (
-    <div className="staff-view v13-staff-flow">
-      <section className="student-profile-strip staff-profile-strip" aria-label="Selected profile">
-        <span>Working with</span>
-        <strong>{selectedProfile?.name ?? "No profile selected"}</strong>
-      </section>
-
-      <WorkflowTabs staff
-        tabs={staffTabs}
-        activeTab={activeStaffTab}
-        onChange={setActiveStaffTab}
-        label="Staff tools"
-      />
+    <div className="staff-view af-staff-workspace">
+      <StaffNavigation profiles={profiles} selectedProfileId={selectedProfileId} onSelectProfile={onSelectProfile} active={activeStaffTab} onNavigate={setActiveStaffTab}/>
+      <div className="af-staff-content">
 
 {activeStaffTab === "dashboard" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-dashboard-heading">
-    <div className="focus-header compact-focus-header">
-      <p className="eyebrow">Dashboard</p>
-      <h2 id="staff-dashboard-heading">Start here</h2>
-      <p>Use this page for the fastest overview before opening deeper staff tools.</p>
-    </div>
-
-    <ToolGroup staff
-      title="Daily overview"
-      description="Current student, schedule status, sync status, and quick actions"
-      defaultOpen
-    >
       <StaffDashboardPanel
         selectedProfile={selectedProfile}
         activities={activities}
@@ -252,32 +224,8 @@ export default function StaffView({
         onOpenStudentMode={onOpenStudentMode}
         onGoToTab={setActiveStaffTab}
       />
-    </ToolGroup>
 
-    <ToolGroup staff
-      title="Readiness and clutter review"
-      description="Prototype readiness, interface clarity, and release checks"
-    >
-      <StaffReleaseReadinessPanel
-        profiles={profiles}
-        displaySettings={displaySettings}
-        aacExpansionSettings={aacExpansionSettings}
-        communicationSupportSettings={communicationSupportSettings}
-        selfAdvocacySupportSettings={selfAdvocacySupportSettings}
-        lifeSkillsSettings={lifeSkillsSettings}
-        visualLibrary={visualLibrary}
-        supportEvents={supportEvents}
-      />
 
-      <StaffGuiReviewPanel displaySettings={displaySettings} />
-    </ToolGroup>
-
-    <ToolGroup staff
-      title="Feature guide"
-      description="Where each major tool lives in Staff Mode"
-    >
-      <StaffFeatureGuidePanel onGoToTab={setActiveStaffTab} />
-    </ToolGroup>
   </section>
 ) : null}
 
@@ -580,7 +528,7 @@ export default function StaffView({
     <div className="focus-header compact-focus-header">
       <p className="eyebrow">Notes</p>
       <h2 id="staff-notes-heading">Daily documentation</h2>
-      <p>Write notes, log observations, update goals, and review accessibility supports.</p>
+      <p>Write daily notes, capture session observations and review goals. Use Residential care or Forms & tracking for quantitative records.</p>
     </div>
 
     <ToolGroup staff
@@ -622,17 +570,8 @@ export default function StaffView({
       />
     </ToolGroup>
 
-    <ToolGroup staff title="Residential care and member reports" description="Source-aware care timeline and self-report settings">
-      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule}/>
-    </ToolGroup>
 
-    <ToolGroup staff title="Conditional documentation forms" description="Try nested, response-dependent observation forms">
-      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} />
-    </ToolGroup>
 
-    <ToolGroup staff title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
-      <StructuredTrackingPanel key={selectedProfileId} profile={selectedProfile} onUpdateTracking={onUpdateTracking} />
-    </ToolGroup>
 
     <ToolGroup staff
       title="Session notes, observations, and event log"
@@ -650,6 +589,22 @@ export default function StaffView({
   </section>
 ) : null}
 
+{activeStaffTab === "care" ? (
+  <section className="staff-tab-screen" aria-label="Residential care">
+      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule}/>
+  </section>
+) : null}
+{activeStaffTab === "forms" ? (
+  <section className="staff-tab-screen" aria-labelledby="staff-forms-heading">
+    <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading">Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>
+    <ToolGroup staff title="Conditional documentation forms" description="Complete or design a form" defaultOpen>
+      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} />
+    </ToolGroup>
+    <ToolGroup staff title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
+      <StructuredTrackingPanel key={selectedProfileId} profile={selectedProfile} onUpdateTracking={onUpdateTracking} />
+    </ToolGroup>
+  </section>
+) : null}
 {activeStaffTab === "reports" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-reports-heading">
     <div className="focus-header compact-focus-header">
@@ -720,6 +675,24 @@ export default function StaffView({
       <h2 id="staff-save-heading">Account, cloud, export, and security</h2>
       <p>Use these tools for account access, backup/export, security review, and prototype safety.</p>
     </div>
+
+    <ToolGroup staff
+      title="Readiness and clutter review"
+      description="Prototype readiness, interface clarity, and release checks"
+    >
+      <StaffReleaseReadinessPanel
+        profiles={profiles}
+        displaySettings={displaySettings}
+        aacExpansionSettings={aacExpansionSettings}
+        communicationSupportSettings={communicationSupportSettings}
+        selfAdvocacySupportSettings={selfAdvocacySupportSettings}
+        lifeSkillsSettings={lifeSkillsSettings}
+        visualLibrary={visualLibrary}
+        supportEvents={supportEvents}
+      />
+
+      <StaffGuiReviewPanel displaySettings={displaySettings} />
+    </ToolGroup>
 
     <ToolGroup staff
       title="Prototype safety and data health"
@@ -812,7 +785,16 @@ export default function StaffView({
   </section>
 ) : null}
 
+      {activeStaffTab === "faq" ? <section className="staff-tab-screen"><HelpCenter audience="staff" availableRoutes={staffRouteIds} onNavigate={setActiveStaffTab}/>
+    <ToolGroup staff
+      title="Feature guide"
+      description="Where each major tool lives in Staff Mode"
+    >
+      <StaffFeatureGuidePanel onGoToTab={setActiveStaffTab} />
+    </ToolGroup>
+      </section> : null}
       <PrototypeSafetyFooter mode="staff" />
+      </div>
     </div>
   );
 }

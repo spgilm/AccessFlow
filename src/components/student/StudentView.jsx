@@ -5,6 +5,8 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import WorkflowTabs from "../shared/WorkflowTabs.jsx";
+import HelpCenter from "../shared/HelpCenter.jsx";
+import {resolveMemberRoute} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
 import ActivityCard from "../shared/ActivityCard.jsx";
 import EmptyState from "../shared/EmptyState.jsx";
@@ -146,15 +148,6 @@ const studentFlowClasses = [
   .filter(Boolean)
   .join(" ");
 const studentPanelLayout = displaySettings?.studentPanelLayout ?? "grouped";
-const groupStudentPanels = studentPanelLayout !== "open";
-const coreToolsOpen = studentPanelLayout === "grouped";
-const supportToolsOpen = studentPanelLayout === "open";
-const hasCoreTools =
-  displaySettings?.showAboutMePanel !== false ||
-  displaySettings?.showScheduleDate !== false ||
-  displaySettings?.showCheckIn !== false ||
-  displaySettings?.showRewardBoard !== false ||
-  displaySettings?.showProgress !== false;
 const hasSupportTools =
   displaySettings?.showSupportButtons !== false ||
   displaySettings?.showBreakPlan !== false ||
@@ -189,16 +182,13 @@ const hasAacExpansionTools =
   displaySettings?.showSocialScriptsPanel !== false;
 
 useEffect(() => {
-  const availableTabIds = studentTabs.map((tab) => tab.id);
-
-  if (!availableTabIds.includes(activeStudentTab)) {
-    setActiveStudentTab(availableTabIds[0] ?? "schedule");
-  }
+  const route=resolveMemberRoute(activeStudentTab,studentTabs,profile?.careSelfReportEnabled);
+  if(route!==activeStudentTab)setActiveStudentTab(route);
 
   if (isFirstThenOnly) {
     setTodayView("firstThen");
   }
-}, [activeStudentTab, isFirstThenOnly, studentTabs]);
+}, [activeStudentTab, isFirstThenOnly, studentTabs, profile?.careSelfReportEnabled]);
 
 
   function handleScheduleCardSelect(activityId) {
@@ -225,16 +215,8 @@ useEffect(() => {
         />
       ) : null}
 
-      <section className="student-profile-strip" aria-label="Active student profile">
-        <span>Schedule for</span>
-        <strong>{profile?.name ?? "No profile selected"}</strong>
-      </section>
-
-      {profile?.careSelfReportEnabled ? (
-        <ToolGroup title="My daily care reports" description="Choose what you want to share with staff">
-          <CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/>
-        </ToolGroup>
-      ) : null}
+      <div className="af-member-header"><section className="student-profile-strip" aria-label="Active member profile"><span>My day</span><strong>{profile?.name??"No profile selected"}</strong></section>
+      <div className="af-member-shortcuts" role="group" aria-label="Optional tools">{profile?.careSelfReportEnabled?<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="care"} onClick={()=>setActiveStudentTab("care")}>My reports</button>:null}<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="faq"} onClick={()=>setActiveStudentTab("faq")}>How to use</button></div></div>
 
       {displaySettings?.showStudentToolSummary !== false ? (
         <StudentAccessibilitySummary displaySettings={displaySettings} />
@@ -249,6 +231,8 @@ useEffect(() => {
         />
       ) : null}
 
+      {activeStudentTab === "faq" ? <HelpCenter audience="member" availableRoutes={[...studentTabs.map(t=>t.id),...(profile?.careSelfReportEnabled?["care"]:[])]} onNavigate={setActiveStudentTab} onBack={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}/> : null}
+      {activeStudentTab === "care" && profile?.careSelfReportEnabled ? <section className="student-tab-screen" aria-labelledby="member-care-heading"><div className="af-page-heading"><div><h2 id="member-care-heading">My daily reports</h2><p>Choose what you want to share with staff.</p></div><button type="button" className="secondary-button" onClick={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}>Back to my day</button></div><CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/></section>:null}
       {activeStudentTab === "profile" ? (
         <section className="student-tab-screen student-profile-screen" aria-labelledby="student-profile-heading">
           <div className="focus-header compact-focus-header">

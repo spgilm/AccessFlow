@@ -25,7 +25,7 @@ export default function StaffFeatureGuidePanel({ onGoToTab }) {
                 <h3>{group.group}</h3>
                 <p className="field-help">Staff tab: {group.tab}</p>
               </div>
-              <button type="button" className="secondary-button" onClick={() => onGoToTab(group.tab.toLowerCase())}>
+              <button type="button" className="secondary-button" onClick={() => onGoToTab(group.route)}>
                 Open
               </button>
             </div>
