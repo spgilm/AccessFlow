@@ -441,3 +441,5 @@ In Staff Mode > Notes > Conditional documentation forms, expand Design a custom 
 
 ## v57.4 residential tracking
 Staff Mode > Notes > Structured measurements, timers and counters: select day/shift or all records. Overnight uses the selected start date (11 PM to 7 AM next day); device time zone applies. New entries use current time, not the selected report date. Add named containers and select full, three-quarter, half or quarter volume. Quantity corrections require a reason and retain the original. Counter subtraction requires a reason; history shows timestamped adjustments and any pre-migration count separately. Built-in meal-form fluid answers appear in intake reports once at submission time; do not record the same intake manually. Custom forms are not mapped to the dashboard yet. No real data or clinical alerts.
+
+The report date selector validates calendar dates. Repeated or delayed form submission actions cannot consume a newer saved draft.

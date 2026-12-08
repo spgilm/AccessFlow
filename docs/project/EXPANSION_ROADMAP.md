@@ -51,3 +51,5 @@ Recursive form designer and observation draft persistence implemented; custom fo
 
 ## v57.4 progress
 Basic residential fluid reports, preset containers, counter history and manual measurement corrections implemented. Next: integrated care dashboard, sleep/bed checks, editable occurrence times and timer/form revisions, organization time zones, configurable shift definitions and provenance mappings. Browser regression automation remains pending; hosting deferred.
+
+Verification: v57.4 CI 31/31 passed, both locked builds. Follow-up adds end-to-end data-layer integration tests and guards; browser testing still pending.

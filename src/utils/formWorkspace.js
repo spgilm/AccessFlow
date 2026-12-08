@@ -67,8 +67,9 @@ export function clearDraft(workspace,template) {
 export function submitProfileDraft(profile,template,{id,recordedAt}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
   const draft=findDraft(workspace,template);
-  const submissionId=draft?.id??id;
-  if ((profile.formSubmissions??[]).some(s=>s.id===submissionId)) return profile;
+  // A delayed duplicate action must not consume a newer draft.
+  if ((profile.formSubmissions??[]).some(s=>s.id===id) || (draft && draft.id!==id)) return profile;
+  const submissionId=id;
   const submission=createSubmission(template,draft?.answers??{},{id:submissionId,recordedAt});
   return {...profile,formWorkspace:clearDraft(workspace,template),formSubmissions:[...(profile.formSubmissions??[]),submission]};
 }

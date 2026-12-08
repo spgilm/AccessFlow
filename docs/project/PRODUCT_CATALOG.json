@@ -400,8 +400,7 @@
     "title": "Duplicate submission detection",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 288,
-    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
+    "relatedConcept": 288
   },
   {
     "id": 66,
@@ -1202,8 +1201,7 @@
     "title": "Expected-versus-actual documentation",
     "engine": "analytics",
     "status": "proposed",
-    "relatedConcept": 155,
-    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
+    "relatedConcept": 155
   },
   {
     "id": 191,
@@ -1747,8 +1745,7 @@
     "title": "Observation occurrence status",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 148,
-    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
+    "relatedConcept": 148
   },
   {
     "id": 277,
@@ -2337,8 +2334,7 @@
     "title": "Member-controlled daily agenda review",
     "engine": "communication",
     "status": "proposed",
-    "relatedConcept": 364,
-    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
+    "relatedConcept": 364
   },
   {
     "id": 368,
