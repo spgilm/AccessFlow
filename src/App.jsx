@@ -803,6 +803,7 @@ const {
             clearPortableStatuses();
           }}
           onRecordCareReview={(input) => {
+            appendCareReviewEvent(selectedProfile,input);
             updateSelectedProfile(profile => appendCareReviewEvent(profile,input));
             clearPortableStatuses();
           }}

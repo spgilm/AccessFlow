@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCareObservation,careTimeline} from "../src/utils/careObservations.js";
+import {appendCareReviewEvent,amendedCareRows,normalizeCareReviewEvents,careReviewActivityCounts,quantitativeAmendmentCount} from "../src/utils/careReviewEvents.js";
+import {fluidTotalsBySource} from "../src/utils/residentialReporting.js";
+import {localDateKey} from "../src/utils/careSchedule.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {buildNormalizedWorkspaceExport} from "../src/utils/normalizedExport.js";
+const now=Date.UTC(2026,11,8,15),date=localDateKey(now);
+const drink=(id,source)=>createCareObservation({id,kind:"drink",source,status:"drank",occurredAt:now,recordedAt:now,quantity:{value:250,unit:"mL"}});
+const profile={id:"member",name:"Member",careObservations:[drink("a","observed"),drink("b","member")]};
+const amendment={id:"amend-1",type:"quantitative-amendment",observationId:"a",field:"quantity",value:{originalValue:.3,originalUnit:"L"},version:1,supersedes:null,note:"Measured cup correction",recordedAt:now+1};
+test("quantitative amendments preserve originals and source, project latest versions only",()=>{
+ const first=appendCareReviewEvent(profile,amendment);
+ const second=appendCareReviewEvent(first,{...amendment,id:"amend-2",version:2,supersedes:"amend-1",recordedAt:now+2,value:{originalValue:350,originalUnit:"mL"}});
+ assert.equal(second.careObservations,profile.careObservations);
+ assert.deepEqual(careTimeline(second),careTimeline(profile));
+ assert.equal(amendedCareRows(second).find(r=>r.id==="a").quantity.normalizedValue,350);
+ assert.equal(amendedCareRows(second,now+1).find(r=>r.id==="a").quantity.normalizedValue,300);
+ assert.equal(amendedCareRows(second,now).find(r=>r.id==="a").quantity.normalizedValue,250);
+ const tracking={measurements:[],measurementCorrections:[],timers:[]};
+ assert.equal(fluidTotalsBySource(second,tracking,date,"day","mL").observed.total,250);
+ const revised=fluidTotalsBySource(second,tracking,date,"day","mL",{amended:true});
+ assert.equal(revised.observed.total,350);assert.equal(revised["self-report"].total,250);assert.equal(revised.observed.count,1);
+ assert.equal(quantitativeAmendmentCount(second,date),2);
+ assert.deepEqual(careReviewActivityCounts(second,date),{dispositions:0,addenda:0});
+});
+test("reject member-source changes, invalid quantities, stale versions, and preserve validated export history",()=>{
+ for(const patch of [{observationId:"b"},{value:{originalValue:0,originalUnit:"mL"}},{value:{originalValue:3,originalUnit:"g"}},{version:2},{note:" "}])assert.throws(()=>appendCareReviewEvent(profile,{...amendment,...patch}));
+ const first=appendCareReviewEvent(profile,amendment);
+ assert.throws(()=>appendCareReviewEvent(first,{...amendment,id:"stale"}));
+ const imported=normalizeImportedProfile(JSON.parse(JSON.stringify(first)));
+ assert.deepEqual(imported.careReviewEvents,first.careReviewEvents);
+ assert.equal(buildNormalizedWorkspaceExport({profiles:[imported]}).careReviewEvents[0].version,1);
+ assert.equal(normalizeCareReviewEvents({...first,careReviewEvents:[...first.careReviewEvents,{...amendment,id:"orphan",version:3,supersedes:"missing"}]}).length,1);
+});
+test("sleep and meal amendments use original field constraints",()=>{
+ const p={careObservations:[createCareObservation({id:"sleep",kind:"sleep",source:"observed",status:"slept",occurredAt:now,recordedAt:now,sleepMinutes:300}),createCareObservation({id:"meal",kind:"meal",source:"observed",status:"ate",occurredAt:now,recordedAt:now,mealPercent:75})]};
+ const s={...amendment,observationId:"sleep",field:"sleepMinutes",value:360};
+ assert.equal(amendedCareRows(appendCareReviewEvent(p,s)).find(r=>r.id==="sleep").sleepMinutes,360);
+ assert.throws(()=>appendCareReviewEvent(p,{...s,value:1.5}));
+ const m={...amendment,observationId:"meal",field:"mealPercent",value:0};
+ assert.equal(amendedCareRows(appendCareReviewEvent(p,m)).find(r=>r.id==="meal").mealPercent,0);
+ assert.throws(()=>appendCareReviewEvent(p,{...m,value:101}));
+});

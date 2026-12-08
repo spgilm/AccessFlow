@@ -73,7 +73,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     <label>Form template <select value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setMessage("");}}>
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
-    {draft?<p role="status">Draft stored in this profile.</p>:null}
+    {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
     <form className="af-observation-form" noValidate onSubmit={submit}>
       {fields.map(({question:q,depth})=><div key={q.id} className={"af-form-question"+(depth?" af-form-followup":"")} style={{"--af-question-depth":Math.min(depth,4)}}>
         <label htmlFor={"conditional-"+q.id}>{q.label}{q.required?" (required)":""}</label>

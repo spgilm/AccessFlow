@@ -1,5 +1,6 @@
 import { createMeasurement, totalMeasurements } from "./measurement.js";
 import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
+import {amendedCareRows} from "./careReviewEvents.js";
 import { effectiveMeasurements } from "./trackingHistory.js";
 import { reportPeriodsForSchedule, recordsInWindow } from "./careSchedule.js";
 export { localDateKey, reportingWindow, recordsInWindow } from "./careSchedule.js";
@@ -28,10 +29,10 @@ export function residentialMeasurements(profile,tracking) {
 }
 
 // Legacy entries lack explicit provenance; never assume direct staff observation.
-export function fluidTotalsBySource(profile,tracking,date,period,unit) {
+export function fluidTotalsBySource(profile,tracking,date,period,unit,{amended=false,asOf=Infinity}={}) {
   const legacy=residentialMeasurements(profile,tracking).filter(r=>r.kind==="fluid-intake")
     .map(row=>({...row,group:"other"}));
-  const care=normalizeCareObservations(profile?.careObservations)
+  const care=(amended?amendedCareRows(profile,asOf):normalizeCareObservations(profile?.careObservations))
     .filter(row=>row.kind==="drink"&&row.status==="drank"&&row.quantity)
     .map(row=>({...row.quantity,occurredAt:row.occurredAt,group:careSourceGroup(row.source)}));
   const groups={"observed":[],"self-report":[],"other":[]};

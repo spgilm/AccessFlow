@@ -2,7 +2,7 @@
  * Handoff report helpers.
  */
 import { getCompletionStats } from "./documentationHelpers.js";
-import {careReviewActivityCounts} from "./careReviewEvents.js";
+import {careReviewActivityCounts,quantitativeAmendmentCount} from "./careReviewEvents.js";
 import {normalizeBedCheckNights,nightSummary,nightRangeSummary,precedingNightDate} from "./unitBedChecks.js";
 import {careTimeline} from "./careObservations.js";
 import {careReviewCounts} from "./datedReview.js";
@@ -53,6 +53,7 @@ export function buildHandoffReport({
     "These counts are not verified clinical totals or completed responsibilities.",
     "Staff care review decisions recorded on this date: "+careReviews.dispositions,
     "Staff care addenda recorded on this date: "+careReviews.addenda,
+    "Staff quantitative amendments recorded on this date: "+quantitativeAmendmentCount(profile,dailyNote?.date),
     "Review activity does not change original source counts.",
     ...(morning?["Morning handoff — prior night starting "+priorNight.date+" ("+priorNight.unit+"):",
       "Scheduled: "+morning.scheduled+"; directly observed: "+morning.observed+"; LOA entries: "+morning.loa+"; due LOA range: "+morningRange.loaRangeDue+"; not observed: "+morning.unobserved+"; due without entry or range: "+morningRange.actionableDue+"; upcoming: "+morning.upcoming+"."]:[]),
