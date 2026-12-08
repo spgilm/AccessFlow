@@ -1,4 +1,4 @@
-# Product concept catalog (365 numbered proposals)
+# Product concept catalog (375 numbered proposals)
 
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
@@ -369,6 +369,16 @@
 | 363 | Individualized communication partner training | learning | proposed | 261 |
 | 364 | Member-directed activity planning | communication | proposed | 81 |
 | 365 | Support independence comparison | analytics | proposed | 296 |
+| 366 | Accessible service preference profile | communication | proposed | 354 |
+| 367 | Member-controlled daily agenda review | communication | proposed | 364 |
+| 368 | Visual task error recovery | communication | proposed | 84 |
+| 369 | Accessible break request queue | workflow | proposed | 353 |
+| 370 | Temporary staff knowledge check | learning | proposed | 359 |
+| 371 | Care task conflict review | scheduling | proposed | 322 |
+| 372 | Documentation reconciliation queue | recordLifecycle | proposed | 288 |
+| 373 | Member-approved sharing preview | authorization | proposed | 355 |
+| 374 | Accessible community outing review | communication | proposed | 362 |
+| 375 | Transition preparation rehearsal | communication | proposed | 361 |
 
 ## v57.1 implementation notes
 - #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
@@ -389,3 +399,6 @@
 
 ## v57.2 implementation notes
 Nested meal, behavior and bowel observation templates demonstrate #48, #58, #157 and #276 with related measurement and observation concepts. No production care forms or custom editor yet.
+
+## v57.3 implementation notes
+Profile-local recursive form designer and observation draft recovery (#48, #49, #51, #154, #282, #360). New concepts 366–375 proposed for discussion.

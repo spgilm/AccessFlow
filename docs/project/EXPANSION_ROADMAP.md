@@ -45,3 +45,6 @@ Dependency stabilization: exact direct dependency versions and npm-generated loc
 
 ## v57.2 progress
 Early conditional-form engine and three fictional templates implemented. Continue with editable form schemas, persistent drafts, occurrence/correction histories and daily/shift filtering. Catalog now 365 concepts. Defer Render and Supabase until user directs deployment; prioritize working browser demos.
+
+## v57.3 progress
+Recursive form designer and observation draft persistence implemented; custom forms remain profile-local. Catalog 375 concepts. Prioritize shift reporting, container presets, counter and correction history and shared residential projection next; browser automation remains open. Hosting deferred.

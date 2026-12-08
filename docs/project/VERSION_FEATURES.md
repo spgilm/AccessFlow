@@ -398,3 +398,6 @@ Staff Notes adds profile-specific fluid intake/output with US customary/metric s
 
 ## v57.2 conditional documentation
 Three fictional branching forms (meal/intake, behavior, bowel observations), six reusable field types, nested required validation, hidden answer pruning, original-unit quantity storage, stopped timer duration copy and saved form history. Legacy import and normalized export extended. Catalog expanded to 365 concepts.
+
+## v57.3 form designer and drafts
+Profile-local custom form publishing and revisions, recursive editing of answer branches and required fields, version-specific persisted observation drafts, backup restoration and duplicate submission guard. Built-ins remain unchanged. Catalog 375 concepts.

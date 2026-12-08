@@ -99,3 +99,6 @@ v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-ac
 
 ## Conditional form engine v57.2
 `conditionalForms.js` validates bounded trees (20 branch levels, 500 questions), generates visible fields, prunes hidden answers, validates applicable values and snapshots the schema at submission. Reuses the measurement conversion layer; counter and duration controls consume profile tracking values without mutating timers. `ConditionalFormsPanel.jsx` renders three example templates from `conditionalFormTemplates.js`; import normalization revalidates source values and normalized exports include submissions. Future template editor, persisted drafts, event provenance and cross-report integration remain separate milestones.
+
+## v57.3 form workspace
+`formWorkspace.js` normalizes custom immutable template versions and partial observation drafts, uses stable question IDs and explicit version keys, and atomically submits/clears the draft in the existing profile reducer. `FormDesigner.jsx` edits recursive choices and publishes profile-local versions. Legacy profiles default to empty workspaces. Template authoring drafts and organization-wide publishing remain future work.

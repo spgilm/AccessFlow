@@ -25,3 +25,8 @@ CI run 48079720819, job 147524148622: logs confirm 15/15 tests and successful wo
 Parent 16d26ee: locked-install CI run 48079898912 completed successfully. Introduced three example conditional forms, six field types, nested pruning and applicable validation, immutable schema snapshots, profile persistence and export normalization; added form tests and expanded catalog to 365. Draft persistence, editor, linking form quantities to intake aggregates, timer provenance, daily/shift tracking, browser regression and deployment pending. No branches or services created. Continue on main only; always show continuation prompt button and surface new ideas.
 
 Exact-source JS harness executed 6 new form cases / 24 assertions before commit. Full Node suite and Vite builds pending new CI at commit time.
+
+## v57.3 form designer
+Parent 3b4da2a; CI 48081074388 verified 22/22 tests, zero skipped, locked install and both builds. Added recursive template designer, immutable profile-local published versions, persistent version-keyed observation drafts, atomic submit/clear and backup migration. Added 10 proposed concepts (375 total). No branches or deployment changes. Unpublished editor work is not persistent. Full browser validation pending.
+
+Exact-source harness: 4 new tests / 16 assertions passed before commit. New CI pending.

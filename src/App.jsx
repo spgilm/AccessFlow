@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import StaffView from "./components/staff/StaffView.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
+import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
 import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
 import StudentView from "./components/student/StudentView.jsx";
@@ -752,8 +753,12 @@ const {
           onUpdateAacExpansionSettings={handleUpdateAacExpansionSettings}
           onUpdateAboutMeProfile={handleUpdateAboutMeProfile}
           onAddSupportObservation={handleAddSupportObservation}
-          onSaveSubmission={(submission) => {
-            updateSelectedProfile(profile => ({ ...profile, formSubmissions: [...(profile.formSubmissions ?? []), submission] }));
+          onSaveSubmission={(template, metadata) => {
+            updateSelectedProfile(profile => submitProfileDraft(profile, template, metadata));
+            clearPortableStatuses();
+          }}
+          onUpdateFormWorkspace={(reducer) => {
+            updateSelectedProfile(profile => ({ ...profile, formWorkspace: reducer(normalizeFormWorkspace(profile.formWorkspace)) }));
             clearPortableStatuses();
           }}
           onUpdateTracking={(reducer) => {

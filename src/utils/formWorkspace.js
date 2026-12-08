@@ -1,0 +1,88 @@
+import { validateTemplate, pruneAnswers, createSubmission, updateAnswer } from "./conditionalForms.js";
+import { conditionalFormTemplates } from "../data/conditionalFormTemplates.js";
+
+const clone = value => JSON.parse(JSON.stringify(value));
+const keyFor = template => template.id + ":" + template.version;
+const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id);
+export function emptyFormWorkspace() { return { templates: [], drafts: [] }; }
+
+// Custom templates are immutable published versions; a revision never changes
+// historical submissions or the schema associated with an unfinished draft.
+export function availableTemplates(workspace) {
+  const latest = new Map();
+  for (const t of [...conditionalFormTemplates, ...(workspace?.templates ?? [])]) {
+    if (!latest.has(t.id) || latest.get(t.id).version < t.version) latest.set(t.id, t);
+  }
+  return [...latest.values()];
+}
+export function normalizeFormWorkspace(raw) {
+  const result = emptyFormWorkspace(), keys = new Set();
+  const reserved = new Set(conditionalFormTemplates.map(t => t.id));
+  for (const t of Array.isArray(raw?.templates) ? raw.templates : []) {
+    try {
+      validateTemplate(t);
+      if (reserved.has(t.id) || keys.has(keyFor(t)) || !t.questions.length) continue;
+      result.templates.push(clone(t)); keys.add(keyFor(t));
+    } catch { /* Invalid imported templates are not executable. */ }
+  }
+  const validTemplates = new Map([...conditionalFormTemplates,...result.templates].map(t=>[keyFor(t),t]));
+  const draftKeys = new Set();
+  for (const draft of Array.isArray(raw?.drafts) ? raw.drafts : []) {
+    const template = validTemplates.get(draft?.templateKey);
+    if (!template || draftKeys.has(draft.templateKey) || !validId(draft.id) ||
+        !Number.isSafeInteger(draft.updatedAt) || draft.updatedAt < 0 ||
+        !draft.answers || typeof draft.answers !== "object" || Array.isArray(draft.answers)) continue;
+    // Only retain primitive input values and quantity input pairs. Incomplete
+    // answers are allowed; required validation happens at submission.
+    const rawAnswers = Object.fromEntries(Object.entries(draft.answers).filter(([,v]) =>
+      typeof v === "string" || (typeof v === "number" && Number.isFinite(v)) ||
+      (v && typeof v === "object" && typeof v.unit === "string" &&
+        (typeof v.value === "string" || (typeof v.value === "number" && Number.isFinite(v.value))))));
+    result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,answers:pruneAnswers(template,rawAnswers)});
+    draftKeys.add(draft.templateKey);
+  }
+  return result;
+}
+export function publishTemplate(workspace, candidate) {
+  validateTemplate(candidate);
+  if (!candidate.questions.length) throw Error("Add at least one question");
+  if (conditionalFormTemplates.some(t=>t.id===candidate.id)) throw Error("Create a custom copy of a built-in template");
+  const previous = workspace.templates.filter(t=>t.id===candidate.id);
+  const version = Math.max(0,...previous.map(t=>t.version))+1;
+  const next = clone({...candidate,version});
+  return {...workspace,templates:[...workspace.templates,next]};
+}
+export function findDraft(workspace,template) {
+  return workspace.drafts.find(d=>d.templateKey===keyFor(template));
+}
+export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
+  const existing=findDraft(workspace,template);
+  const draft={id:existing?.id??id,templateKey:keyFor(template),updatedAt:now,
+    answers:updateAnswer(template,existing?.answers??{},questionId,value)};
+  return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
+}
+export function clearDraft(workspace,template) {
+  return {...workspace,drafts:workspace.drafts.filter(d=>d.templateKey!==keyFor(template))};
+}
+export function submitProfileDraft(profile,template,{id,recordedAt}) {
+  const workspace=normalizeFormWorkspace(profile.formWorkspace);
+  const draft=findDraft(workspace,template);
+  const submissionId=draft?.id??id;
+  if ((profile.formSubmissions??[]).some(s=>s.id===submissionId)) return profile;
+  const submission=createSubmission(template,draft?.answers??{},{id:submissionId,recordedAt});
+  return {...profile,formWorkspace:clearDraft(workspace,template),formSubmissions:[...(profile.formSubmissions??[]),submission]};
+}
+// Update by stable ID rather than array index; only the edited path is rebuilt.
+export function editQuestion(questions,id,edit) {
+  return questions.flatMap(q=>{
+    if(q.id===id) { const next=edit(q); return next?[next]:[]; }
+    if(q.type!=="choice") return [q];
+    return [{...q,options:q.options.map(o=>o.questions?{...o,questions:editQuestion(o.questions,id,edit)}:o)}];
+  });
+}
+export function makeQuestion(id,type="text") {
+  const q={id,label:"New question",type,required:false};
+  if(type==="choice")q.options=[{value:"yes",label:"Yes"},{value:"no",label:"No"}];
+  if(type==="quantity")q.units=["mL","us_fl_oz"];
+  return q;
+}

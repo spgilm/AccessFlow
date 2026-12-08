@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { conditionalFormTemplates } from "../../../data/conditionalFormTemplates.js";
-import { createSubmission, updateAnswer, validateAnswers, visibleQuestions } from "../../../utils/conditionalForms.js";
+import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate } from "../../../utils/formWorkspace.js";
+import FormDesigner from "./FormDesigner.jsx";
+import { createSubmission, validateAnswers, visibleQuestions } from "../../../utils/conditionalForms.js";
 import { createId } from "../../../utils/formatters.js";
 import { convertMeasurement, units } from "../../../utils/measurement.js";
 import { elapsedMilliseconds, trackingForProfile } from "../../../utils/tracking.js";
@@ -37,12 +39,17 @@ function QuestionInput({question:q,value,onChange,tracking,inputId}) {
     </label>:null}
   </div>;
 }
-export default function ConditionalFormsPanel({profile,onSaveSubmission}) {
+export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdateFormWorkspace}) {
   const [templateId,setTemplateId]=useState(conditionalFormTemplates[0].id);
-  const [answers,setAnswers]=useState({});
+  const [version,setVersion]=useState(null);
+  const workspace=normalizeFormWorkspace(profile?.formWorkspace);
+  const templates=availableTemplates(workspace);
+  const choices=[...templates,...workspace.templates.filter(t=>!templates.some(latest=>latest.id===t.id&&latest.version===t.version)&&findDraft(workspace,t))];
   const [attempted,setAttempted]=useState(false);
   const [message,setMessage]=useState("");
-  const template=conditionalFormTemplates.find(t=>t.id===templateId);
+  const template=choices.find(t=>t.id===templateId&&(version===null||t.version===version))??templates[0];
+  const draft=findDraft(workspace,template);
+  const answers=draft?.answers??{};
   const tracking=trackingForProfile(profile);
   const fields=visibleQuestions(template,answers);
   const result=validateAnswers(template,answers);
@@ -50,23 +57,26 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission}) {
   function submit(e) {
     e.preventDefault();setAttempted(true);
     if(!result.valid)return;
-    const submission=createSubmission(template,answers,{id:createId("form"),recordedAt:Date.now()});
-    onSaveSubmission(submission);setAnswers({});setAttempted(false);setMessage("Fictional form submitted.");
+    const metadata={id:draft?.id??createId("form"),recordedAt:Date.now()};
+    createSubmission(template,answers,metadata);
+    onSaveSubmission(template,metadata);setAttempted(false);setMessage("Fictional form submitted.");
   }
   return <section className="panel" aria-label="Conditional documentation forms">
     <h2>Conditional documentation forms</h2>
     <p className="field-help">Fictional observations only. Changing an answer removes any now-hidden follow-up answers.</p>
-    <label>Form template <select value={templateId} onChange={e=>{setTemplateId(e.target.value);setAnswers({});setAttempted(false);setMessage("");}}>
-      {conditionalFormTemplates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
+    <FormDesigner templates={templates.map(t=>({...t,custom:workspace.templates.some(x=>x.id===t.id)}))} onPublish={candidate=>onUpdateFormWorkspace(current=>publishTemplate(current,candidate))}/>
+    <label>Form template <select value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setMessage("");}}>
+      {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
+    {draft?<p role="status">Draft stored in this profile.</p>:null}
     <form noValidate onSubmit={submit}>
       {fields.map(({question:q,depth})=><div key={q.id} style={{marginInlineStart:Math.min(depth,4)*12,borderInlineStart:depth?"2px solid currentColor":undefined,paddingInlineStart:depth?8:0,marginBlock:12}}>
         <label htmlFor={"conditional-"+q.id}>{q.label}{q.required?" (required)":""}</label>
-        <QuestionInput inputId={"conditional-"+q.id} question={q} value={answers[q.id]} tracking={tracking} onChange={value=>{setAnswers(prev=>updateAnswer(template,prev,q.id,value));setMessage("");}}/>
+        <QuestionInput inputId={"conditional-"+q.id} question={q} value={answers[q.id]} tracking={tracking} onChange={value=>{const entry={id:createId("form"),questionId:q.id,value,now:Date.now()};onUpdateFormWorkspace(current=>setDraftAnswer(current,template,entry));setMessage("");}}/>
         {attempted&&result.errors[q.id]?<p role="alert">{result.errors[q.id]}</p>:null}
       </div>)}
       <button type="submit" className="secondary-button">Submit observation</button>
-      <button type="button" className="secondary-button" onClick={()=>{setAnswers({});setAttempted(false);setMessage("");}}>Reset form</button>
+      <button type="button" className="secondary-button" onClick={()=>{onUpdateFormWorkspace(current=>clearDraft(current,template));setAttempted(false);setMessage("");}}>Reset form</button>
     </form>
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>

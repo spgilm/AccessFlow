@@ -202,6 +202,7 @@ export default function StaffView({
   onAddSupportObservation,
   onUpdateTracking,
   onSaveSubmission,
+  onUpdateFormWorkspace,
   onAddSessionNote,
   onDownloadHandoffReport,
   onDownloadNormalizedExport,
@@ -647,7 +648,7 @@ export default function StaffView({
     </StaffToolGroup>
 
     <StaffToolGroup title="Conditional documentation forms" description="Try nested, response-dependent observation forms">
-      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} />
+      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} />
     </StaffToolGroup>
 
     <StaffToolGroup title="Structured measurements, timers and counters" description="Record fictional quantitative observations">

@@ -435,3 +435,6 @@ Open Staff Mode > Notes > Structured measurements, timers and counters. Select t
 
 ## Conditional documentation (v57.2)
 In Staff Mode > Notes > Conditional documentation forms, select a fictional template. Answer the visible questions. Changing a parent choice clears hidden descendants. Quantity unit changes convert existing values; behavior duration can copy seconds from a stopped profile timer. Submit to save the current template version and applicable answers to the selected profile. Expand recent submissions to review. Form draft inputs are not persisted yet; they reset on profile/template change or unmount. Form quantity values do not automatically add to the separate intake log. No medical guidance or real data.
+
+## v57.3 form designer and draft recovery
+In Staff Mode > Notes > Conditional documentation forms, expand Design a custom conditional form. Add root questions, choice answers and follow-ups, configure required fields and quantity dimensions, and publish. Copy built-ins or revise custom templates. Published versions remain available for older drafts. Observation answers persist with the profile across navigation and backups. Reset clears the selected draft; submit clears it and saves a versioned submission. Unpublished designer edits are not yet persisted. Forms are profile-local and fictional only.

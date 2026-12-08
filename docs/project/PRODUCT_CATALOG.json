@@ -290,13 +290,14 @@
     "title": "Multi-level conditional questions",
     "engine": "forms",
     "status": "proposed",
-    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 49,
     "title": "Drag-and-drop form builder",
     "engine": "forms",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 50,
@@ -308,7 +309,8 @@
     "id": 51,
     "title": "Form versioning",
     "engine": "recordLifecycle",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 52,
@@ -971,7 +973,8 @@
     "title": "Documentation bookmarks",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 282
+    "relatedConcept": 282,
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 155,
@@ -1776,7 +1779,8 @@
     "title": "Draft recovery",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 154
+    "relatedConcept": 154,
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 283,
@@ -2270,7 +2274,8 @@
     "title": "Documentation interruption recovery",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 282
+    "relatedConcept": 282,
+    "implementationNote": "v57.3: profile-local recursive designer, published version history and persistent observation drafts; organization-wide publishing and browser verification pending."
   },
   {
     "id": 361,
@@ -2306,5 +2311,75 @@
     "engine": "analytics",
     "status": "proposed",
     "relatedConcept": 296
+  },
+  {
+    "id": 366,
+    "title": "Accessible service preference profile",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 354
+  },
+  {
+    "id": 367,
+    "title": "Member-controlled daily agenda review",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 364
+  },
+  {
+    "id": 368,
+    "title": "Visual task error recovery",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 84
+  },
+  {
+    "id": 369,
+    "title": "Accessible break request queue",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 353
+  },
+  {
+    "id": 370,
+    "title": "Temporary staff knowledge check",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 359
+  },
+  {
+    "id": 371,
+    "title": "Care task conflict review",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 322
+  },
+  {
+    "id": 372,
+    "title": "Documentation reconciliation queue",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 288
+  },
+  {
+    "id": 373,
+    "title": "Member-approved sharing preview",
+    "engine": "authorization",
+    "status": "proposed",
+    "relatedConcept": 355
+  },
+  {
+    "id": 374,
+    "title": "Accessible community outing review",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 362
+  },
+  {
+    "id": 375,
+    "title": "Transition preparation rehearsal",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 361
   }
 ]
