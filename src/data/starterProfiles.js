@@ -24,7 +24,7 @@ export const starterProfiles = [
     id: createId("profile"),
     name: "Demo Student",
     notes:
-      "Sample profile for testing AccessFlow. Replace this with the student/client's real support notes.",
+      "Fictional sample profile for testing AccessFlow. Use pretend support notes only.",
     activities: starterActivities,
     activityBank: [],
     choiceBoardItems: defaultChoiceBoardItems,

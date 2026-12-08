@@ -456,3 +456,6 @@ Membership-aware root gate, server identity and RLS membership lookup, scope-bou
 
 ### Browser expansion
 Separate workspace admission smoke, four alternate member presets at three sizes, historical handoff and training renewal checks; grouped care-pair scan.
+
+### Guided demo presentation foundation
+Six task-based scenarios, three fictional profiles, linked schedules/care/forms/notes/training/plans, isolated temporary session and reset/exit controls, presentation regression tests.

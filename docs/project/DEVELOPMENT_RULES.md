@@ -20,3 +20,5 @@
 - User has authorized fresh free infrastructure: manage only the dedicated AccessFlow Render workspace and AccessFlow-v2 Supabase project; leave old project and unrelated services untouched. Public demo remains independent of database. Verify actual deployment and security evidence, never approve charges.
 
 - Treat landscape desktop, narrow portrait monitors/tablets and phones as first-class layouts. Use available container width and orientation, preserve accessibility preferences, and test real browser geometry and interactions. Distinguish viewport simulation, touch emulation and physical device/assistive technology verification.
+
+- Permanent Kibu demonstration-readiness requirement: independently branded AccessFlow must present cohesive, professional workflows, interconnected fictional examples, accessible navigation, reliable reset and polished responsive layouts. Never imply Kibu affiliation, use proprietary assets, or present prototype records as real or certified. Prefer meaningful end-to-end scenarios over feature count. Verify presentation paths in Chromium and distinguish browser checks from live visual inspection.

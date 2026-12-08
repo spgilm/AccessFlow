@@ -269,3 +269,5 @@ Other games retain simple controls. Memory Match uses numbered cards and resets 
 When Add is a primary navigation option, use it to choose new activities. Layouts without Add keep their schedule choice launcher. Open/Close labels indicate the current disclosure action.
 
 My reports now offers directly selectable categories and optional time/notes. Choose the actual source and what happened; no report is required. Phone and portrait layouts retain personalized navigation.
+
+Guided demonstration: choose Independent member reporting or Accessible communication to try a fictional member's personalized interface. Changes are temporary; reset or exit returns to the original sandbox.

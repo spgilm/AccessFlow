@@ -82,6 +82,7 @@ import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 
 
 export default function StaffView({
+  demoSeed,
   profiles,
   selectedProfile,
   selectedProfileId,
@@ -212,15 +213,15 @@ export default function StaffView({
   onResetDemo,
   onClearSchedule,
 }) {
-  const [rawTraining,setRawTraining]=useLocalStorage("training-v1",emptyTraining());
+  const [rawTraining,setRawTraining]=useLocalStorage("training-v1",demoSeed?.training??emptyTraining());
   const trainingState=useMemo(()=>normalizeTraining(rawTraining),[rawTraining]);
-  const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",[]);
+  const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",demoSeed?.assignments??[]);
   const assignmentRows=deploymentMode==="demo"?normalizeAssignments(rawAssignments):[];
   const [quickPreferences,setQuickPreferences]=useLocalStorage("staff-quick-actions-v1",{});
   const quickRole=rolePermissions?.activeRole??"admin";
   const quickActions=resolveQuickActions(quickPreferences,quickRole);
   const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
-  const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?resolveStaffLanding(landingPreferences,rolePermissions?.activeRole):"dashboard");
+  const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?(demoSeed?.scenario.staffPage??resolveStaffLanding(landingPreferences,rolePermissions?.activeRole)):"dashboard");
 
   return (
     <div className="staff-view af-staff-workspace">

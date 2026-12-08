@@ -45,3 +45,5 @@ Verified 1df207c: 57 route/layout measurements (39 staff, 18 default member), al
 Auth admission boundary implemented; real synthetic-account Auth/REST and normalized member-level RLS remain required before deploying a separate workspace.
 
 Expanded browser test coverage for non-demo admission without credentials, alternate member presets, historical handoff and training renewal. Database authentication and RLS integration testing remain separate release gates.
+
+Presentation readiness is a standing requirement. Added six guided demo entry points and realistic fictional linked data; isolate guided edits from the ordinary sandbox. Next: more guided interaction checks, visual polish, qualification and shift handoff workflows, normalized authorization.

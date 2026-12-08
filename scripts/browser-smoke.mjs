@@ -348,6 +348,31 @@ try {
   await poll(()=>evaluate("document.querySelector('.handoff-report-panel pre')?.textContent.includes('Date: 2001-01-01')"),"dated handoff");
   assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/No saved schedule for this date/);
   console.log("PASS historical handoff excludes undated activities");
+  // Guided session must not overwrite ordinary sandbox storage.
+  await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  const sandbox=await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('accessflow.public-demo.v1:')).sort())");
+  await click(".af-presentation button","Start guided demo");
+  await poll(()=>evaluate("document.querySelector('.af-staff-content')?.dataset.staffPage==='care'"),"guided care");
+  assert.match(await evaluate("document.querySelector('.af-staff-content').textContent"),/Member-reported information/);
+  assert.match(await evaluate("document.querySelector('.af-staff-sidebar').textContent"),/Morgan/);
+  for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    await evaluate("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    const overflow=await evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth");
+    assert.ok(overflow<=2,"guided care overflow "+width+" "+overflow);
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"guided-care-"+width+".png"),Buffer.from(shot.data,"base64"));
+  }
+  await evaluate("window.confirm=()=>true");
+  await click(".af-presentation button","Reset scenario");
+  await poll(()=>evaluate("document.querySelector('.af-staff-content')?.dataset.staffPage==='care'"),"reset guided care");
+  assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('accessflow.public-demo.v1:')).sort())"),sandbox);
+  await click(".af-presentation button","Return to sandbox");
+  await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
+  await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('accessflow.public-demo.v1:')).sort())"),sandbox);
+  console.log("PASS guided care, four layouts, reset and sandbox storage isolation");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

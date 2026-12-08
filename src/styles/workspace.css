@@ -259,3 +259,14 @@
 
 .af-shell .af-assignment-form label,.af-shell .af-training-assignments label {min-width:0;overflow-wrap:anywhere;}
 .af-shell .af-task-section .dashboard-action-grid button {white-space:normal;overflow-wrap:anywhere;min-width:0;}
+
+/* Guided demo controls are distinct from member care records. */
+.af-presentation{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:1rem;padding:1rem 1.25rem;margin:0 0 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--af-radius);min-width:0}
+.af-presentation-copy,.af-presentation-controls{display:grid;gap:.5rem;min-width:0}
+.af-presentation h2{font-size:clamp(1.15rem,2.5vw,1.5rem);line-height:1.25;margin:0}
+.af-presentation p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+.af-presentation label{display:grid;gap:.3rem;min-width:0}
+.af-presentation select{width:100%;min-width:0;max-width:100%;min-height:44px}
+.af-presentation button{min-height:44px;white-space:normal}
+.af-presentation > .field-help{grid-column:1/-1}
+@media(max-width:720px){.af-presentation{grid-template-columns:minmax(0,1fr);padding:.85rem;gap:.75rem}}

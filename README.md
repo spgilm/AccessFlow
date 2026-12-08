@@ -2207,3 +2207,6 @@ https://accessflow-demo.onrender.com — fictional data only. See [fresh deploym
 
 ### v57.7 workflow and help
 Staff workspaces group everyday tasks separately from management and help. On smaller screens choose a Workspace page from the native dropdown. Member Mode offers optional My reports and How to use. See [role-specific FAQ](docs/user/WORKFLOW_FAQ.md); fictional data only.
+
+### Guided demonstration
+Open the public demo, choose a scenario and select Start guided demo. Explore linked fictional profiles and workflows, reset or return to the normal sandbox. Guided edits are temporary and isolated; no real data or affiliation is implied.

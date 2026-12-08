@@ -84,14 +84,15 @@ const ROLE_PERMISSIONS_STORAGE_KEY = "accessflow.rolePermissions.v20";
 const StaffView = lazy(() => import("./components/staff/StaffView.jsx"));
 const StudentView = lazy(() => import("./components/student/StudentView.jsx"));
 
-export default function App({initialSession=null,workspaceMembership=null}={}) {
-  const [profiles, setProfiles] = useLocalStorage(PROFILES_STORAGE_KEY, starterProfiles);
+export default function App({initialSession=null,workspaceMembership=null,demoSeed=null,presentationControl=null,onResetPresentation}={}) {
+  const initialProfiles=demoSeed?.profiles??starterProfiles;
+  const [profiles, setProfiles] = useLocalStorage(PROFILES_STORAGE_KEY, initialProfiles);
   const [selectedProfileId, setSelectedProfileId] = useLocalStorage(
     SELECTED_PROFILE_STORAGE_KEY,
-    starterProfiles[0]?.id ?? null
+    demoSeed?.scenario.memberId??initialProfiles[0]?.id??null
   );
   const [templates, setTemplates] = useLocalStorage(TEMPLATES_STORAGE_KEY, starterTemplates);
-  const [mode, setMode] = useLocalStorage(MODE_STORAGE_KEY, "student");
+  const [mode, setMode] = useLocalStorage(MODE_STORAGE_KEY, demoSeed?.scenario.mode??"student");
   const [theme, setTheme] = useLocalStorage(THEME_STORAGE_KEY, "light");
   const [textToSpeechEnabled, setTextToSpeechEnabled] = useLocalStorage(TEXT_TO_SPEECH_STORAGE_KEY, false);
   const [studentViewMode, setStudentViewMode] = useLocalStorage(
@@ -107,7 +108,7 @@ export default function App({initialSession=null,workspaceMembership=null}={}) {
     getTodayDateKey()
   );
   const [selectedActivityId, setSelectedActivityId] = useState(
-    starterProfiles[0]?.activities[0]?.id ?? null
+    initialProfiles.find(p=>p.id===(demoSeed?.scenario.memberId??initialProfiles[0]?.id))?.activities[0]?.id??null
   );
   const [announcement, setAnnouncement] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
@@ -622,6 +623,7 @@ const {
           <p>No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information.</p>
         </aside>
       ) : null}
+      {deploymentMode==="demo"?presentationControl:null}
       <div className="sr-only" aria-live="polite">
         {announcement}
       </div>
@@ -680,6 +682,7 @@ const {
         />
       ) : canOpenStaff(deploymentMode, session, workspaceMembership) ? (
         <StaffView
+          demoSeed={demoSeed}
           profiles={profiles}
           selectedProfile={selectedProfile}
           selectedProfileId={selectedProfile?.id ?? selectedProfileId}
@@ -825,7 +828,7 @@ const {
           onDeleteStep={handleDeleteStep}
           onMoveStep={handleMoveStep}
           onDeleteActivity={handleDeleteActivity}
-          onResetDemo={handleResetDemo}
+          onResetDemo={onResetPresentation??handleResetDemo}
           onClearSchedule={handleClearSchedule}
         />
       ) : (
