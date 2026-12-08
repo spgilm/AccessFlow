@@ -260,3 +260,6 @@ Choose How to use for plain-language help. My reports is visible only if staff e
 Member Mode is the updated name for Student Mode. If enabled, the display settings summary is inside How to use > My display settings, rather than taking up space in every workflow.
 
 The Add page and other focused member panels use a consistent inset so headings and cards do not touch the outer rounded border. Report any remaining overlap with the page, theme and screen size.
+
+## Choice Wheel
+Choose Play > Choice Wheel. Spin for an idea or open Edit choices to add, remove or rename 2–8 choices. The numbered legend shows full labels. The result is optional; you may pick something else. Reduced-motion device settings skip spinning animation.

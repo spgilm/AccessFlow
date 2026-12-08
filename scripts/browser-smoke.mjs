@@ -96,6 +96,45 @@ try {
       console.log("PASS member Add geometry",theme,width,JSON.stringify(geometry));
     }
   }
+  await click(".workflow-tabs button","Play");
+  await click(".game-picker-grid button","Choice Wheel");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-wheel-svg'))"),"choice wheel");
+  for(const width of [390,768,1440]) {
+    await send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:false});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    const g=await evaluate(`(()=>{
+      const stage=document.querySelector('.af-wheel-stage'),wheel=document.querySelector('.af-wheel-svg');
+      const a=stage.getBoundingClientRect(),b=wheel.getBoundingClientRect();
+      return {width:a.width,height:a.height,svgWidth:b.width,svgHeight:b.height,overflow:document.querySelector('.af-choice-wheel').scrollWidth-document.querySelector('.af-choice-wheel').clientWidth};
+    })()`);
+    assert.ok(g.width>=200&&Math.abs(g.width-g.height)<1,JSON.stringify(g));
+    assert.ok(Math.abs(g.svgWidth-g.svgHeight)<1&&g.overflow<=1,JSON.stringify(g));
+    await evaluate("document.querySelector('.af-wheel-stage').scrollIntoView({block:'center'})");
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"wheel-dark-"+width+".png"),Buffer.from(shot.data,"base64"));
+    console.log("PASS choice wheel square geometry",width,JSON.stringify(g));
+  }
+  await click(".af-wheel-spin","Spin the wheel");
+  await poll(()=>evaluate("document.querySelector('[data-wheel-result-index]')!==null"),"animated wheel result");
+  async function verifyWheelResult(){
+    const actual=await evaluate(`(()=>{
+      const matrix=new DOMMatrix(getComputedStyle(document.querySelector('.af-wheel-rotor')).transform);
+      const angle=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
+      const count=document.querySelectorAll('.af-wheel-legend li').length;
+      return {index:Math.floor((((-angle%360)+360)%360)/(360/count)),announced:Number(document.querySelector('[data-wheel-result-index]').dataset.wheelResultIndex)};
+    })()`);
+    assert.equal(actual.index,actual.announced);
+  }
+  await verifyWheelResult();
+  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+  for(let i=0;i<3;i++){await click(".af-wheel-spin","Spin the wheel");await poll(()=>evaluate("document.querySelector('[data-wheel-result-index]')!==null"),"reduced motion wheel result");await verifyWheelResult();}
+  await evaluate("document.querySelector('.af-wheel-editor').open=true");
+  await click(".af-wheel-editor button","Add choice");
+  assert.equal(await evaluate("document.querySelectorAll('.af-wheel-legend li').length"),7);
+  await click(".af-wheel-editor button","Reset choices");
+  assert.equal(await evaluate("document.querySelectorAll('.af-wheel-legend li').length"),6);
+  await send("Emulation.setEmulatedMedia",{features:[]});
+  console.log("PASS choice wheel animation, pointer alignment, reduced motion, add/reset");
   await click(".af-member-shortcuts button","How to use");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
   await click(".combined-toggle button","Staff Mode");

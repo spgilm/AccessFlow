@@ -425,3 +425,6 @@ Grouped staff navigation, dedicated care/forms routes, member picker, simplified
 
 ### v57.7 visual bug fix
 Responsive focused member panel padding and nested empty-state spacing, plus Chromium browser smoke and screenshot capture in CI.
+
+### Choice wheel rebuild
+Responsive SVG wheel with fixed pointer, clear equal segments, 2–8 editable choices, accessible result, reduced-motion support and repeated-spin alignment tests.
