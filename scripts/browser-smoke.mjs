@@ -968,6 +968,22 @@ try {
   await setSelect(".af-night-filter","all");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"all members restored");
   console.log("PASS member filter, pinned round progression and next outstanding matrix editor");
+  await evaluate("document.querySelector('.af-night-outstanding').open=true");
+  const memberQueue=await evaluate("[...document.querySelectorAll('.af-night-outstanding-member')].find(e=>e.querySelector('strong').textContent==='Riley'&&e.querySelector('button'))?.querySelector('button').textContent");
+  assert.ok(memberQueue);
+  await click(".af-night-outstanding-member button",memberQueue);
+  await poll(()=>evaluate("document.querySelector('.af-night-member-filter').value==='demo-riley'&&document.querySelector('.af-night-filter').value==='pending'&&document.querySelectorAll('.af-night-cell').length===1"),"member-specific queue jump");
+  await evaluate("document.querySelector('.af-night-history').open=true");
+  await fillInput(".af-night-history-cutoff","2000-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-night-history').textContent.includes('No saved charts in this period.')"),"historical cutoff excludes later created charts");
+  await click(".af-night-history button","Use latest recorded checks");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-history-card').length===3"),"restore latest history");
+  const reportTheme=await evaluate("document.documentElement.dataset.theme");
+  if(reportTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark historical queue");}
+  await auditExpanded("unit-member-queue-dark",".af-night-dashboard",8);
+  await resize(1440,900);
+  if(reportTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(reportTheme)}`),"restore report theme");}
+  console.log("PASS member queue jump and recorded-time historical bed-check cutoff");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

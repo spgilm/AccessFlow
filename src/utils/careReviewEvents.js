@@ -1,6 +1,6 @@
 import {careTimeline} from "./careObservations.js";
 import {createMeasurement,numericValue} from "./measurement.js";
-import {localDateKey} from "./careSchedule.js";
+import {careScheduleAt,scheduleDateKey} from "./careSchedule.js";
 
 // Append-only advisory decisions and addenda. Original observations and source
 // categories remain authoritative. Explicit quantitative amendments affect only
@@ -68,7 +68,7 @@ export function careReviewActivityCounts(profile,date){
   const counts={dispositions:0,addenda:0};
   if(!date)return counts;
   for(const event of normalizeCareReviewEvents(profile)){
-    if(localDateKey(event.recordedAt)!==date)continue;
+    if(scheduleDateKey(event.recordedAt,careScheduleAt(profile,date).schedule.zone)!==date)continue;
     if(event.type==="disposition")counts.dispositions++;
     else if(event.type==="addendum")counts.addenda++;
   }
@@ -84,7 +84,7 @@ export function amendedCareRows(profile,asOf=Infinity){
   return careTimeline(profile).map(row=>{const e=latest.get(row.id);return e?{...row,[e.field]:e.value,amendmentId:e.id,amendmentVersion:e.version}:row;});
 }
 export function quantitativeAmendmentCount(profile,date){
-  return normalizeCareReviewEvents(profile).filter(e=>e.type==="quantitative-amendment"&&localDateKey(e.recordedAt)===date).length;
+  return normalizeCareReviewEvents(profile).filter(e=>e.type==="quantitative-amendment"&&scheduleDateKey(e.recordedAt,careScheduleAt(profile,date).schedule.zone)===date).length;
 }
 
 // Decisions remain advisory; uncertain and reopened pairs remain outstanding.

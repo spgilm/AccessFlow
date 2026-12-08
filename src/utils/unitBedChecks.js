@@ -224,3 +224,17 @@ export function outstandingRoundFor(chart,selected,now=Date.now()){
  const rounds=outstandingRounds(chart,now);
  return rounds.find(([t])=>t===selected)??rounds.find(([t])=>selected!==null&&t>selected)??rounds[0]??null;
 }
+
+// Next distinct due cell in stable matrix order, wrapping to earlier work.
+// A navigation action never records or confirms a check.
+export function nextOutstandingCheck(chart,active,now=Date.now()){
+ const index=new Map(chart.members.map((m,i)=>[m.memberId,i]));
+ const candidates=outstandingRounds(chart,now).flatMap(([,members])=>members).filter(m=>m.slot!==active.slot||m.memberId!==active.memberId);
+ return candidates.find(m=>m.slot>active.slot||(m.slot===active.slot&&index.get(m.memberId)>index.get(active.memberId)))??candidates[0]??null;
+}
+// Historical read-only projection: omit plans not yet created and entries not
+// yet recorded. Keep original schedule metadata and eligible correction chains.
+export function projectBedCheckProfiles(profiles,asOf){
+ if(!timestamp(asOf))throw Error("Choose a valid recording cutoff");
+ return profiles.map(p=>({...p,bedCheckNights:normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.createdAt<=asOf).map(n=>({...n,entries:n.entries.filter(e=>e.recordedAt<=asOf)}))}));
+}

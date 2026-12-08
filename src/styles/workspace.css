@@ -658,3 +658,6 @@
  .af-care-print-target li {break-inside:avoid}
  .af-care-print-target :is(h1,h2,h3,h4) {break-after:avoid}
 }
+
+.af-shell :is(.af-night-outstanding,.af-night-history,.af-night-view) :is(button,select,input[type=date]) {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .af-night-outstanding-member button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}

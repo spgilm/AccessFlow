@@ -1,7 +1,8 @@
 import {useState,useMemo,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {createId} from "../../../utils/formatters.js";
-import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds} from "../../../utils/unitBedChecks.js";
+import {recordedThrough} from "../../../utils/careSchedule.js";
+import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles} from "../../../utils/unitBedChecks.js";
 
 function CheckCell({member,date,staff,now,onRecord}){
  const {night,slot,name,memberId}=member;
@@ -84,14 +85,14 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
  useEffect(()=>()=>{if(restoreFrame.current!==null)cancelAnimationFrame(restoreFrame.current);},[]);
  function close(){setSelection(null);const button=trigger.current;restoreFrame.current=requestAnimationFrame(()=>{restoreFrame.current=null;if(button?.isConnected)button.focus();else matrix.current?.focus();});}
  const matrix=useRef(null);
- const nextDue=active?outstandingRounds(chart,now).flatMap(([,members])=>members).find(m=>m.slot>active.slot||(m.slot===active.slot&&chart.members.findIndex(x=>x.memberId===m.memberId)>chart.members.findIndex(x=>x.memberId===active.memberId))):null;
+ const nextDue=active&&filter!=="recorded"?nextOutstandingCheck(chart,active,now):null;
  function nextEditor(){if(!nextDue)return;const button=[...matrix.current.querySelectorAll(".af-night-matrix-box")].find(b=>b.dataset.member===nextDue.memberId&&Number(b.dataset.slot)===nextDue.slot);if(button){trigger.current=button;setSelection({memberId:nextDue.memberId,slot:nextDue.slot});}}
  useEffect(()=>{
   if(!recordedId||!active||!active.night.entries.some(e=>e.id===recordedId))return;
   setRecordedId(null);
   if(advance){if(nextDue)nextEditor();else close();}
  },[recordedId,active,advance,nextDue]);
- function recordAndAdvance(memberId,date,input){onRecord(memberId,date,input);if(advance)setRecordedId(input.id);}
+ function recordAndAdvance(memberId,date,input){onRecord(memberId,date,input);if(advance&&filter!=="recorded")setRecordedId(input.id);}
  function navigate(e){
   if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   const current=e.target.closest(".af-night-matrix-box");if(!current)return;
@@ -102,7 +103,7 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
  function open(e,memberId,slot){if(restoreFrame.current!==null){cancelAnimationFrame(restoreFrame.current);restoreFrame.current=null;}trigger.current=e.currentTarget;setSelection({memberId,slot});}
  return <section className="af-night-matrix-panel" aria-label="Compact overnight matrix">
   <p className="field-help">Select any scheduled box to record or review a check. Dashed boxes are suggestions, not observations. Scroll inside the matrix for additional members or times. Arrow keys move between scheduled boxes; Home and End move within a row. Enter opens a check. Moving focus never records an observation.</p>
-  <label className="checkbox-row af-night-auto-advance"><input type="checkbox" checked={advance} onChange={e=>setAdvance(e.target.checked)}/> Open next outstanding editor after recording</label>
+  <label className="checkbox-row af-night-auto-advance"><input type="checkbox" checked={advance} disabled={filter==="recorded"} onChange={e=>setAdvance(e.target.checked)}/> Open next outstanding editor after recording</label>
   <div className="af-night-matrix-scroll" ref={matrix} tabIndex={0} role="region" aria-label="Scrollable overnight chart">
    <table className="af-night-matrix" onKeyDown={navigate}><caption className="sr-only">Overnight checks by time and member</caption><thead><tr><th scope="col">Time</th>{chart.members.map(m=><th scope="col" key={m.memberId}>{m.name}<small>{m.night.interval} min</small></th>)}</tr></thead>
     <tbody>{chart.rows.map(([slot,members])=>{
@@ -130,40 +131,44 @@ function HandoffSummary({chart,now}){
 function TrendRows({rows}){
  return <div className="af-night-trends">{rows.map(r=><section key={r.date} className="af-night-trend-row"><h4>{r.date}</h4><p>{r.members} members · {r.scheduled} scheduled</p><div className="af-night-trend-bar" role="img" aria-label={r.awake+" awake, "+r.asleep+" asleep, "+(r.scheduled-r.awake-r.asleep)+" other scheduled slots"}>{[["awake",r.awake],["asleep",r.asleep],["remaining",r.scheduled-r.awake-r.asleep]].map(([k,n])=><span key={k} data-segment={k} style={{flexGrow:n,display:n?"block":"none"}}/>)}</div><p className="field-help">Awake {r.awake} · Asleep {r.asleep} · Other scheduled {r.scheduled-r.awake-r.asleep}</p><dl>{Object.entries({awake:"Awake",asleep:"Asleep",otherObserved:"Other observed",loaEntries:"LOA entries",loaRangeDue:"Due LOA range",notObserved:"Not observed",outstanding:"Outstanding",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{r[k]}</dd></div>)}</dl></section>)}</div>;
 }
-function HistoryPanel({profiles,unit,date,now,period,setPeriod,onPrint}){
+function HistoryPanel({profiles,unit,date,now,period,setPeriod,onPrint,cutoffDate,setCutoffDate}){
  const trend=useMemo(()=>bedCheckNightTrend(profiles,unit,date,period,now),[profiles,unit,date,period,now]);
  const history=useMemo(()=>bedCheckHistory(profiles,unit,date,period,now),[profiles,unit,date,period,now]);
  return <details className="af-night-history"><summary>Historical sleep observations</summary>
   <label>Reporting period<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="week">Seven nights ending selected date</option><option value="month">Month to selected date</option></select></label>
+  <label>Recorded through (UTC, optional)<input className="af-night-history-cutoff" type="date" value={cutoffDate} onChange={e=>setCutoffDate(e.target.value)}/></label>
+  {cutoffDate?<button type="button" className="secondary-button" onClick={()=>setCutoffDate("")}>Use latest recorded checks</button>:null}
   <p>{history.start} through {history.end} · night-start dates</p><button type="button" className="secondary-button" onClick={onPrint}>Print historical report</button>
-  <p className="field-help">Counts are scheduled point observations, not continuous sleep duration. Suggested statuses never contribute to observed counts. LOA range coverage is separate. Historical corrections use the latest recorded entry.</p>
+  <p className="field-help">Counts are scheduled point observations, not continuous sleep duration. Suggested statuses never contribute to observed counts. LOA range coverage is separate. Historical corrections use the latest eligible recorded entry. A UTC recording cutoff excludes later-created charts and later-recorded entries; future slots are not classified as due before that cutoff.</p>
   {history.members.length?<div className="af-night-history-grid">{history.members.map(m=><section key={m.memberId} className="af-night-history-card"><h4>{m.name}</h4><p>{m.nights} recorded night schedules · {m.scheduled} scheduled checks</p><dl>{Object.entries({asleep:"Asleep observations",awake:"Awake observations",toilet:"Toilet observations",other:"Other observations",loa:"LOA entries",unobserved:"Not observed entries",loaRangeDue:"Due LOA range slots",actionableDue:"Due without entry or range",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{m[k]}</dd></div>)}</dl></section>)}</div>:<p>No saved charts in this period.</p>}
   {trend.length?<section className="af-night-trend-panel"><h3>Night-by-night observation trends</h3><TrendRows rows={trend}/></section>:null}
  </details>;
 }
-function NightPrint({chart,date,unit,now,profiles,period,mode}){
+function NightPrint({chart,date,unit,now,profiles,period,mode,historyNow,historyProfiles,cutoffDate}){
  if(mode==="handoff")return <section className="af-night-print"><h1>AccessFlow unit morning handoff — {unit} — {date}</h1><p>Night starting date. Printed {new Date(now).toLocaleString()}. Fictional documentation. Suggestions are not observations; LOA ranges are reported absences, not completed checks.</p><HandoffSummary chart={chart} now={now}/></section>;
  if(mode==="history"){
-  const history=bedCheckHistory(profiles,unit,date,period,now),trend=bedCheckNightTrend(profiles,unit,date,period,now);
-  return <section className="af-night-print"><h1>AccessFlow historical bed-check report — {unit}</h1><p>{history.start} through {history.end} (night-start dates). Printed {new Date(now).toLocaleString()}.</p><p>Confirmed point observations only; LOA ranges are reports, not observations. No continuous sleep duration is inferred. Latest recorded correction per slot.</p><TrendRows rows={trend}/>{history.members.map(m=><section key={m.memberId}><h2>{m.name}</h2><p>{m.nights} schedules · {m.scheduled} scheduled · Awake {m.awake} · Asleep {m.asleep} · Toilet {m.toilet} · Other {m.other} · LOA entries {m.loa} · Due LOA range {m.loaRangeDue} · Not observed {m.unobserved} · Outstanding {m.actionableDue} · Upcoming {m.upcoming}</p></section>)}</section>;
+  const history=bedCheckHistory(historyProfiles,unit,date,period,historyNow),trend=bedCheckNightTrend(historyProfiles,unit,date,period,historyNow);
+  return <section className="af-night-print"><h1>AccessFlow historical bed-check report — {unit}</h1><p>{history.start} through {history.end} (night-start dates). Printed {new Date(now).toLocaleString()}.</p><p>Confirmed point observations only; LOA ranges are reports, not observations. No continuous sleep duration is inferred. Latest eligible recorded correction per slot. {cutoffDate?"Recorded through "+cutoffDate+" UTC.":"Latest recorded entries."}</p><TrendRows rows={trend}/>{history.members.map(m=><section key={m.memberId}><h2>{m.name}</h2><p>{m.nights} schedules · {m.scheduled} scheduled · Awake {m.awake} · Asleep {m.asleep} · Toilet {m.toilet} · Other {m.other} · LOA entries {m.loa} · Due LOA range {m.loaRangeDue} · Not observed {m.unobserved} · Outstanding {m.actionableDue} · Upcoming {m.upcoming}</p></section>)}</section>;
  }
  return <section className="af-night-print"><h1>AccessFlow overnight chart — {unit} — {date}</h1><p>Fictional documentation. Suggested statuses are not observations. LOA ranges are staff-reported absences. Printed {new Date(now).toLocaleString()}.</p>
  {chart.members.map(m=><section key={m.memberId}><h2>{m.name} · {m.night.interval} min · {m.night.start}–{m.night.end}</h2><table><thead><tr><th>Scheduled</th><th>Recorded status / suggestion</th><th>Recorded time / staff / notes</th></tr></thead><tbody>{nightSlots(m.night).map(t=>{const entry=currentCheck(m.night,t),carry=carriedCheck(m.night,t);return <tr key={t}><td>{nightTimeLabel(t,m.night.zone)}</td><td>{entry?checkStatuses[entry.status]+(entry.loaThroughEnd?" (range through end)":""):carry?checkStatuses[carry.status]+(carry.loaRange?" (reported range)":" (suggested only)"):t<=now?"Unrecorded":"Upcoming"}</td><td>{entry?nightTimeLabel(entry.recordedAt,m.night.zone)+" · "+entry.staff+" · "+entry.note:"—"}{entry?.supersedes?<small> · Corrected (history retained in app)</small>:null}</td></tr>})}</tbody></table></section>)}
  </section>;
 }
 export default function UnitBedChecks({profiles,onSave,onRecord,onSaveRoster,initialDate}){
- const [date,setDate]=useState(initialDate??defaultNightDate()),[unit,setUnit]=useState("Unit A"),[staff,setStaff]=useState(""),[filter,setFilter]=useState("all"),[now,setNow]=useState(Date.now),[view,setView]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(max-width: 600px)").matches?"round":"chart"),[roundSlot,setRoundSlot]=useState(null),[historyPeriod,setHistoryPeriod]=useState("week"),[printMode,setPrintMode]=useState("night"),[memberFilter,setMemberFilter]=useState("all");
+ const [date,setDate]=useState(initialDate??defaultNightDate()),[unit,setUnit]=useState("Unit A"),[staff,setStaff]=useState(""),[filter,setFilter]=useState("all"),[now,setNow]=useState(Date.now),[view,setView]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(max-width: 600px)").matches?"round":"chart"),[roundSlot,setRoundSlot]=useState(null),[historyPeriod,setHistoryPeriod]=useState("week"),[printMode,setPrintMode]=useState("night"),[memberFilter,setMemberFilter]=useState("all"),[historyCutoff,setHistoryCutoff]=useState("");
  function print(mode){flushSync(()=>setPrintMode(mode));window.print();}
  useEffect(()=>{const reset=()=>setPrintMode("night");window.addEventListener("afterprint",reset);return()=>window.removeEventListener("afterprint",reset);},[]);
  useEffect(()=>{setRoundSlot(null);setMemberFilter("all");},[date,unit]);
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[]);
  const names=useMemo(()=>[...new Set(profiles.flatMap(p=>[...normalizeBedCheckNights(p.bedCheckNights).map(n=>n.unit),normalizeBedCheckPreference(p.bedCheckPreference)?.unit].filter(Boolean)))].sort(),[profiles]);
  const chart=useMemo(()=>unitNightRows(profiles,date,unit.trim()),[profiles,date,unit]);
+ const historyNow=historyCutoff?Math.min(now,recordedThrough(historyCutoff,"UTC")):now;
+ const historyProfiles=useMemo(()=>historyCutoff?projectBedCheckProfiles(profiles,historyNow):profiles,[profiles,historyCutoff,historyNow]);
  const report=unitHandoff(chart,now),outstanding=unitOutstandingSummary(chart,now);
  const visibleChart=useMemo(()=>filterNightChart(chart,memberFilter),[chart,memberFilter]);
  const visibleOutstanding=unitOutstandingSummary(visibleChart,now),recommended=currentRound(visibleChart,now);
  const round=filter==="pending"?outstandingRoundFor(visibleChart,roundSlot,now):visibleChart.rows.find(([t])=>t===roundSlot)??recommended;
- function openOutstanding(slot){setView("round");setFilter("all");setMemberFilter("all");setRoundSlot(slot);}
+ function openOutstanding(slot,member="all"){setView("round");setFilter("pending");setMemberFilter(member);setRoundSlot(slot);}
  const coverage=report.reduce((sum,m)=>sum+m.range.loaRangeDue,0),futureCoverage=report.reduce((sum,m)=>sum+m.range.loaRangeUpcoming,0);
  const totals=chart.members.reduce((sum,m)=>{const c=nightSummary(m.night,now);for(const k of Object.keys(sum))sum[k]+=c[k];return sum;},{scheduled:0,observed:0,loa:0,unobserved:0,pending:0,upcoming:0});
  return <section className="panel af-night-dashboard" aria-label="Unit bed checks">
@@ -182,7 +187,7 @@ export default function UnitBedChecks({profiles,onSave,onRecord,onSaveRoster,ini
   <details className="af-night-outstanding"><summary>Outstanding checks — {outstanding.checkCount} across {outstanding.roundCount} rounds</summary>
    <p role="status">{outstanding.checkCount?"Due checks without a recorded entry or reported LOA range. Suggested Awake or Asleep still require confirmation.":"No due checks without an entry or reported LOA range in this saved chart."}</p>
    {outstanding.earliest!==null?<button type="button" className="secondary-button" onClick={()=>openOutstanding(null)}>Open earliest outstanding round</button>:null}
-   {outstanding.members.map(m=><div key={m.memberId} className="af-night-outstanding-member"><strong>{m.name}</strong><span>{m.count} outstanding</span>{m.earliest!==null?<button type="button" className="secondary-button" onClick={()=>openOutstanding(m.earliest)}>Review {nightTimeLabel(m.earliest,m.zone)}</button>:null}</div>)}
+   {outstanding.members.map(m=><div key={m.memberId} className="af-night-outstanding-member"><strong>{m.name}</strong><span>{m.count} outstanding</span>{m.earliest!==null?<button type="button" className="secondary-button" onClick={()=>openOutstanding(m.earliest,m.memberId)}>Review {nightTimeLabel(m.earliest,m.zone)}</button>:null}</div>)}
   </details>
   <details className="af-night-handoff"><summary>Morning handoff summary</summary><button type="button" className="secondary-button" onClick={()=>print("handoff")}>Print unit handoff</button><HandoffSummary chart={chart} now={now}/></details>
   {view==="round"&&round?<><button type="button" className="secondary-button" onClick={()=>{setRoundSlot(null);setFilter("all");}}>Go to next outstanding round</button><label>Check round<select className="af-night-round-select" value={round[0]} onChange={e=>setRoundSlot(Number(e.target.value))}>{(filter==="pending"?outstandingRounds(visibleChart,now):visibleChart.rows).map(([t,m])=><option key={t} value={t}>{nightTimeLabel(t,m[0].night.zone)} · {m.length} scheduled</option>)}</select></label></>:null}
@@ -195,7 +200,7 @@ export default function UnitBedChecks({profiles,onSave,onRecord,onSaveRoster,ini
     const filtered=members.filter(m=>filter==="all"||(filter==="recorded"?Boolean(currentCheck(m.night,slot)):slot<=now&&!currentCheck(m.night,slot)&&!carriedCheck(m.night,slot)?.loaRange));
     return filtered.length?<section className="af-night-row" key={slot}><h4>{nightTimeLabel(slot,filtered[0].night.zone)}</h4><div className="af-night-grid">{filtered.map(m=><CheckCell key={m.memberId+"-"+slot} member={m} date={date} staff={staff} now={now} onRecord={onRecord}/>)}</div></section>:null;
    })}</div>):<p>No saved member schedules for this unit and night.</p>}
-  <HistoryPanel profiles={profiles} unit={unit} date={date} now={now} period={historyPeriod} setPeriod={setHistoryPeriod} onPrint={()=>print("history")}/>
-  <NightPrint chart={chart} date={date} unit={unit} now={now} profiles={profiles} period={historyPeriod} mode={printMode}/>
+  <HistoryPanel profiles={historyProfiles} unit={unit} date={date} now={historyNow} period={historyPeriod} setPeriod={setHistoryPeriod} cutoffDate={historyCutoff} setCutoffDate={setHistoryCutoff} onPrint={()=>print("history")}/>
+  <NightPrint chart={chart} date={date} unit={unit} now={now} profiles={profiles} period={historyPeriod} mode={printMode} historyNow={historyNow} historyProfiles={historyProfiles} cutoffDate={historyCutoff}/>
  </section>;
 }
