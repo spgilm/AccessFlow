@@ -1,4 +1,5 @@
 import {careTimeline} from "./careObservations.js";
+import {normalizeReviewSessionContext} from "./reviewSessionContext.js";
 import {createMeasurement,numericValue} from "./measurement.js";
 import {careScheduleAt,scheduleDateKey} from "./careSchedule.js";
 
@@ -23,7 +24,8 @@ function validateEvent(input,rows,history=[]){
   if(!original||input.recordedAt<original.recordedAt)throw Error("Original record is unavailable or newer than the review");
   const reviewer=typeof input.reviewer==="string"?input.reviewer.trim():"";
   if(reviewer.length>80)throw Error("Reviewer display name must be at most 80 characters");
-  const event={id:input.id,type:input.type,observationId:original.id,note,recordedAt:input.recordedAt,recordedBy:"staff",...(reviewer?{reviewer,reviewerAttribution:"self-entered"}:{})};
+  const sessionContext=normalizeReviewSessionContext(input.sessionContext);
+  const event={id:input.id,type:input.type,observationId:original.id,note,recordedAt:input.recordedAt,recordedBy:"staff",...(reviewer?{reviewer,reviewerAttribution:"self-entered"}:{}),...(sessionContext?{sessionContext}:{})};
   if(input.type==="addendum")return event;
   if(input.type==="quantitative-amendment"){
     const field=quantitativeField(original);
@@ -100,7 +102,11 @@ export function latestPairDecisions(events,asOf=Infinity){
 export function isUnresolvedPair(first,second,decisions){
  return !["same","separate"].includes(decisions.get(pairKey(first.id,second.id))?.disposition);
 }
-export function reviewerLabel(e){return e.reviewer?e.reviewer+" (self-entered)":"Staff (identity not recorded)";}
+export function reviewerLabel(e){
+ const name=e.reviewer?e.reviewer+" (self-entered)":"Staff (identity not recorded)";
+ const context=normalizeReviewSessionContext(e.sessionContext);
+ return context?name+" · "+context.role+" account "+context.userId+" (client-recorded session context; not server-verified)":name;
+}
 
 // Explicit recorded-time snapshot of timestamped care records and review events.
 export function careSnapshot(profile,asOf){

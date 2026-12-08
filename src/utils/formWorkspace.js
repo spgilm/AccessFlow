@@ -38,7 +38,7 @@ export function normalizeFormWorkspace(raw) {
       typeof v === "string" || (typeof v === "number" && Number.isFinite(v)) ||
       (v && typeof v === "object" && typeof v.unit === "string" &&
         (typeof v.value === "string" || (typeof v.value === "number" && Number.isFinite(v.value))))));
-    result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,answers:pruneAnswers(template,rawAnswers)});
+    result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,...(Number.isSafeInteger(draft.revision)&&draft.revision>0?{revision:draft.revision}:{}),answers:pruneAnswers(template,rawAnswers)});
     draftKeys.add(draft.templateKey);
   }
   if(raw?.designerDraft) {
@@ -71,12 +71,15 @@ export function findDraft(workspace,template) {
   return workspace.drafts.find(d=>d.templateKey===keyFor(template));
 }
 export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
-  const existing=findDraft(workspace,template);
-  const draft={id:existing?.id??id,templateKey:keyFor(template),updatedAt:now,
-    answers:updateAnswer(template,existing?.answers??{},questionId,value)};
+  const saved=publishedTemplate(workspace,template),existing=findDraft(workspace,saved);
+  if(!Number.isSafeInteger(now)||now<0||!validId(existing?.id??id))throw Error("Invalid draft metadata");
+  const draft={id:existing?.id??id,templateKey:keyFor(saved),updatedAt:Math.max(now,existing?.updatedAt??0),revision:(existing?.revision??0)+1,
+    answers:updateAnswer(saved,existing?.answers??{},questionId,value)};
   return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
 }
-export function clearDraft(workspace,template) {
+export function clearDraft(workspace,template,expected) {
+  const draft=findDraft(workspace,template);
+  if(expected&&(!draft||draft.id!==expected.id||draft.updatedAt!==expected.updatedAt||(draft.revision??0)!==(expected.revision??0)))return workspace;
   return {...workspace,drafts:workspace.drafts.filter(d=>d.templateKey!==keyFor(template))};
 }
 // Resolve the authoritative published schema by ID and version. Compare
@@ -91,7 +94,7 @@ export function publishedTemplate(workspace,template){
  if(!saved||JSON.stringify(stableSchema(saved))!==JSON.stringify(stableSchema(template)))throw Error("Published template version does not match. Reopen the saved form.");
  return saved;
 }
-export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt}) {
+export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
   // Idempotent replay is safe, including when the original template is no
   // longer selected. Reject altered schemas before using any draft answers.
@@ -99,6 +102,7 @@ export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedA
   const saved=publishedTemplate(workspace,template),draft=findDraft(workspace,saved);
   if(draft&&draft.id!==id)return profile;
   if(draftUpdatedAt!==undefined&&draftUpdatedAt!==(draft?.updatedAt??null))throw Error("Draft changed. Review the current answers before submitting.");
+  if(draftRevision!==undefined&&draftRevision!==(draft?.revision??0))throw Error("Draft changed. Review the current answers before submitting.");
   if(draft&&recordedAt<draft.updatedAt)throw Error("Submission cannot precede its draft");
   const submissionId=id;
   const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt});

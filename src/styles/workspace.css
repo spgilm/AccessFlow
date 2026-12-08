@@ -661,3 +661,8 @@
 
 .af-shell :is(.af-night-outstanding,.af-night-history,.af-night-view) :is(button,select,input[type=date]) {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .af-shell .af-night-outstanding-member button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-form-reset-confirm {border:1px solid var(--border);border-radius:var(--af-radius);padding:.75rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .af-form-reset-confirm .row-actions {flex-wrap:wrap}
+.af-shell .af-form-reset-confirm button {min-height:44px;max-width:100%;white-space:normal}
+.af-shell .af-form-reset-confirm button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}

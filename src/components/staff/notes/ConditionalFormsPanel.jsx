@@ -47,7 +47,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
   const templates=availableTemplates(workspace);
   const choices=[...templates,...workspace.templates.filter(t=>!templates.some(latest=>latest.id===t.id&&latest.version===t.version)&&findDraft(workspace,t))];
   const [attempted,setAttempted]=useState(false);
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState(""),[resetTarget,setResetTarget]=useState(null);
   const template=choices.find(t=>t.id===templateId&&(version===null||t.version===version))??templates[0];
   const draft=findDraft(workspace,template);
   const answers=draft?.answers??{};
@@ -62,9 +62,9 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
       if(first)document.getElementById("conditional-"+first.question.id)?.focus();
       return;
     }
-    const metadata={id:draft?.id??createId("form"),recordedAt:Date.now(),draftUpdatedAt:draft?.updatedAt??null};
-    createSubmission(template,answers,metadata);
-    onSaveSubmission(template,metadata);setAttempted(false);setMessage("Fictional form submitted.");
+    const metadata={id:draft?.id??createId("form"),recordedAt:Date.now(),draftUpdatedAt:draft?.updatedAt??null,draftRevision:draft?.revision??0};
+    try{createSubmission(template,answers,metadata);
+    onSaveSubmission(template,metadata);setAttempted(false);setResetTarget(null);setMessage("Fictional form submitted.");}catch(error){setMessage(error.message);}
   }
   return <section className="panel af-conditional-forms" aria-label="Conditional documentation forms">
     <h2>Conditional documentation forms</h2>
@@ -83,7 +83,8 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
         {attempted&&result.errors[q.id]?<p id={"conditional-"+q.id+"-error"} className="form-error" role="alert">{result.errors[q.id]}</p>:null}
       </div>)}
       <div className="row-actions"><button type="submit" className="secondary-button">Submit observation</button>
-      <button type="button" className="secondary-button" onClick={()=>{onUpdateFormWorkspace(current=>clearDraft(current,template));setAttempted(false);setMessage("");}}>Reset form</button></div>
+      <button type="button" className="secondary-button" disabled={!draft} onClick={()=>{setResetTarget({...draft});setMessage("");}}>Reset form</button></div>
+      {resetTarget&&resetTarget.templateKey===template.id+":"+template.version?<section className="af-form-reset-confirm" aria-label="Confirm draft reset"><p>Discard the saved answers for {template.title} (v{template.version})? Submitted observations are not affected.</p><div className="row-actions"><button type="button" className="secondary-button" onClick={()=>{setResetTarget(null);setMessage("Draft retained.");}}>Keep draft</button><button type="button" className="secondary-button" onClick={()=>{if(draft?.id!==resetTarget.id||draft.updatedAt!==resetTarget.updatedAt||(draft.revision??0)!==(resetTarget.revision??0)){setMessage("Draft changed. Review the current answers before resetting.");setResetTarget(null);return;}onUpdateFormWorkspace(current=>clearDraft(current,template,resetTarget));setResetTarget(null);setAttempted(false);setMessage("Draft reset.");}}>Discard saved answers</button></div></section>:null}
     </form>
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>

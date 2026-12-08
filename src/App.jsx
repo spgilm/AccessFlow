@@ -7,6 +7,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
 import { appendCareReviewEvent } from "./utils/careReviewEvents.js";
+import {reviewSessionContext} from "./utils/reviewSessionContext.js";
 import {saveUnitNight,appendBedCheck,saveUnitRoster} from "./utils/unitBedChecks.js";
 import { appendCareObservation } from "./utils/careObservations.js";
 import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
@@ -685,6 +686,7 @@ const {
         />
       ) : canOpenStaff(deploymentMode, session, workspaceMembership) ? (
         <StaffView
+          reviewContext={reviewSessionContext(deploymentMode,session,workspaceMembership)}
           demoSeed={demoSeed}
           profiles={profiles}
           selectedProfile={selectedProfile}
@@ -777,6 +779,7 @@ const {
           onUpdateAboutMeProfile={handleUpdateAboutMeProfile}
           onAddSupportObservation={handleAddSupportObservation}
           onSaveSubmission={(template, metadata) => {
+            submitProfileDraft(selectedProfile,template,metadata);
             updateSelectedProfile(profile => submitProfileDraft(profile, template, metadata));
             clearPortableStatuses();
           }}
@@ -804,8 +807,9 @@ const {
             clearPortableStatuses();
           }}
           onRecordCareReview={(input) => {
-            appendCareReviewEvent(selectedProfile,input);
-            updateSelectedProfile(profile => appendCareReviewEvent(profile,input));
+            const event={...input,sessionContext:reviewSessionContext(deploymentMode,session,workspaceMembership)};
+            appendCareReviewEvent(selectedProfile,event);
+            updateSelectedProfile(profile => appendCareReviewEvent(profile,event));
             clearPortableStatuses();
           }}
           onSaveCareSchedule={(input) => {

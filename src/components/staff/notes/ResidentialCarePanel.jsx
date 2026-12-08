@@ -9,12 +9,12 @@ import { trackingForProfile } from "../../../utils/tracking.js";
 import ReportPeriodPicker from "../../shared/ReportPeriodPicker.jsx";
 import CareSchedulePanel from "./CareSchedulePanel.jsx";
 import {possibleCarePairs} from "../../../utils/datedReview.js";
-import {normalizeCareReviewEvents,reviewHistory,pairKey,amendmentHistory,quantitativeField,latestPairDecisions,isUnresolvedPair} from "../../../utils/careReviewEvents.js";
+import {normalizeCareReviewEvents,reviewHistory,pairKey,amendmentHistory,quantitativeField,latestPairDecisions,isUnresolvedPair,reviewerLabel} from "../../../utils/careReviewEvents.js";
 import CareReviewEditor from "./CareReviewEditor.jsx";
 import QuantitativeAmendmentEditor from "./QuantitativeAmendmentEditor.jsx";
 
 const groups = {observed:"Direct staff observations","self-report":"Member-reported information",other:"Other / unspecified source"};
-export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,onSaveSchedule,onRecordReview}) {
+export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,onSaveSchedule,onRecordReview,reviewContext}) {
   const [date,setDate] = useState(()=>localDateKey(Date.now()));
   const [period,setPeriod] = useState("day");
   const [source,setSource] = useState("all");
@@ -54,7 +54,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
     <label>Recording cutoff time zone<select className="af-care-cutoff-zone" value={cutoffZone} onChange={e=>setCutoffZone(e.target.value)}>{zones.map(z=><option key={z} value={z}>{z}</option>)}</select></label>
     <p className="field-help">Both recording cutoffs use this explicit zone, independent of the schedule revision used for event boundaries.</p>
     <label>Reviewer initials or display name (optional)<input className="af-reviewer-name" maxLength={80} value={reviewer} onChange={e=>setReviewer(e.target.value)}/></label>
-    <p className="field-help">Self-entered attribution, not authenticated identity. Blank names are recorded as unspecified staff.</p>
+    <p className="field-help">{reviewContext?"Admitted "+reviewContext.role+" account context is recorded alongside the optional display name. This client-side context is not server-verified audit evidence.":"Self-entered attribution, not authenticated identity. Blank names are recorded as unspecified staff."}</p>
     <div className="af-adaptive-fields">
       <ReportPeriodPicker date={date} period={period} schedule={schedule.schedule} onDate={setDate} onPeriod={setPeriod}/>
       <label>Category <select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All</option>{Object.entries(careKinds).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
@@ -82,7 +82,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
       <p>Event period: {period==="all"?"All records":date+" · "+period} · Recorded through {snapshotDate} ({cutoffZone}) · {new Date(recordedThrough(snapshotDate,cutoffZone)).toISOString()} UTC cutoff</p>
       <p className="af-snapshot-schedule">{snapshot.scheduleRevision?"Schedule version "+snapshot.scheduleRevision.version+" · effective "+snapshot.scheduleRevision.effectiveDate+" · "+(snapshot.scheduleRevision.schedule.zone??"device-local (legacy)"):"Unversioned schedule baseline (historical effective date unknown)"}</p><p className="af-snapshot-counts">{snapshot.original.length} original records · {snapshot.reviews.length} review events</p><ul>{Object.entries(groups).map(([g,label])=><li key={g}>{label}: original {snapshot.originalTotals[g].total.toLocaleString()} {units[unit].label}; amended {snapshot.amendedTotals[g].total.toLocaleString()} {units[unit].label}</li>)}</ul>
       <p className="af-snapshot-manual">{snapshot.manualOriginal.length} timestamped manual measurements · {snapshot.excludedLegacy} legacy measurements excluded (recording time unknown)</p><ul>{snapshot.manualAmended.map(m=><li key={m.id}>{m.kind} · {new Date(m.occurredAt).toLocaleString()} · Original {snapshot.manualOriginal.find(r=>r.id===m.id)?.originalValue} {units[snapshot.manualOriginal.find(r=>r.id===m.id)?.originalUnit]?.label} · As recorded through cutoff {m.originalValue} {units[m.originalUnit].label}</li>)}</ul>
-      <ul className="af-snapshot-rows">{snapshot.amended.map(r=><li key={r.id}>{careKinds[r.kind]} — {r.status} · {careSources[r.source]} · {new Date(r.occurredAt).toLocaleString()}{r.quantity?" · "+r.quantity.originalValue+" "+units[r.quantity.originalUnit].label:""}{r.sleepMinutes!==undefined?" · "+r.sleepMinutes+" min":""}{r.mealPercent!==undefined?" · "+r.mealPercent+"%":""}{r.amendmentVersion?" · amended v"+r.amendmentVersion:" · original"}</li>)}</ul><h4>Review events through cutoff</h4><ul>{snapshot.reviews.map(e=><li key={e.id}>{e.type} · {e.reviewer?e.reviewer+" (self-entered)":"Staff (identity unspecified)"} · {new Date(e.recordedAt).toISOString()} · {e.note}</li>)}</ul><p>Original source records retained. Unknown recording times excluded; not a complete historical workspace snapshot.</p></div></>:<p>Choose a valid cutoff.</p>}
+      <ul className="af-snapshot-rows">{snapshot.amended.map(r=><li key={r.id}>{careKinds[r.kind]} — {r.status} · {careSources[r.source]} · {new Date(r.occurredAt).toLocaleString()}{r.quantity?" · "+r.quantity.originalValue+" "+units[r.quantity.originalUnit].label:""}{r.sleepMinutes!==undefined?" · "+r.sleepMinutes+" min":""}{r.mealPercent!==undefined?" · "+r.mealPercent+"%":""}{r.amendmentVersion?" · amended v"+r.amendmentVersion:" · original"}</li>)}</ul><h4>Review events through cutoff</h4><ul>{snapshot.reviews.map(e=><li key={e.id}>{e.type} · {reviewerLabel(e)} · {new Date(e.recordedAt).toISOString()} · {e.note}</li>)}</ul><p>Original source records retained. Unknown recording times excluded; not a complete historical workspace snapshot.</p></div></>:<p>Choose a valid cutoff.</p>}
     </details>
     <p className="field-help">Care observations and legacy forms share a timeline. Intake subtotals project existing records without writing duplicate measurements. Review decisions and addenda preserve original records; no automatic deduplication occurs. Explicit staff quantitative amendments are displayed separately. The older tracking panel remains unchanged. This demo does not enforce private member accounts.</p>
   </section>;

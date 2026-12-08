@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {emptyFormWorkspace,publishTemplate,setDraftAnswer,submitProfileDraft,clearDraft,normalizeFormWorkspace} from "../src/utils/formWorkspace.js";
+import {reviewSessionContext,normalizeReviewSessionContext} from "../src/utils/reviewSessionContext.js";
+import {appendCareReviewEvent,normalizeCareReviewEvents,reviewerLabel} from "../src/utils/careReviewEvents.js";
+import {createCareObservation} from "../src/utils/careObservations.js";
+test("same-millisecond edits have distinct revisions; stale reset and submission preserve current answers",()=>{
+ const workspace=publishTemplate(emptyFormWorkspace(),{id:"custom",version:1,title:"Example",questions:[{id:"note",label:"Note",type:"text",required:true}]});
+ const template=workspace.templates[0],a=setDraftAnswer(workspace,template,{id:"draft",questionId:"note",value:"A",now:100});
+ const b=setDraftAnswer(a,template,{id:"new",questionId:"note",value:"B",now:100});
+ assert.equal(b.drafts[0].revision,2);
+ assert.equal(clearDraft(b,template,a.drafts[0]),b);
+ assert.throws(()=>submitProfileDraft({formWorkspace:b},template,{id:"draft",recordedAt:101,draftUpdatedAt:100,draftRevision:1}),/Draft changed/);
+ assert.throws(()=>setDraftAnswer(b,{...template,title:"Modified"},{id:"draft",questionId:"note",value:"C",now:101}),/Published template version/);
+ assert.equal(normalizeFormWorkspace(b).drafts[0].revision,2);
+ assert.equal(clearDraft(b,template,b.drafts[0]).drafts.length,0);
+ assert.equal(submitProfileDraft({formWorkspace:b},template,{id:"draft",recordedAt:101,draftRevision:2}).formSubmissions[0].answers.note,"B");
+});
+test("session attribution is scoped to admitted workspace and never asserted in demo",()=>{
+ const session={user:{id:"u1"}},membership={userId:"u1",organizationId:"org1",workspaceLabel:"Example",role:"staff"};
+ const context=reviewSessionContext("workspace",session,membership);
+ assert.equal(context.userId,"u1");
+ assert.equal(reviewSessionContext("demo",session,membership),null);
+ assert.equal(reviewSessionContext("workspace",{user:{id:"other"}},membership),null);
+ assert.equal(normalizeReviewSessionContext({...context,role:"owner"}),null);
+ const t=Date.UTC(2026,11,8,15),row=createCareObservation({id:"a",kind:"drink",status:"drank",source:"observed",occurredAt:t,recordedAt:t,quantity:{value:250,unit:"mL"}});
+ const p=appendCareReviewEvent({careObservations:[row]},{id:"r",type:"addendum",observationId:"a",recordedAt:t+1,note:"Review",reviewer:"Casey",sessionContext:context});
+ assert.deepEqual(normalizeCareReviewEvents(JSON.parse(JSON.stringify(p)))[0].sessionContext,context);
+ assert.match(reviewerLabel(p.careReviewEvents[0]),/not server-verified/);
+ assert.match(reviewerLabel(p.careReviewEvents[0]),/Casey \(self-entered\)/);
+});

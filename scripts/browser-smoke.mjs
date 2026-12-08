@@ -591,6 +591,13 @@ try {
   await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"other unfinished draft survives versioned submission");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
   console.log("PASS draft index original-version recovery and independent submission");
+  await click(".af-observation-form button","Reset form");
+  await poll(()=>evaluate("!!document.querySelector('.af-form-reset-confirm')&&document.querySelector('#conditional-meal').value==='breakfast'"),"reset requires confirmation");
+  await auditExpanded("form-reset-confirmation",".af-conditional-forms",5);
+  await resize(1440,900);
+  await click(".af-form-reset-confirm button","Keep draft");
+  await poll(()=>evaluate("!document.querySelector('.af-form-reset-confirm')&&document.querySelector('#conditional-meal').value==='breakfast'&&document.querySelector('#conditional-assistance').value==='verbal'"),"cancel reset preserves draft");
+  console.log("PASS confirmed draft reset and cancel preserves unfinished answers");
   await resize(1440,900);
   await click(".af-structured-tracking button","Metric (mL)");
   const fillInput=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
