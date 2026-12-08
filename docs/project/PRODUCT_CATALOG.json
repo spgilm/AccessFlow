@@ -1,0 +1,2182 @@
+[
+  {
+    "id": 1,
+    "title": "Custom course builder",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 2,
+    "title": "Video uploads",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 3,
+    "title": "Course assessments",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 4,
+    "title": "Automatic grading",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 5,
+    "title": "Training certificates",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 6,
+    "title": "Automated training assignments",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 7,
+    "title": "New employee orientation",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 8,
+    "title": "Competency evaluations",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 9,
+    "title": "Policy management",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 10,
+    "title": "Live training attendance",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 11,
+    "title": "Multilingual training",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 12,
+    "title": "External course imports (SCORM/xAPI)",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 13,
+    "title": "AI-assisted course creation",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 14,
+    "title": "Credential management",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 15,
+    "title": "Training analytics",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 16,
+    "title": "Bed checks",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 17,
+    "title": "Sleep analytics",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 18,
+    "title": "Food tracking",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 19,
+    "title": "Hydration tracking",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 20,
+    "title": "Bowel movement tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 21,
+    "title": "Toileting logs",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 22,
+    "title": "Seizure tracking",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 23,
+    "title": "Menstrual tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 24,
+    "title": "Pain tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 25,
+    "title": "Hygiene tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 26,
+    "title": "Vital sign trends",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 27,
+    "title": "Skin integrity logs",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 28,
+    "title": "Adaptive equipment checks",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 29,
+    "title": "Physical activity logs",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 30,
+    "title": "Medical appointment follow-up",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 31,
+    "title": "Future-dated staff assignments",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 32,
+    "title": "Recurring shift templates",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 33,
+    "title": "Staff scheduling",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 34,
+    "title": "Shift availability",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 35,
+    "title": "Open shift notifications",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 36,
+    "title": "Shift swaps",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 37,
+    "title": "Staffing ratio monitoring",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 38,
+    "title": "Qualification-aware scheduling",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 39,
+    "title": "Shift handoff reports",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 40,
+    "title": "Electronic communication logs",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 41,
+    "title": "House task checklists",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 42,
+    "title": "Transportation schedules",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 43,
+    "title": "House inventory management",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 44,
+    "title": "Maintenance requests",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 45,
+    "title": "Emergency drill tracking",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 46,
+    "title": "Visitor logs",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 47,
+    "title": "Shift supervisor approval",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 48,
+    "title": "Multi-level conditional questions",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 49,
+    "title": "Drag-and-drop form builder",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 50,
+    "title": "Reusable question groups",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 51,
+    "title": "Form versioning",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 52,
+    "title": "Form testing sandbox",
+    "engine": "forms",
+    "status": "proposed",
+    "relatedConcept": 199
+  },
+  {
+    "id": 53,
+    "title": "Form template marketplace",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 54,
+    "title": "Documentation quality checks",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 55,
+    "title": "Structured voice commands",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 56,
+    "title": "Bulk documentation entry",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 57,
+    "title": "Cross-form data reuse",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 151
+  },
+  {
+    "id": 58,
+    "title": "Dynamic required questions",
+    "engine": "forms",
+    "status": "proposed",
+    "relatedConcept": 157
+  },
+  {
+    "id": 59,
+    "title": "Native offline documentation",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 60,
+    "title": "Descriptive export filenames",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 61,
+    "title": "Question effectiveness analytics",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 62,
+    "title": "Documentation time analytics",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 63,
+    "title": "Documentation review queues",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 64,
+    "title": "Configurable terminology",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 65,
+    "title": "Duplicate submission detection",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 288
+  },
+  {
+    "id": 66,
+    "title": "AI shift summaries",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 67,
+    "title": "AI form builder",
+    "engine": "forms",
+    "status": "proposed",
+    "relatedConcept": 168
+  },
+  {
+    "id": 68,
+    "title": "AI question optimizer",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 69,
+    "title": "Cross-domain analytics",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 70,
+    "title": "Documentation coaching",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 71,
+    "title": "AI audit preparation",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 72,
+    "title": "Meeting preparation",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 73,
+    "title": "Source-linked reports",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 74,
+    "title": "AI workflow recommendations",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 75,
+    "title": "Internal policy assistant",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 76,
+    "title": "AI training recommendations",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 77,
+    "title": "AI-generated lesson planning",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 78,
+    "title": "Data anomaly detection",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 79,
+    "title": "AI onboarding assistant",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 80,
+    "title": "AI requirements discovery",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 81,
+    "title": "Visual schedules",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentScheduleBuilder.jsx"
+  },
+  {
+    "id": 82,
+    "title": "First/Then boards",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "FirstThenView.jsx"
+  },
+  {
+    "id": 83,
+    "title": "Now/Next boards",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentView.jsx"
+  },
+  {
+    "id": 84,
+    "title": "Visual task breakdowns",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentInlineSteps.jsx"
+  },
+  {
+    "id": 85,
+    "title": "Picture communication boards",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentAacCoreWordsPanel.jsx"
+  },
+  {
+    "id": 86,
+    "title": "Text-to-speech",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "readAloudHelpers.js"
+  },
+  {
+    "id": 87,
+    "title": "Personalized social stories",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 88,
+    "title": "Visual countdown timers",
+    "engine": "timing",
+    "status": "existing-foundation",
+    "foundation": "TimerButton.jsx"
+  },
+  {
+    "id": 89,
+    "title": "Accessible choice boards",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentChoiceBoard.jsx"
+  },
+  {
+    "id": 90,
+    "title": "Personal calendars",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 326
+  },
+  {
+    "id": 91,
+    "title": "Community navigation aids",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 92,
+    "title": "Independent living checklists",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 93,
+    "title": "Money management practice",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 94,
+    "title": "Job coaching task guides",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentVocationalTaskPanel.jsx"
+  },
+  {
+    "id": 95,
+    "title": "Switch-access navigation",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentSwitchScannerPanel.jsx (prototype only)"
+  },
+  {
+    "id": 96,
+    "title": "Personalized accessibility profiles",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "displaySettings.js"
+  },
+  {
+    "id": 97,
+    "title": "Individual communication passports",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentAboutMePanel.jsx"
+  },
+  {
+    "id": 98,
+    "title": "Self-directed goal tracking",
+    "engine": "goals",
+    "status": "existing-foundation",
+    "foundation": "StudentScheduleBuilder.jsx"
+  },
+  {
+    "id": 99,
+    "title": "Staff-validated progress",
+    "engine": "goals",
+    "status": "existing-foundation",
+    "foundation": "progressGoals.js (partial foundation)"
+  },
+  {
+    "id": 100,
+    "title": "Visual emergency instructions",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 101,
+    "title": "Incident management",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 102,
+    "title": "Guardian portal",
+    "engine": "authorization",
+    "status": "proposed"
+  },
+  {
+    "id": 103,
+    "title": "Secure document management",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 104,
+    "title": "Staff help desk",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 105,
+    "title": "Internal knowledge base",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 106,
+    "title": "Employee onboarding",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 177
+  },
+  {
+    "id": 107,
+    "title": "Digital employee competencies",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 8
+  },
+  {
+    "id": 108,
+    "title": "Fleet management",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 109,
+    "title": "Appointment management",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 110,
+    "title": "Member financial management enhancements",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 111,
+    "title": "Vocational placement tracking",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 112,
+    "title": "Individualized education plan tools",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 113,
+    "title": "Electronic behavior tracking",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 141
+  },
+  {
+    "id": 114,
+    "title": "Quality assurance management",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 115,
+    "title": "Corrective action management",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 334
+  },
+  {
+    "id": 116,
+    "title": "Licensing inspection preparation",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 117,
+    "title": "Organization-wide survey tools",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 118,
+    "title": "Equipment asset management",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 317
+  },
+  {
+    "id": 119,
+    "title": "Integration management",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 120,
+    "title": "Custom dashboard builder",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 121,
+    "title": "Integrated event duration tracking",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 122,
+    "title": "Event frequency counter",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 123,
+    "title": "Simultaneous timers",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 124,
+    "title": "Persistent timers",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 125,
+    "title": "Pause and resume",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 126,
+    "title": "Retrospective time entry",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 127,
+    "title": "Configurable duration alerts",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 128,
+    "title": "Timer handoffs",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 129,
+    "title": "Interval recording",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 130,
+    "title": "Latency tracking",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 121
+  },
+  {
+    "id": 131,
+    "title": "Interresponse time tracking",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 132,
+    "title": "Automatic duration calculations",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 121
+  },
+  {
+    "id": 133,
+    "title": "Quick-access event dashboard",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 134,
+    "title": "Timestamp audit history",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 135,
+    "title": "Incomplete timer detection",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 136,
+    "title": "One-tap event recording",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 137,
+    "title": "Incremental numeric tracking",
+    "engine": "measurement",
+    "status": "proposed",
+    "relatedConcept": 202
+  },
+  {
+    "id": 138,
+    "title": "Unit conversion",
+    "engine": "measurement",
+    "status": "proposed",
+    "relatedConcept": 201
+  },
+  {
+    "id": 139,
+    "title": "Configurable body maps",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 140,
+    "title": "Visual pain scales",
+    "engine": "observation",
+    "status": "existing-foundation",
+    "foundation": "StudentPainBodyPanel.jsx (communication, not clinical)",
+    "relatedConcept": 24
+  },
+  {
+    "id": 141,
+    "title": "ABC behavior tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 142,
+    "title": "Behavioral intensity scales",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 143,
+    "title": "Trial-based data collection",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 144,
+    "title": "Prompt-level tracking",
+    "engine": "observation",
+    "status": "existing-foundation",
+    "foundation": "progressDashboard.js"
+  },
+  {
+    "id": 145,
+    "title": "Task analysis tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 146,
+    "title": "Opportunity-based tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 147,
+    "title": "Observation confidence",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 148,
+    "title": "Explicit non-occurrence recording",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 276
+  },
+  {
+    "id": 149,
+    "title": "Quick-action favorites",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 150,
+    "title": "Member-specific form defaults",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 151,
+    "title": "Event timeline",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 152,
+    "title": "Activity interruption tracking",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 153,
+    "title": "Voice-guided documentation",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 154,
+    "title": "Documentation bookmarks",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 282
+  },
+  {
+    "id": 155,
+    "title": "End-of-shift completeness review",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 190
+  },
+  {
+    "id": 156,
+    "title": "Calculated fields",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 157,
+    "title": "Conditional validation",
+    "engine": "forms",
+    "status": "proposed",
+    "relatedConcept": 58
+  },
+  {
+    "id": 158,
+    "title": "Repeating question groups",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 159,
+    "title": "Cross-question dependencies",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 160,
+    "title": "Matrix questions",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 161,
+    "title": "Interactive decision trees",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 162,
+    "title": "Question inheritance",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 163,
+    "title": "Reusable response libraries",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 164,
+    "title": "Form dependency visualization",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 165,
+    "title": "Historical form comparison",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 166,
+    "title": "Sample-data testing",
+    "engine": "forms",
+    "status": "proposed",
+    "relatedConcept": 52
+  },
+  {
+    "id": 167,
+    "title": "Form complexity analysis",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 168,
+    "title": "Spreadsheet-to-form conversion",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 169,
+    "title": "Conditional notifications",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 171
+  },
+  {
+    "id": 170,
+    "title": "Conditional follow-up tasks",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 171
+  },
+  {
+    "id": 171,
+    "title": "Trigger-based workflows",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 172,
+    "title": "Conditional approvals",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 173,
+    "title": "Escalation chains",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 174,
+    "title": "Recurring reminders",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 175,
+    "title": "Departmental notifications",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 176,
+    "title": "Goal review reminders",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 177,
+    "title": "Staff onboarding automation",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 178,
+    "title": "Employee offboarding automation",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 179,
+    "title": "Member onboarding automation",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 180,
+    "title": "Automatic follow-up scheduling",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 181,
+    "title": "Documentation exception rules",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 277
+  },
+  {
+    "id": 182,
+    "title": "Workflow execution history",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 183,
+    "title": "Cross-department member timeline",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 151
+  },
+  {
+    "id": 184,
+    "title": "Goal dependency mapping",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 185,
+    "title": "Goal milestone tracking",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 186,
+    "title": "Goal generalization tracking",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 187,
+    "title": "Regression detection",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 188,
+    "title": "Intervention effectiveness comparison",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 189,
+    "title": "Documentation coverage heatmaps",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 190,
+    "title": "Expected-versus-actual documentation",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 155
+  },
+  {
+    "id": 191,
+    "title": "Data sufficiency indicators",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 192,
+    "title": "Report comparison",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 193,
+    "title": "Meeting agenda builder",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 194,
+    "title": "Support plan change comparison",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 195,
+    "title": "Permissions preview",
+    "engine": "authorization",
+    "status": "proposed"
+  },
+  {
+    "id": 196,
+    "title": "Configuration health checks",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 197,
+    "title": "Bulk configuration preview",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 198,
+    "title": "Configuration rollback",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 199,
+    "title": "Organization sandbox",
+    "engine": "authorization",
+    "status": "proposed"
+  },
+  {
+    "id": 200,
+    "title": "Customer feedback tracking",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 201,
+    "title": "US customary and metric measurement support",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 202,
+    "title": "Customizable quick-entry buttons",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 203,
+    "title": "Named container presets",
+    "engine": "measurement",
+    "status": "proposed",
+    "relatedConcept": 306
+  },
+  {
+    "id": 204,
+    "title": "Partial consumption",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 205,
+    "title": "Dual-unit reporting",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 206,
+    "title": "Organization-wide unit preferences",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 207,
+    "title": "Individual unit preferences",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 208,
+    "title": "Measurement audit history",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 283
+  },
+  {
+    "id": 209,
+    "title": "Custom measurement types",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 210,
+    "title": "Measurement validation",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 211,
+    "title": "Intake versus output tracking",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 212,
+    "title": "Timestamp question",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 213,
+    "title": "Date/time range question",
+    "engine": "timing",
+    "status": "proposed"
+  },
+  {
+    "id": 214,
+    "title": "Rating slider",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 215,
+    "title": "Signature field",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 216,
+    "title": "Photo annotation",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 217,
+    "title": "Container fraction selector",
+    "engine": "measurement",
+    "status": "proposed",
+    "relatedConcept": 204
+  },
+  {
+    "id": 218,
+    "title": "Time-series measurements",
+    "engine": "measurement",
+    "status": "proposed"
+  },
+  {
+    "id": 219,
+    "title": "Checklist with timestamps",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 220,
+    "title": "Multiple-member entry",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 221,
+    "title": "Barcode/QR field",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 222,
+    "title": "Custom scoring rules",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 223,
+    "title": "Data collection presets",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 224,
+    "title": "Contextual help",
+    "engine": "forms",
+    "status": "proposed"
+  },
+  {
+    "id": 225,
+    "title": "Accessible question playback",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 226,
+    "title": "Multilingual form labels",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 227,
+    "title": "Behavior scatterplot",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 228,
+    "title": "Partial interval recording",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 129
+  },
+  {
+    "id": 229,
+    "title": "Whole interval recording",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 129
+  },
+  {
+    "id": 230,
+    "title": "Momentary time sampling",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 129
+  },
+  {
+    "id": 231,
+    "title": "Behavior rate calculator",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 232,
+    "title": "Cumulative duration tracking",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 121
+  },
+  {
+    "id": 233,
+    "title": "Antecedent frequency analysis",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 234,
+    "title": "Intervention comparison",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 188
+  },
+  {
+    "id": 235,
+    "title": "Interobserver agreement",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 236,
+    "title": "Behavior definition library",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 237,
+    "title": "Replacement behavior tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 238,
+    "title": "Positive reinforcement tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 239,
+    "title": "Behavioral observation sessions",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 240,
+    "title": "Observation context tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 241,
+    "title": "Individualized care dashboard",
+    "engine": "analytics",
+    "status": "proposed"
+  },
+  {
+    "id": 242,
+    "title": "Custom bed-check intervals",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 16
+  },
+  {
+    "id": 243,
+    "title": "Overnight date handling",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 286
+  },
+  {
+    "id": 244,
+    "title": "Sleep timeline",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 17
+  },
+  {
+    "id": 245,
+    "title": "Meal preference profiles",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 246,
+    "title": "Dietary restriction visibility",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 247,
+    "title": "Menu planning",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 248,
+    "title": "Grocery list generation",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 249,
+    "title": "Feeding assistance tracking",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 144
+  },
+  {
+    "id": 250,
+    "title": "Personal care schedules",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 41
+  },
+  {
+    "id": 251,
+    "title": "Equipment maintenance reminders",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 252,
+    "title": "Assistive device battery checks",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 253,
+    "title": "Appointment preparation checklist",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 254,
+    "title": "Member belongings inventory",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 255,
+    "title": "Clothing inventory",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 256,
+    "title": "Laundry tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 257,
+    "title": "Individualized emergency profile",
+    "engine": "authorization",
+    "status": "proposed"
+  },
+  {
+    "id": 258,
+    "title": "Community participation history",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 259,
+    "title": "Daily living skill assessments",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 260,
+    "title": "Residential transition checklist",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 261,
+    "title": "Interactive software training",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 262,
+    "title": "Staff competency matrix",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 8
+  },
+  {
+    "id": 263,
+    "title": "Training prerequisite chains",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 264,
+    "title": "Course question banks",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 265,
+    "title": "Scenario-based training",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 266,
+    "title": "Training bookmarks",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 267,
+    "title": "Supervisor coaching records",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 70
+  },
+  {
+    "id": 268,
+    "title": "Train-the-trainer certification",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 269,
+    "title": "Staff skills profiles",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 270,
+    "title": "Departmental onboarding paths",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 7
+  },
+  {
+    "id": 271,
+    "title": "New software release training",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 272,
+    "title": "Embedded microlearning",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 261
+  },
+  {
+    "id": 273,
+    "title": "Employee suggestion portal",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 274,
+    "title": "Internal FAQ builder",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 275,
+    "title": "Training effectiveness reports",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 15
+  },
+  {
+    "id": 276,
+    "title": "Observation occurrence status",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 148
+  },
+  {
+    "id": 277,
+    "title": "Documentation exception reasons",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 181
+  },
+  {
+    "id": 278,
+    "title": "Late-entry designation",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 279,
+    "title": "Record addendums",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 280,
+    "title": "Correction request workflow",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 63
+  },
+  {
+    "id": 281,
+    "title": "Supervisor co-signatures",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 282,
+    "title": "Draft recovery",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 154
+  },
+  {
+    "id": 283,
+    "title": "Record provenance",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 284,
+    "title": "Event time versus entry time",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 285,
+    "title": "Documentation completeness score",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 54
+  },
+  {
+    "id": 286,
+    "title": "Shift boundary configuration",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 243
+  },
+  {
+    "id": 287,
+    "title": "Repeated observation comparison",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 288,
+    "title": "Duplicate-event reconciliation",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 65
+  },
+  {
+    "id": 289,
+    "title": "Record amendment comparison",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 290,
+    "title": "Documentation review sampling",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 291,
+    "title": "Individualized measurement protocols",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 292,
+    "title": "Goal baseline periods",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 293,
+    "title": "Goal mastery criteria",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 294,
+    "title": "Maintenance-phase monitoring",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 295,
+    "title": "Goal revision history",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 296,
+    "title": "Opportunity context comparison",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 297,
+    "title": "Observation session notes",
+    "engine": "goals",
+    "status": "proposed",
+    "relatedConcept": 141
+  },
+  {
+    "id": 298,
+    "title": "Behavioral phase-change markers",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 299,
+    "title": "Therapy carryover assignments",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 300,
+    "title": "Goal coverage analysis",
+    "engine": "goals",
+    "status": "proposed",
+    "relatedConcept": 191
+  },
+  {
+    "id": 301,
+    "title": "Therapy recommendation acknowledgment",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 302,
+    "title": "Assistive technology usage tracking",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 303,
+    "title": "Community independence assessment",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 304,
+    "title": "Vocational task accuracy",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 305,
+    "title": "Longitudinal skill portfolios",
+    "engine": "goals",
+    "status": "proposed"
+  },
+  {
+    "id": 306,
+    "title": "Hydration container library",
+    "engine": "measurement",
+    "status": "proposed",
+    "relatedConcept": 203
+  },
+  {
+    "id": 307,
+    "title": "Meal texture configuration",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 308,
+    "title": "Meal alternatives tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 309,
+    "title": "Scheduled versus unscheduled care",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 310,
+    "title": "Sleep observation confidence",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 147
+  },
+  {
+    "id": 311,
+    "title": "Overnight interruption classification",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 312,
+    "title": "Seizure recovery tracking",
+    "engine": "timing",
+    "status": "proposed",
+    "relatedConcept": 22
+  },
+  {
+    "id": 313,
+    "title": "Health observation follow-up",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 314,
+    "title": "Appointment preparation packets",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 315,
+    "title": "Care plan acknowledgment",
+    "engine": "learning",
+    "status": "proposed"
+  },
+  {
+    "id": 316,
+    "title": "Recurring supply usage tracking",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 317,
+    "title": "Equipment assignment history",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 318,
+    "title": "Care responsibility reassignment",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 325
+  },
+  {
+    "id": 319,
+    "title": "Environmental observation logs",
+    "engine": "observation",
+    "status": "proposed"
+  },
+  {
+    "id": 320,
+    "title": "Personal preference history",
+    "engine": "recordLifecycle",
+    "status": "proposed"
+  },
+  {
+    "id": 321,
+    "title": "Staff assignment drag-and-drop board",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 322,
+    "title": "Assignment conflict detection",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 35
+  },
+  {
+    "id": 323,
+    "title": "Assignment workload balancing",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 324,
+    "title": "Qualification conflict warnings",
+    "engine": "authorization",
+    "status": "proposed",
+    "relatedConcept": 38
+  },
+  {
+    "id": 325,
+    "title": "Temporary coverage management",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 326,
+    "title": "Departmental calendars",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 327,
+    "title": "Shift readiness dashboard",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 328,
+    "title": "Shift continuity dashboard",
+    "engine": "scheduling",
+    "status": "proposed",
+    "relatedConcept": 39
+  },
+  {
+    "id": 329,
+    "title": "Staff availability history",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 330,
+    "title": "Cross-program staff support",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 331,
+    "title": "Transportation capacity checks",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 332,
+    "title": "Vehicle accessibility requirements",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 333,
+    "title": "Recurring operational inspections",
+    "engine": "scheduling",
+    "status": "proposed"
+  },
+  {
+    "id": 334,
+    "title": "Inspection corrective actions",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 115
+  },
+  {
+    "id": 335,
+    "title": "Departmental service requests",
+    "engine": "workflow",
+    "status": "proposed"
+  },
+  {
+    "id": 336,
+    "title": "Interface text scaling",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 337,
+    "title": "Reduced-motion preference",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 338,
+    "title": "Color-independent indicators",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 339,
+    "title": "Custom communication vocabulary",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 85
+  },
+  {
+    "id": 340,
+    "title": "AAC phrase composition",
+    "engine": "communication",
+    "status": "existing-foundation",
+    "foundation": "StudentAacCoreWordsPanel.jsx (partial foundation)"
+  },
+  {
+    "id": 341,
+    "title": "Communication favorites",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 342,
+    "title": "Communication board search",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 343,
+    "title": "Accessible keyboard shortcuts",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 344,
+    "title": "Staff interface language preferences",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 226
+  },
+  {
+    "id": 345,
+    "title": "Human-reviewed translation workflow",
+    "engine": "communication",
+    "status": "proposed"
+  },
+  {
+    "id": 346,
+    "title": "CSV field mapping wizard",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 347,
+    "title": "Import dry-run validation",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 348,
+    "title": "Integration activity monitor",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 349,
+    "title": "Configurable webhook events",
+    "engine": "integration",
+    "status": "proposed"
+  },
+  {
+    "id": 350,
+    "title": "Portable demonstration scenarios",
+    "engine": "integration",
+    "status": "proposed"
+  }
+]

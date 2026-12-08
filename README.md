@@ -1,3 +1,9 @@
+## Current development: v57
+
+[Expansion roadmap](docs/project/EXPANSION_ROADMAP.md) · [350-concept catalog](docs/project/PRODUCT_CATALOG.md) · [Development checkpoint](docs/project/DEVELOPMENT_CHECKPOINT.md) · [Fresh deployment](docs/deployment/FRESH_DEPLOYMENT.md)
+
+Public demo: set `VITE_ACCESSFLOW_DEMO=true` at build time. Demo storage is separate and cloud access disabled. Normal workspace still requires staff authentication. All data must be fictional. Run `npm test` for dependency-free regression checks.
+
 ## Documentation
 
 Project documentation is organized in:

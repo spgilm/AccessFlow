@@ -1,0 +1,39 @@
+# AccessFlow expansion roadmap
+Baseline v56.1: 50268b0. Keep original member independence tools available. The [350-concept catalog](PRODUCT_CATALOG.md) is a backlog, not a release promise. Build shared reusable engines rather than hundreds of independent features. All work is demo-only.
+
+| Milestone | Scope | Acceptance criteria |
+|---|---|---|
+| v57 | Baseline tests, demo isolation, cache restrictions, catalog | No cloud in public demo; normal authentication retained; dependency lock and browser regression still pending |
+| v58 | Demo polish and deployment | New static site; staff/member views work without login; reset/import/export tested |
+| v59 | Measurement and timing engines | Exact conversion, original units, persistence, multi-member timers and corrections |
+| v60 | Structured observations | Stable IDs, occurred/recorded timestamps, source references and record validation |
+| v61–62 | Recursive forms and editor | Branch visibility, invalidated child answers, versioned templates, cycle detection |
+| v63–64 | Residential, behavior and education | Intake/output, meals, BM, sleep, bed checks, duration, frequency, opportunity and prompts |
+| v65–67 | Assignments, analytics, handoffs | Expected vs actual records, overnight shifts, exception handling, human review |
+| v68–69 | Academy and automation | Local courses, assessments, completion; deterministic rule execution and idempotent tasks |
+| v70 | Member independence | Preserve and extend AAC, visual schedules and accessibility |
+| v71–72 | Fresh Supabase and record synchronization | Organization isolation, authorized membership, policy tests and conflict handling |
+| v73–75 | Fresh hosting and integrated showcase | Browser regressions, accessibility review, resettable fictional scenarios and portfolio documentation |
+
+## Shared engines
+- **learning**: 35 catalog entries; consolidate by common behavior and stable data contracts.
+- **scheduling**: 33 catalog entries; consolidate by common behavior and stable data contracts.
+- **analytics**: 31 catalog entries; consolidate by common behavior and stable data contracts.
+- **measurement**: 18 catalog entries; consolidate by common behavior and stable data contracts.
+- **observation**: 52 catalog entries; consolidate by common behavior and stable data contracts.
+- **timing**: 23 catalog entries; consolidate by common behavior and stable data contracts.
+- **workflow**: 30 catalog entries; consolidate by common behavior and stable data contracts.
+- **recordLifecycle**: 31 catalog entries; consolidate by common behavior and stable data contracts.
+- **forms**: 32 catalog entries; consolidate by common behavior and stable data contracts.
+- **communication**: 30 catalog entries; consolidate by common behavior and stable data contracts.
+- **integration**: 8 catalog entries; consolidate by common behavior and stable data contracts.
+- **goals**: 22 catalog entries; consolidate by common behavior and stable data contracts.
+- **authorization**: 5 catalog entries; consolidate by common behavior and stable data contracts.
+
+## Cross-cutting requirements
+- Role-specific landing page preference is separate from authorization. Demo role previews are not RBAC.
+- Persist source measurements and normalized units; distinguish US fluid ounces from mass ounces and imperial fluid ounces. Do not automatically convert prescribed medication doses.
+- Persist timestamp-based timers; no safety-critical alerts as a substitute for care protocols.
+- One observation can feed authorized reports, goals and shift handoffs; no fabricated records or unreviewed AI-generated care notes.
+- Use independent public demo storage and fresh Render/Supabase infrastructure only. No paid provisioning.
+- Preserve versioned backup imports, mobile layouts, existing functionality, and standing development rules.

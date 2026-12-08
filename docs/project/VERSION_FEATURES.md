@@ -389,3 +389,6 @@ Earlier versions established the visual schedule, staff/student modes, activity 
 ## Safety status
 
 AccessFlow remains a prototype. It is not HIPAA certified, not FERPA certified, and should not be used with real student/client data.
+
+## v57 expansion foundation
+Explicit local demo build, storage namespace, no cloud connection in demo, retained workspace session gate, narrower static asset caching, regression suite, fresh deployment plan and 350-concept catalog. Full browser/build verification and dependency pins pending.

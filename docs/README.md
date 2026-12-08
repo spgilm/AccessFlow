@@ -33,3 +33,6 @@ AccessFlow remains a prototype. It is not HIPAA certified and not FERPA certifie
 - [Standing development rules](project/DEVELOPMENT_RULES.md)
 - [Development checkpoint](project/DEVELOPMENT_CHECKPOINT.md)
 - [Fresh deployment plan](deployment/FRESH_DEPLOYMENT.md)
+
+- [Product concept catalog](project/PRODUCT_CATALOG.md)
+- [Expansion roadmap](project/EXPANSION_ROADMAP.md)
