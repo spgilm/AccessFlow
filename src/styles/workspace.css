@@ -555,3 +555,20 @@
 .af-shell .af-night-cell[data-check-state=pending] {border-inline-start:4px solid var(--primary)}
 .af-shell .af-night-cell[data-check-state=upcoming] {background:var(--surface-strong)}
 .af-shell .af-night-cell[data-check-state=unobserved] {border-inline-start:4px solid var(--danger)}
+
+.af-shell .af-night-carry {border:1px dashed var(--border);padding:.35rem;border-radius:.35rem;overflow-wrap:anywhere}
+.af-shell .af-night-view {flex-wrap:wrap}
+.af-shell .af-night-view button[aria-pressed=true] {outline:2px solid var(--primary);outline-offset:1px}
+.af-shell .af-night-handoff {padding:.65rem;border:1px solid var(--border);border-radius:var(--af-radius)}
+.af-night-print {display:none}
+@media print {
+ body:has(.af-night-print) *:not(:has(.af-night-print)):not(.af-night-print):not(.af-night-print *) {display:none!important}
+ body:has(.af-night-print) :has(.af-night-print) {display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;background:white!important;color:black!important}
+ body:has(.af-night-print) .af-night-print {display:block!important;background:white;color:black;font:11pt sans-serif}
+ .af-night-print table {width:100%;border-collapse:collapse;table-layout:fixed}
+ .af-night-print th,.af-night-print td {border:1px solid #444;padding:4px;overflow-wrap:anywhere;text-align:left}
+ .af-night-print thead {display:table-header-group}
+ .af-night-print tr {break-inside:avoid}
+ .af-night-print > section {break-before:page}
+ .af-night-print > section:first-of-type {break-before:auto}
+}

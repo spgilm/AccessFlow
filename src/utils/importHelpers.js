@@ -7,7 +7,7 @@ import { normalizeTracking } from "./tracking.js";
 import { normalizeSubmissions } from "./conditionalForms.js";
 import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
-import { normalizeBedCheckNights } from "./unitBedChecks.js";
+import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import { normalizeCareSchedule } from "./careSchedule.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
@@ -56,6 +56,7 @@ export function normalizeImportedProfile(profile) {
     careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions:normalizeSubmissions(profile.formSubmissions)}),
     careSchedule: normalizeCareSchedule(profile.careSchedule),
     bedCheckNights: normalizeBedCheckNights(profile.bedCheckNights),
+    bedCheckPreference: normalizeBedCheckPreference(profile.bedCheckPreference),
     schedulesByDate: normalizeSchedulesByDate(profile),
     firstThenBoard:
       profile.firstThenBoard && typeof profile.firstThenBoard === "object"

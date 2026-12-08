@@ -7,7 +7,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
 import { appendCareReviewEvent } from "./utils/careReviewEvents.js";
-import {saveUnitNight,appendBedCheck} from "./utils/unitBedChecks.js";
+import {saveUnitNight,appendBedCheck,saveUnitRoster} from "./utils/unitBedChecks.js";
 import { appendCareObservation } from "./utils/careObservations.js";
 import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
@@ -785,6 +785,11 @@ const {
           }}
           onRecordCare={(input) => {
             updateSelectedProfile(profile => appendCareObservation(profile,input,"staff"));
+            clearPortableStatuses();
+          }}
+          onSaveUnitRoster={(roster,unit) => {
+            saveUnitRoster(profiles,roster,unit);
+            setProfiles(current=>saveUnitRoster(current,roster,unit));
             clearPortableStatuses();
           }}
           onSaveUnitNight={(roster,date,unit) => {

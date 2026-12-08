@@ -180,6 +180,7 @@ export default function StaffView({
   onSaveCareSchedule,
   onRecordCareReview,
   onSaveUnitNight,
+  onSaveUnitRoster,
   onRecordUnitCheck,
   onSaveSubmission,
   onUpdateFormWorkspace,
@@ -621,7 +622,7 @@ export default function StaffView({
       <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule} onRecordReview={onRecordCareReview}/>
   </section>
 ) : null}
-{activeStaffTab === "bedchecks" ? <UnitBedChecks profiles={profiles} onSave={onSaveUnitNight} onRecord={onRecordUnitCheck} initialDate={demoSeed?.bedCheckDate}/> : null}
+{activeStaffTab === "bedchecks" ? <UnitBedChecks profiles={profiles} onSave={onSaveUnitNight} onSaveRoster={onSaveUnitRoster} onRecord={onRecordUnitCheck} initialDate={demoSeed?.bedCheckDate}/> : null}
 {activeStaffTab === "forms" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-forms-heading">
     <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading">Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>

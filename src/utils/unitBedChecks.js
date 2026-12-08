@@ -43,9 +43,10 @@ function validateEntry(entry,plan,history){
  const staff=text(entry?.staff,80),note=text(entry?.note,1000);
  if(!validId(id)||!timestamp(recordedAt)||!nightSlots(plan).includes(scheduledFor)||recordedAt<scheduledFor||!Object.hasOwn(checkStatuses,status)||!staff)throw Error("Choose a due check, status and staff display name");
  const prior=history.filter(e=>e.scheduledFor===scheduledFor).at(-1);
+ if(entry.loaThroughEnd===true&&status!=="loa")throw Error("Only LOA can be documented through end of shift");
  if(prior&&(!note||recordedAt<prior.recordedAt))throw Error("Corrections require a reason and a later recording time");
  if((status==="other"||status==="unobserved")&&!note)throw Error("Explain other or not observed");
- return {id,scheduledFor,recordedAt,status,staff,note,source:["loa","unobserved"].includes(status)?"staff-status-report":"staff-observation",supersedes:prior?.id??null};
+ return {id,scheduledFor,recordedAt,status,staff,note,source:["loa","unobserved"].includes(status)?"staff-status-report":"staff-observation",supersedes:prior?.id??null,...(entry.loaThroughEnd===true?{loaThroughEnd:true}:{})};
 }
 export function normalizeBedCheckNights(raw){
  const nights=[],dates=new Set();
@@ -80,6 +81,35 @@ export function appendBedCheck(profiles,memberId,date,input,now=Date.now()){
 export function currentCheck(night,slot){
  return night.entries.filter(e=>e.scheduledFor===slot).at(-1);
 }
+// A suggestion is never a confirmed check. Single-slot overrides do not
+// change ongoing state. A documented LOA range is an absence report only.
+const ongoing=new Set(["awake","asleep","loa"]);
+export function carriedCheck(night,slot){
+ if(currentCheck(night,slot))return null;
+ const previous=nightSlots(night).filter(t=>t<slot).map(t=>currentCheck(night,t)).filter(e=>e&&ongoing.has(e.status)).at(-1);
+ return previous?{status:previous.status,from:previous.scheduledFor,entryId:previous.id,loaRange:previous.status==="loa"&&previous.loaThroughEnd===true}:null;
+}
+export function currentRound(chart,now=Date.now()){
+ const due=chart.rows.filter(([t])=>t<=now);
+ const pending=due.find(([t,members])=>members.some(m=>!currentCheck(m.night,t)&&!carriedCheck(m.night,t)?.loaRange));
+ return pending??due.at(-1)??chart.rows[0]??null;
+}
+export function normalizeBedCheckPreference(raw){
+ try{const unit=text(raw?.unit,80),start=raw.start,end=raw.end;
+  if(!unit||!intervals.includes(raw.interval)||parseMinute(start)===parseMinute(end))return null;
+  return {unit,start,end,interval:raw.interval};
+ }catch{return null;}
+}
+export function saveUnitRoster(profiles,roster,unit){
+ const name=text(unit,80);
+ if(!name||!Array.isArray(roster)||new Set(roster.map(r=>r.memberId)).size!==roster.length)throw Error("Choose a valid unit and distinct members");
+ const prefs=new Map(roster.map(r=>{
+  const value=normalizeBedCheckPreference({...r,unit:name});
+  if(!value||!profiles.some(p=>p.id===r.memberId))throw Error("Choose valid member monitoring preferences");
+  return [r.memberId,value];
+ }));
+ return profiles.map(p=>prefs.has(p.id)?{...p,bedCheckPreference:prefs.get(p.id)}:normalizeBedCheckPreference(p.bedCheckPreference)?.unit===name?{...p,bedCheckPreference:null}:p);
+}
 export function nightSummary(night,now=Date.now()){
  const counts={scheduled:0,observed:0,loa:0,unobserved:0,pending:0,upcoming:0};
  for(const slot of nightSlots(night)){
@@ -101,4 +131,20 @@ export function unitNightRows(profiles,date,unit){
 }
 export function nightTimeLabel(t,zone){
  return new Intl.DateTimeFormat(undefined,{timeZone:zone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
+}
+
+// Range coverage is reported separately from confirmed slot status and never
+// inflates directly observed counts. Future range coverage is planned/report-only.
+export function nightRangeSummary(night,now=Date.now()){
+ const counts={loaRangeDue:0,loaRangeUpcoming:0,suggestedDue:0,actionableDue:0};
+ for(const slot of nightSlots(night)){
+  if(currentCheck(night,slot))continue;
+  const carry=carriedCheck(night,slot);
+  if(carry?.loaRange)counts[slot<=now?"loaRangeDue":"loaRangeUpcoming"]++;
+  else if(slot<=now){counts.actionableDue++;if(carry)counts.suggestedDue++;}
+ }
+ return counts;
+}
+export function unitHandoff(chart,now=Date.now()){
+ return chart.members.map(m=>({...m,summary:nightSummary(m.night,now),range:nightRangeSummary(m.night,now)}));
 }
