@@ -402,3 +402,6 @@ Nested meal, behavior and bowel observation templates demonstrate #48, #58, #157
 
 ## v57.3 implementation notes
 Profile-local recursive form designer and observation draft recovery (#48, #49, #51, #154, #282, #360). New concepts 366–375 proposed for discussion.
+
+## v57.4 implementation notes
+Fluid reporting by day/shift, configurable profile container capacities and fractions, counter occurrence/correction history with legacy baseline, append-only manual measurement corrections, and read-only projection of built-in meal form fluid answers. See JSON annotations; not full clinical or record-level audit coverage.

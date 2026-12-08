@@ -1,0 +1,90 @@
+import { createMeasurement } from "./measurement.js";
+
+const validTime = n => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000;
+const validId = id => typeof id === "string" && id.trim().length > 0 && id.length <= 200;
+const validCount = n => Number.isSafeInteger(n) && n >= 0;
+const reasonText = value => typeof value === "string" ? value.trim().slice(0,1000) : "";
+const volumeUnits = new Set(["mL","L","us_fl_oz","us_cup","imperial_fl_oz"]);
+
+// A migrated counter keeps its known total as a baseline, not invented events.
+// History order is append order; device clock changes never rewrite older events.
+export function normalizeCounterHistory(counter) {
+  const fallback = {...counter,baselineCount:counter.count,adjustments:[]};
+  if (!validCount(counter.baselineCount) || !Array.isArray(counter.adjustments)) return fallback;
+  let count=counter.baselineCount;
+  const adjustments=[], seen=new Set();
+  for(const a of counter.adjustments) {
+    if(!validId(a?.id)||seen.has(a.id)||![1,-1].includes(a.delta)||!validTime(a.occurredAt)||!validCount(count+a.delta)||
+       (a.delta===-1&&!reasonText(a.reason))) return fallback;
+    count+=a.delta;seen.add(a.id);
+    adjustments.push({id:a.id,delta:a.delta,occurredAt:a.occurredAt,reason:reasonText(a.reason)});
+  }
+  if(count!==counter.count)return fallback;
+  return {...counter,baselineCount:counter.baselineCount,adjustments};
+}
+export function appendCounterAdjustment(counter,{id,delta,now,reason=""}) {
+  if(!validId(id)||![1,-1].includes(delta)||!validTime(now))throw Error("Invalid counter adjustment");
+  if(delta===-1&&!reasonText(reason))throw Error("Enter a correction reason");
+  if(counter.adjustments.some(a=>a.id===id)||!validCount(counter.count+delta))return counter;
+  return {...counter,count:counter.count+delta,updatedAt:now,
+    adjustments:[...counter.adjustments,{id,delta,occurredAt:now,reason:reasonText(reason)}]};
+}
+
+export function makeContainerPreset({id,label,capacity,unit}) {
+  if(!validId(id)||!reasonText(label)||!volumeUnits.has(unit))throw Error("Enter a container name and volume unit");
+  const measurement=createMeasurement(capacity,unit);
+  if(measurement.normalizedValue<=0)throw Error("Container capacity must be positive");
+  return {id,label:reasonText(label),capacity:measurement.originalValue,unit};
+}
+export function normalizeContainerPresets(items) {
+  const result=[],seen=new Set();
+  for(const item of Array.isArray(items)?items:[]) {
+    try {const p=makeContainerPreset(item);if(!seen.has(p.id)){result.push(p);seen.add(p.id);}}
+    catch { /* Invalid imported presets do not become buttons. */ }
+  }
+  return result;
+}
+export function addContainerPreset(state,input) {
+  const preset=makeContainerPreset(input);
+  if(state.containerPresets.some(p=>p.id===preset.id))return state;
+  return {...state,containerPresets:[...state.containerPresets,preset]};
+}
+export function containerQuantity(preset,fraction) {
+  if(![0.25,0.5,0.75,1].includes(fraction))throw Error("Choose a supported serving fraction");
+  const p=makeContainerPreset(preset);
+  return {value:p.capacity*fraction,unit:p.unit};
+}
+
+// Corrections append revisions against original manual observations. The
+// original row remains immutable and reports use only the latest revision.
+export function makeMeasurementCorrection(original,{id,value,unit,now,reason}) {
+  if(!original||!validId(id)||!validTime(now)||!reasonText(reason))throw Error("Select an observation and enter a correction reason");
+  const replacement=createMeasurement(value,unit);
+  if(replacement.dimension!==original.dimension)throw Error("Correction must preserve measurement dimension");
+  return {id,measurementId:original.id,recordedAt:now,reason:reasonText(reason),...replacement};
+}
+export function normalizeMeasurementCorrections(items,measurements) {
+  const originals=new Map(measurements.map(m=>[m.id,m])),seen=new Set(),result=[];
+  for(const item of Array.isArray(items)?items:[]) {
+    try {
+      if(seen.has(item?.id))continue;
+      const correction=makeMeasurementCorrection(originals.get(item?.measurementId),{id:item.id,value:item.originalValue,unit:item.originalUnit,now:item.recordedAt,reason:item.reason});
+      seen.add(correction.id);result.push(correction);
+    } catch { /* Invalid or orphaned revisions are excluded. */ }
+  }
+  return result;
+}
+export function correctMeasurement(state,measurementId,input) {
+  if(state.measurementCorrections.some(c=>c.id===input.id))return state;
+  const correction=makeMeasurementCorrection(state.measurements.find(m=>m.id===measurementId),input);
+  return {...state,measurementCorrections:[...state.measurementCorrections,correction]};
+}
+export function effectiveMeasurements(state) {
+  const latest=new Map(state.measurementCorrections.map(c=>[c.measurementId,c]));
+  return state.measurements.map(original=>{
+    const c=latest.get(original.id);
+    if(!c)return original;
+    const {originalValue,originalUnit,normalizedValue,normalizedUnit,dimension}=c;
+    return {...original,originalValue,originalUnit,normalizedValue,normalizedUnit,dimension,correctionId:c.id};
+  });
+}

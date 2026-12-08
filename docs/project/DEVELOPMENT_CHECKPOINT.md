@@ -30,3 +30,8 @@ Exact-source JS harness executed 6 new form cases / 24 assertions before commit.
 Parent 3b4da2a; CI 48081074388 verified 22/22 tests, zero skipped, locked install and both builds. Added recursive template designer, immutable profile-local published versions, persistent version-keyed observation drafts, atomic submit/clear and backup migration. Added 10 proposed concepts (375 total). No branches or deployment changes. Unpublished editor work is not persistent. Full browser validation pending.
 
 Exact-source harness: 4 new tests / 16 assertions passed before commit. New CI pending.
+
+## v57.4 residential tracking
+Parent a98ed7e; CI 48081993214 completed successfully. Added tracking schema v2, named profile container presets, local calendar day and fixed shift reporting, timestamped counter adjustments, legacy baseline without fabricated history, append-only manual measurement corrections and meal form read-only fluid projection. Prior source measurements retained. Export extends source arrays. No hosting or branches. Limitations: fixed shifts and device time zone, form submission time used for projected intake, no auto-dedup independently entered manual/form events, no timer/form amendment UI, no per-user authenticated audit log, no browser tests. New CI pending at commit time.
+
+Exact-source JS harness: 5 new tests / 23 assertions passed before commit. Full Node suite and locked builds pending CI.

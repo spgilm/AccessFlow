@@ -1,14 +1,15 @@
 import { createMeasurement } from "./measurement.js";
+import { normalizeCounterHistory, appendCounterAdjustment, normalizeContainerPresets, normalizeMeasurementCorrections } from "./trackingHistory.js";
 // Structured prototype records are profile-scoped. Time is supplied by callers,
 // so reducers are deterministic and timers survive unmounts and reloads.
-export const trackingVersion = 1;
+export const trackingVersion = 2;
 const measurementKinds = new Set(["fluid-intake","fluid-output","food-weight","body-weight","length","temperature"]);
 const kindDimension = {"fluid-intake":"volume","fluid-output":"volume","food-weight":"mass","body-weight":"mass","length":"length","temperature":"temperature"};
 const validTime = value => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 8640000000000000;
 const validText = value => typeof value === "string" && value.trim().length > 0;
 const validId = value => validText(value) && value.length <= 200;
 const validCount = value => Number.isSafeInteger(value) && value >= 0;
-export function emptyTracking() { return { version:trackingVersion, unitSystem:"us", measurements:[], timers:[], counters:[] }; }
+export function emptyTracking() { return { version:trackingVersion, unitSystem:"us", measurements:[], timers:[], counters:[], containerPresets:[], measurementCorrections:[] }; }
 export function normalizeTracking(value) {
   const next = emptyTracking();
   if (!value || typeof value !== "object") return next;
@@ -36,8 +37,10 @@ export function normalizeTracking(value) {
   });
   next.counters = unique(value.counters, item => {
     if (!validText(item.label) || !validCount(item.count) || !validTime(item.updatedAt)) return null;
-    return { id:item.id,label:item.label.trim(),count:item.count,updatedAt:item.updatedAt };
+    return normalizeCounterHistory({ id:item.id,label:item.label.trim(),count:item.count,updatedAt:item.updatedAt,baselineCount:item.baselineCount,adjustments:item.adjustments });
   });
+  next.containerPresets=normalizeContainerPresets(value.containerPresets);
+  next.measurementCorrections=normalizeMeasurementCorrections(value.measurementCorrections,next.measurements);
   return next;
 }
 export function recordMeasurement(state, {id,kind,value,unit,occurredAt}) {
@@ -68,13 +71,16 @@ export function formatDuration(ms) {
 export function addCounter(state,{id,label,now}) {
   if (!validId(id)||!validText(label)||!validTime(now)) throw new RangeError("Invalid counter");
   if (state.counters.some(x=>x.id===id)) return state;
-  return {...state,counters:[...state.counters,{id,label:label.trim(),count:0,updatedAt:now}]};
+  return {...state,counters:[...state.counters,{id,label:label.trim(),count:0,updatedAt:now,baselineCount:0,adjustments:[]}]};
 }
-export function adjustCounter(state,id,delta,now) {
+export function adjustCounter(state,id,delta,now,metadata={}) {
   if (![1,-1].includes(delta)||!validTime(now)) throw new RangeError("Invalid counter adjustment");
   const counter=state.counters.find(x=>x.id===id);
   if (!counter || !validCount(counter.count+delta)) return state;
-  return {...state,counters:state.counters.map(x=>x.id===id?{...x,count:x.count+delta,updatedAt:now}:x)};
+  // Existing callers remain compatible; UI callers provide a unique action ID and reason.
+  const adjustmentId=metadata.id??id+"-adjustment-"+counter.adjustments.length+"-"+now;
+  const next=appendCounterAdjustment(counter,{id:adjustmentId,delta,now,reason:metadata.reason??(delta<0?"Counter correction":"")});
+  return next===counter?state:{...state,counters:state.counters.map(x=>x.id===id?next:x)};
 }
 export function trackingForProfile(profile) {
   return normalizeTracking(profile?.tracking);

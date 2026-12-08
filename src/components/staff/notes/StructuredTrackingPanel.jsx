@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createId } from "../../../utils/formatters.js";
 import { convertMeasurement, totalMeasurements, units, volumeUnit } from "../../../utils/measurement.js";
+import { addContainerPreset, containerQuantity, correctMeasurement } from "../../../utils/trackingHistory.js";
+import { localDateKey, recordsInWindow, reportPeriods, residentialMeasurements } from "../../../utils/residentialReporting.js";
 import { addCounter, adjustCounter, elapsedMilliseconds, formatDuration, recordMeasurement, startEventTimer, stopEventTimer, trackingForProfile } from "../../../utils/tracking.js";
 
 const kinds=[["fluid-intake","Fluid intake"],["fluid-output","Fluid output"]];
@@ -11,6 +13,15 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
   const state=useMemo(()=>trackingForProfile(profile),[profile?.tracking]);
   const [kind,setKind]=useState("fluid-intake");
   const [amount,setAmount]=useState("");
+  const [date,setDate]=useState(()=>localDateKey(Date.now()));
+  const [period,setPeriod]=useState("day");
+  const [presetName,setPresetName]=useState("");
+  const [capacity,setCapacity]=useState("");
+  const [fraction,setFraction]=useState("1");
+  const [correctionId,setCorrectionId]=useState("");
+  const [correctionAmount,setCorrectionAmount]=useState("");
+  const [correctionReason,setCorrectionReason]=useState("");
+  const [counterReason,setCounterReason]=useState("");
   const [timerLabel,setTimerLabel]=useState("Behavioral episode");
   const [counterLabel,setCounterLabel]=useState("Target behavior");
   const [now,setNow]=useState(()=>Date.now());
@@ -25,9 +36,9 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     return ()=>window.clearInterval(id);
   },[active]);
   function update(reducer) { onUpdateTracking(reducer); setError(""); }
-  function saveMeasurement(value) {
+  function saveMeasurement(value,sourceUnit=unit) {
     try {
-      const entry={id:createId("measurement"),kind,value,unit,occurredAt:Date.now()};
+      const entry={id:createId("measurement"),kind,value,unit:sourceUnit,occurredAt:Date.now()};
       // Validate before queuing a React state update.
       recordMeasurement(state,entry);
       update(current=>recordMeasurement(current,entry));
@@ -40,6 +51,8 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
       try { setAmount(String(convertMeasurement(amount,unit,volumeUnit(system)))); }
       catch { setAmount(""); }
     }
+    if(capacity.trim()){try{setCapacity(String(convertMeasurement(capacity,unit,volumeUnit(system))));}catch{setCapacity("");}}
+    if(correctionAmount.trim()){try{setCorrectionAmount(String(convertMeasurement(correctionAmount,unit,volumeUnit(system))));}catch{setCorrectionAmount("");}}
     update(current=>({...current,unitSystem:system}));
   }
   function start() {
@@ -57,7 +70,19 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     const entry={id:createId("counter"),label:counterLabel,now:Date.now()};
     update(current=>addCounter(current,entry));
   }
-  const matching=state.measurements.filter(x=>x.kind===kind);
+  function savePreset(e){
+    e.preventDefault();try{const p={id:createId("container"),label:presetName,capacity,unit};addContainerPreset(state,p);update(current=>addContainerPreset(current,p));setPresetName("");setCapacity("");}catch(err){setError(err.message);}
+  }
+  function saveCorrection(e){
+    e.preventDefault();try{const input={id:createId("correction"),value:correctionAmount,unit,now:Date.now(),reason:correctionReason};correctMeasurement(state,correctionId,input);update(current=>correctMeasurement(current,correctionId,input));setCorrectionId("");setCorrectionAmount("");setCorrectionReason("");}catch(err){setError(err.message);}
+  }
+  function changeCount(counter,delta){
+    if(delta<0&&!counterReason.trim()){setError("Enter a counter correction reason first.");return;}
+    const time=Date.now(),meta={id:createId("adjustment"),reason:delta<0?counterReason:""};
+    update(current=>adjustCounter(current,counter.id,delta,time,meta));if(delta<0)setCounterReason("");
+  }
+  const rows=useMemo(()=>residentialMeasurements(profile,state),[profile?.formSubmissions,state]);
+  const matching=recordsInWindow(rows.filter(x=>x.kind===kind),date,period);
   const total=totalMeasurements(matching,unit);
   if (!profile) return null;
   return <section className="panel" aria-label="Structured tracking">
@@ -69,14 +94,30 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
       <button type="button" className="secondary-button" aria-pressed={state.unitSystem==="metric"} onClick={()=>changeSystem("metric")}>Metric (mL)</button>
     </div>
     <label>Measurement type <select value={kind} onChange={e=>setKind(e.target.value)}>{kinds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-    <p><strong>All recorded {kind==="fluid-intake"?"intake":"output"}: {formatNumber(total)} {units[unit].label}</strong></p>
+    <div className="row-actions">
+      <label>Reporting period <select value={period} onChange={e=>setPeriod(e.target.value)}>{reportPeriods.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label>
+      {period!=="all"?<label>Day or shift start date <input type="date" value={date} onChange={e=>{if(e.target.value)setDate(e.target.value);}}/></label>:null}
+    </div>
+    <p className="field-help">Reports use the device time zone; new entries use the current time. Meal-form quantities use submission time and appear here without a second stored record. Do not enter the same intake twice.</p>
+    <p><strong>Recorded {kind==="fluid-intake"?"intake":"output"}: {formatNumber(total)} {units[unit].label}</strong></p>
     <form onSubmit={e=>{e.preventDefault();saveMeasurement(amount);}}>
       <label>Quantity ({units[unit].label}) <input type="number" min="0" step="any" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <button type="submit" className="secondary-button">Record quantity</button>
     </form>
     <div className="row-actions" aria-label="Quick quantities">{(unit==="mL"?[50,100,125,250,500]:[2,4,6,8,12,16]).map(value=><button type="button" className="secondary-button" key={value} onClick={()=>saveMeasurement(value)}>+ {value} {units[unit].label}</button>)}</div>
+    <details><summary>Container presets</summary>
+      <form onSubmit={savePreset}>
+        <label>Container name <input value={presetName} onChange={e=>setPresetName(e.target.value)} required/></label>
+        <label>Capacity ({units[unit].label}) <input type="number" min="0" step="any" value={capacity} onChange={e=>setCapacity(e.target.value)} required/></label>
+        <button type="submit" className="secondary-button">Save container</button>
+      </form>
+      <label>Fraction consumed <select value={fraction} onChange={e=>setFraction(e.target.value)}><option value="1">Full</option><option value="0.75">3/4</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+      {state.containerPresets.map(p=><div className="row-actions" key={p.id}><button type="button" className="secondary-button" onClick={()=>{const q=containerQuantity(p,Number(fraction));saveMeasurement(q.value,q.unit);}}>Record {p.label} ({formatNumber(convertMeasurement(p.capacity,p.unit,unit))} {units[unit].label} full)</button><button type="button" className="secondary-button" onClick={()=>update(current=>({...current,containerPresets:current.containerPresets.filter(x=>x.id!==p.id)}))}>Remove preset</button></div>)}
+    </details>
     <h4>Recent measurements</h4>
-    {matching.length===0?<p>No measurements.</p>:<ul>{matching.slice(-5).reverse().map(entry=><li key={entry.id}>{formatNumber(entry.originalValue)} {units[entry.originalUnit].label} — {formatTime(entry.occurredAt)}</li>)}</ul>}
+    {matching.length===0?<p>No measurements.</p>:<ul>{matching.slice(-10).reverse().map(entry=><li key={entry.source+":"+entry.id}>{formatNumber(entry.originalValue)} {units[entry.originalUnit].label} — {formatTime(entry.occurredAt)} ({entry.source==="form"?"Meal form":entry.correctionId?"Corrected manual entry":"Manual entry"}) {entry.source==="manual"?<button type="button" className="secondary-button" onClick={()=>{setCorrectionId(entry.id);setCorrectionAmount(String(convertMeasurement(entry.originalValue,entry.originalUnit,unit)));setCorrectionReason("");}}>Correct quantity</button>:null}</li>)}</ul>}
+    {correctionId?<form onSubmit={saveCorrection}><h4>Correct selected manual measurement</h4><label>Replacement quantity ({units[unit].label}) <input type="number" min="0" step="any" value={correctionAmount} onChange={e=>setCorrectionAmount(e.target.value)} required/></label><label>Reason <input value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} required/></label><button type="submit" className="secondary-button">Save correction</button><button type="button" className="secondary-button" onClick={()=>setCorrectionId("")}>Cancel</button></form>:null}
+    {state.measurementCorrections.length?<details><summary>Measurement correction history</summary><ul>{state.measurementCorrections.slice().reverse().map(c=><li key={c.id}>{formatTime(c.recordedAt)} — {c.reason}: {formatNumber(c.originalValue)} {units[c.originalUnit].label} (original {state.measurements.find(m=>m.id===c.measurementId)?.originalValue} {units[state.measurements.find(m=>m.id===c.measurementId)?.originalUnit]?.label})</li>)}</ul></details>:null}
     <h3>Elapsed event timers</h3>
     <label>Event label <input value={timerLabel} onChange={e=>setTimerLabel(e.target.value)}/></label>
     <button type="button" className="secondary-button" disabled={!timerLabel.trim()} onClick={start}>Start new timer</button>
@@ -88,11 +129,12 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     <h3>Event counters</h3>
     <label>Counter label <input value={counterLabel} onChange={e=>setCounterLabel(e.target.value)}/></label>
     <button type="button" className="secondary-button" disabled={!counterLabel.trim()} onClick={newCounter}>Add counter</button>
-    {state.counters.map(counter=><div className="row-actions" key={counter.id}>
+    <label>Reason for subtracting an occurrence <input value={counterReason} onChange={e=>setCounterReason(e.target.value)}/></label>
+    {state.counters.map(counter=><div key={counter.id}><div className="row-actions">
       <span>{counter.label}: <strong>{counter.count}</strong></span>
-      <button type="button" className="secondary-button" aria-label={"Subtract one from "+counter.label} disabled={counter.count===0} onClick={()=>{const time=Date.now();update(current=>adjustCounter(current,counter.id,-1,time));}}>−1</button>
-      <button type="button" className="secondary-button" aria-label={"Add one to "+counter.label} onClick={()=>{const time=Date.now();update(current=>adjustCounter(current,counter.id,1,time));}}>+1</button>
-    </div>)}
+      <button type="button" className="secondary-button" aria-label={"Subtract one from "+counter.label} disabled={counter.count===0} onClick={()=>changeCount(counter,-1)}>−1</button>
+      <button type="button" className="secondary-button" aria-label={"Add one to "+counter.label} onClick={()=>changeCount(counter,1)}>+1</button>
+    </div><details><summary>Occurrence and correction history</summary><p>Prior count without individual timestamps: {counter.baselineCount}</p><ul>{counter.adjustments.slice().reverse().map(a=><li key={a.id}>{formatTime(a.occurredAt)} — {a.delta>0?"+1":"−1"} {a.reason}</li>)}</ul></details></div>)}
     {error?<p role="alert">{error}</p>:null}
   </section>;
 }

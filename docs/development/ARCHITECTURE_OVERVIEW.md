@@ -102,3 +102,6 @@ v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-ac
 
 ## v57.3 form workspace
 `formWorkspace.js` normalizes custom immutable template versions and partial observation drafts, uses stable question IDs and explicit version keys, and atomically submits/clears the draft in the existing profile reducer. `FormDesigner.jsx` edits recursive choices and publishes profile-local versions. Legacy profiles default to empty workspaces. Template authoring drafts and organization-wide publishing remain future work.
+
+## v57.4 tracking history and residential projection
+`trackingHistory.js` provides deterministic container presets, append-order counter adjustments, legacy baseline migration, immutable source measurement rows and correction revisions. `residentialReporting.js` uses local calendar boundaries and projects built-in meal form answers read-only by stable submission/question identity. Normalized export includes source measurements, corrections, presets and counter history; derived form quantities remain in form submissions, not duplicated. Device-local time, not organization time zone; form projection uses submission timestamp; no automatic dedup of independently entered manual records.

@@ -401,3 +401,6 @@ Three fictional branching forms (meal/intake, behavior, bowel observations), six
 
 ## v57.3 form designer and drafts
 Profile-local custom form publishing and revisions, recursive editing of answer branches and required fields, version-specific persisted observation drafts, backup restoration and duplicate submission guard. Built-ins remain unchanged. Catalog 375 concepts.
+
+## v57.4 residential reporting and history
+Day and fixed shift windows, including overnight; named container capacities and partial servings; counter adjustment timestamps and legacy baseline; append-only manual measurement corrections; built-in meal-form fluid projection without a duplicate stored record. Tracking schema v2, backup and normalized export extended.

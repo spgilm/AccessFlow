@@ -48,3 +48,6 @@ Early conditional-form engine and three fictional templates implemented. Continu
 
 ## v57.3 progress
 Recursive form designer and observation draft persistence implemented; custom forms remain profile-local. Catalog 375 concepts. Prioritize shift reporting, container presets, counter and correction history and shared residential projection next; browser automation remains open. Hosting deferred.
+
+## v57.4 progress
+Basic residential fluid reports, preset containers, counter history and manual measurement corrections implemented. Next: integrated care dashboard, sleep/bed checks, editable occurrence times and timer/form revisions, organization time zones, configurable shift definitions and provenance mappings. Browser regression automation remains pending; hosting deferred.

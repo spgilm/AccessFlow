@@ -113,7 +113,7 @@
     "title": "Hydration tracking",
     "engine": "measurement",
     "status": "proposed",
-    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 20,
@@ -348,7 +348,8 @@
     "title": "Cross-form data reuse",
     "engine": "observation",
     "status": "proposed",
-    "relatedConcept": 151
+    "relatedConcept": 151,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 58,
@@ -399,7 +400,8 @@
     "title": "Duplicate submission detection",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 288
+    "relatedConcept": 288,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 66,
@@ -764,7 +766,7 @@
     "title": "Event frequency counter",
     "engine": "observation",
     "status": "proposed",
-    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 123,
@@ -841,7 +843,8 @@
     "id": 134,
     "title": "Timestamp audit history",
     "engine": "recordLifecycle",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 135,
@@ -1199,7 +1202,8 @@
     "title": "Expected-versus-actual documentation",
     "engine": "analytics",
     "status": "proposed",
-    "relatedConcept": 155
+    "relatedConcept": 155,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 191,
@@ -1280,13 +1284,15 @@
     "title": "Named container presets",
     "engine": "measurement",
     "status": "proposed",
-    "relatedConcept": 306
+    "relatedConcept": 306,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 204,
     "title": "Partial consumption",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 205,
@@ -1312,7 +1318,7 @@
     "engine": "recordLifecycle",
     "status": "proposed",
     "relatedConcept": 283,
-    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 209,
@@ -1368,7 +1374,8 @@
     "title": "Container fraction selector",
     "engine": "measurement",
     "status": "proposed",
-    "relatedConcept": 204
+    "relatedConcept": 204,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 218,
@@ -1532,7 +1539,8 @@
     "title": "Overnight date handling",
     "engine": "scheduling",
     "status": "proposed",
-    "relatedConcept": 286
+    "relatedConcept": 286,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 244,
@@ -1740,7 +1748,7 @@
     "engine": "recordLifecycle",
     "status": "proposed",
     "relatedConcept": 148,
-    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 277,
@@ -1759,7 +1767,8 @@
     "id": 279,
     "title": "Record addendums",
     "engine": "recordLifecycle",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 280,
@@ -1792,7 +1801,8 @@
     "id": 284,
     "title": "Event time versus entry time",
     "engine": "recordLifecycle",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 285,
@@ -1806,7 +1816,8 @@
     "title": "Shift boundary configuration",
     "engine": "scheduling",
     "status": "proposed",
-    "relatedConcept": 243
+    "relatedConcept": 243,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 287,
@@ -1825,7 +1836,8 @@
     "id": 289,
     "title": "Record amendment comparison",
     "engine": "recordLifecycle",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 290,
@@ -1930,7 +1942,8 @@
     "title": "Hydration container library",
     "engine": "measurement",
     "status": "proposed",
-    "relatedConcept": 203
+    "relatedConcept": 203,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 307,
@@ -2324,7 +2337,8 @@
     "title": "Member-controlled daily agenda review",
     "engine": "communication",
     "status": "proposed",
-    "relatedConcept": 364
+    "relatedConcept": 364,
+    "implementationNote": "v57.4 related foundation: shift-filtered fluid reporting, container fractions, counter adjustment history, manual quantity revisions and meal-form projection; broader workflows and browser verification pending."
   },
   {
     "id": 368,

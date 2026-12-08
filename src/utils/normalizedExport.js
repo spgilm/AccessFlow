@@ -19,6 +19,8 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     formSubmissions: [],
     eventTimers: [],
     eventCounters: [],
+    measurementCorrections: [],
+    containerPresets: [],
     progressGoals: [],
     dailyNotes: [],
     choiceBoardItems: [],
@@ -69,7 +71,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
 
     for(const submission of profile.formSubmissions ?? []) normalized.formSubmissions.push({ ...submission, profileId: profile.id });
     const tracking = trackingForProfile(profile);
-    for (const [key, rows] of [["measurements", tracking.measurements], ["eventTimers", tracking.timers], ["eventCounters", tracking.counters]]) {
+    for (const [key, rows] of [["measurements", tracking.measurements], ["eventTimers", tracking.timers], ["eventCounters", tracking.counters], ["measurementCorrections", tracking.measurementCorrections], ["containerPresets", tracking.containerPresets]]) {
       normalized[key].push(...rows.map(row => ({ ...row, profileId: profile.id })));
     }
 
