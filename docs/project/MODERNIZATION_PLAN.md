@@ -1,0 +1,22 @@
+# Ground-up AccessFlow rebuild
+User direction supersedes strict legacy architecture preservation. Existing source is a feature library, not a constraint on the new platform. Rebuild on main, retain useful member independence and staff features, replace redundant or dated implementations. No Render/Supabase provisioning yet.
+
+## Audit baseline
+Checkpoint f9ffed81: 204 source files; styles.css ~159 KB, StudentView.jsx ~32 KB, App.jsx ~30 KB, StaffView.jsx ~29 KB, StudentGamesPanel.jsx ~23 KB. Size is a review signal, not proof of poor performance. Whole-repository review/optimization is not completed.
+
+## Target boundaries
+- Domain engines: observation provenance, versioned forms, measurements, timers, corrections, schedules and goals; pure reducers and validated storage contracts.
+- Shared UI: reusable accessible controls, data entry, navigation and timelines; member-facing simple language and optional disclosure.
+- Workspaces: member, frontline staff, manager, clinician, training and administrator; navigation separate from authorization.
+- Persistence: browser-local demo independent of cloud; future fresh organization-isolated backend, explicit migration and audit strategy.
+- Styling: inventory CSS usage and accessibility before replacing with tokens and component-scoped styles; do not mechanically delete selectors.
+
+## Sequence
+1. Establish source-aware care and a unified observation contract; migrate parallel tracking and form projections without duplicating events.
+2. Extract profile/workspace actions from App; split StudentView and StaffView by workflow; replace redundant panels only after identifying capabilities.
+3. Audit data presets, utilities, games and styles; consolidate true duplicates, preserve meaningful accessibility variants.
+4. Add browser workflows, lint/static checks, profiling baselines and test coverage; record before/after measurements rather than speculative speed claims.
+5. Rebuild authorization, storage and fresh hosting separately after local platform development.
+
+## Current limitations
+The first care UI is a prototype, profile-scoped and staff-enabled, not actual member authentication or privacy enforcement. Historical form records lack provenance. Existing manual fluid report and new care timeline are not yet unified. Bed-check scheduling, configurable shifts, amendments, reconciliation, designer drafts and full cleanup remain open.

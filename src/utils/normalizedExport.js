@@ -5,6 +5,7 @@
  * match the direction of the v20/v23 normalized Supabase schema.
  */
 import { trackingForProfile } from "./tracking.js";
+import { normalizeCareObservations } from "./careObservations.js";
 
 export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] } = {}) {
   const normalized = {
@@ -17,6 +18,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     supportEvents: [],
     measurements: [],
     formSubmissions: [],
+    careObservations: [],
     eventTimers: [],
     eventCounters: [],
     measurementCorrections: [],
@@ -70,6 +72,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     });
 
     for(const submission of profile.formSubmissions ?? []) normalized.formSubmissions.push({ ...submission, profileId: profile.id });
+    normalized.careObservations.push(...normalizeCareObservations(profile.careObservations).map(row=>({...row,profileId:profile.id})));
     const tracking = trackingForProfile(profile);
     for (const [key, rows] of [["measurements", tracking.measurements], ["eventTimers", tracking.timers], ["eventCounters", tracking.counters], ["measurementCorrections", tracking.measurementCorrections], ["containerPresets", tracking.containerPresets]]) {
       normalized[key].push(...rows.map(row => ({ ...row, profileId: profile.id })));

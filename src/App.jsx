@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import StaffView from "./components/staff/StaffView.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
+import { appendCareObservation } from "./utils/careObservations.js";
 import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
 import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
@@ -649,6 +650,10 @@ const {
           onStudentAddActivity={handleStudentAddActivity}
           onSupportRequest={recordSupportEvent}
           onRecordCheckIn={handleRecordCheckIn}
+          onRecordCare={(input) => {
+            updateSelectedProfile(profile => appendCareObservation(profile,input,"member"));
+            clearPortableStatuses();
+          }}
           onRequestReward={handleRequestReward}
           onMoveActivity={handleStudentMoveActivity}
           onRemoveActivity={handleStudentRemoveActivity}
@@ -759,6 +764,14 @@ const {
           }}
           onUpdateFormWorkspace={(reducer) => {
             updateSelectedProfile(profile => ({ ...profile, formWorkspace: reducer(normalizeFormWorkspace(profile.formWorkspace)) }));
+            clearPortableStatuses();
+          }}
+          onRecordCare={(input) => {
+            updateSelectedProfile(profile => appendCareObservation(profile,input,"staff"));
+            clearPortableStatuses();
+          }}
+          onSetCareSelfReport={(enabled) => {
+            updateSelectedProfile(profile => ({...profile,careSelfReportEnabled:enabled}));
             clearPortableStatuses();
           }}
           onUpdateTracking={(reducer) => {

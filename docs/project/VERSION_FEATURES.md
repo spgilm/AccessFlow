@@ -404,3 +404,6 @@ Profile-local custom form publishing and revisions, recursive editing of answer 
 
 ## v57.4 residential reporting and history
 Day and fixed shift windows, including overnight; named container capacities and partial servings; counter adjustment timestamps and legacy baseline; append-only manual measurement corrections; built-in meal-form fluid projection without a duplicate stored record. Tracking schema v2, backup and normalized export extended.
+
+## v57.5 member care reporting
+Staff-enabled member self-reporting in About me; shared care form, source-aware residential timeline, retrospective timestamps and backup/export support. Source does not establish verification. Existing form records projected read-only. Ground-up modernization direction documented.

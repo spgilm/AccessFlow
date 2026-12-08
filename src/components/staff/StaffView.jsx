@@ -47,6 +47,7 @@ import TryAgainLaterQueuePanel from "./reports/TryAgainLaterQueuePanel.jsx";
 import SessionNoteWizardPanel from "./notes/SessionNoteWizardPanel.jsx";
 import StaffObservationLogPanel from "./notes/StaffObservationLogPanel.jsx";
 import StructuredTrackingPanel from "./notes/StructuredTrackingPanel.jsx";
+import ResidentialCarePanel from "./notes/ResidentialCarePanel.jsx";
 import ConditionalFormsPanel from "./notes/ConditionalFormsPanel.jsx";
 import RegulationPlanPanel from "./students/RegulationPlanPanel.jsx";
 import StaffReinforcementPanel from "./students/StaffReinforcementPanel.jsx";
@@ -201,6 +202,8 @@ export default function StaffView({
   onUpdateAboutMeProfile,
   onAddSupportObservation,
   onUpdateTracking,
+  onRecordCare,
+  onSetCareSelfReport,
   onSaveSubmission,
   onUpdateFormWorkspace,
   onAddSessionNote,
@@ -645,6 +648,10 @@ export default function StaffView({
         accessibilityReview={accessibilityReview}
         onUpdateAccessibilityReview={onUpdateAccessibilityReview}
       />
+    </StaffToolGroup>
+
+    <StaffToolGroup title="Residential care and member reports" description="Source-aware care timeline and self-report settings">
+      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport}/>
     </StaffToolGroup>
 
     <StaffToolGroup title="Conditional documentation forms" description="Try nested, response-dependent observation forms">

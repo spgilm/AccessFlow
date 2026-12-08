@@ -18,6 +18,7 @@ import StudentChoiceBoard from "./communication/StudentChoiceBoard.jsx";
 import StudentSupportPanel from "./support/StudentSupportPanel.jsx";
 import StudentTransitionPanel from "./support/StudentTransitionPanel.jsx";
 import StudentCheckInPanel from "./profile/StudentCheckInPanel.jsx";
+import CareObservationForm from "../shared/CareObservationForm.jsx";
 import StudentRewardPanel from "./profile/StudentRewardPanel.jsx";
 import StudentPainBodyPanel from "./communication/StudentPainBodyPanel.jsx";
 import StudentSensoryPanel from "./communication/StudentSensoryPanel.jsx";
@@ -121,6 +122,7 @@ export default function StudentView({
   onStudentAddActivity,
   onSupportRequest,
   onRecordCheckIn,
+  onRecordCare,
   onRequestReward,
   onMoveActivity,
   onRemoveActivity,
@@ -287,6 +289,10 @@ useEffect(() => {
 
           {displaySettings?.showCheckIn !== false ? (
             <StudentCheckInPanel onRecordCheckIn={onRecordCheckIn} />
+          ) : null}
+
+          {profile?.careSelfReportEnabled ? (
+            <section><h3>My daily care reports</h3><CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/></section>
           ) : null}
 
           {displaySettings?.showRewardBoard !== false ? (

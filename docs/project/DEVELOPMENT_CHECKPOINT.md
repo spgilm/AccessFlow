@@ -37,3 +37,8 @@ Parent a98ed7e; CI 48081993214 completed successfully. Added tracking schema v2,
 Exact-source JS harness: 5 new tests / 23 assertions passed before commit. Full Node suite and locked builds pending CI.
 
 Verification follow-up: run 48082492031 (job 147534006041) completed with 31/31 tests, zero failures/skips, npm ci and both locked Vite builds. Corrected unrelated catalog annotations, guarded invalid report dates and delayed draft-submit actions, added actual meal draft → backup → overnight report → normalized export integration test and delayed duplicate regression. Follow-up CI pending at commit time; browser verification and deployment remain deferred.
+
+## v57.5 modernization and member reporting
+Parent f9ffed81; CI 48082818705 verified 33/33 tests, no failures or skips, locked installs and both builds. User authorizes ground-up rebuild with useful existing features retained/improved. New source-aware shared care entry for member and staff, optional profile setting, sleep/meal/drink/BM and staff bed-check observations, retrospective timestamps, separate source-group timeline, projected meal/BM forms, backup normalization and export. No actual member authorization, clinical verification or new infrastructure. Whole-repo cleanup, shared measurement aggregation, scheduled bed checks, configurable shifts, amendments, persistent designer drafts and browser tests pending. See MODERNIZATION_PLAN.md. New CI pending at commit creation.
+
+Exact-source domain harness: 4 tests / 20 assertions passed. Full Node suite, import/export integration and both builds require CI.

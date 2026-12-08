@@ -1,6 +1,6 @@
 # Standing development rules
 - Update documentation with every change: roadmap, feature status, architecture, user guidance, version history, test evidence and known limitations as applicable.
-- Preserve v56.1 functionality and backward-compatible backups; avoid unnecessary rewrites.
+- Rebuild AccessFlow from the ground up where it improves the architecture; retain and improve useful existing features rather than preserving legacy structure for its own sake. Keep backup migrations where practicable and explicitly document deliberate replacements or removals.
 - Keep code modular, readable, optimized against measured workloads, and comment non-obvious behavior, invariants and security boundaries. Avoid redundant comments or speculative optimization.
 - Test new logic and regressions; distinguish local tests, CI builds, source review and pending browser validation.
 - Never publish real member or staff data. No compliance claims.
@@ -13,3 +13,6 @@
 
 - Build substantive platform functionality before fresh Render/Supabase provisioning; wait for user direction to deploy.
 - End each development response with a Continue AccessFlow Development prompt button. Surface promising new staff/member ideas as they emerge; record them as proposed and link overlaps, rather than automatically expanding implementation scope.
+
+- Modernization is repository-wide and iterative: inventory features, consolidate duplicated engines, remove demonstrably obsolete code, replace generic comments with useful contracts, and use measured evidence for performance claims. Continue main-only development; CI remains a feedback mechanism, not a ban on architectural change.
+- Member self-reporting is optional and privacy-conscious. Preserve original source and uncertainty; staff review must not be represented as direct observation. No real member data in the prototype.

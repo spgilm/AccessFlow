@@ -105,3 +105,6 @@ v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-ac
 
 ## v57.4 tracking history and residential projection
 `trackingHistory.js` provides deterministic container presets, append-order counter adjustments, legacy baseline migration, immutable source measurement rows and correction revisions. `residentialReporting.js` uses local calendar boundaries and projects built-in meal form answers read-only by stable submission/question identity. Normalized export includes source measurements, corrections, presets and counter history; derived form quantities remain in form submissions, not duplicated. Device-local time, not organization time zone; form projection uses submission timestamp; no automatic dedup of independently entered manual records.
+
+## v57.5 care domain
+careObservations.js centralizes source, kind, status, quantity and timestamps; CareObservationForm.jsx is shared by both modes. Profile-level care records are normalized and exported; legacy meal/BM forms are projected, not copied. Source is distinct from verification. Client-side mode is not authorization. See project/MODERNIZATION_PLAN.md for replacement architecture.

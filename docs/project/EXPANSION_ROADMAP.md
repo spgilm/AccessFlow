@@ -53,3 +53,6 @@ Recursive form designer and observation draft persistence implemented; custom fo
 Basic residential fluid reports, preset containers, counter history and manual measurement corrections implemented. Next: integrated care dashboard, sleep/bed checks, editable occurrence times and timer/form revisions, organization time zones, configurable shift definitions and provenance mappings. Browser regression automation remains pending; hosting deferred.
 
 Verification: v57.4 CI 31/31 passed, both locked builds. Follow-up adds end-to-end data-layer integration tests and guards; browser testing still pending.
+
+## Ground-up modernization direction (v57.5)
+Retain useful capabilities rather than legacy architecture. Source-aware care reports, optional member self-reporting and shared care UI now form the next domain foundation. See [modernization plan](MODERNIZATION_PLAN.md). Prioritize unified observation/measurement projections, role workspaces, feature inventory, shared controls and CSS consolidation; hosting remains deferred.
