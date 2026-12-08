@@ -238,3 +238,11 @@ export function projectBedCheckProfiles(profiles,asOf){
  if(!timestamp(asOf))throw Error("Choose a valid recording cutoff");
  return profiles.map(p=>({...p,bedCheckNights:normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.createdAt<=asOf).map(n=>({...n,entries:n.entries.filter(e=>e.recordedAt<=asOf)}))}));
 }
+
+// The simplified recording view only shows outstanding due slots, never
+// confirmed observations or reported LOA ranges. A separate review view
+// remains available to correct entries and document an early LOA return.
+export function recordingRound(chart,selected,now=Date.now()){
+ const pending=outstandingRounds(chart,now),round=outstandingRoundFor(chart,selected,now);
+ return {round,rounds:pending,remaining:pending.reduce((n,[,members])=>n+members.length,0),nextScheduled:chart.rows.find(([t])=>t>now)?.[0]??null};
+}

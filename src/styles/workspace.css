@@ -669,3 +669,22 @@
 
 .af-shell .af-form-submission-provenance {overflow-wrap:anywhere;min-width:0;font-size:.875rem}
 .af-shell .af-form-reset-confirm :is(button,input):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+/* Task-oriented overnight landing; existing detailed chart is review-only by default. */
+.af-shell .af-night-task-nav,.af-shell .af-quick-actions,.af-shell .af-quick-round-nav {display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
+.af-shell .af-night-task-nav {margin-block:.8rem;border-bottom:1px solid var(--border);padding-bottom:.6rem}
+.af-shell .af-night-task-nav button {flex:1 1 9rem;min-height:48px}
+.af-shell .af-night-task-nav button[aria-pressed=true] {outline:2px solid var(--primary);outline-offset:-2px;font-weight:750}
+.af-shell .af-night-recording {display:grid;gap:.6rem;min-width:0}
+.af-shell .af-quick-progress {font-size:1.05rem;margin:0}
+.af-shell .af-quick-round-nav label {flex:1 1 12rem;min-width:0}
+.af-shell .af-quick-round-nav button {flex:1 1 8rem}
+.af-shell .af-quick-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.75rem}
+.af-shell .af-quick-check {display:grid;gap:.5rem;border:1px solid var(--border);border-inline-start:4px solid var(--primary);border-radius:var(--af-radius);padding:.8rem;background:var(--surface)}
+.af-shell .af-quick-check :is(h4,p) {margin:0}
+.af-shell .af-quick-pending {font-weight:750}
+.af-shell .af-quick-suggestion {border:1px dashed var(--border);border-radius:.35rem;padding:.45rem}
+.af-shell .af-quick-actions button {min-height:52px;flex:1 1 7rem}
+.af-shell .af-quick-actions button[data-suggested=true] {outline:2px solid var(--primary);outline-offset:-2px;font-weight:750}
+.af-shell .af-quick-exception {border-top:1px solid var(--border)}
+.af-shell .af-night-recording :is(button,select,summary):focus-visible,.af-shell .af-night-task-nav button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}

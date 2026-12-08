@@ -795,6 +795,23 @@ try {
   console.log("PASS populated First/Then, conditional branches, designer, care reconciliation, handoff and visual fallback");
   await resize(1440,900);
   await chooseScenario("bedchecks");
+  await poll(()=>evaluate("document.querySelectorAll('.af-quick-check').length>0"),"focused recording landing");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-roster,.af-night-history,.af-night-cell,.af-night-filter').length"),0);
+  assert.ok(await evaluate("[...document.querySelectorAll('.af-quick-actions button')].every(b=>b.disabled)"));
+  const quickInput=async(value)=>evaluate(`(()=>{const e=document.querySelector(".af-night-dashboard input[placeholder='Required to record']");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
+  await quickInput("Demo staff Casey");
+  await poll(()=>evaluate("document.querySelector('.af-quick-actions button')?.disabled===false"),"staff enables explicit actions");
+  await auditExpanded("unit-focused-checks",".af-night-recording",6);
+  await resize(1440,900);
+  const simpleTheme=await evaluate("document.documentElement.dataset.theme");
+  if(simpleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark focused checks");}
+  await evaluate("document.querySelector('.af-quick-exception').open=true");
+  await setSelect(".af-quick-exception select","unobserved");
+  await auditExpanded("unit-focused-exception-dark",".af-night-recording",6);
+  await resize(1440,900);
+  if(simpleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(simpleTheme)}`),"restore focused theme");}
+  await click(".af-night-task-nav button","Review chart");
+  await click(".af-night-view button","Full chart");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-cell').length===71"),"populated overnight unit chart");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-row').length"),43);
   await evaluate("document.querySelector('.af-night-roster').open=false");
@@ -812,6 +829,9 @@ try {
   await resize(1440,900);
   await click(".af-staff-nav button","Residential care");
   await click(".af-staff-nav button","Unit bed checks");
+  await poll(()=>evaluate("document.querySelector('.af-night-recording')!==null"),"recording landing after navigation");
+  await click(".af-night-task-nav button","Review chart");
+  await click(".af-night-view button","Full chart");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-cell[data-check-state=awake]').length===2"),"saved unit check after navigation");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-cell').length"),71);
   console.log("PASS unit bed check roster, overnight intervals, observation, correction and persistence");
@@ -1026,6 +1046,21 @@ try {
   await resize(1440,900);
   if(reportTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(reportTheme)}`),"restore report theme");}
   console.log("PASS member queue jump and recorded-time historical bed-check cutoff");
+  await click(".af-night-task-nav button","Perform checks");
+  await quickInput("Demo staff Casey");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-quick-check'))"),"focused due checks after review");
+  const dueBefore=await evaluate("Number(document.querySelector('.af-quick-progress strong').textContent)");
+  const activeQuick=await evaluate("document.querySelector('.af-quick-check').dataset.memberId+'|'+document.querySelector('.af-quick-check').dataset.slot");
+  await evaluate("document.querySelector('.af-quick-actions button[data-status=asleep]').click()");
+  await poll(()=>evaluate(`Number(document.querySelector('.af-quick-progress strong').textContent)===${dueBefore-1}`),"one explicit quick check records exactly one observation");
+  assert.ok(await evaluate(`![...document.querySelectorAll('.af-quick-check')].some(e=>e.dataset.memberId+'|'+e.dataset.slot===${JSON.stringify(activeQuick)})`));
+  await click(".af-night-task-nav button","Reports");
+  assert.ok(await evaluate("document.querySelector('.af-night-history')&&!document.querySelector('.af-night-timeline')"));
+  await click(".af-night-task-nav button","Set up night");
+  assert.ok(await evaluate("document.querySelector('.af-night-roster')&&!document.querySelector('.af-night-recording')"));
+  await click(".af-night-task-nav button","Perform checks");
+  await poll(()=>evaluate(`Number(document.querySelector('.af-quick-progress strong').textContent)===${dueBefore-1}`),"navigation does not record");
+  console.log("PASS focused recording, explicit quick action, setup and reporting separation");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
