@@ -55,3 +55,8 @@ Executed exact-source JS harness: 1 test / 3 assertions passed before commit.
 Explicit profile-local designer draft save/restore/discard, relaxed label validation only in unpublished drafts, strict publication and automatic clearing of saved draft on publish. Catalog expanded to 383; eight new privacy/self-report concepts. Remaining: autosave, configurable shifts, scheduled checks, reconciliation, corrections, organization-scoped storage/membership-aware UI and browser tests. No paid services or new deployment environments.
 
 Executed exact-source JS harness: 2 new designer tests / 8 assertions passed before commit. Full CI/Render verification pending.
+
+## Configurable care shifts and bed-check planning
+Profile-local three shift names and time boundaries shared by both residential and quantitative reports; old defaults preserved; local calendar overnight windows, common period picker. Optional bed-check interval derives slots from selected date/shift, records only explicit completed staff observations with stable scheduledFor linkage, rejects duplicates and future slots. Backup normalization and normalized export extended. Fixed three shift slots, device timezone, historical plan is not versioned, no clinical alarms, no independent browser verification. Prior CI 48088628438 succeeded; newest CI/Render pending at commit time.
+
+Executed exact-source JS schedule harness: 3 tests / 13 assertions passed before commit.

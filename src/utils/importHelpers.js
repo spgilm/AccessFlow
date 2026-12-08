@@ -7,6 +7,7 @@ import { normalizeTracking } from "./tracking.js";
 import { normalizeSubmissions } from "./conditionalForms.js";
 import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareObservations } from "./careObservations.js";
+import { normalizeCareSchedule } from "./careSchedule.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { getDisplaySettings } from "../data/displaySettings.js";
 import { normalizeSchedulesByDate } from "./scheduleDateHelpers.js";
@@ -50,6 +51,7 @@ export function normalizeImportedProfile(profile) {
     formWorkspace: normalizeFormWorkspace(profile.formWorkspace),
     careSelfReportEnabled: profile.careSelfReportEnabled === true,
     careObservations: normalizeCareObservations(profile.careObservations),
+    careSchedule: normalizeCareSchedule(profile.careSchedule),
     schedulesByDate: normalizeSchedulesByDate(profile),
     firstThenBoard:
       profile.firstThenBoard && typeof profile.firstThenBoard === "object"

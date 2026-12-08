@@ -773,6 +773,10 @@ const {
             updateSelectedProfile(profile => appendCareObservation(profile,input,"staff"));
             clearPortableStatuses();
           }}
+          onSaveCareSchedule={(careSchedule) => {
+            updateSelectedProfile(profile => ({...profile,careSchedule}));
+            clearPortableStatuses();
+          }}
           onSetCareSelfReport={(enabled) => {
             updateSelectedProfile(profile => ({...profile,careSelfReportEnabled:enabled}));
             clearPortableStatuses();

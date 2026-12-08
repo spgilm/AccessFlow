@@ -175,6 +175,7 @@ export default function StaffView({
   onUpdateTracking,
   onRecordCare,
   onSetCareSelfReport,
+  onSaveCareSchedule,
   onSaveSubmission,
   onUpdateFormWorkspace,
   onAddSessionNote,
@@ -622,7 +623,7 @@ export default function StaffView({
     </ToolGroup>
 
     <ToolGroup staff title="Residential care and member reports" description="Source-aware care timeline and self-report settings">
-      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport}/>
+      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule}/>
     </ToolGroup>
 
     <ToolGroup staff title="Conditional documentation forms" description="Try nested, response-dependent observation forms">

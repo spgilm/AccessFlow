@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createId } from "../../../utils/formatters.js";
+import ReportPeriodPicker from "../../shared/ReportPeriodPicker.jsx";
 import { convertMeasurement, totalMeasurements, units, volumeUnit } from "../../../utils/measurement.js";
 import { addContainerPreset, containerQuantity, correctMeasurement } from "../../../utils/trackingHistory.js";
-import { localDateKey, recordsInWindow, reportingWindow, reportPeriods, residentialMeasurements } from "../../../utils/residentialReporting.js";
+import { localDateKey, recordsInWindow, residentialMeasurements } from "../../../utils/residentialReporting.js";
 import { addCounter, adjustCounter, elapsedMilliseconds, formatDuration, recordMeasurement, startEventTimer, stopEventTimer, trackingForProfile } from "../../../utils/tracking.js";
 
 const kinds=[["fluid-intake","Fluid intake"],["fluid-output","Fluid output"]];
@@ -82,7 +83,7 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     update(current=>adjustCounter(current,counter.id,delta,time,meta));if(delta<0)setCounterReason("");
   }
   const rows=useMemo(()=>residentialMeasurements(profile,state),[profile?.formSubmissions,state]);
-  const matching=recordsInWindow(rows.filter(x=>x.kind===kind),date,period);
+  const matching=recordsInWindow(rows.filter(x=>x.kind===kind),date,period,"occurredAt",profile?.careSchedule);
   const total=totalMeasurements(matching,unit);
   if (!profile) return null;
   return <section className="panel" aria-label="Structured tracking">
@@ -95,8 +96,7 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     </div>
     <label>Measurement type <select value={kind} onChange={e=>setKind(e.target.value)}>{kinds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
     <div className="row-actions">
-      <label>Reporting period <select value={period} onChange={e=>setPeriod(e.target.value)}>{reportPeriods.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label>
-      {period!=="all"?<label>Day or shift start date <input type="date" min="1900-01-01" max="9999-12-31" value={date} onChange={e=>{const next=e.target.value;if(!next)return;try{reportingWindow(next,"day");setDate(next);setError("");}catch(err){setError(err.message);}}}/></label>:null}
+      <ReportPeriodPicker date={date} period={period} schedule={profile.careSchedule} onDate={next=>{setDate(next);setError("");}} onPeriod={setPeriod} onError={setError}/>
     </div>
     <p className="field-help">Reports use the device time zone; new entries use the current time. Meal-form quantities use submission time and appear here without a second stored record. Do not enter the same intake twice.</p>
     <p><strong>Recorded {kind==="fluid-intake"?"intake":"output"}: {formatNumber(total)} {units[unit].label}</strong></p>

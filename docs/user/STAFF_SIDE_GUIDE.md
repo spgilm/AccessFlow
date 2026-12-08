@@ -451,3 +451,6 @@ My daily care reports appears above member navigation whenever enabled. Resident
 
 ## v57.6 designer drafts
 Save designer draft explicitly to restore incomplete template edits after navigation/reload; publish only valid labels and clear the saved draft. Discard saved designer draft clears it without deleting published versions. Unsaved editor changes are not automatically persisted.
+
+## Configurable shifts and fictional bed-check planning
+In Residential care and member reports, expand Configure shifts and bed-check plan. Rename three shifts, enter start/end times, optionally select a bed-check shift and interval (0 disables), and save. Both care and measurement reports use the same profile schedule. Overnight reports use shift start date. Slots start at shift start, then elapsed intervals; use Refresh due status and explicitly record a completed check after performing it. The plan is derived, not proof of observation, and is not a safety reminder. Schedule changes can alter historical derived slots; completed records retain scheduled timestamps. Fictional data only.

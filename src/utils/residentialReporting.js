@@ -1,30 +1,10 @@
 import { createMeasurement, totalMeasurements } from "./measurement.js";
 import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
 import { effectiveMeasurements } from "./trackingHistory.js";
+import { reportPeriodsForSchedule, recordsInWindow } from "./careSchedule.js";
+export { localDateKey, reportingWindow, recordsInWindow } from "./careSchedule.js";
 
-export const reportPeriods = [
-  ["all","All records"],["day","Calendar day"],["morning","Day shift (7 AM–3 PM)"],
-  ["evening","Evening shift (3 PM–11 PM)"],["overnight","Overnight shift (11 PM–7 AM)"]
-];
-// Local calendar boundaries rather than fixed millisecond offsets account for
-// daylight-saving changes. The chosen date is the shift start date.
-export function localDateKey(time) {
-  const d=new Date(time);
-  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-}
-export function reportingWindow(date,period) {
-  if(period==="all")return {start:-Infinity,end:Infinity};
-  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error("Choose a valid date");
-  const [y,m,d]=date.split("-").map(Number),startDate=new Date(y,m-1,d);
-  if(localDateKey(startDate.getTime())!==date)throw Error("Choose a valid date");
-  const hours={day:[0,24],morning:[7,15],evening:[15,23],overnight:[23,31]}[period];
-  if(!Array.isArray(hours))throw Error("Invalid reporting period");
-  return {start:new Date(y,m-1,d,hours[0]).getTime(),end:new Date(y,m-1,d,hours[1]).getTime()};
-}
-export function recordsInWindow(records,date,period,timeKey="occurredAt") {
-  const {start,end}=reportingWindow(date,period);
-  return records.filter(record=>record[timeKey]>=start&&record[timeKey]<end);
-}
+export const reportPeriods = reportPeriodsForSchedule();
 // A meal-form quantity is a view of a submitted answer, never another stored
 // measurement. IDs are deduplicated by submission; unrelated custom fields
 // are intentionally excluded until a configurable provenance mapping exists.
@@ -55,6 +35,6 @@ export function fluidTotalsBySource(profile,tracking,date,period,unit) {
     .filter(row=>row.kind==="drink"&&row.status==="drank"&&row.quantity)
     .map(row=>({...row.quantity,occurredAt:row.occurredAt,group:careSourceGroup(row.source)}));
   const groups={"observed":[],"self-report":[],"other":[]};
-  for(const row of recordsInWindow([...legacy,...care],date,period))groups[row.group].push(row);
+  for(const row of recordsInWindow([...legacy,...care],date,period,"occurredAt",profile?.careSchedule))groups[row.group].push(row);
   return Object.fromEntries(Object.entries(groups).map(([group,entries])=>[group,{count:entries.length,total:totalMeasurements(entries,unit)}]));
 }

@@ -30,6 +30,10 @@ export function createCareObservation(input) {
       occurredAt > recordedAt) throw Error("Choose a valid observation, source and event time");
   if (kind === "bed-check" && memberSources.has(source)) throw Error("Bed checks are staff responsibilities");
   const row = { id, kind, source, status, occurredAt, recordedAt, notes: cleanText(input.notes) };
+  if (input.scheduledFor!==undefined) {
+    if(kind!=="bed-check"||source!=="observed"||status!=="completed"||!validTime(input.scheduledFor)||input.scheduledFor>occurredAt)throw Error("Invalid scheduled bed-check link");
+    row.scheduledFor=input.scheduledFor;
+  }
   if (kind === "sleep" && status === "slept" && present(input.sleepMinutes)) {
     const minutes = numericValue(input.sleepMinutes);
     if (!Number.isSafeInteger(minutes) || minutes < 1 || minutes > 1440) throw Error("Enter sleep duration from 1 to 1440 minutes");
@@ -67,7 +71,7 @@ export function appendCareObservation(profile, input, channel) {
   if (channel === "staff" && memberSources.has(row.source)) throw Error("Choose a staff recording source");
   if (!["member","staff"].includes(channel)) throw Error("Invalid reporting channel");
   const records = profile.careObservations ?? [];
-  if (records.some(r => r.id === row.id)) return profile;
+  if (records.some(r => r.id === row.id || (row.scheduledFor!==undefined && r.kind==="bed-check" && r.status==="completed" && r.source==="observed" && r.scheduledFor===row.scheduledFor))) return profile;
   return {...profile, careObservations:[...records,row]};
 }
 // Source is not a reliability score. Review must preserve the member's account.

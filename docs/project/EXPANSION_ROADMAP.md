@@ -56,3 +56,6 @@ Verification: v57.4 CI 31/31 passed, both locked builds. Follow-up adds end-to-e
 
 ## Ground-up modernization direction (v57.5)
 Retain useful capabilities rather than legacy architecture. Source-aware care reports, optional member self-reporting and shared care UI now form the next domain foundation. See [modernization plan](MODERNIZATION_PLAN.md). Prioritize unified observation/measurement projections, role workspaces, feature inventory, shared controls and CSS consolidation; hosting remains deferred.
+
+## v57.6 progress
+Shared controls, source-aware intake subtotals, explicit saved designer drafts, configurable three-shift schedule and optional bed-check plan implemented. Catalog 383. Next: normalized member data, account/organization storage, membership-aware access, historical schedule versioning, corrections/reconciliation and browser testing.

@@ -416,3 +416,6 @@ Shared tabs and disclosure groups, member self-report independent of About me, s
 
 ## v57.6
 Explicit persistent designer draft save/restore/discard, shared workspace controls, source-separated intake subtotals and 383 concepts.
+
+### v57.6 care scheduling follow-up
+Profile-local configurable shift boundaries, shared report controls, optional derived bed-check planning and explicitly linked completion records, backup/export support.
