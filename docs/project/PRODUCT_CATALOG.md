@@ -1,4 +1,4 @@
-# Product concept catalog (383 numbered proposals)
+# Product concept catalog (387 numbered proposals)
 
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
@@ -387,6 +387,10 @@
 | 381 | Member-friendly report correction requests | recordLifecycle | proposed | 279 |
 | 382 | Privacy-preserving daily check-in reminders | workflow | proposed | 174 |
 | 383 | Member-selected reporting granularity | communication | proposed | 355 |
+| 384 | Role-specific searchable product help | learning | proposed | 274 |
+| 385 | Profile-aware help navigation | communication | proposed | 224 |
+| 386 | Responsive intent-grouped workspace navigation | communication | proposed | 338 |
+| 387 | Resume unfinished work from shift handoff | workflow | proposed | 360 |
 
 ## v57.1 implementation notes
 - #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
@@ -416,3 +420,6 @@ Fluid reporting by day/shift, configurable profile container capacities and frac
 
 ## v57.6 notes
 Optional member care reporting, assisted-report provenance and separate intake subtotals (#376–378) have prototype foundations; saved designer drafts preserve incomplete labels. Actual member authorization, review and correction workflows remain pending.
+
+## v57.7 notes
+Role-specific searchable help, profile-aware guide routes and responsive intent-grouped navigation (#384–386) have prototype implementations; browser/accessibility validation and future help authoring remain outstanding. #387 is a proposal for resuming incomplete work from a handoff.

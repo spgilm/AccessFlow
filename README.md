@@ -2204,3 +2204,6 @@ v56.1 changes cloud snapshot loading so all signed-in staff using the same works
 
 ## Live independent demonstration
 https://accessflow-demo.onrender.com — fictional data only. See [fresh deployment runbook](docs/deployment/FRESH_DEPLOYMENT.md) for verified hosting and database status. The public demo does not connect to Supabase.
+
+### v57.7 workflow and help
+Staff workspaces group everyday tasks separately from management and help. On smaller screens choose a Workspace page from the native dropdown. Member Mode offers optional My reports and How to use. See [role-specific FAQ](docs/user/WORKFLOW_FAQ.md); fictional data only.

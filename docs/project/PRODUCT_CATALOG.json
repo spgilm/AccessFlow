@@ -2450,5 +2450,36 @@
     "engine": "communication",
     "status": "proposed",
     "relatedConcept": 355
+  },
+  {
+    "id": 384,
+    "status": "proposed",
+    "title": "Role-specific searchable product help",
+    "engine": "learning",
+    "relatedConcept": 274,
+    "implementationNote": "v57.7: staff FAQ search and plain-language member guide implemented; authoring and version-aware help remain proposed."
+  },
+  {
+    "id": 385,
+    "status": "proposed",
+    "title": "Profile-aware help navigation",
+    "engine": "communication",
+    "relatedConcept": 224,
+    "implementationNote": "v57.7: member help actions appear only for available routes."
+  },
+  {
+    "id": 386,
+    "status": "proposed",
+    "title": "Responsive intent-grouped workspace navigation",
+    "engine": "communication",
+    "relatedConcept": 338,
+    "implementationNote": "v57.7: grouped desktop sidebar and compact mobile page selector."
+  },
+  {
+    "id": 387,
+    "status": "proposed",
+    "title": "Resume unfinished work from shift handoff",
+    "engine": "workflow",
+    "relatedConcept": 360
   }
 ]

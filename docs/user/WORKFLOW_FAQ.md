@@ -120,3 +120,5 @@ Fictional data only. Staff: Help & FAQ in sidebar. Members: How to use in member
 1. Use pretend information only.
 2. This demo saves information in this browser. It is not a private account.
 3. Ask staff if you are not sure what to share.
+
+On a small screen, staff select Help & FAQ from the Workspace page dropdown; on desktop, use the sidebar. Member Mode replaces the former Student Mode label. The optional display summary is now in How to use.

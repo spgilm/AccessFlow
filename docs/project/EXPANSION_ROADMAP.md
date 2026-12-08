@@ -59,3 +59,6 @@ Retain useful capabilities rather than legacy architecture. Source-aware care re
 
 ## v57.6 progress
 Shared controls, source-aware intake subtotals, explicit saved designer drafts, configurable three-shift schedule and optional bed-check plan implemented. Catalog 383. Next: normalized member data, account/organization storage, membership-aware access, historical schedule versioning, corrections/reconciliation and browser testing.
+
+## v57.7 progress
+Workflow and FAQ modernization, responsive grouped staff navigation and persistent member selection, dedicated care/forms destinations and optional member self-report/help routes. Catalog 387; future handoff-resume idea queued. Next: browser usability and visual validation, further care workflow consolidation, persistent draft handoff, observation reconciliation, normalized authorization/storage. Public demo remains independent of backend.

@@ -24,7 +24,7 @@ export default function ModeToggle({
         onClick={() => onModeChange("student")}
         aria-pressed={mode === "student"}
       >
-        Student Mode
+        Member Mode
       </button>
       {!hideStaffSwitch ? (
         <button

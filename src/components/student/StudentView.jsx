@@ -218,8 +218,13 @@ useEffect(() => {
       <div className="af-member-header"><section className="student-profile-strip" aria-label="Active member profile"><span>My day</span><strong>{profile?.name??"No profile selected"}</strong></section>
       <div className="af-member-shortcuts" role="group" aria-label="Optional tools">{profile?.careSelfReportEnabled?<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="care"} onClick={()=>setActiveStudentTab("care")}>My reports</button>:null}<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="faq"} onClick={()=>setActiveStudentTab("faq")}>How to use</button></div></div>
 
-      {displaySettings?.showStudentToolSummary !== false ? (
-        <StudentAccessibilitySummary displaySettings={displaySettings} />
+      {activeStudentTab === "faq" && displaySettings?.showStudentToolSummary !== false ? (
+        <details className="af-faq-item">
+          <summary>My display settings</summary>
+          <div className="af-faq-answer">
+            <StudentAccessibilitySummary displaySettings={displaySettings} />
+          </div>
+        </details>
       ) : null}
 
       {studentTabs.length > 1 ? (

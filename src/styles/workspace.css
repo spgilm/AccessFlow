@@ -56,3 +56,39 @@
 @media screen and (max-width:540px){.af-shell .app-header .combined-toggle{width:100%;display:flex;flex-wrap:wrap}.af-shell .app-header .combined-toggle button{flex:1 1 auto;min-width:44px}.af-member-shortcuts{width:100%}.af-member-shortcuts button{flex:1 1 auto}}
 @media print{.af-staff-sidebar,.af-member-shortcuts{display:none!important}.af-staff-workspace{display:block}}
 @media(prefers-reduced-motion:reduce){.af-shell :is(.af-nav-group button,.af-faq-item,.af-member-shortcuts button){transition:none;animation:none}}
+
+/* Small screens need direct access to work, not eleven navigation buttons
+   stacked above every page. The selector mirrors desktop route groups. */
+.af-compact-navigation {
+  display: none;
+}
+@media screen and (max-width: 899px) {
+  .af-staff-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--af-gap);
+  }
+  .af-staff-sidebar .af-member-picker {
+    margin: 0;
+  }
+  .af-staff-sidebar .af-staff-nav {
+    display: none;
+  }
+  .af-compact-navigation {
+    display: grid;
+    gap: .35rem;
+    min-width: 0;
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  .af-compact-navigation select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+}
+@media screen and (max-width: 400px) {
+  .af-staff-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

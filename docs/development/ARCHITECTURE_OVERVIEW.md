@@ -113,3 +113,6 @@ careObservations.js centralizes source, kind, status, quantity and timestamps; C
 Member/staff views use lazy imports under a shared Suspense boundary; App retains domain state and existing access gate. Public demo disables the backend entirely. Fresh Supabase membership policies authorize only assigned staff snapshots; no client-side membership mutation. SQL in database/fresh. Before workspace publication, gate staff UI using membership and scope persistent data by account and organization.
 
 Shared WorkflowTabs/ToolGroup preserve native semantics and workspace CSS hooks. fluidTotalsBySource projects legacy and source-aware records into disjoint buckets without extra persistence.
+
+## v57.7 navigation and help
+workspaceNavigation.js defines stable staff route IDs and groups; StaffNavigation renders desktop navigation or a compact native selector using one data source. Member supplemental routes are validated independently of primary display presets. HelpCenter consumes helpContent.js; route buttons are conditional on available destinations. workspace.css owns new shell, help and responsive navigation styles. This grouping is not authorization. Route/search regression tests complement builds, not browser interaction evidence.

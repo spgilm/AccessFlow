@@ -24,3 +24,6 @@ The first care UI is a prototype, profile-scoped and staff-enabled, not actual m
 Deployment baseline: initial Render production bundle 983.71 kB JS (258.21 kB gzip), CSS 128.59 kB (18.74 kB gzip). Split member/staff workspaces at the lazy module boundary; measure actual generated chunks and browser behavior rather than claim speed gains. Fresh database has membership and temporary snapshot bridge with tested RLS, but authenticated client is not ready to publish.
 
 Shared workspace controls now replace duplicate implementations; member care access is independent of profile tab. Intake reporting projects records by source rather than mutating originals. Continue with configurable shifts, drafts, scheduled bed checks and auth/persistence boundary.
+
+## v57.7 workflow modernization
+Grouped staff destinations with persistent member selection, compact grouped page selector on narrow screens, dedicated care and forms pages, direct dashboard actions, shared role-specific FAQ and scoped workspace tokens. Member navigation presets unchanged; help/report routes are optional supplemental destinations. CI/Render verified for initial workflow commit. Continue browser verification, usability feedback, legacy stylesheet ownership cleanup and normalized auth/persistence.

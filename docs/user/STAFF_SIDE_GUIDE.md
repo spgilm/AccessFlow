@@ -457,3 +457,5 @@ In Residential care and member reports, expand Configure shifts and bed-check pl
 
 ## v57.7 navigation (supersedes earlier paths)
 Select a member from the sidebar. Daily work: Overview, Schedule, Residential care, Daily notes, Forms & tracking, Reports. Manage: Members, Activities & AAC, Guided setup, Settings & data. Support: Help & FAQ. Care contains shift planning and member reports; Forms & tracking contains conditional forms, measurements and timers. Diagnostics now under Settings; feature map in FAQ. See [workflow FAQ](WORKFLOW_FAQ.md).
+
+On narrow screens, use the member selector and Workspace page dropdown rather than the desktop sidebar. The same grouped destinations and selected member are retained.

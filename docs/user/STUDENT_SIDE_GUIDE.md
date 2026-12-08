@@ -256,3 +256,5 @@ Students do not need separate staff accounts. Staff accounts manage the shared s
 
 ## v57.7 member instructions
 Choose How to use for plain-language help. My reports is visible only if staff enabled self-reporting. Staff can see saved reports; demo accounts are not private. Back to my day returns to the first available primary tool. See [workflow FAQ](WORKFLOW_FAQ.md).
+
+Member Mode is the updated name for Student Mode. If enabled, the display settings summary is inside How to use > My display settings, rather than taking up space in every workflow.

@@ -212,7 +212,6 @@ export default function StaffView({
       <div className="af-staff-content">
 
 {activeStaffTab === "dashboard" ? (
-  <section className="staff-tab-screen" aria-labelledby="staff-dashboard-heading">
       <StaffDashboardPanel
         selectedProfile={selectedProfile}
         activities={activities}
@@ -224,9 +223,6 @@ export default function StaffView({
         onOpenStudentMode={onOpenStudentMode}
         onGoToTab={setActiveStaffTab}
       />
-
-
-  </section>
 ) : null}
 
 {activeStaffTab === "setup" ? (
