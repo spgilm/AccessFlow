@@ -410,6 +410,57 @@ try {
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     await auditCards("activities",width);
   }
+  await click(".workflow-tabs button","Schedule");
+  await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"guided schedule cards");
+  await poll(()=>evaluate("Boolean(document.querySelector('.activity-card .emoji-picker-visual svg'))&&Boolean(document.querySelector('.activity-card .emoji-picker-visual img')?.complete)"),"typed schedule visuals");
+  const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
+  const resize=async(width,height)=>{
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false,screenOrientation:{type:height>width?"portraitPrimary":"landscapePrimary",angle:height>width?0:90}});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  };
+  for(const [width,height] of sizes){
+    await resize(width,height);
+    const g=await evaluate(`(()=>{
+      const cards=[...document.querySelectorAll('.activity-card')],failures=[];
+      for(const card of cards){
+        const icon=card.querySelector('.emoji-picker-visual'),label=card.querySelector('.activity-label'),slot=card.querySelector('.emoji-picker-shell');
+        const a=icon.getBoundingClientRect(),b=label.getBoundingClientRect(),c=slot.getBoundingClientRect();
+        if(b.left-a.right<10||a.width>c.width+1||a.height>c.height+1||card.scrollWidth>card.clientWidth+2)failures.push({label:label.textContent,gap:b.left-a.right,icon:a.width,slot:c.width});
+      }
+      const img=document.querySelector('.activity-card .emoji-picker-visual img');
+      return {cards:cards.length,failures,fit:getComputedStyle(img).objectFit,loaded:img.naturalWidth>0,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+    })()`);
+    assert.deepEqual(g.failures,[],width+" schedule");
+    assert.equal(g.fit,"contain");assert.ok(g.loaded&&g.overflow<=2);
+    console.log("PASS schedule visual spacing",width,height,JSON.stringify(g));
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"schedule-visuals-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+  }
+  // Open once and resize while open, including landscape phone. Verify native
+  // modal geometry, actual cell hit areas and no squished grid columns.
+  await evaluate("document.querySelectorAll('.activity-card .emoji-picker-trigger')[1].click()");
+  await poll(()=>evaluate("Boolean(document.querySelector('dialog.emoji-picker-popover[open]'))"),"icon dialog open");
+  for(const [width,height] of sizes){
+    await resize(width,height);
+    const g=await evaluate(`(()=>{
+      const d=document.querySelector('dialog.emoji-picker-popover[open]'),r=d.getBoundingClientRect(),grid=d.querySelector('.emoji-picker-grid');
+      const cells=[...grid.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+      return {count:cells.length,minWidth:Math.min(...cells.map(c=>c.width)),minHeight:Math.min(...cells.map(c=>c.height)),columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,inViewport:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,overflow:d.scrollWidth-d.clientWidth,gridOverflow:grid.scrollWidth-grid.clientWidth};
+    })()`);
+    assert.equal(g.count,40);assert.ok(g.minWidth>=44&&g.minHeight>=44&&g.inViewport&&g.overflow<=2&&g.gridOverflow<=2,JSON.stringify(g));
+    console.log("PASS responsive icon dialog",width,height,JSON.stringify(g));
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"icon-dialog-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+  }
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await poll(()=>evaluate("!document.querySelector('dialog.emoji-picker-popover[open]')"),"Escape closes icon dialog");
+  assert.equal(await evaluate("document.activeElement===document.querySelectorAll('.activity-card .emoji-picker-trigger')[1]"),true);
+  await evaluate("document.querySelectorAll('.activity-card .emoji-picker-trigger')[1].click()");
+  await poll(()=>evaluate("Boolean(document.querySelector('dialog.emoji-picker-popover[open]'))"),"reopen icon dialog");
+  await evaluate("document.querySelector('dialog.emoji-picker-popover .emoji-picker-grid button').click()");
+  await poll(()=>evaluate("!document.querySelector('dialog.emoji-picker-popover[open]')&&document.querySelectorAll('.activity-card .emoji-picker-visual')[1].textContent.trim()==='⭐'"),"select and persist emoji");
+  console.log("PASS icon dialog Escape, focus restoration and selection");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

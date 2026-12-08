@@ -22,3 +22,5 @@
 - Treat landscape desktop, narrow portrait monitors/tablets and phones as first-class layouts. Use available container width and orientation, preserve accessibility preferences, and test real browser geometry and interactions. Distinguish viewport simulation, touch emulation and physical device/assistive technology verification.
 
 - Permanent Kibu demonstration-readiness requirement: independently branded AccessFlow must present cohesive, professional workflows, interconnected fictional examples, accessible navigation, reliable reset and polished responsive layouts. Never imply Kibu affiliation, use proprietary assets, or present prototype records as real or certified. Prefer meaningful end-to-end scenarios over feature count. Verify presentation paths in Chromium and distinguish browser checks from live visual inspection.
+
+- Visual regression tests must cover actual reported components, including open dialogs and internal icon/label geometry, not substitute unrelated card checks. Test orientation changes while a dialog is open, minimum hit areas, image/emoji/SVG rendering, and keyboard dismissal.

@@ -462,3 +462,6 @@ Six task-based scenarios, three fictional profiles, linked schedules/care/forms/
 
 ### Visual card spacing
 Independent icon and text tracks, wrapping labels, adaptive card columns, contained images, larger accessibility variants and visual gap browser checks. Simplified activity-add cards.
+
+### Schedule and icon picker reflow
+Synchronized visual slot dimensions, typed image/Font Awesome rendering, wrapping schedule and step labels, responsive modal icon grid, native Escape/focus handling and six-viewport browser tests.

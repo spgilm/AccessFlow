@@ -50,14 +50,15 @@ export default function ActivityCard({
               <span className="activity-status">{isSelected ? "Steps open" : statusText}</span>
             </span>
           ) : (
-            <span className="activity-text sr-only">
+            <><span className="activity-steps-symbol" aria-hidden="true">▤</span><span className="activity-text sr-only">
               <span className="activity-label">{activity.label}</span>
               <span className="activity-status">{isSelected ? "Steps open" : statusText}</span>
-            </span>
+            </span></>
           )}
         </button>
       </div>
 
+      <div className="activity-card-actions">
       <TimerButton minutes={activity.timerMinutes} label={activity.label} />
 
       <button
@@ -72,6 +73,7 @@ export default function ActivityCard({
       >
         {activity.completed ? "Undo" : "Done"}
       </button>
+      </div>
     </article>
   );
 }

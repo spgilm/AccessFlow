@@ -35,6 +35,10 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
   activity("m-library","Library visit","📚",["Pack bag","Choose a book","Return home"],1),
   activity("m-laundry","Laundry","🧺",["Sort clothes","Load washer","Put clothes away"])
  ],{studentNavigationPreset:"custom",defaultStudentView:"schedule",showChooseTab:true,showGamesTab:false});
+ // Original fictional illustration and curated symbol exercise all three
+ // visual types in the guided schedule; no external assets or network fetch.
+ m.activities[1].visual={type:"fontawesome",value:"book",altText:"Library visit"};
+ m.activities[2].visual={type:"image",value:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><rect x="19" y="13" width="82" height="58" rx="8" fill="#c6d9ef" stroke="#174f78" stroke-width="4"/><circle cx="60" cy="44" r="20" fill="#174f78"/><path d="M43 48 Q51 37 60 48 T77 48" fill="none" stroke="#fff" stroke-width="4"/><circle cx="31" cy="23" r="3" fill="#174f78"/></svg>'),altText:"Washing machine"};
  m.careSelfReportEnabled=true;
  m.activityBank=[activity("m-bank-music","Listen to music","🎵",["Choose music","Listen"]),activity("m-bank-walk","Take a walk","🚶",["Choose a route","Take a walk"]),activity("m-bank-art","Drawing","🎨",["Choose materials","Draw"])];
  m.careSchedule={...defaultCareSchedule(),bedCheckInterval:0};

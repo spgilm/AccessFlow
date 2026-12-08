@@ -453,7 +453,7 @@ textarea {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .visual-emoji {
@@ -3159,73 +3159,6 @@ select:focus-visible {
   font-size: 3rem;
 }
 
-.emoji-picker-popover {
-  position: absolute;
-  z-index: 50;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  display: grid;
-  gap: 0.65rem;
-  width: min(18rem, calc(100vw - 2rem));
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 0.75rem;
-  background: var(--panel-bg);
-  color: var(--text);
-  box-shadow: var(--shadow);
-}
-
-.emoji-picker-title {
-  font-weight: 950;
-  color: var(--primary-strong);
-}
-
-.emoji-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.emoji-picker-grid button {
-  display: grid;
-  place-items: center;
-  min-height: 2.2rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--control-bg);
-  color: var(--text);
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.emoji-picker-grid button.is-selected {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.emoji-custom-label {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.emoji-custom-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.45rem;
-}
-
-.emoji-custom-row input {
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  text-align: center;
-  font-size: 1.35rem;
-}
-
-.emoji-custom-row button,
-.emoji-picker-close {
-  min-height: 44px;
-}
-
 .activity-card-main-row {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -3591,11 +3524,6 @@ select:focus-visible {
   overflow: visible;
 }
 
-.emoji-picker-popover {
-  max-height: min(26rem, 72vh);
-  overflow: auto;
-}
-
 @media (max-width: 560px) {
   .student-made-step-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -3614,19 +3542,6 @@ select:focus-visible {
     grid-column: 1 / -1;
   }
 
-  .emoji-picker-popover {
-    position: fixed;
-    inset-inline: 0.75rem;
-    top: 5.25rem;
-    left: 0.75rem;
-    width: auto;
-    max-height: calc(100vh - 6.5rem);
-    transform: none;
-  }
-
-  .emoji-picker-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 380px) {

@@ -273,3 +273,5 @@ My reports now offers directly selectable categories and optional time/notes. Ch
 Guided demonstration: choose Independent member reporting or Accessible communication to try a fictional member's personalized interface. Changes are temporary; reset or exit returns to the original sandbox.
 
 Visual cards now reserve separate space for the symbol and label, wrap long labels and retain larger accessibility touch targets. Choose a card on Add to place the activity in your schedule.
+
+Tap an activity or step's visual to open the centered Choose icon dialog. The number of columns adjusts to the screen and touch size. Select a symbol, type a custom emoji, or choose Close (Escape also closes). Saved pictures and curated icons retain their type and fit inside their visual frame.

@@ -1,10 +1,7 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
-import { useId, useState } from "react";
-import { createEmojiVisual } from "../../services/imageProvider.js";
+/** Shared responsive icon chooser. Native modal provides top-layer placement,
+ * keyboard focus containment and Escape handling without ancestor clipping. */
+import {useEffect,useId,useRef,useState} from "react";
+import {createEmojiVisual} from "../../services/imageProvider.js";
 import VisualSupport from "./VisualSupport.jsx";
 
 const emojiChoices = [
@@ -14,106 +11,51 @@ const emojiChoices = [
   "🐶", "🐱", "🌳", "☀️", "🌙", "❤️", "👍", "👋", "➡️", "🔔",
 ];
 
-function getEmojiValue(visual, fallback = "⭐") {
-  if (typeof visual === "string") {
-    return visual || fallback;
+export default function EmojiPickerButton({visual,displayVisual,label,className="",fallback="⭐",onChange,disabled=false}){
+  const [isOpen,setIsOpen]=useState(false);
+  const [customEmoji,setCustomEmoji]=useState("");
+  const pickerId=useId(),dialogRef=useRef(null),triggerRef=useRef(null);
+  const chosenEmoji=typeof visual==="string"?visual:visual?.type==="emoji"||!visual?.type?visual?.value??visual?.emoji:null;
+  // Preserve the type and alt text of uploaded images and curated SVG icons.
+  const shownVisual=displayVisual??visual??fallback;
+  useEffect(()=>{
+    if(isOpen&&!dialogRef.current?.open)dialogRef.current?.showModal();
+  },[isOpen]);
+
+  function closePicker(){
+    dialogRef.current?.close();
+    setIsOpen(false);setCustomEmoji("");
+    triggerRef.current?.focus();
   }
-
-  if (!visual || typeof visual !== "object") {
-    return fallback;
+  function chooseEmoji(emoji){
+    const value=String(emoji??"").trim();
+    if(!value||!onChange)return;
+    onChange(createEmojiVisual(value,label+" visual"));
+    closePicker();
   }
-
-  return visual.value || visual.emoji || fallback;
-}
-
-export default function EmojiPickerButton({
-  visual,
-  displayVisual,
-  label,
-  className = "",
-  fallback = "⭐",
-  onChange,
-  disabled = false,
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [customEmoji, setCustomEmoji] = useState("");
-  const pickerId = useId();
-  const chosenEmoji = getEmojiValue(visual, fallback);
-  const shownEmoji = displayVisual ?? chosenEmoji;
-
-  function chooseEmoji(emoji) {
-    const safeEmoji = String(emoji || "").trim();
-
-    if (!safeEmoji || !onChange) {
-      return;
-    }
-
-    onChange(createEmojiVisual(safeEmoji, `${label} visual`));
-    setIsOpen(false);
-    setCustomEmoji("");
-  }
-
-  return (
-    <span className={`emoji-picker-shell ${className}`}>
-      <button
-        type="button"
-        className="emoji-picker-trigger"
-        onClick={() => setIsOpen((current) => !current)}
-        aria-label={`Change icon for ${label}`}
-        aria-expanded={isOpen}
-        aria-controls={pickerId}
-        disabled={disabled}
-      >
-        <VisualSupport
-          visual={shownEmoji}
-          className="emoji-picker-visual"
-          fallback={fallback}
-        />
-      </button>
-
-      {isOpen ? (
-        <span className="emoji-picker-popover" id={pickerId} role="dialog" aria-label={`Choose icon for ${label}`}>
-          <span className="emoji-picker-title">Choose icon</span>
-          <span className="emoji-picker-grid">
-            {emojiChoices.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                className={emoji === chosenEmoji ? "is-selected" : ""}
-                onClick={() => chooseEmoji(emoji)}
-                aria-label={`Use ${emoji} icon`}
-              >
-                {emoji}
-              </button>
-            ))}
-          </span>
-
-          <label className="emoji-custom-label">
-            Type emoji
-            <span className="emoji-custom-row">
-              <input
-                type="text"
-                value={customEmoji}
-                maxLength="4"
-                inputMode="text"
-                placeholder="🙂"
-                onChange={(event) => setCustomEmoji(event.target.value)}
-              />
-              <button type="button" onClick={() => chooseEmoji(customEmoji)}>
-                Use
-              </button>
-            </span>
-          </label>
-
-          <button
-            type="button"
-            className="secondary-button emoji-picker-close"
-            onClick={() => setIsOpen(false)}
-          >
-            Close
-          </button>
-        </span>
-      ) : null}
-    </span>
-  );
+  return <span className={"emoji-picker-shell "+className}>
+    <button ref={triggerRef} type="button" className="emoji-picker-trigger"
+      onClick={()=>setIsOpen(true)} aria-label={"Change icon for "+label}
+      aria-haspopup="dialog" aria-expanded={isOpen} aria-controls={isOpen?pickerId:undefined} disabled={disabled||!onChange}>
+      <VisualSupport visual={shownVisual} className="emoji-picker-visual" fallback={fallback}/>
+    </button>
+    {isOpen?<dialog ref={dialogRef} className="emoji-picker-popover" id={pickerId}
+      aria-labelledby={pickerId+"-title"} onCancel={event=>{event.preventDefault();closePicker();}}>
+      <header className="emoji-picker-header">
+        <div><h2 id={pickerId+"-title"} className="emoji-picker-title">Choose icon</h2><p>{label}</p></div>
+        <button type="button" className="secondary-button emoji-picker-close" onClick={closePicker}>Close</button>
+      </header>
+      <div className="emoji-picker-grid">
+        {emojiChoices.map(emoji=><button key={emoji} type="button" className={emoji===chosenEmoji?"is-selected":""}
+          onClick={()=>chooseEmoji(emoji)} aria-pressed={emoji===chosenEmoji} aria-label={"Use "+emoji+" icon"}>{emoji}</button>)}
+      </div>
+      <div className="emoji-custom-label">
+        <label htmlFor={pickerId+"-custom"}>Type emoji</label>
+        <div className="emoji-custom-row">
+          <input id={pickerId+"-custom"} type="text" value={customEmoji} maxLength={32} inputMode="text" placeholder="🙂" onChange={event=>setCustomEmoji(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"){event.preventDefault();chooseEmoji(customEmoji);}}}/>
+          <button type="button" disabled={!customEmoji.trim()} onClick={()=>chooseEmoji(customEmoji)}>Use</button>
+        </div>
+      </div>
+    </dialog>:null}
+  </span>;
 }

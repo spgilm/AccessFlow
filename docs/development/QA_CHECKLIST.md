@@ -615,3 +615,6 @@ Use this checklist before adding more features.
 - Apply four actual member presets and verify expected navigation and reflow at phone, tablet, desktop sizes.
 - Submit assigned quiz with renewal interval; verify current/expiry state.
 - Select historical handoff date and verify undated activities excluded.
+
+- Schedule card visual slot/trigger/label spacing at 320x568, 390x844, 844x390, 768x1024, 1080x1872 and 1440x900; verify actual emoji, Font Awesome SVG and loaded image with contain fit.
+- Open the icon dialog once, resize/rotate across the same six viewports, verify 40 cells >=44px each dimension and no horizontal overflow; verify Escape, focus restoration and selection.
