@@ -640,11 +640,13 @@ try {
   await setInput(".af-night-dashboard input[placeholder='Required to record']","Demo staff Casey");
   await click(".af-night-view button","Current round");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-row').length===1"),"single round");
+  const priorRound=await evaluate("[...document.querySelectorAll('.af-night-dashboard label')].find(e=>e.firstChild?.textContent==='Check round').querySelector('select').value");
   await click(".af-night-confirm","Confirm Awake");
-  await poll(()=>evaluate("document.querySelector('.af-night-cell[data-check-state=awake]')||document.querySelector('.af-night-row')"),"round confirmation");
+  await poll(()=>evaluate(`[...document.querySelectorAll('.af-night-dashboard label')].find(e=>e.firstChild?.textContent==='Check round').querySelector('select').value!==${JSON.stringify(priorRound)}`),"confirmed round advances to next outstanding time");
   await auditExpanded("unit-current-round",".af-night-dashboard",8);
   await resize(1440,900);
   await click(".af-night-view button","Full chart");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-cell[data-check-state=awake]').length===3"),"one-tap confirmation retained in full chart");
   await setSelect(".af-night-cell[data-check-state=pending] select","loa");
   await evaluate("document.querySelector('.af-night-cell[data-check-state=pending] input[type=checkbox]').click()");
   await click(".af-night-cell[data-check-state=pending] button","Record check");
