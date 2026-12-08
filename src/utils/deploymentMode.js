@@ -10,6 +10,9 @@ export function scopedStorageKey(key, mode) {
 }
 export function backendConfig(env = {}) {
   if (getDeploymentMode(env) === "demo") return { url: "", key: "" };
-  return { url: env.VITE_SUPABASE_URL || "", key: env.VITE_SUPABASE_ANON_KEY || "" };
+  // Only a publishable browser key (or legacy anon key) belongs in Vite.
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY || "";
+  if (key.startsWith("sb_secret_")) return { url: "", key: "" };
+  return { url: env.VITE_SUPABASE_URL || "", key };
 }
 export const deploymentMode = getDeploymentMode(import.meta.env ?? {});

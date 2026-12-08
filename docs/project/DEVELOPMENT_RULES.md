@@ -16,3 +16,5 @@
 
 - Modernization is repository-wide and iterative: inventory features, consolidate duplicated engines, remove demonstrably obsolete code, replace generic comments with useful contracts, and use measured evidence for performance claims. Continue main-only development; CI remains a feedback mechanism, not a ban on architectural change.
 - Member self-reporting is optional and privacy-conscious. Preserve original source and uncertainty; staff review must not be represented as direct observation. No real member data in the prototype.
+
+- User has authorized fresh free infrastructure: manage only the dedicated AccessFlow Render workspace and AccessFlow-v2 Supabase project; leave old project and unrelated services untouched. Public demo remains independent of database. Verify actual deployment and security evidence, never approve charges.

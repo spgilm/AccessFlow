@@ -108,3 +108,6 @@ v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-ac
 
 ## v57.5 care domain
 careObservations.js centralizes source, kind, status, quantity and timestamps; CareObservationForm.jsx is shared by both modes. Profile-level care records are normalized and exported; legacy meal/BM forms are projected, not copied. Source is distinct from verification. Client-side mode is not authorization. See project/MODERNIZATION_PLAN.md for replacement architecture.
+
+## Fresh deployment boundaries
+Member/staff views use lazy imports under a shared Suspense boundary; App retains domain state and existing access gate. Public demo disables the backend entirely. Fresh Supabase membership policies authorize only assigned staff snapshots; no client-side membership mutation. SQL in database/fresh. Before workspace publication, gate staff UI using membership and scope persistent data by account and organization.

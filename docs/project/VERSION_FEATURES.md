@@ -407,3 +407,6 @@ Day and fixed shift windows, including overnight; named container capacities and
 
 ## v57.5 member care reporting
 Staff-enabled member self-reporting in About me; shared care form, source-aware residential timeline, retrospective timestamps and backup/export support. Source does not establish verification. Existing form records projected read-only. Ground-up modernization direction documented.
+
+### v57.5 deployment foundation follow-up
+Fresh Supabase project with isolated snapshot compatibility schema and rolled-back policy tests; public Render static site verified live; separate demo Blueprint, publishable-key configuration and lazy member/staff workspace imports. Authenticated UI deployment pending.

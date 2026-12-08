@@ -2201,3 +2201,6 @@ v56 groups each Staff Mode tab into expandable sections so large staff tabs are 
 ## v56.1 Shared Staff Student Workspace
 
 v56.1 changes cloud snapshot loading so all signed-in staff using the same workspace label can load the same shared student list. See `docs/user/STAFF_SIDE_GUIDE.md` and `database/v56-1-shared-staff-workspace-policies.sql`.
+
+## Live independent demonstration
+https://accessflow-demo.onrender.com — fictional data only. See [fresh deployment runbook](docs/deployment/FRESH_DEPLOYMENT.md) for verified hosting and database status. The public demo does not connect to Supabase.

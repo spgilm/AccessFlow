@@ -1,7 +1,17 @@
+# Public demo only. An authenticated workspace requires a separate origin.
 services:
   - type: web
-    name: accessflow
+    name: accessflow-demo
     runtime: static
+    branch: main
     buildCommand: npm ci --registry=https://registry.npmjs.org/ && npm run build
     staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
     pullRequestPreviewsEnabled: false
+    envVars:
+      - key: VITE_ACCESSFLOW_DEMO
+        value: "true"
+      - key: NODE_VERSION
+        value: "22"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"

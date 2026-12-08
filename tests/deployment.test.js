@@ -20,3 +20,10 @@ test("demo storage is isolated and legacy keys remain unchanged", () => {
   assert.equal(scopedStorageKey("accessflow.profiles.v5", "workspace"), "accessflow.profiles.v5");
   assert.equal(scopedStorageKey("accessflow.profiles.v5", "demo"), "accessflow.public-demo.v1:accessflow.profiles.v5");
 });
+
+test("publishable key preferred, secret key rejected and demo ignores both", () => {
+  const env = { VITE_SUPABASE_URL: "https://example.invalid", VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_mock", VITE_SUPABASE_ANON_KEY: "legacy" };
+  assert.deepEqual(backendConfig(env), {url:env.VITE_SUPABASE_URL,key:"sb_publishable_mock"});
+  assert.deepEqual(backendConfig({...env,VITE_ACCESSFLOW_DEMO:"true"}), {url:"",key:""});
+  assert.deepEqual(backendConfig({...env,VITE_SUPABASE_PUBLISHABLE_KEY:"sb_secret_mock"}), {url:"",key:""});
+});

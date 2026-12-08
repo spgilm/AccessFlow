@@ -3,15 +3,13 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
-import StaffView from "./components/staff/StaffView.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
 import { appendCareObservation } from "./utils/careObservations.js";
 import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
 import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
-import StudentView from "./components/student/StudentView.jsx";
 import { starterProfiles } from "./data/starterProfiles.js";
 import { getIndependenceSettings } from "./data/independenceSettings.js";
 import { getDisplaySettings } from "./data/displaySettings.js";
@@ -80,6 +78,10 @@ const TEXT_TO_SPEECH_STORAGE_KEY = "accessflow.textToSpeech.v14";
 const ENABLE_GOOGLE_AUTH = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === "true";
 const STAFF_SECURITY_STORAGE_KEY = "accessflow.staffSecurity.v20";
 const ROLE_PERMISSIONS_STORAGE_KEY = "accessflow.rolePermissions.v20";
+
+// Load each workspace only when it is first opened; shared domain state remains in App.
+const StaffView = lazy(() => import("./components/staff/StaffView.jsx"));
+const StudentView = lazy(() => import("./components/student/StudentView.jsx"));
 
 export default function App() {
   const [profiles, setProfiles] = useLocalStorage(PROFILES_STORAGE_KEY, starterProfiles);
@@ -618,6 +620,7 @@ const {
       </div>
 
       <div id="accessflow-content" tabIndex="-1">
+      <Suspense fallback={<p role="status" className="panel">Loading workspace…</p>}>
       {mode === "student" ? (
         <StudentView
           profile={selectedProfile}
@@ -824,6 +827,7 @@ const {
           onOpenStudentMode={() => handleModeChange("student")}
         />
       )}
+      </Suspense>
       </div>
     </main>
   );

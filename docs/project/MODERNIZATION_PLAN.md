@@ -20,3 +20,5 @@ Checkpoint f9ffed81: 204 source files; styles.css ~159 KB, StudentView.jsx ~32 K
 
 ## Current limitations
 The first care UI is a prototype, profile-scoped and staff-enabled, not actual member authentication or privacy enforcement. Historical form records lack provenance. Existing manual fluid report and new care timeline are not yet unified. Bed-check scheduling, configurable shifts, amendments, reconciliation, designer drafts and full cleanup remain open.
+
+Deployment baseline: initial Render production bundle 983.71 kB JS (258.21 kB gzip), CSS 128.59 kB (18.74 kB gzip). Split member/staff workspaces at the lazy module boundary; measure actual generated chunks and browser behavior rather than claim speed gains. Fresh database has membership and temporary snapshot bridge with tested RLS, but authenticated client is not ready to publish.
