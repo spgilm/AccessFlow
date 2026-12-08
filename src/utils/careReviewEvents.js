@@ -21,7 +21,9 @@ function validateEvent(input,rows,history=[]){
   if(!note||note.length>2000)throw Error("Enter a reason or addendum (1–2000 characters)");
   const original=rows.get(input.observationId);
   if(!original||input.recordedAt<original.recordedAt)throw Error("Original record is unavailable or newer than the review");
-  const event={id:input.id,type:input.type,observationId:original.id,note,recordedAt:input.recordedAt,recordedBy:"staff"};
+  const reviewer=typeof input.reviewer==="string"?input.reviewer.trim():"";
+  if(reviewer.length>80)throw Error("Reviewer display name must be at most 80 characters");
+  const event={id:input.id,type:input.type,observationId:original.id,note,recordedAt:input.recordedAt,recordedBy:"staff",...(reviewer?{reviewer,reviewerAttribution:"self-entered"}:{})};
   if(input.type==="addendum")return event;
   if(input.type==="quantitative-amendment"){
     const field=quantitativeField(original);
@@ -84,3 +86,18 @@ export function amendedCareRows(profile,asOf=Infinity){
 export function quantitativeAmendmentCount(profile,date){
   return normalizeCareReviewEvents(profile).filter(e=>e.type==="quantitative-amendment"&&localDateKey(e.recordedAt)===date).length;
 }
+
+// Decisions remain advisory; uncertain and reopened pairs remain outstanding.
+export function latestPairDecisions(events,asOf=Infinity){
+ const latest=new Map();
+ for(const e of events){
+  if(e.type!=="disposition"||e.recordedAt>asOf)continue;
+  const key=pairKey(e.observationId,e.otherId),prior=latest.get(key);
+  if(!prior||e.recordedAt>=prior.recordedAt)latest.set(key,e);
+ }
+ return latest;
+}
+export function isUnresolvedPair(first,second,decisions){
+ return !["same","separate"].includes(decisions.get(pairKey(first.id,second.id))?.disposition);
+}
+export function reviewerLabel(e){return e.reviewer?e.reviewer+" (self-entered)":"Staff (identity not recorded)";}

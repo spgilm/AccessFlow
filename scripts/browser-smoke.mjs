@@ -588,10 +588,17 @@ try {
   await poll(()=>evaluate("document.querySelector('.af-reconciliation').textContent.includes('Member described water with breakfast')"),"cross-source reconciliation");
   await evaluate("document.querySelector('.af-reconciliation .af-care-review-editor').open=true");
   await setSelect(".af-reconciliation .af-care-review-editor select","separate");
+  await evaluate("(()=>{const e=document.querySelector('.af-reviewer-name');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'Demo reviewer Casey');e.dispatchEvent(new Event('input',{bubbles:true}));})()");
   const fillText=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set;setter.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
   await fillText(".af-reconciliation .af-care-review-editor textarea","Reviewed both fictional accounts separately.");
   await click(".af-reconciliation .af-review-form button","Save review decision");
   await poll(()=>evaluate("document.querySelector('.af-reconciliation .af-review-history')?.textContent.includes('Reviewed both fictional accounts separately.')"),"saved disposition");
+  assert.match(await evaluate("document.querySelector('.af-reconciliation .af-review-history').textContent"),/Demo reviewer Casey \(self-entered\)/);
+  await setSelect(".af-review-queue","unresolved");
+  assert.equal(await evaluate("document.querySelector('.af-reconciliation').textContent.includes('Reviewed both fictional accounts separately.')"),false);
+  await setSelect(".af-review-queue","resolved");
+  assert.match(await evaluate("document.querySelector('.af-reconciliation').textContent"),/Reviewed both fictional accounts separately/);
+  await setSelect(".af-review-queue","all");
   await evaluate("document.querySelector('.af-care-dashboard li .af-care-review-editor').open=true");
   await fillText(".af-care-dashboard li .af-care-review-editor textarea","Clarification: fictional breakfast context.");
   await click(".af-care-dashboard li .af-care-review-editor button","Save addendum");
@@ -607,6 +614,12 @@ try {
   await click("#audit-amendment button","Save quantitative amendment");
   await poll(()=>evaluate("document.querySelector('#audit-amendment').textContent.includes('Latest amended value: 300 mL')&&Boolean(document.querySelector('.af-amended-totals'))"),"amended care projection");
   assert.equal(await evaluate("document.querySelector('#audit-amendment p').textContent"),originalAmount);
+  const latestProjection=await evaluate("document.querySelector('.af-amended-totals ul').textContent");
+  await evaluate("(()=>{const e=document.querySelector('.af-amendment-cutoff');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'2000-01-01');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.af-amended-totals h4').textContent.includes('2000-01-01')"),"historical amendment cutoff");
+  assert.notEqual(await evaluate("document.querySelector('.af-amended-totals ul').textContent"),latestProjection);
+  await click(".af-amended-totals button","Use latest versions");
+  await poll(()=>evaluate(`document.querySelector('.af-amended-totals ul').textContent===${JSON.stringify(latestProjection)}`),"restore latest projection");
   await auditExpanded("care-amendment",".af-care-dashboard",10);
   await resize(1440,900);
   await click(".af-staff-nav button","Reports");
@@ -736,6 +749,37 @@ try {
     await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(originalTheme)}`),"restore theme");
   }
   console.log("PASS compact matrix, keyboard focus and historical reports");
+  await resize(1440,900);
+  const oldNight=await evaluate("document.querySelector('.af-night-date').value");
+  const nextNight=new Date(Date.parse(oldNight+"T12:00:00Z")+86400000).toISOString().slice(0,10);
+  await setInput(".af-night-date",nextNight);
+  await poll(()=>evaluate("document.querySelector('.af-night-dashboard').textContent.includes('No saved member schedules for this unit and night.')"),"new night empty");
+  await evaluate("document.querySelector('.af-night-roster').open=true");
+  await click(".af-night-roster button","Copy previous night roster");
+  await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Copied schedules from')"),"copied previous roster");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-roster input[type=checkbox]:checked').length"),3);
+  await click(".af-night-roster button","Save selected member schedules");
+  await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Night schedules saved.')"),"new night roster saved");
+  await click(".af-night-view button","Compact matrix");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"new night matrix");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded],.af-night-matrix-box[data-entry-type=Suggested]').length"),0);
+  await auditExpanded("unit-new-night",".af-night-dashboard",70);
+  await resize(1440,900);
+  await setInput(".af-night-date",oldNight);
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded][data-status=asleep]').length===2"),"prior night preserved");
+  // Explicit foreground/background contrast for all populated status boxes in both themes.
+  const contrast=()=>evaluate(`(()=>{const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number),lum=a=>a.map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+    const ratios=[...document.querySelectorAll('.af-night-matrix-box')].map(e=>{const c=getComputedStyle(e),a=lum(rgb(c.color)),b=lum(rgb(c.backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)});return {count:ratios.length,min:Math.min(...ratios)};})()`);
+  for(const theme of ["light","dark"]){
+    if(await evaluate("document.documentElement.dataset.theme")!==theme){
+      await evaluate("document.querySelector('.theme-segment-button').click()");
+      await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(theme)}`),"contrast theme");
+    }
+    const g=await contrast();assert.ok(g.count===71&&g.min>=4.5,JSON.stringify(g));
+    console.log("PASS matrix text contrast",theme,JSON.stringify(g));
+  }
+  if(await evaluate("document.documentElement.dataset.theme")!==originalTheme){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(originalTheme)}`),"restore contrast theme");}
+  console.log("PASS previous-night roster copy, new night isolation and status contrast");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

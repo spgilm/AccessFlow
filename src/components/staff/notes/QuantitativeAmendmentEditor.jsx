@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {units} from "../../../utils/measurement.js";
-import {quantitativeField} from "../../../utils/careReviewEvents.js";
+import {quantitativeField,reviewerLabel} from "../../../utils/careReviewEvents.js";
 const labels={quantity:"Fluid volume",sleepMinutes:"Sleep minutes",mealPercent:"Meal consumption (%)"};
 function display(field,value){return field==="quantity"?value.originalValue+" "+units[value.originalUnit].label:String(value)+(field==="sleepMinutes"?" min":"%");}
 export default function QuantitativeAmendmentEditor({row,history,onRecord}){
@@ -19,7 +19,7 @@ export default function QuantitativeAmendmentEditor({row,history,onRecord}){
   <summary>Quantitative amendments ({history.length})</summary>
   <p>Original {labels[field]}: <strong>{display(field,row[field])}</strong></p>
   {prior?<p>Latest amended value: <strong>{display(field,prior.value)}</strong></p>:null}
-  {history.length?<ol className="af-review-history">{history.map(e=><li key={e.id}>Version {e.version}: {display(field,e.value)} · {new Date(e.recordedAt).toLocaleString()} · Staff<p>{e.note}</p></li>)}</ol>:null}
+  {history.length?<ol className="af-review-history">{history.map(e=><li key={e.id}>Version {e.version}: {display(field,e.value)} · {new Date(e.recordedAt).toLocaleString()} · {reviewerLabel(e)}<p>{e.note}</p></li>)}</ol>:null}
   <form className="af-review-form" onSubmit={save}>
    <label>Corrected {labels[field]}<input type="number" step={field==="sleepMinutes"?1:"any"} required value={value} onChange={e=>setValue(e.target.value)}/></label>
    {field==="quantity"?<label>Corrected unit<select value={unit} onChange={e=>setUnit(e.target.value)}>{Object.entries(units).filter(([,u])=>u.dimension==="volume").map(([id,u])=><option key={id} value={id}>{u.label}</option>)}</select></label>:null}

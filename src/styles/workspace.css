@@ -597,3 +597,16 @@
 .af-shell .af-night-history-card {border:1px solid var(--border);padding:.65rem;border-radius:var(--af-radius);min-width:0}
 .af-shell .af-night-history-card dl > div {display:flex;justify-content:space-between;gap:.5rem}
 .af-shell .af-night-history-card dd {margin:0;font-weight:700}
+
+/* Explicit, high-contrast matrix status palettes; text still identifies every state. */
+.af-shell .af-night-matrix-box[data-status=awake] {background:#e7f2ff;color:#153d6b;border-inline-start-color:#245b94}
+.af-shell .af-night-matrix-box[data-status=asleep] {background:#f0eaff;color:#46256f;border-inline-start-color:#68449e}
+.af-shell .af-night-matrix-box[data-status=loa] {background:#e5f5eb;color:#17482f;border-inline-start-color:#23764a}
+.af-shell .af-night-matrix-box[data-status=toilet] {background:#fff1d9;color:#603c0a;border-inline-start-color:#926018}
+.af-shell .af-night-matrix-box[data-status=unobserved] {background:#ffe9e9;color:#722727;border-inline-start-color:#a34343}
+:root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=awake] {background:#163b60;color:#e5f2ff;border-inline-start-color:#92caff}
+:root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=asleep] {background:#382653;color:#f3eaff;border-inline-start-color:#cbb0ff}
+:root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=loa] {background:#174332;color:#e3faed;border-inline-start-color:#90e0af}
+:root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=toilet] {background:#513912;color:#fff3dc;border-inline-start-color:#ffd18a}
+:root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=unobserved] {background:#582b2b;color:#ffe9e9;border-inline-start-color:#ffb1b1}
+.af-shell .af-night-matrix-box :is(strong,small) {color:inherit}
