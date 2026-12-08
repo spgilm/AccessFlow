@@ -1,0 +1,110 @@
+import { createMeasurement, numericValue } from "./measurement.js";
+
+// Branches belong to choice options. Unique IDs and a bounded recursive walk
+// prevent ambiguous answers and excessive nesting in imported templates.
+const types = new Set(["choice","text","number","count","duration","quantity"]);
+const own = (obj,key) => Object.hasOwn(obj ?? {},key);
+const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
+const validTime = n => Number.isSafeInteger(n) && n>=0 && n<=8640000000000000;
+export function validateTemplate(template) {
+  if (!validId(template?.id) || !Number.isSafeInteger(template.version) || template.version<1 ||
+      typeof template.title!=="string" || !template.title.trim() || !Array.isArray(template.questions)) throw Error("Invalid form template");
+  const ids=new Set(); let count=0;
+  function walk(questions,depth) {
+    if (!Array.isArray(questions) || depth>20) throw Error("Invalid or excessively deep branch");
+    for(const q of questions) {
+      if (!validId(q?.id)||ids.has(q.id)||!types.has(q.type)||typeof q.label!=="string"||!q.label.trim()||++count>500) throw Error("Invalid or duplicate question");
+      ids.add(q.id);
+      if (q.type==="choice") {
+        if(!Array.isArray(q.options)||!q.options.length||q.options.length>100) throw Error("Choice needs options");
+        const values=new Set();
+        for(const o of q.options) {
+          if(!validId(o?.value)||values.has(o.value)||typeof o.label!=="string"||!o.label.trim()) throw Error("Invalid or duplicate option");
+          values.add(o.value);
+          if(o.questions!==undefined) walk(o.questions,depth+1);
+        }
+      } else if(q.type==="quantity") {
+        if(!Array.isArray(q.units)||!q.units.length||new Set(q.units).size!==q.units.length) throw Error("Quantity needs distinct units");
+        const dimensions=q.units.map(unit=>createMeasurement(0,unit).dimension);
+        if(dimensions.some(d=>d!==dimensions[0])) throw Error("Quantity units must share a dimension");
+      }
+      if(q.min!==undefined&&!Number.isFinite(q.min)) throw Error("Invalid minimum");
+      if(q.max!==undefined&&!Number.isFinite(q.max)) throw Error("Invalid maximum");
+      if(q.min!==undefined&&q.max!==undefined&&q.min>q.max) throw Error("Invalid bounds");
+    }
+  }
+  walk(template.questions,0); return template;
+}
+export function visibleQuestions(template,answers={}) {
+  const out=[];
+  function visit(questions,depth) {
+    for(const q of questions) {
+      out.push({question:q,depth});
+      if(q.type==="choice"&&own(answers,q.id)) {
+        const option=q.options.find(o=>o.value===answers[q.id]);
+        if(option?.questions) visit(option.questions,depth+1);
+      }
+    }
+  }
+  visit(template.questions,0); return out;
+}
+// Switching a parent response removes inactive descendants, including required
+// fields. Submission also independently excludes any injected hidden answers.
+export function pruneAnswers(template,answers) {
+  return Object.fromEntries(visibleQuestions(template,answers).filter(({question:q})=>own(answers,q.id)).map(({question:q})=>[q.id,answers[q.id]]));
+}
+export function updateAnswer(template,answers,id,value) {
+  if(!visibleQuestions(template,answers).some(({question})=>question.id===id)) return pruneAnswers(template,answers);
+  return pruneAnswers(template,{...answers,[id]:value});
+}
+function isBlank(value) {
+  return value===undefined||value===null||(typeof value==="string"&&!value.trim())||
+    (typeof value==="object"&&value!==null&&own(value,"value")&&isBlank(value.value));
+}
+export function validateAnswers(template,rawAnswers={}) {
+  const answers={}, errors={};
+  for(const {question:q} of visibleQuestions(template,rawAnswers)) {
+    const raw=own(rawAnswers,q.id)?rawAnswers[q.id]:undefined;
+    if(isBlank(raw)) {if(q.required)errors[q.id]="Required";continue;}
+    try {
+      let value;
+      if(q.type==="choice") {
+        if(!q.options.some(o=>o.value===raw))throw Error("Choose a valid option");
+        value=raw;
+      } else if(q.type==="text") {
+        if(typeof raw!=="string"||raw.length>10000)throw Error("Enter text (maximum 10,000 characters)");
+        value=raw.trim();
+      } else if(q.type==="quantity") {
+        if(!raw||!q.units.includes(raw.unit))throw Error("Choose a valid unit");
+        value=createMeasurement(raw.value,raw.unit);
+        if((q.min!==undefined&&value.normalizedValue<q.min)||(q.max!==undefined&&value.normalizedValue>q.max))throw Error("Quantity outside allowed range");
+      } else {
+        value=numericValue(raw);
+        if((q.type==="count"||q.type==="duration")&&(!Number.isSafeInteger(value)||value<0))throw Error("Enter a nonnegative whole number");
+        if((q.min!==undefined&&value<q.min)||(q.max!==undefined&&value>q.max))throw Error("Number outside allowed range");
+      }
+      answers[q.id]=value;
+    } catch(error) {errors[q.id]=error.message;}
+  }
+  return {answers,errors,valid:Object.keys(errors).length===0};
+}
+export function createSubmission(template,rawAnswers,{id,recordedAt}) {
+  validateTemplate(template);
+  if(!validId(id)||!validTime(recordedAt)) throw Error("Invalid submission metadata");
+  const result=validateAnswers(template,rawAnswers);
+  if(!result.valid)throw Error("Complete all applicable required fields");
+  return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers};
+}
+// Preserve the exact schema used for historical submissions. Recompute
+// normalized quantities from their original units rather than trusting imports.
+export function normalizeSubmissions(items) {
+  const result=[],seen=new Set();
+  for(const item of Array.isArray(items)?items:[]) {
+    try {
+      if(!item||seen.has(item.id)||item.templateId!==item.template?.id||item.templateVersion!==item.template?.version)continue;
+      const raw=Object.fromEntries(Object.entries(item.answers??{}).map(([key,value])=>[key,value&&typeof value==="object"&&own(value,"originalUnit")?{value:value.originalValue,unit:value.originalUnit}:value]));
+      result.push(createSubmission(item.template,raw,item));seen.add(item.id);
+    } catch { /* Reject malformed prototype submissions. */ }
+  }
+  return result;
+}

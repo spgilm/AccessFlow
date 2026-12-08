@@ -752,6 +752,10 @@ const {
           onUpdateAacExpansionSettings={handleUpdateAacExpansionSettings}
           onUpdateAboutMeProfile={handleUpdateAboutMeProfile}
           onAddSupportObservation={handleAddSupportObservation}
+          onSaveSubmission={(submission) => {
+            updateSelectedProfile(profile => ({ ...profile, formSubmissions: [...(profile.formSubmissions ?? []), submission] }));
+            clearPortableStatuses();
+          }}
           onUpdateTracking={(reducer) => {
             updateSelectedProfile(profile => ({ ...profile, tracking: reducer(trackingForProfile(profile)) }));
             clearPortableStatuses();

@@ -10,3 +10,6 @@
 - All repository work stays on `main`; no development branches, pull-request branches or force pushes. Test before committing where possible, use fast-forward commits, and verify the remote head and CI for Render live testing.
 
 - Keep exact direct dependency versions and the npm-generated public-registry lockfile committed; use npm ci in CI and Render. Review dependency upgrades deliberately and verify both builds.
+
+- Build substantive platform functionality before fresh Render/Supabase provisioning; wait for user direction to deploy.
+- End each development response with a Continue AccessFlow Development prompt button. Surface promising new staff/member ideas as they emerge; record them as proposed and link overlaps, rather than automatically expanding implementation scope.

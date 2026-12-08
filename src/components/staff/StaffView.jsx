@@ -47,6 +47,7 @@ import TryAgainLaterQueuePanel from "./reports/TryAgainLaterQueuePanel.jsx";
 import SessionNoteWizardPanel from "./notes/SessionNoteWizardPanel.jsx";
 import StaffObservationLogPanel from "./notes/StaffObservationLogPanel.jsx";
 import StructuredTrackingPanel from "./notes/StructuredTrackingPanel.jsx";
+import ConditionalFormsPanel from "./notes/ConditionalFormsPanel.jsx";
 import RegulationPlanPanel from "./students/RegulationPlanPanel.jsx";
 import StaffReinforcementPanel from "./students/StaffReinforcementPanel.jsx";
 import StaffCommunicationSupportPanel from "./students/StaffCommunicationSupportPanel.jsx";
@@ -200,6 +201,7 @@ export default function StaffView({
   onUpdateAboutMeProfile,
   onAddSupportObservation,
   onUpdateTracking,
+  onSaveSubmission,
   onAddSessionNote,
   onDownloadHandoffReport,
   onDownloadNormalizedExport,
@@ -642,6 +644,10 @@ export default function StaffView({
         accessibilityReview={accessibilityReview}
         onUpdateAccessibilityReview={onUpdateAccessibilityReview}
       />
+    </StaffToolGroup>
+
+    <StaffToolGroup title="Conditional documentation forms" description="Try nested, response-dependent observation forms">
+      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} />
     </StaffToolGroup>
 
     <StaffToolGroup title="Structured measurements, timers and counters" description="Record fictional quantitative observations">

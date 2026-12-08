@@ -395,3 +395,6 @@ Explicit local demo build, storage namespace, no cloud connection in demo, retai
 
 ## v57.1 structured tracking
 Staff Notes adds profile-specific fluid intake/output with US customary/metric switching, timestamp-based concurrent start/stop timers and nonnegative counters. Original units retained, normalized export includes measurements/timers/counters, legacy imports default to empty tracking. No change to existing countdown timer. Main-only development rule. CI records resolved dependency versions. Fictional records only.
+
+## v57.2 conditional documentation
+Three fictional branching forms (meal/intake, behavior, bowel observations), six reusable field types, nested required validation, hidden answer pruning, original-unit quantity storage, stopped timer duration copy and saved form history. Legacy import and normalized export extended. Catalog expanded to 365 concepts.

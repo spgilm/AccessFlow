@@ -96,3 +96,6 @@ v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-ac
 
 ## v57.1 tracking architecture
 `measurement.js` handles dimensional conversions and canonical values. `tracking.js` is a deterministic reducer layer; timestamps and IDs come from the UI, not the reducer. `StructuredTrackingPanel.jsx` renders profile-specific input and uses existing App profile updates; only the active timer display ticks. `importHelpers.js` normalizes new tracking fields and `normalizedExport.js` adds table-like arrays without replacing legacy exports. Original countdown timer is unchanged. New schema is prototype-only.
+
+## Conditional form engine v57.2
+`conditionalForms.js` validates bounded trees (20 branch levels, 500 questions), generates visible fields, prunes hidden answers, validates applicable values and snapshots the schema at submission. Reuses the measurement conversion layer; counter and duration controls consume profile tracking values without mutating timers. `ConditionalFormsPanel.jsx` renders three example templates from `conditionalFormTemplates.js`; import normalization revalidates source values and normalized exports include submissions. Future template editor, persisted drafts, event provenance and cross-report integration remain separate milestones.

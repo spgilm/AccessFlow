@@ -105,7 +105,8 @@
     "id": 18,
     "title": "Food tracking",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 19,
@@ -118,7 +119,8 @@
     "id": 20,
     "title": "Bowel movement tracking",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 21,
@@ -287,7 +289,8 @@
     "id": 48,
     "title": "Multi-level conditional questions",
     "engine": "forms",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 49,
@@ -350,7 +353,8 @@
     "title": "Dynamic required questions",
     "engine": "forms",
     "status": "proposed",
-    "relatedConcept": 157
+    "relatedConcept": 157,
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 59,
@@ -884,7 +888,8 @@
     "id": 141,
     "title": "ABC behavior tracking",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 142,
@@ -896,7 +901,8 @@
     "id": 143,
     "title": "Trial-based data collection",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 144,
@@ -985,7 +991,8 @@
     "title": "Conditional validation",
     "engine": "forms",
     "status": "proposed",
-    "relatedConcept": 58
+    "relatedConcept": 58,
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 158,
@@ -1729,7 +1736,8 @@
     "title": "Observation occurrence status",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 148
+    "relatedConcept": 148,
+    "implementationNote": "v57.2 partial: nested sample forms, applicable answer validation and structured submissions; editor, reporting and browser validation pending."
   },
   {
     "id": 277,
@@ -2193,5 +2201,110 @@
     "title": "Portable demonstration scenarios",
     "engine": "integration",
     "status": "proposed"
+  },
+  {
+    "id": 351,
+    "title": "Accessible member feedback",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 117
+  },
+  {
+    "id": 352,
+    "title": "Personalized sensory toolkit",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 96
+  },
+  {
+    "id": 353,
+    "title": "Communication repair tools",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 340
+  },
+  {
+    "id": 354,
+    "title": "Member self-advocacy journal",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 98
+  },
+  {
+    "id": 355,
+    "title": "Accessible consent and choice",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 89
+  },
+  {
+    "id": 356,
+    "title": "Visual recipe builder",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 84
+  },
+  {
+    "id": 357,
+    "title": "Accessible shopping assistant",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 92
+  },
+  {
+    "id": 358,
+    "title": "Personal achievement portfolio",
+    "engine": "goals",
+    "status": "proposed",
+    "relatedConcept": 305
+  },
+  {
+    "id": 359,
+    "title": "Staff coverage briefing",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 325
+  },
+  {
+    "id": 360,
+    "title": "Documentation interruption recovery",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 282
+  },
+  {
+    "id": 361,
+    "title": "Accessible appointment preparation",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 87
+  },
+  {
+    "id": 362,
+    "title": "Community accessibility directory",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 258
+  },
+  {
+    "id": 363,
+    "title": "Individualized communication partner training",
+    "engine": "learning",
+    "status": "proposed",
+    "relatedConcept": 261
+  },
+  {
+    "id": 364,
+    "title": "Member-directed activity planning",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 81
+  },
+  {
+    "id": 365,
+    "title": "Support independence comparison",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 296
   }
 ]

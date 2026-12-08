@@ -1,4 +1,4 @@
-# Product concept catalog (350 numbered proposals)
+# Product concept catalog (365 numbered proposals)
 
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
@@ -354,6 +354,21 @@
 | 348 | Integration activity monitor | integration | proposed |  |
 | 349 | Configurable webhook events | integration | proposed |  |
 | 350 | Portable demonstration scenarios | integration | proposed |  |
+| 351 | Accessible member feedback | communication | proposed | 117 |
+| 352 | Personalized sensory toolkit | communication | proposed | 96 |
+| 353 | Communication repair tools | communication | proposed | 340 |
+| 354 | Member self-advocacy journal | communication | proposed | 98 |
+| 355 | Accessible consent and choice | communication | proposed | 89 |
+| 356 | Visual recipe builder | communication | proposed | 84 |
+| 357 | Accessible shopping assistant | communication | proposed | 92 |
+| 358 | Personal achievement portfolio | goals | proposed | 305 |
+| 359 | Staff coverage briefing | workflow | proposed | 325 |
+| 360 | Documentation interruption recovery | recordLifecycle | proposed | 282 |
+| 361 | Accessible appointment preparation | communication | proposed | 87 |
+| 362 | Community accessibility directory | communication | proposed | 258 |
+| 363 | Individualized communication partner training | learning | proposed | 261 |
+| 364 | Member-directed activity planning | communication | proposed | 81 |
+| 365 | Support independence comparison | analytics | proposed | 296 |
 
 ## v57.1 implementation notes
 - #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
@@ -371,3 +386,6 @@
 - #208: Measurement audit history — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
 - #211: Intake versus output tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
 - #232: Cumulative duration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+
+## v57.2 implementation notes
+Nested meal, behavior and bowel observation templates demonstrate #48, #58, #157 and #276 with related measurement and observation concepts. No production care forms or custom editor yet.
