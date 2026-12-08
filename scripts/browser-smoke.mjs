@@ -1057,6 +1057,26 @@ try {
   await evaluate("document.querySelector('.af-quick-actions button[data-status=asleep]').click()");
   await poll(()=>evaluate(`Number(document.querySelector('.af-quick-progress strong').textContent)===${dueBefore-1}`),"one explicit quick check records exactly one observation");
   assert.ok(await evaluate(`![...document.querySelectorAll('.af-quick-check')].some(e=>e.dataset.memberId+'|'+e.dataset.slot===${JSON.stringify(activeQuick)})`));
+  await poll(()=>evaluate("document.querySelector('.af-quick-receipt')?.textContent.includes('Saved:')&&document.querySelector('.af-quick-receipt').textContent.includes('Asleep')"),"confirmed saved receipt");
+  assert.ok(await evaluate("document.activeElement.closest('.af-quick-receipt')!==null"));
+  await click(".af-quick-receipt button","Correct last saved check");
+  await setSelect(".af-quick-receipt select","awake");
+  await fillText(".af-quick-receipt textarea","Fictional correction after reviewing observation");
+  await auditExpanded("unit-quick-correction",".af-night-recording",8);
+  await resize(1440,900);
+  const correctionTheme=await evaluate("document.documentElement.dataset.theme");
+  if(correctionTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark correction view");}
+  await auditExpanded("unit-quick-correction-dark",".af-night-recording",8);
+  await resize(1440,900);
+  if(correctionTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(correctionTheme)}`),"restore correction theme");}
+  await click(".af-quick-receipt button","Save correction");
+  await poll(()=>evaluate("document.querySelector('.af-quick-receipt').textContent.includes('Awake')&&!document.querySelector('.af-quick-receipt .af-night-cell')"),"correction receipt");
+  assert.equal(await evaluate("Number(document.querySelector('.af-quick-progress strong').textContent)"),dueBefore-1);
+  await click(".af-quick-receipt button","Correct last saved check");
+  assert.ok(await evaluate("document.querySelector('.af-quick-receipt .af-night-cell details summary').textContent.includes('Entry history (2)')"));
+  await click(".af-quick-receipt button","Close correction");
+  assert.ok(await evaluate("document.querySelector('.af-quick-earlier-note').textContent.includes('do not use a present observation')"));
+  console.log("PASS saved receipt, inline correction history, no extra completion, earlier check warning");
   await click(".af-night-task-nav button","Reports");
   assert.ok(await evaluate("document.querySelector('.af-night-history')&&!document.querySelector('.af-night-timeline')"));
   await click(".af-night-task-nav button","Set up night");

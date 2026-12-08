@@ -697,3 +697,12 @@
 .af-shell .af-loa-return-card :is(h4,p) {margin:0}
 .af-shell .af-quick-progress:focus {outline:2px solid var(--primary);outline-offset:3px}
 .af-shell .af-loa-return-card :is(button,select) {min-height:48px;max-width:100%;white-space:normal}
+
+.af-shell .af-quick-queue-nav {display:flex;flex-wrap:wrap;gap:.5rem}
+.af-shell .af-quick-queue-nav button {flex:1 1 9rem;min-height:48px}
+.af-shell .af-quick-queue-nav button[aria-pressed=true] {outline:2px solid var(--primary);outline-offset:-2px;font-weight:750}
+.af-shell .af-quick-earlier-note,.af-shell .af-quick-receipt {border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem;background:var(--surface)}
+.af-shell .af-quick-receipt {display:grid;gap:.5rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .af-quick-receipt p {margin:0}
+.af-shell .af-quick-receipt-time {display:block;font-size:.875rem}
+.af-shell .af-quick-receipt :focus-visible {outline:3px solid var(--primary);outline-offset:2px}

@@ -76,6 +76,7 @@ export function appendBedCheck(profiles,memberId,date,input,now=Date.now()){
  if(!night)throw Error("Saved night chart unavailable");
  if(night.entries.some(e=>e.id===input.id))return profiles;
  if(input.expectUnrecorded&&currentCheck(night,input.scheduledFor))throw Error("This check has already been recorded. Review the saved entry.");
+ if(Object.hasOwn(input,"expectedEntryId")&&(currentCheck(night,input.scheduledFor)?.id??null)!==input.expectedEntryId)throw Error("This entry changed. Review the latest saved check before correcting it.");
  if(input.expectedLoaRangeId){
   const carry=carriedCheck(night,input.scheduledFor);
   if(!["awake","asleep"].includes(input.status)||!carry?.loaRange||carry.entryId!==input.expectedLoaRangeId||!earlyLoaReturnOptions({members:[{memberId,name:p.name,night}]},now).some(m=>m.slots.includes(input.scheduledFor)))throw Error("Reported LOA coverage has changed. Review the current return options.");
@@ -261,4 +262,20 @@ export function earlyLoaReturnOptions(chart,now=Date.now()){
   const slots=due.filter(t=>t>latest.scheduledFor&&carriedCheck(m.night,t)?.entryId===latest.id&&carriedCheck(m.night,t)?.loaRange);
   return [{...m,rangeId:latest.id,from:latest.scheduledFor,slots}];
  });
+}
+
+// A member's current round is the latest scheduled check within its own
+// interval. A missed/older slot never becomes current just because it is pending.
+export function recordingQueues(chart,now=Date.now()){
+ const latest=new Map();
+ for(const [slot,members] of chart.rows)if(slot<=now)for(const m of members)latest.set(m.memberId,slot);
+ const active=chart.members.some(m=>latest.has(m.memberId)&&now<latest.get(m.memberId)+m.night.interval*60000);
+ const current=[],earlier=[];
+ for(const [slot,members] of outstandingRounds(chart,now)){
+  const isCurrent=m=>latest.get(m.memberId)===slot&&now<slot+m.night.interval*60000;
+  const a=members.filter(isCurrent),b=members.filter(m=>!isCurrent(m));
+  if(a.length)current.push([slot,a]);if(b.length)earlier.push([slot,b]);
+ }
+ const count=rows=>rows.reduce((n,[,members])=>n+members.length,0);
+ return {active,current,earlier,currentCount:count(current),earlierCount:count(earlier)};
 }

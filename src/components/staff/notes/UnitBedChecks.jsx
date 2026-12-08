@@ -2,17 +2,17 @@ import {useState,useMemo,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {createId} from "../../../utils/formatters.js";
 import {recordedThrough} from "../../../utils/careSchedule.js";
-import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound,earlyLoaReturnOptions} from "../../../utils/unitBedChecks.js";
+import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound,earlyLoaReturnOptions,recordingQueues} from "../../../utils/unitBedChecks.js";
 
 function CheckCell({member,date,staff,now,onRecord}){
  const {night,slot,name,memberId}=member;
  const history=night.entries.filter(e=>e.scheduledFor===slot),latest=currentCheck(night,slot);
- const [status,setStatus]=useState(""),[note,setNote]=useState(""),[error,setError]=useState(""),[loaThroughEnd,setLoaThroughEnd]=useState(false);
+ const [status,setStatus]=useState(""),[note,setNote]=useState(""),[error,setError]=useState(""),[loaThroughEnd,setLoaThroughEnd]=useState(false),[expectedEntry,setExpectedEntry]=useState(null);
  const carry=carriedCheck(night,slot);
  const label=nightTimeLabel(slot,night.zone);
  function record(value,range=false,reason=note){
   try{
-   onRecord(memberId,date,{id:createId("bed-check"),scheduledFor:slot,status:value,staff,note:reason,loaThroughEnd:range});
+   onRecord(memberId,date,{id:createId("bed-check"),scheduledFor:slot,status:value,staff,note:reason,loaThroughEnd:range,expectedEntryId:status?expectedEntry:(latest?.id??null)});
    setStatus("");setNote("");setError("");setLoaThroughEnd(false);
   }catch(e){setError(e.message);}
  }
@@ -25,7 +25,7 @@ function CheckCell({member,date,staff,now,onRecord}){
   {latest?<small>Recorded {nightTimeLabel(latest.recordedAt,night.zone)} · {latest.staff}{latest.note?" · "+latest.note:""}</small>:null}
   {!latest&&carry&&!carry.loaRange&&slot<=now&&!status?<button type="button" className="secondary-button af-night-confirm" onClick={()=>record(carry.status,false,"")}>Confirm {checkStatuses[carry.status]}</button>:null}
   {slot<=now?<form onSubmit={save} className="af-night-entry">
-   <label>{latest?"Revise status":"Status"}<select aria-label={name+" "+label+" status"} value={status} onChange={e=>{setStatus(e.target.value);setError("");setLoaThroughEnd(false);}}>
+   <label>{latest?"Revise status":"Status"}<select aria-label={name+" "+label+" status"} value={status} onChange={e=>{setStatus(e.target.value);setExpectedEntry(latest?.id??null);setError("");setLoaThroughEnd(false);}}>
     <option value="">Choose status</option>{Object.entries(checkStatuses).map(([key,value])=><option key={key} value={key}>{value}</option>)}
    </select></label>
    {status==="loa"?<label className="checkbox-row"><input type="checkbox" checked={loaThroughEnd} onChange={e=>setLoaThroughEnd(e.target.checked)}/> LOA through end of shift</label>:null}
@@ -188,22 +188,31 @@ function LoaReturnCard({member,date,staff,onRecord}){
  </article>;
 }
 function RecordingView({chart,date,staff,now,onRecord,onReview,onSetup}){
- const [selected,setSelected]=useState(null);
- const {round,rounds,remaining,nextScheduled}=recordingRound(chart,selected,now);
+ const [selected,setSelected]=useState(null),[chosenQueue,setChosenQueue]=useState(null),[receipt,setReceipt]=useState(null),[correcting,setCorrecting]=useState(false);
+ const {remaining,nextScheduled}=recordingRound(chart,null,now),queues=recordingQueues(chart,now);
+ const mode=chosenQueue??(queues.active?"current":"earlier"),rounds=queues[mode];
+ const round=rounds.find(([t])=>t===selected)??rounds.find(([t])=>selected!==null&&t>selected)??rounds[0]??null;
  const returns=earlyLoaReturnOptions(chart,now);
- const heading=useRef(null),recorded=useRef(false);
- useEffect(()=>{if(recorded.current){recorded.current=false;heading.current?.focus();}},[remaining,round?.[0],returns.length]);
- function record(memberId,date,input){onRecord(memberId,date,input);recorded.current=true;}
+ const savedMember=receipt?chart.rows.find(([t])=>t===receipt.slot)?.[1].find(m=>m.memberId===receipt.memberId):null;
+ const savedEntry=savedMember?currentCheck(savedMember.night,savedMember.slot):null;
+ const receiptConfirmed=savedEntry?.id===receipt?.id&&Boolean(receipt);
+ const heading=useRef(null),feedback=useRef(null);
+ useEffect(()=>{if(receiptConfirmed)feedback.current?.focus();},[receiptConfirmed,receipt?.id]);
+ function record(memberId,date,input){onRecord(memberId,date,input);setReceipt({memberId,slot:input.scheduledFor,id:input.id});setCorrecting(false);}
+ function changeQueue(value){setChosenQueue(value);setSelected(null);}
  return <section className="af-night-recording" aria-label="Perform bed checks">
   <h3>Perform checks</h3>
   {!chart.members.length?<><p>No saved member schedules for this unit and night.</p><button type="button" className="secondary-button" onClick={onSetup}>Set up this night</button></>:<>
-   <p role="status" tabIndex={-1} ref={heading} className="af-quick-progress"><strong>{remaining}</strong> due checks left · {rounds.length} outstanding rounds</p>
-   {!staff.trim()&&remaining?<p className="af-quick-instruction">Enter your staff initials above to record checks.</p>:null}
-   {round?<><h4 className="af-quick-round-time">Scheduled round: {nightTimeLabel(round[0],round[1][0].night.zone)}</h4>
+   <p role="status" tabIndex={-1} ref={heading} className="af-quick-progress"><strong>{remaining}</strong> due checks left · {queues.currentCount} current · {queues.earlierCount} earlier</p>
+   {receiptConfirmed?<section className="af-quick-receipt" aria-label="Last saved check"><p tabIndex={-1} ref={feedback} role="status"><strong>Saved: {savedMember.name} — {shortStatus[savedEntry.status]}</strong><span className="af-quick-receipt-time">Scheduled {nightTimeLabel(savedMember.slot,savedMember.night.zone)} · Recorded {nightTimeLabel(savedEntry.recordedAt,savedMember.night.zone)}</span></p><button type="button" className="secondary-button" aria-expanded={correcting} onClick={()=>setCorrecting(v=>!v)}>{correcting?"Close correction":"Correct last saved check"}</button>{correcting?<CheckCell key={savedEntry.id} member={savedMember} date={date} staff={staff} now={Math.max(now,savedEntry.recordedAt)} onRecord={record}/>:null}</section>:null}
+   {!staff.trim()&&(remaining||returns.length)?<p className="af-quick-instruction">Enter your staff initials above to record checks.</p>:null}
+   {queues.active||queues.currentCount?<div className="af-quick-queue-nav" aria-label="Recording queue"><button type="button" aria-pressed={mode==="current"} className="secondary-button" onClick={()=>changeQueue("current")}>Current checks ({queues.currentCount})</button><button type="button" aria-pressed={mode==="earlier"} className="secondary-button" onClick={()=>changeQueue("earlier")}>Earlier checks ({queues.earlierCount})</button></div>:null}
+   {mode==="earlier"&&queues.earlierCount?<p className="af-quick-earlier-note">Earlier scheduled checks. Document a past observation only if it actually occurred at that check. If missed, use Not observed; do not use a present observation for an earlier slot.</p>:null}
+   {round?<><h4 className="af-quick-round-time">{mode==="current"?"Current scheduled round: ":"Earlier scheduled round: "}{nightTimeLabel(round[0],round[1][0].night.zone)}</h4>
     <p className="field-help">Record only what was actually observed at the scheduled check. If it was missed, report Not observed. A late entry retains its real recording time.</p>
     <div className="af-quick-round-nav"><label>Choose outstanding round<select value={round[0]} onChange={e=>setSelected(Number(e.target.value))}>{rounds.map(([t,m])=><option key={t} value={t}>{nightTimeLabel(t,m[0].night.zone)} · {m.length} left</option>)}</select></label><button type="button" className="secondary-button" onClick={()=>setSelected(null)}>Oldest outstanding</button><button type="button" className="secondary-button" onClick={()=>setSelected(rounds.at(-1)[0])}>Latest outstanding</button></div>
     <div className="af-quick-grid">{round[1].map(m=><QuickCheck key={m.memberId+"-"+m.slot} member={m} date={date} staff={staff} onRecord={record}/>)}</div>
-   </>:<p role="status">{nextScheduled?"No checks due yet or outstanding. Next scheduled round: "+nightTimeLabel(nextScheduled,chart.rows.find(([t])=>t===nextScheduled)[1][0].night.zone):"No outstanding due checks in this saved night."}</p>}
+   </>:<p role="status">{mode==="current"&&queues.earlierCount?"Current checks documented. Earlier outstanding checks remain available separately.":remaining?"No outstanding checks in this queue.":nextScheduled?"No checks due yet or outstanding. Next scheduled round: "+nightTimeLabel(nextScheduled,chart.rows.find(([t])=>t===nextScheduled)[1][0].night.zone):"No outstanding due checks in this saved night."}</p>}
    {returns.length?<details className="af-loa-returns"><summary>Reported away — {returns.length} {returns.length===1?"member":"members"} · document return</summary><p>Report an early return only when actually observed at a due scheduled check. No earlier checks are backfilled.</p>{returns.map(m=><LoaReturnCard key={m.memberId+"|"+m.rangeId} member={m} date={date} staff={staff} onRecord={record}/>)}</details>:null}
    <button type="button" className="secondary-button" onClick={onReview}>Review or correct a saved check</button>
   </>}
