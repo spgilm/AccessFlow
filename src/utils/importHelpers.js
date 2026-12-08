@@ -9,7 +9,7 @@ import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
-import { normalizeCareSchedule } from "./careSchedule.js";
+import { normalizeCareSchedule,normalizeCareScheduleRevisions } from "./careSchedule.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { getDisplaySettings } from "../data/displaySettings.js";
 import { normalizeSchedulesByDate } from "./scheduleDateHelpers.js";
@@ -55,6 +55,7 @@ export function normalizeImportedProfile(profile) {
     careObservations: normalizeCareObservations(profile.careObservations),
     careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions:normalizeSubmissions(profile.formSubmissions)}),
     careSchedule: normalizeCareSchedule(profile.careSchedule),
+    careScheduleRevisions: normalizeCareScheduleRevisions(profile.careScheduleRevisions),
     bedCheckNights: normalizeBedCheckNights(profile.bedCheckNights),
     bedCheckPreference: normalizeBedCheckPreference(profile.bedCheckPreference),
     schedulesByDate: normalizeSchedulesByDate(profile),

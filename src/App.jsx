@@ -62,6 +62,7 @@ import { getScheduleForDate, updateProfileScheduleForDate } from "./utils/schedu
 import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
 import { buildWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
+import {appendCareScheduleRevision} from "./utils/careSchedule.js";
 import {
   confirmMajorStudentAction as confirmStudentActionWithSettings,
   playStudentAudioFeedback as playStudentAudioFeedbackWithSettings,
@@ -807,8 +808,10 @@ const {
             updateSelectedProfile(profile => appendCareReviewEvent(profile,input));
             clearPortableStatuses();
           }}
-          onSaveCareSchedule={(careSchedule) => {
-            updateSelectedProfile(profile => ({...profile,careSchedule}));
+          onSaveCareSchedule={(input) => {
+            const revision={...input,id:createId("care-schedule"),recordedAt:Date.now()};
+            appendCareScheduleRevision(selectedProfile,revision);
+            updateSelectedProfile(profile => appendCareScheduleRevision(profile,revision));
             clearPortableStatuses();
           }}
           onSetCareSelfReport={(enabled) => {

@@ -635,3 +635,10 @@
 .af-night-trend-bar [data-segment=remaining] {background:var(--surface-strong)}
 .af-shell :is(.af-night-outstanding,.af-night-handoff,.af-night-history,.af-care-snapshot,.af-form-draft-index) :is(button,summary,input,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 @media print {.af-night-print .af-unit-handoff-member {break-inside:avoid;border-top:1px solid #444;padding-block:6pt}.af-night-print .af-night-trend-bar {print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.af-shell :is(.af-care-schedule,.af-structured-tracking,.af-form-draft-index) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell :is(.af-care-schedule,.af-structured-tracking) :is(form,fieldset,label) {min-width:0;max-width:100%}
+.af-shell .af-care-schedule-version {font-weight:650}
+.af-shell .af-schedule-history ol {padding-inline-start:clamp(1rem,4vw,1.75rem)}
+.af-shell .af-structured-tracking :is(button,summary) {max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.af-shell :is(.af-care-schedule,.af-structured-tracking) :is(button,summary,input,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}

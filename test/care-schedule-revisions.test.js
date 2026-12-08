@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {defaultCareSchedule,appendCareScheduleRevision,careScheduleAt,normalizeCareScheduleRevisions,reportingWindow,localDateKey} from "../src/utils/careSchedule.js";
+import {timestampedCareReport} from "../src/utils/residentialReporting.js";
+import {createCareObservation} from "../src/utils/careObservations.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {buildNormalizedWorkspaceExport} from "../src/utils/normalizedExport.js";
+const t=new Date(2026,11,8,8).getTime(),date=localDateKey(t),baseline=defaultCareSchedule(),schedule={...baseline,shifts:baseline.shifts.map(s=>s.id==="morning"?{...s,startMinute:540,label:"Revised day"}:s)};
+const input={id:"schedule-1",effectiveDate:date,recordedAt:t,reason:"New hours",schedule};
+test("effective dates and recording cutoffs preserve earlier shift boundaries and immutable revisions",()=>{
+ const p=appendCareScheduleRevision({id:"p",name:"Example",careSchedule:baseline},input);
+ assert.equal(careScheduleAt(p,"2026-12-07").revision,null);
+ assert.equal(careScheduleAt(p,date,t-1).revision,null);
+ assert.equal(careScheduleAt(p,date,t).revision.version,1);
+ assert.equal(reportingWindow(date,"morning",careScheduleAt(p,date).schedule).start,new Date(2026,11,8,9).getTime());
+ const q=appendCareScheduleRevision(p,{...input,id:"schedule-2",recordedAt:t+1,schedule:baseline});
+ assert.equal(careScheduleAt(q,date,t).revision.version,1);
+ assert.equal(careScheduleAt(q,date).revision.version,2);
+ assert.equal(q.careScheduleRevisions[0].schedule.shifts[0].label,"Revised day");
+ assert.throws(()=>appendCareScheduleRevision(q,{...input,id:"bad",effectiveDate:"2026-12-07",recordedAt:t+2}));
+ const imported=normalizeImportedProfile(JSON.parse(JSON.stringify(q)));
+ assert.deepEqual(imported.careScheduleRevisions,q.careScheduleRevisions);
+ assert.equal(buildNormalizedWorkspaceExport({profiles:[imported]}).careScheduleRevisions.length,2);
+ assert.equal(normalizeCareScheduleRevisions([q.careScheduleRevisions[1]]).length,0);
+});
+test("historical reports use eligible schedule revisions without changing original events",()=>{
+ const occurredAt=t-1800000,recordedAt=t-1000;
+ const row=createCareObservation({id:"drink",kind:"drink",source:"observed",status:"drank",occurredAt,recordedAt,quantity:{value:250,unit:"mL"}});
+ const p=appendCareScheduleRevision({careSchedule:baseline,careObservations:[row]},input);
+ assert.equal(timestampedCareReport(p,date,"morning","mL",t-1).originalTotals.observed.total,250);
+ const after=timestampedCareReport(p,date,"morning","mL",t+1);
+ assert.equal(after.originalTotals.observed.total,0);assert.equal(after.scheduleRevision.version,1);
+ assert.equal(timestampedCareReport(p,date,"day","mL",t+1).originalTotals.observed.total,250);
+});

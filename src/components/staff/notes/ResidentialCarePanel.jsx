@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import CareObservationForm from "../../shared/CareObservationForm.jsx";
 import { careKinds,careSources,careSourceGroup,careTimeline } from "../../../utils/careObservations.js";
 import { fluidTotalsBySource,localDateKey,recordsInWindow,reportingWindow,timestampedCareReport } from "../../../utils/residentialReporting.js";
+import {careScheduleAt} from "../../../utils/careSchedule.js";
 import { units,volumeUnit } from "../../../utils/measurement.js";
 import { trackingForProfile } from "../../../utils/tracking.js";
 import ReportPeriodPicker from "../../shared/ReportPeriodPicker.jsx";
@@ -17,8 +18,9 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   const [period,setPeriod] = useState("day");
   const [source,setSource] = useState("all");
   const [kind,setKind] = useState("all");
+  const schedule=useMemo(()=>careScheduleAt(profile,date),[profile?.careSchedule,profile?.careScheduleRevisions,date]);
   const timeline = useMemo(()=>careTimeline(profile),[profile?.careObservations,profile?.formSubmissions]);
-  const windowRows=useMemo(()=>recordsInWindow(timeline,date,period,"occurredAt",profile?.careSchedule).filter(r=>kind==="all"||r.kind===kind),[timeline,date,period,kind,profile?.careSchedule]);
+  const windowRows=useMemo(()=>recordsInWindow(timeline,date,period,"occurredAt",schedule.schedule).filter(r=>kind==="all"||r.kind===kind),[timeline,date,period,kind,schedule]);
   const filtered=useMemo(()=>windowRows.filter(r=>source==="all"||careSourceGroup(r.source)===source),[windowRows,source]);
   const [queue,setQueue]=useState("all");
   const [projectionDate,setProjectionDate]=useState("");
@@ -32,8 +34,8 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   const [snapshotDate,setSnapshotDate]=useState(()=>localDateKey(Date.now()));
   const recordReview=input=>onRecordReview({...input,reviewer});
   const unit=volumeUnit(profile?.tracking?.unitSystem);
-  const totals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careSchedule,date,period,unit]);
-  const amendedTotals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit,{amended:true,asOf:cutoff}),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careReviewEvents,profile?.careSchedule,date,period,unit,cutoff]);
+  const totals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careSchedule,profile?.careScheduleRevisions,date,period,unit]);
+  const amendedTotals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit,{amended:true,asOf:cutoff}),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careReviewEvents,profile?.careSchedule,profile?.careScheduleRevisions,date,period,unit,cutoff]);
   const snapshot=useMemo(()=>{try{return timestampedCareReport(profile,date,period,unit,reportingWindow(snapshotDate,"day",profile?.careSchedule).end-1);}catch{return null;}},[profile,date,period,unit,snapshotDate]);
   if(!profile)return null;
   return <section className="panel af-care-dashboard" aria-label="Residential care dashboard">
@@ -46,7 +48,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
     <label>Reviewer initials or display name (optional)<input className="af-reviewer-name" maxLength={80} value={reviewer} onChange={e=>setReviewer(e.target.value)}/></label>
     <p className="field-help">Self-entered attribution, not authenticated identity. Blank names are recorded as unspecified staff.</p>
     <div className="af-adaptive-fields">
-      <ReportPeriodPicker date={date} period={period} schedule={profile.careSchedule} onDate={setDate} onPeriod={setPeriod}/>
+      <ReportPeriodPicker date={date} period={period} schedule={schedule.schedule} onDate={setDate} onPeriod={setPeriod}/>
       <label>Category <select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All</option>{Object.entries(careKinds).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
       <label>Source <select value={source} onChange={e=>setSource(e.target.value)}><option value="all">All sources</option>{Object.entries(groups).map(([s,label])=><option key={s} value={s}>{label}</option>)}</select></label>
     </div>
@@ -66,8 +68,8 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
     <details className="af-reconciliation"><summary>Review possible repeated entries ({Math.min(candidates.length,30)}{candidates.length>30?"+":""})</summary><label>Review queue<select className="af-review-queue" value={queue} onChange={e=>setQueue(e.target.value)}><option value="all">All candidates</option><option value="unresolved">Unresolved / uncertain / reopened</option><option value="resolved">Disposition recorded</option></select></label><p role="status">Outstanding in selection: {Math.min(outstanding,30)}{outstanding>30?"+":""}</p><p>Same category and status within five minutes. A selected source shows pairs involving that source, including the other original account. These may be separate events or different accounts of one event. No automatic merge, deletion or total adjustment occurs.</p>{candidates.length?<ul className="af-training-history">{candidates.slice(0,30).map(({first,second})=><li key={pairKey(first.id,second.id)}><strong>{careKinds[first.kind]} — {first.status}</strong>{[first,second].map(row=><span key={row.id}>{new Date(row.occurredAt).toLocaleString()} · {careSources[row.source]}{row.quantity?" · "+row.quantity.originalValue+" "+units[row.quantity.originalUnit].label:""}{row.notes?" · "+row.notes:""}</span>)}<CareReviewEditor observationId={first.id} otherId={second.id} history={reviewHistory(reviews,first.id,second.id)} onRecord={recordReview}/></li>)}</ul>:<p>No candidates in the selected view.</p>}</details>
     <details className="af-care-snapshot"><summary>Historical recorded-time snapshot</summary>
       <label>Recorded through<input className="af-care-snapshot-date" type="date" value={snapshotDate} onChange={e=>{if(e.target.value)setSnapshotDate(e.target.value);}}/></label>
-      <p className="field-help">Read-only report of timestamped care observations and supported form projections in the selected event period, as recorded through the selected date. Timestamped manual measurements are included separately as other-source records; undated legacy measurements are excluded. Current reporting schedule is used; this is not a complete workspace snapshot.</p>
-      {snapshot?<><p className="af-snapshot-counts">{snapshot.original.length} original records · {snapshot.reviews.length} review events</p><ul>{Object.entries(groups).map(([g,label])=><li key={g}>{label}: original {snapshot.originalTotals[g].total.toLocaleString()} {units[unit].label}; amended {snapshot.amendedTotals[g].total.toLocaleString()} {units[unit].label}</li>)}</ul>
+      <p className="field-help">Read-only report of timestamped care observations and supported form projections in the selected event period, as recorded through the selected date. Timestamped manual measurements are included separately as other-source records; undated legacy measurements are excluded. Shift boundaries use the eligible schedule revision as of the cutoff, or the unversioned baseline if none is known. This is not a complete workspace snapshot.</p>
+      {snapshot?<><p className="af-snapshot-schedule">{snapshot.scheduleRevision?"Schedule version "+snapshot.scheduleRevision.version+" · effective "+snapshot.scheduleRevision.effectiveDate:"Unversioned schedule baseline (historical effective date unknown)"}</p><p className="af-snapshot-counts">{snapshot.original.length} original records · {snapshot.reviews.length} review events</p><ul>{Object.entries(groups).map(([g,label])=><li key={g}>{label}: original {snapshot.originalTotals[g].total.toLocaleString()} {units[unit].label}; amended {snapshot.amendedTotals[g].total.toLocaleString()} {units[unit].label}</li>)}</ul>
       <p className="af-snapshot-manual">{snapshot.manualOriginal.length} timestamped manual measurements · {snapshot.excludedLegacy} legacy measurements excluded (recording time unknown)</p><ul>{snapshot.manualAmended.map(m=><li key={m.id}>{m.kind} · {new Date(m.occurredAt).toLocaleString()} · Original {snapshot.manualOriginal.find(r=>r.id===m.id)?.originalValue} {units[snapshot.manualOriginal.find(r=>r.id===m.id)?.originalUnit]?.label} · As recorded through cutoff {m.originalValue} {units[m.originalUnit].label}</li>)}</ul>
       <ul className="af-snapshot-rows">{snapshot.amended.map(r=><li key={r.id}>{careKinds[r.kind]} — {r.status} · {careSources[r.source]} · {new Date(r.occurredAt).toLocaleString()}{r.quantity?" · "+r.quantity.originalValue+" "+units[r.quantity.originalUnit].label:""}{r.sleepMinutes!==undefined?" · "+r.sleepMinutes+" min":""}{r.mealPercent!==undefined?" · "+r.mealPercent+"%":""}{r.amendmentVersion?" · amended v"+r.amendmentVersion:" · original"}</li>)}</ul></>:<p>Choose a valid cutoff.</p>}
     </details>

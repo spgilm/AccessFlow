@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createId } from "../../../utils/formatters.js";
+import {careScheduleAt} from "../../../utils/careSchedule.js";
 import ReportPeriodPicker from "../../shared/ReportPeriodPicker.jsx";
 import { convertMeasurement, totalMeasurements, units, volumeUnit } from "../../../utils/measurement.js";
 import { addContainerPreset, containerQuantity, correctMeasurement } from "../../../utils/trackingHistory.js";
@@ -83,10 +84,11 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     update(current=>adjustCounter(current,counter.id,delta,time,meta));if(delta<0)setCounterReason("");
   }
   const rows=useMemo(()=>residentialMeasurements(profile,state),[profile?.formSubmissions,state]);
-  const matching=recordsInWindow(rows.filter(x=>x.kind===kind),date,period,"occurredAt",profile?.careSchedule);
+  const schedule=careScheduleAt(profile,date).schedule;
+  const matching=recordsInWindow(rows.filter(x=>x.kind===kind),date,period,"occurredAt",schedule);
   const total=totalMeasurements(matching,unit);
   if (!profile) return null;
-  return <section className="panel" aria-label="Structured tracking">
+  return <section className="panel af-structured-tracking" aria-label="Structured tracking">
     <h2>Measurement and event tracking</h2>
     <p className="field-help">Fictional observations only. Timers are documentation aids, not medical alarms. Records are stored with this profile.</p>
     <h3>Fluid intake and output</h3>
@@ -96,11 +98,11 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     </div>
     <label>Measurement type <select value={kind} onChange={e=>setKind(e.target.value)}>{kinds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
     <div className="row-actions">
-      <ReportPeriodPicker date={date} period={period} schedule={profile.careSchedule} onDate={next=>{setDate(next);setError("");}} onPeriod={setPeriod} onError={setError}/>
+      <ReportPeriodPicker date={date} period={period} schedule={schedule} onDate={next=>{setDate(next);setError("");}} onPeriod={setPeriod} onError={setError}/>
     </div>
     <p className="field-help">Reports use the device time zone; new entries use the current time. Meal-form quantities use submission time and appear here without a second stored record. Do not enter the same intake twice.</p>
     <p><strong>Recorded {kind==="fluid-intake"?"intake":"output"}: {formatNumber(total)} {units[unit].label}</strong></p>
-    <form onSubmit={e=>{e.preventDefault();saveMeasurement(amount);}}>
+    <form className="af-manual-measurement-form" onSubmit={e=>{e.preventDefault();saveMeasurement(amount);}}>
       <label>Quantity ({units[unit].label}) <input type="number" min="0" step="any" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <button type="submit" className="secondary-button">Record quantity</button>
     </form>
@@ -116,7 +118,7 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     </details>
     <h4>Recent measurements</h4>
     {matching.length===0?<p>No measurements.</p>:<ul>{matching.slice(-10).reverse().map(entry=><li key={entry.source+":"+entry.id}>{formatNumber(entry.originalValue)} {units[entry.originalUnit].label} — {formatTime(entry.occurredAt)} ({entry.source==="form"?"Meal form":entry.correctionId?"Corrected manual entry":"Manual entry"}) {entry.source==="manual"?<small>{entry.recordedAt!==undefined?"Recorded "+formatTime(entry.recordedAt):"Recording time unavailable (legacy)"}</small>:null} {entry.source==="manual"?<button type="button" className="secondary-button" onClick={()=>{setCorrectionId(entry.id);setCorrectionAmount(String(convertMeasurement(entry.originalValue,entry.originalUnit,unit)));setCorrectionReason("");}}>Correct quantity</button>:null}</li>)}</ul>}
-    {correctionId?<form onSubmit={saveCorrection}><h4>Correct selected manual measurement</h4><label>Replacement quantity ({units[unit].label}) <input type="number" min="0" step="any" value={correctionAmount} onChange={e=>setCorrectionAmount(e.target.value)} required/></label><label>Reason <input value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} required/></label><button type="submit" className="secondary-button">Save correction</button><button type="button" className="secondary-button" onClick={()=>setCorrectionId("")}>Cancel</button></form>:null}
+    {correctionId?<form className="af-manual-correction-form" onSubmit={saveCorrection}><h4>Correct selected manual measurement</h4><label>Replacement quantity ({units[unit].label}) <input type="number" min="0" step="any" value={correctionAmount} onChange={e=>setCorrectionAmount(e.target.value)} required/></label><label>Reason <input value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} required/></label><button type="submit" className="secondary-button">Save correction</button><button type="button" className="secondary-button" onClick={()=>setCorrectionId("")}>Cancel</button></form>:null}
     {state.measurementCorrections.length?<details><summary>Measurement correction history</summary><ul>{state.measurementCorrections.slice().reverse().map(c=><li key={c.id}>{formatTime(c.recordedAt)} — {c.reason}: {formatNumber(c.originalValue)} {units[c.originalUnit].label} (original {state.measurements.find(m=>m.id===c.measurementId)?.originalValue} {units[state.measurements.find(m=>m.id===c.measurementId)?.originalUnit]?.label})</li>)}</ul></details>:null}
     <h3>Elapsed event timers</h3>
     <label>Event label <input value={timerLabel} onChange={e=>setTimerLabel(e.target.value)}/></label>

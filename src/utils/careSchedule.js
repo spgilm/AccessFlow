@@ -72,3 +72,34 @@ export function completedBedCheckInput(slot,now) {
   if(slot?.status!=="due"||!Number.isSafeInteger(slot.scheduledFor)||!Number.isSafeInteger(now)||now<slot.scheduledFor)throw Error("Only a due check can be recorded");
   return {id:"bed-check-"+slot.scheduledFor,kind:"bed-check",source:"observed",status:"completed",scheduledFor:slot.scheduledFor,occurredAt:now,recordedAt:now,notes:""};
 }
+
+// The existing unversioned careSchedule is a retained baseline, not a known
+// historical effective date. New revisions are append-only and prospective
+// relative to recording date. Same-day revisions resolve by append order.
+function validateScheduleRevision(input,history){
+ if(typeof input?.id!=="string"||!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id)||!Number.isSafeInteger(input.recordedAt)||input.recordedAt<0||input.recordedAt>8640000000000000)throw Error("Invalid schedule revision metadata");
+ reportingWindow(input.effectiveDate,"day");
+ const reason=typeof input.reason==="string"?input.reason.trim():"";
+ if(!reason||reason.length>1000)throw Error("Enter a schedule revision reason (1–1000 characters)");
+ const prior=history.at(-1);
+ if(prior&&input.recordedAt<prior.recordedAt)throw Error("Revision cannot precede the preceding recording");
+ if(input.version!==(prior?.version??0)+1||input.supersedes!==(prior?.id??null))throw Error("Schedule revision history has changed");
+ return {id:input.id,version:input.version,supersedes:input.supersedes,effectiveDate:input.effectiveDate,recordedAt:input.recordedAt,reason,schedule:validateCareSchedule(input.schedule)};
+}
+export function normalizeCareScheduleRevisions(raw){
+ const out=[],seen=new Set();
+ for(const item of Array.isArray(raw)?raw:[])try{if(seen.has(item?.id))continue;const row=validateScheduleRevision(item,out);seen.add(row.id);out.push(row);}catch{/* malformed or broken chains are excluded */}
+ return out;
+}
+export function appendCareScheduleRevision(profile,input){
+ const history=normalizeCareScheduleRevisions(profile.careScheduleRevisions);
+ if(history.some(r=>r.id===input.id))return profile;
+ if(input.effectiveDate<localDateKey(input.recordedAt))throw Error("Choose today or a future effective date; past dates cannot be rewritten");
+ const prior=history.at(-1),row=validateScheduleRevision({...input,version:(prior?.version??0)+1,supersedes:prior?.id??null},history);
+ return {...profile,careSchedule:normalizeCareSchedule(profile.careSchedule),careScheduleRevisions:[...history,row]};
+}
+export function careScheduleAt(profile,date,asOf=Infinity){
+ const history=normalizeCareScheduleRevisions(profile?.careScheduleRevisions);
+ const revision=history.filter(r=>r.effectiveDate<=date&&r.recordedAt<=asOf).sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate)||a.version-b.version).at(-1);
+ return revision?{schedule:revision.schedule,revision}:{schedule:normalizeCareSchedule(profile?.careSchedule),revision:null};
+}
