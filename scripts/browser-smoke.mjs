@@ -684,6 +684,7 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Suggested][data-status=asleep]').length>0"),"asleep suggestions created without confirmed entries");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded][data-status=asleep]').length"),1);
   await click(".af-night-matrix-editor button","Close check editor");
+  await poll(()=>evaluate("!document.querySelector('.af-night-matrix-editor')&&document.activeElement.classList.contains('af-night-matrix-box')"),"close restores focus before next selection");
   await evaluate("document.querySelector('.af-night-matrix-box[data-entry-type=Suggested]').click()");
   await poll(()=>evaluate("document.activeElement.classList.contains('af-night-matrix-editor')"),"matrix editor focus");
   await auditExpanded("unit-matrix",".af-night-dashboard",70);

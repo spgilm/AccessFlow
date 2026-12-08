@@ -77,10 +77,12 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
 const shortStatus={awake:"Awake",asleep:"Asleep",toilet:"Toilet",loa:"LOA",other:"Other",unobserved:"Not observed"};
 function NightMatrix({chart,now,date,staff,onRecord,filter}){
  const [selection,setSelection]=useState(null);
- const editor=useRef(null),trigger=useRef(null);
+ const editor=useRef(null),trigger=useRef(null),restoreFrame=useRef(null);
  const active=selection?chart.rows.find(([t])=>t===selection.slot)?.[1].find(m=>m.memberId===selection.memberId):null;
  useEffect(()=>{if(active)editor.current?.focus();},[selection]);
- function close(){setSelection(null);requestAnimationFrame(()=>trigger.current?.focus());}
+ useEffect(()=>()=>{if(restoreFrame.current!==null)cancelAnimationFrame(restoreFrame.current);},[]);
+ function close(){setSelection(null);const button=trigger.current;restoreFrame.current=requestAnimationFrame(()=>{restoreFrame.current=null;button?.focus();});}
+ function open(e,memberId,slot){if(restoreFrame.current!==null){cancelAnimationFrame(restoreFrame.current);restoreFrame.current=null;}trigger.current=e.currentTarget;setSelection({memberId,slot});}
  return <section className="af-night-matrix-panel" aria-label="Compact overnight matrix">
   <p className="field-help">Select any scheduled box to record or review a check. Dashed boxes are suggestions, not observations. Scroll inside the matrix for additional members or times.</p>
   <div className="af-night-matrix-scroll" tabIndex={0} role="region" aria-label="Scrollable overnight chart">
@@ -95,7 +97,7 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
       if(!matching(member))return <td key={m.memberId}>—</td>;
       const entry=currentCheck(member.night,slot),carry=carriedCheck(member.night,slot),state=entry?.status??carry?.status??(slot<=now?"pending":"upcoming");
       const type=entry?"Recorded":carry?.loaRange?"Reported range":carry?"Suggested":slot<=now?"Due":"Upcoming";
-      return <td key={m.memberId}><button type="button" className="af-night-matrix-box" data-status={state} data-entry-type={type} aria-label={m.name+" "+label+": "+(shortStatus[state]??type)+"; "+type} aria-pressed={selection?.memberId===m.memberId&&selection?.slot===slot} onClick={e=>{trigger.current=e.currentTarget;setSelection({memberId:m.memberId,slot});}}><strong>{shortStatus[state]??type}</strong><small>{type}</small></button></td>;
+      return <td key={m.memberId}><button type="button" className="af-night-matrix-box" data-status={state} data-entry-type={type} aria-label={m.name+" "+label+": "+(shortStatus[state]??type)+"; "+type} aria-pressed={selection?.memberId===m.memberId&&selection?.slot===slot} onClick={e=>open(e,m.memberId,slot)}><strong>{shortStatus[state]??type}</strong><small>{type}</small></button></td>;
      })}</tr>;
     })}</tbody></table>
   </div>
