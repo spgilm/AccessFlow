@@ -27,7 +27,7 @@ export function normalizeTracking(value) {
     if (!measurementKinds.has(item.kind) || !validTime(item.occurredAt)) return null;
     try {
       const measurement = createMeasurement(item.originalValue,item.originalUnit);
-      return measurement.dimension === kindDimension[item.kind] ? { id:item.id, kind:item.kind, occurredAt:item.occurredAt, ...measurement } : null;
+      return measurement.dimension === kindDimension[item.kind] ? { id:item.id, kind:item.kind, occurredAt:item.occurredAt, ...(validTime(item.recordedAt)&&item.recordedAt>=item.occurredAt?{recordedAt:item.recordedAt}:{}), ...measurement } : null;
     } catch { return null; }
   });
   next.timers = unique(value.timers, item => {
@@ -43,11 +43,12 @@ export function normalizeTracking(value) {
   next.measurementCorrections=normalizeMeasurementCorrections(value.measurementCorrections,next.measurements);
   return next;
 }
-export function recordMeasurement(state, {id,kind,value,unit,occurredAt}) {
+export function recordMeasurement(state, {id,kind,value,unit,occurredAt,recordedAt}) {
   const measurement = createMeasurement(value,unit);
   if (!validId(id) || !validTime(occurredAt) || !measurementKinds.has(kind) || measurement.dimension !== kindDimension[kind]) throw new RangeError("Invalid measurement record");
+  if(recordedAt!==undefined&&(!validTime(recordedAt)||recordedAt<occurredAt))throw new RangeError("Invalid measurement recording time");
   if (state.measurements.some(x=>x.id===id)) return state;
-  return {...state,measurements:[...state.measurements,{id,kind,occurredAt,...measurement}]};
+  return {...state,measurements:[...state.measurements,{id,kind,occurredAt,...(recordedAt===undefined?{}:{recordedAt}),...measurement}]};
 }
 export function startEventTimer(state,{id,label,now}) {
   if (!validId(id)||!validText(label)||!validTime(now)) throw new RangeError("Invalid timer");

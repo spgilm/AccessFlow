@@ -58,7 +58,7 @@ export function containerQuantity(preset,fraction) {
 // Corrections append revisions against original manual observations. The
 // original row remains immutable and reports use only the latest revision.
 export function makeMeasurementCorrection(original,{id,value,unit,now,reason}) {
-  if(!original||!validId(id)||!validTime(now)||!reasonText(reason))throw Error("Select an observation and enter a correction reason");
+  if(!original||!validId(id)||!validTime(now)||!reasonText(reason)||(validTime(original.recordedAt)&&now<original.recordedAt))throw Error("Select an observation and enter a correction reason");
   const replacement=createMeasurement(value,unit);
   if(replacement.dimension!==original.dimension)throw Error("Correction must preserve measurement dimension");
   return {id,measurementId:original.id,recordedAt:now,reason:reasonText(reason),...replacement};
@@ -79,8 +79,8 @@ export function correctMeasurement(state,measurementId,input) {
   const correction=makeMeasurementCorrection(state.measurements.find(m=>m.id===measurementId),input);
   return {...state,measurementCorrections:[...state.measurementCorrections,correction]};
 }
-export function effectiveMeasurements(state) {
-  const latest=new Map(state.measurementCorrections.map(c=>[c.measurementId,c]));
+export function effectiveMeasurements(state,{asOf=Infinity,originalOnly=false}={}) {
+  const latest=new Map(originalOnly?[]:state.measurementCorrections.filter(c=>c.recordedAt<=asOf).map(c=>[c.measurementId,c]));
   return state.measurements.map(original=>{
     const c=latest.get(original.id);
     if(!c)return original;

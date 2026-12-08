@@ -578,6 +578,17 @@ try {
   await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"form draft survives navigation");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
   assert.match(await evaluate("document.querySelector('.af-conditional-forms').textContent"),/Draft stored in this profile/);
+  await evaluate("document.querySelector('.af-form-draft-index').open=true");
+  await click(".af-form-draft-index button","Resume Fixture versioned form v1");
+  await poll(()=>evaluate("document.querySelector('#conditional-old-note')?.value==='Saved original version answer'&&!document.querySelector('#conditional-new-note')"),"resume original template version");
+  await auditExpanded("form-draft-index",".af-conditional-forms",5);
+  await resize(1440,900);
+  await click(".af-observation-form button","Submit observation");
+  await poll(()=>evaluate("document.querySelector('.af-conditional-forms').textContent.includes('Fictional form submitted.')&&!document.querySelector('.af-form-draft-index').textContent.includes('Resume Fixture versioned form v1')"),"submit original version without newer required field");
+  await click(".af-form-draft-index button","Resume Meal and intake observation v1");
+  await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"other unfinished draft survives versioned submission");
+  assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
+  console.log("PASS draft index original-version recovery and independent submission");
   await resize(1440,900);
   await click(".af-staff-nav button","Residential care");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-care-dashboard'))"),"populated care");
@@ -819,6 +830,21 @@ try {
   await send("Emulation.setEmulatedMedia",{media:"screen"});
   await evaluate("window.dispatchEvent(new Event('afterprint'))");
   console.log("PASS outstanding round queue, keyboard navigation without recording and historical print");
+  await evaluate("document.querySelector('.af-night-handoff').open=true");
+  await auditExpanded("unit-handoff-report",".af-night-dashboard",8);
+  await resize(1440,900);
+  await click(".af-night-handoff button","Print unit handoff");
+  await send("Emulation.setEmulatedMedia",{media:"print"});
+  assert.match(await evaluate("document.querySelector('.af-night-print h1').textContent"),/unit morning handoff/);
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-print .af-unit-handoff-member').length"),3);
+  assert.match(await evaluate("document.querySelector('.af-night-print').textContent"),/outstanding/);
+  await send("Emulation.setEmulatedMedia",{media:"screen"});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  if(await evaluate("document.documentElement.dataset.theme")!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark handoff theme");}
+  await auditExpanded("unit-handoff-dark",".af-night-dashboard",8);
+  await resize(1440,900);
+  if(await evaluate("document.documentElement.dataset.theme")!==originalTheme){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(originalTheme)}`),"restore handoff theme");}
+  console.log("PASS printable unit handoff and dark reporting geometry");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

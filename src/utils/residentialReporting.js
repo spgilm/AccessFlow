@@ -1,6 +1,7 @@
 import { createMeasurement, totalMeasurements } from "./measurement.js";
 import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
 import {amendedCareRows,careSnapshot} from "./careReviewEvents.js";
+import { normalizeTracking } from "./tracking.js";
 import { effectiveMeasurements } from "./trackingHistory.js";
 import { reportPeriodsForSchedule, recordsInWindow } from "./careSchedule.js";
 export { localDateKey, reportingWindow, recordsInWindow } from "./careSchedule.js";
@@ -40,20 +41,25 @@ export function fluidTotalsBySource(profile,tracking,date,period,unit,{amended=f
   return Object.fromEntries(Object.entries(groups).map(([group,entries])=>[group,{count:entries.length,total:totalMeasurements(entries,unit)}]));
 }
 
-// Manual legacy measurements lack a recording timestamp; explicitly exclude them
-// rather than treating occurrence time as recording time. Form-derived fluid
-// quantities retain the submission's actual recording timestamp.
+// Include only manual measurements with known recording times; preserve their
+// original quantities and apply eligible corrections separately.
 export function timestampedCareReport(profile,date,period,unit,asOf){
  const snapshot=careSnapshot(profile,asOf),forms=residentialMeasurements({...profile,formSubmissions:(profile?.formSubmissions??[]).filter(s=>s.recordedAt<=asOf)},{measurements:[],measurementCorrections:[]});
- function totals(rows){
+ const tracking=normalizeTracking(profile?.tracking);
+ const eligible={...tracking,measurements:tracking.measurements.filter(m=>m.recordedAt!==undefined&&m.recordedAt<=asOf)};
+ const manualOriginal=recordsInWindow(effectiveMeasurements(eligible,{originalOnly:true}),date,period,"occurredAt",profile?.careSchedule);
+ const manualAmended=recordsInWindow(effectiveMeasurements(eligible,{asOf}),date,period,"occurredAt",profile?.careSchedule);
+ const excludedLegacy=recordsInWindow(tracking.measurements.filter(m=>m.recordedAt===undefined),date,period,"occurredAt",profile?.careSchedule).length;
+ function totals(rows,manual){
   const groups={observed:[], "self-report":[],other:[]};
   for(const r of recordsInWindow(rows,date,period,"occurredAt",profile?.careSchedule)){
    if(r.kind==="drink"&&r.status==="drank"&&r.quantity)groups[careSourceGroup(r.source)].push(r.quantity);
   }
   for(const r of recordsInWindow(forms,date,period,"occurredAt",profile?.careSchedule))groups.other.push(r);
+  for(const r of manual)if(r.kind==="fluid-intake")groups.other.push(r);
   return Object.fromEntries(Object.entries(groups).map(([g,entries])=>[g,{count:entries.length,total:totalMeasurements(entries,unit)}]));
  }
  const original=recordsInWindow(snapshot.original,date,period,"occurredAt",profile?.careSchedule),amended=recordsInWindow(snapshot.amended,date,period,"occurredAt",profile?.careSchedule);
  const ids=new Set(original.map(r=>r.id)),reviews=snapshot.reviews.filter(e=>ids.has(e.observationId)&&(e.type!=="disposition"||ids.has(e.otherId)));
- return {original,amended,reviews,originalTotals:totals(original),amendedTotals:totals(amended)};
+ return {original,amended,reviews,manualOriginal,manualAmended,excludedLegacy,originalTotals:totals(original,manualOriginal),amendedTotals:totals(amended,manualAmended)};
 }

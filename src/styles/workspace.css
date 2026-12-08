@@ -625,3 +625,13 @@
  .af-night-print .af-night-trend-row dl > div {display:flex;justify-content:space-between}
  .af-night-print .af-night-trend-row dd {margin:0}
 }
+
+.af-shell .af-unit-handoff-member {border-top:1px solid var(--border);padding-block:.5rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .af-unit-handoff-member h4 {margin:0}
+.af-night-trend-bar {display:flex;height:1rem;border:1px solid var(--border);border-radius:.3rem;overflow:hidden}
+.af-night-trend-bar span {flex-basis:0;min-width:0}
+.af-night-trend-bar [data-segment=awake] {background:#4386c7}
+.af-night-trend-bar [data-segment=asleep] {background:#9371ce}
+.af-night-trend-bar [data-segment=remaining] {background:var(--surface-strong)}
+.af-shell :is(.af-night-outstanding,.af-night-handoff,.af-night-history,.af-care-snapshot,.af-form-draft-index) :is(button,summary,input,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+@media print {.af-night-print .af-unit-handoff-member {break-inside:avoid;border-top:1px solid #444;padding-block:6pt}.af-night-print .af-night-trend-bar {print-color-adjust:exact;-webkit-print-color-adjust:exact}}

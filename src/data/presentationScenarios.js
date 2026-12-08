@@ -49,6 +49,9 @@ export function buildPresentationSeed(scenarioId,now=Date.now(),{testFixtures=fa
   {id:"demo-visual-book",label:"Library book",category:"Custom",visual:m.activities[1].visual}
  ];
  if(testFixtures&&scenario.id==="forms"){
+   const old={id:"fixture-versioned",version:1,title:"Fixture versioned form",questions:[{id:"old-note",type:"text",label:"Original version note",required:true}]};
+   const current={...old,version:2,questions:[...old.questions,{id:"new-note",type:"text",label:"Version two note",required:true}]};
+   m.formWorkspace={templates:[old,current],drafts:[{id:"fixture-old-draft",templateKey:"fixture-versioned:1",updatedAt:now,answers:{"old-note":"Saved original version answer"}}],designerDraft:null};
    m.visualLibrary.push(
     {id:"demo-visual-missing-image",label:"Unavailable photo (test)",category:"Custom",visual:{type:"image",value:"data:image/png;base64,AAAA",altText:"Unavailable photo"}},
     {id:"demo-visual-missing-icon",label:"Unavailable icon (test)",category:"Custom",visual:{type:"fontawesome",value:"__proto__",altText:"Unavailable icon"}});
