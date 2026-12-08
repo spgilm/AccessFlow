@@ -436,6 +436,27 @@ try {
     const shot=await send("Page.captureScreenshot",{format:"png"});
     await writeFile(join(output,"schedule-visuals-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
   }
+  // Exercise an actual populated, expanded task, including the timer and prompt.
+  await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");
+  for(const [width,height] of sizes){
+    await resize(width,height);
+    const g=await evaluate(`(()=>{
+      const panel=document.querySelector('.inline-steps-panel'), rows=[...panel.querySelectorAll('.inline-step-row')];
+      const issues=rows.flatMap(row=>{
+        const a=row.querySelector('.emoji-picker-trigger').getBoundingClientRect(),b=row.querySelector('.step-button').getBoundingClientRect();
+        const overlap=Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+        return overlap||b.width<44||b.height<44||row.scrollWidth>row.clientWidth+2?[row.textContent]:[];
+      });
+      return {rows:rows.length,issues,overflow:panel.scrollWidth-panel.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,timers:panel.querySelectorAll('.timer-button').length,prompts:panel.querySelectorAll('select').length};
+    })()`);
+    assert.equal(g.rows,3);assert.equal(g.timers,1);assert.equal(g.prompts,3);
+    assert.deepEqual(g.issues,[]);assert.ok(g.overflow<=2&&g.documentOverflow<=2,JSON.stringify(g));
+    console.log("PASS expanded guided task",width,height,JSON.stringify(g));
+    await evaluate("document.querySelector('.inline-steps-panel').scrollIntoView({block:'start'})");
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"expanded-task-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+  }
   // Open once and resize while open, including landscape phone. Verify native
   // modal geometry, actual cell hit areas and no squished grid columns.
   await evaluate("document.querySelectorAll('.activity-card .emoji-picker-trigger')[1].click()");
@@ -461,6 +482,44 @@ try {
   await evaluate("document.querySelector('dialog.emoji-picker-popover .emoji-picker-grid button').click()");
   await poll(()=>evaluate("!document.querySelector('dialog.emoji-picker-popover[open]')&&document.querySelectorAll('.activity-card .emoji-picker-visual')[1].textContent.trim()==='⭐'"),"select and persist emoji");
   console.log("PASS icon dialog Escape, focus restoration and selection");
+  // Apply conflicting preferences through real staff profile controls; verify
+  // that the member still sees labels and has no empty icon-picker targets.
+  await resize(1440,900);
+  await click(".combined-toggle button","Staff Mode");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"guided staff settings");
+  await click(".af-staff-nav button","Members");
+  await poll(()=>evaluate("Boolean(document.querySelector('.staff-tool-group'))"),"guided member settings");
+  await evaluate("Array.from(document.querySelectorAll('.staff-tool-group')).forEach(e=>e.open=true)");
+  const setPreference=async(label,value)=>{
+    await poll(()=>evaluate(`(()=>{
+      const label=[...document.querySelectorAll('.af-staff-content label')].find(e=>e.firstChild?.textContent.trim()===${JSON.stringify(label)}&&e.querySelector('select'));
+      const s=label?.querySelector('select');if(!s||!s.getClientRects().length)return false;
+      s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('change',{bubbles:true}));return true;
+    })()`),"change "+label);
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  };
+  await setPreference("Text and visual display","iconsOnly");
+  await setPreference("Visual preference","labelsOnly");
+  await setPreference("Touch size","extraLarge");
+  await poll(()=>evaluate(`(()=>{
+    const input=[...document.querySelectorAll('.af-staff-content label')].find(e=>e.textContent.trim()==='Show timers')?.querySelector('input[type=checkbox]');
+    if(!input||!input.getClientRects().length)return false;if(input.checked)input.click();return true;
+  })()`),"turn off timers");
+  await click(".combined-toggle button","Member Mode");
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-flow.student-text-wordsOnly.student-touch-extraLarge'))"),"resolved member accessibility");
+  await click(".workflow-tabs button","Schedule");
+  await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"accessible populated schedule");
+  for(const [width,height] of sizes){
+    await resize(width,height);
+    const g=await evaluate(`(()=>{
+      const cards=[...document.querySelectorAll('.activity-card')];
+      return {labels:cards.filter(c=>c.querySelector('.activity-label')?.getClientRects().length&&!c.querySelector('.activity-text.sr-only')).length,cards:cards.length,pickers:cards.filter(c=>c.querySelector('.emoji-picker-trigger')).length,timers:document.querySelectorAll('.activity-card .timer-button,.inline-steps-panel .timer-button').length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+    })()`);
+    assert.equal(g.labels,g.cards);assert.equal(g.pickers,0);assert.equal(g.timers,0);assert.ok(g.overflow<=2,JSON.stringify(g));
+    console.log("PASS accessible labels-only schedule with conflicting icon preference",width,height,JSON.stringify(g));
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"accessible-schedule-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+  }
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

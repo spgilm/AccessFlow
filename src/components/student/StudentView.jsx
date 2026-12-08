@@ -51,7 +51,7 @@ import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
 import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
-import { resolveInitialStudentTab, resolveStudentTabs } from "../../data/displaySettings.js";
+import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs } from "../../data/displaySettings.js";
 import { getVisualPreferenceClass, getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
 
 
@@ -138,7 +138,7 @@ const studentFlowClasses = [
   `student-level-${displaySettings?.interfaceLevel ?? "standard"}`,
   `student-layout-${displaySettings?.studentModeLayout ?? "tabs"}`,
   `student-touch-${displaySettings?.touchSize ?? "standard"}`,
-  `student-text-${displaySettings?.textDisplay ?? "iconsAndWords"}`,
+  `student-text-${effectiveTextDisplay(displaySettings)}`,
   getVisualPreferenceClass(displaySettings),
   `student-panel-layout-${displaySettings?.studentPanelLayout ?? "grouped"}`,
   displaySettings?.reduceMotion ? "student-reduce-motion" : "",
@@ -356,6 +356,7 @@ useEffect(() => {
               />
 
               <StudentActivityDetail
+                displaySettings={displaySettings}
                 activity={selectedActivity}
                 onClose={onCloseDetail}
                 onToggleStep={onToggleStep}
@@ -407,6 +408,7 @@ useEffect(() => {
 
                         {isExpanded ? (
                           <StudentInlineSteps
+                            displaySettings={displaySettings}
                             activity={activity}
                             onToggleStep={onToggleStep}
                             onUpdateStepVisual={onUpdateStepVisual}

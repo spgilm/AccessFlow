@@ -321,7 +321,9 @@
   margin:0;
   flex:none;
 }
-.af-shell .student-flow :is(.choice-card-button,.choice-board-button,.support-button,.support-choice-button,.calm-action-button,.switch-scan-choice,.schedule-choice-button) > .visual-support img {
+/* Shared intrinsic raster bounds for all VisualSupport consumers, including
+   staff editors and first/then cards; component slots own their outer size. */
+.af-shell .visual-image-wrapper img {
   width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;
 }
 .af-shell .student-flow :is(.choice-card-button,.choice-board-button,.support-button,.support-choice-button,.calm-action-button,.switch-scan-choice,.schedule-choice-button) > .visual-support svg {
@@ -373,7 +375,6 @@
   padding:.25rem;line-height:1;font-size:calc(var(--af-picker-slot)*.63);
   border-radius:inherit;overflow:hidden;
 }
-.af-shell .emoji-picker-trigger > .emoji-picker-visual img {width:100%;height:100%;object-fit:contain}
 .af-shell .emoji-picker-trigger > .emoji-picker-visual svg {width:85%;height:85%;max-width:100%;max-height:100%}
 .af-shell .student-flow .activity-card {
   display:flex;flex-wrap:wrap;align-items:center;gap:.85rem;
@@ -484,3 +485,10 @@
   .af-shell .student-flow .inline-step-row .step-label {flex:1 1 4rem}
   .af-shell .student-flow .student-card-actions.editing-actions button {white-space:normal;overflow-wrap:anywhere}
 }
+
+/* A label-only member must not be left with an empty icon-edit hit target.
+   Keep meaningful step instruction text visible, including in icon-first mode. */
+.af-shell .student-flow.student-visual-preference-labels-only .emoji-picker-shell {display:none!important}
+.af-shell .student-flow :is(.detail-header,.detail-title-group) {min-width:0;flex-wrap:wrap}
+.af-shell .student-flow .detail-title-group > div {min-width:0;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.first-then-title,.first-then-summary,.step-label) {overflow-wrap:anywhere}

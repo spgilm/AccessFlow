@@ -457,7 +457,7 @@ function getStudentPreviewSummary() {
       ))}
     </select>
     <small className="field-help">
-      Controls visual emphasis only. Labels remain visible and remain the read-aloud/event-log text.
+      Labels only takes priority over Icons only so activities never lose both cues. The original settings are retained. Labels remain the read-aloud and event-log text.
     </small>
   </label>
 

@@ -3,17 +3,26 @@
  *
  * Renders saved reusable visuals: emoji, uploaded images, and v45 Font Awesome icons.
  */
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { getIconDefinition } from "../../data/iconLibrary.js";
+
+// A failed image must not leave a broken-image glyph or an empty cue.
+// Key the child by source so replacing an invalid image retries the new one.
+function ImageVisual({ source, alt, className, fallback }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className={`visual-support visual-emoji ${className}`} role="img" aria-label={alt} data-visual-fallback="image">{fallback}</span>;
+  return <span className={`visual-support visual-image-wrapper ${className}`}>
+    <img src={source} alt={alt} onError={() => setFailed(true)} />
+  </span>;
+}
 
 export default function VisualSupport({ visual, className = "", fallback = "⭐" }) {
   const safeVisual = normalizeVisual(visual, fallback);
 
   if (safeVisual.type === "image" && safeVisual.value) {
     return (
-      <span className={`visual-support visual-image-wrapper ${className}`}>
-        <img src={safeVisual.value} alt={safeVisual.altText || "Visual support"} />
-      </span>
+      <ImageVisual key={safeVisual.value} source={safeVisual.value} alt={safeVisual.altText || "Visual support"} className={className} fallback={fallback} />
     );
   }
 
@@ -31,7 +40,7 @@ export default function VisualSupport({ visual, className = "", fallback = "⭐"
 
   return (
     <span className={`visual-support visual-emoji ${className}`} aria-hidden="true">
-      {safeVisual.value || fallback}
+      {safeVisual.type === "emoji" ? safeVisual.value || fallback : fallback}
     </span>
   );
 }

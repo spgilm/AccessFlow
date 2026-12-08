@@ -3,10 +3,12 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
+import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 
 export default function StudentActivityDetail({
   activity,
+  displaySettings,
   onClose,
   onToggleStep,
   onToggleActivityComplete,
@@ -28,13 +30,13 @@ export default function StudentActivityDetail({
     <section className="panel detail-panel" aria-labelledby="detail-heading">
       <div className="detail-header">
         <div className="detail-title-group">
-          <EmojiPickerButton
+          {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
             visual={activity.visual ?? activity.emoji}
             displayVisual={activity.completed ? "✅" : undefined}
             label={activity.label}
             className="detail-visual-picker"
             onChange={(visual) => onUpdateActivityVisual?.(activity.id, visual)}
-          />
+          /> : null}
           <div>
             <p className="eyebrow">Task breakdown</p>
             <h2 id="detail-heading">{activity.label}</h2>
@@ -57,13 +59,13 @@ export default function StudentActivityDetail({
           <li key={step.id} className={`step-item ${step.completed ? "is-complete" : ""}`}>
             <div className="inline-step-row">
               <span className="step-number">{index + 1}</span>
-              <EmojiPickerButton
+              {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
                 visual={step.visual ?? step.emoji}
                 displayVisual={step.completed ? "✅" : undefined}
                 label={step.label}
                 className="step-visual-picker"
                 onChange={(visual) => onUpdateStepVisual?.(activity.id, step.id, visual)}
-              />
+              /> : null}
               <button
                 type="button"
                 className="step-button"

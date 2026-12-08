@@ -59,7 +59,7 @@ export default function ActivityCard({
       </div>
 
       <div className="activity-card-actions">
-      <TimerButton minutes={activity.timerMinutes} label={activity.label} />
+      {displaySettings?.showTimers !== false ? <TimerButton minutes={activity.timerMinutes} label={activity.label} /> : null}
 
       <button
         className="complete-button"

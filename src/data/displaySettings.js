@@ -197,20 +197,20 @@ export function resolveInitialStudentTab(displaySettings) {
   return settings.defaultStudentView || "schedule";
 }
 
-export function shouldShowText(displaySettings) {
-  const settings = {
-    ...defaultDisplaySettings,
-    ...(displaySettings ?? {}),
-  };
+// A member must not lose both the meaningful label and the visual cue.
+// Explicit label-only preferences win over conflicting legacy icon-only flags.
+// Resolve at render time so imported preferences remain intact.
+export function effectiveTextDisplay(displaySettings) {
+  const settings = { ...defaultDisplaySettings, ...(displaySettings ?? {}) };
+  if (settings.visualPreference === "labelsOnly" || settings.textDisplay === "wordsOnly") return "wordsOnly";
+  if (settings.textDisplay === "iconsOnly" || settings.showWords === false) return "iconsOnly";
+  return "iconsAndWords";
+}
 
-  return settings.textDisplay !== "iconsOnly" && settings.showWords !== false;
+export function shouldShowText(displaySettings) {
+  return effectiveTextDisplay(displaySettings) !== "iconsOnly";
 }
 
 export function shouldShowVisuals(displaySettings) {
-  const settings = {
-    ...defaultDisplaySettings,
-    ...(displaySettings ?? {}),
-  };
-
-  return settings.textDisplay !== "wordsOnly";
+  return effectiveTextDisplay(displaySettings) !== "wordsOnly";
 }

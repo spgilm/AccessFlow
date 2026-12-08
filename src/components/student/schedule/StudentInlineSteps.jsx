@@ -3,6 +3,7 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
+import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 
@@ -18,6 +19,7 @@ const promptOptions = [
 
 export default function StudentInlineSteps({
   activity,
+  displaySettings,
   onToggleStep,
   onUpdateStepVisual,
   onUpdateStepPrompt,
@@ -52,13 +54,13 @@ export default function StudentInlineSteps({
           <li key={step.id} className={`step-item ${step.completed ? "is-complete" : ""}`}>
             <div className="inline-step-row">
               {showStepNumbers ? <span className="step-number">{index + 1}</span> : null}
-              <EmojiPickerButton
+              {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
                 visual={step.visual ?? step.emoji}
                 displayVisual={step.completed ? "✅" : undefined}
                 label={step.label}
                 className="step-visual-picker"
                 onChange={(visual) => onUpdateStepVisual?.(activity.id, step.id, visual)}
-              />
+              /> : null}
               <button
                 type="button"
                 className="step-button"

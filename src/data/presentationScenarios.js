@@ -39,6 +39,9 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
  // visual types in the guided schedule; no external assets or network fetch.
  m.activities[1].visual={type:"fontawesome",value:"book",altText:"Library visit"};
  m.activities[2].visual={type:"image",value:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAACR0lEQVR42u2cQW6DMBBFicUhcoweJTlBb5Eoq6orlNyiJwhH6S3KstvuukCyLKNSMGPPZ/xnhYAB+/EztmN7Dl/fPw0tvzkiIGiCphE0QRM0jaAJmkbQBE3QNII2ZK3gs15e3+wB+vx4F3nOQeTfO5OIZXE7Ui5Tx62KDkvwfFztIT5f7iK6dqQ8b2G9tujaiZfGNmsF0P7z2qYc1TFZ1G2+wvnoVsOXUBuwhG1IeEzQuSiTNYfgux2CF+vP7rHPkwX083GNuCSzWBJzdtHq5godYZ3T6n++3NdG9gQXC6Ejq4r/dUdTN1xjKCVJNGk7k5QBWTurlNFYO8OUoVg725RxWDvzlEFYcwheB+iSQtMVNRVdAejyElMUNRVN0AS961+x1nup6IpBD3039J2Wey2gPaMEXqELGusWEPH05PF0y+dbl6KnpEJAM+qOLk2xgki7RUY8HkTRwF+NHP/yApF2iyzkGdzzLuPJ6M6h7xRZK4MOccxTmOp0rYuuotVitJ+lHuu/kMLxdPP3L3cJn681Ow7RGK7VWu77OTLkyHBb9DD8Riq6MtAlJaa7SIyKrgZ0GaGpr3mEUHRuCggrS1FCRz4WIOt3gWJ0DiI4q6SxGkNZLlBr0eF6HVJ00Fb8I+7KGhklT1djbhnC3f6WgBt5Vxb6PkPPjvsMqxhAazaGPh1LDfu8fR2Tk9A42XLYpqzWvQs/r1XWUjmVBNKx1ZAlrNmckc2pl6AGyo1UgkHD0sbK5Egr1OugETRBEzSNoAmaRtAg9gs2mhSCI0mnYwAAAABJRU5ErkJggg==",altText:"Washing machine"};
+ // Include a timer and a partially completed task in the live walkthrough.
+ m.activities[1].timerMinutes=5;
+ m.activities[1].steps[1].timerMinutes=2;
  m.careSelfReportEnabled=true;
  m.activityBank=[activity("m-bank-music","Listen to music","🎵",["Choose music","Listen"]),activity("m-bank-walk","Take a walk","🚶",["Choose a route","Take a walk"]),activity("m-bank-art","Drawing","🎨",["Choose materials","Draw"])];
  m.careSchedule={...defaultCareSchedule(),bedCheckInterval:0};
