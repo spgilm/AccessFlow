@@ -55,6 +55,8 @@ export const staffFeatureMap = [
   {group:"Residential care",tab:"Residential care",route:"care",features:["Care observations","Member reports","Shift and bed-check planning"]},
   {group:"Forms and tracking",tab:"Forms & tracking",route:"forms",features:["Conditional forms","Designer drafts","Measurements","Timers and counters"]},
   {group:"Reports",tab:"Reports",route:"reports",features:["Weekly progress","Communication history","Goal-aware recommendations","Caregiver handoff"]},
+  {group:"Staff operations",tab:"Staff assignments",route:"assignments",features:["Future and weekly assignment plans","Overlap warnings","Cancellation history"]},
+  {group:"Staff learning",tab:"Training & assessments",route:"training",features:["External video links","Module authoring","Version-pinned assignments","Assessment scoring and history"]},
   {
     group: "Data and backend",
     tab: "Settings & data", route: "save",

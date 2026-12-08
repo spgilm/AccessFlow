@@ -170,6 +170,7 @@ try {
       await evaluate("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
       const g=await evaluate("(()=>{const c=document.querySelector('.student-flow');return {page:c.dataset.memberPage,overflow:c.scrollWidth-c.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()");
       console.log("AUDIT member page",width,height,label,JSON.stringify(g));
+      assert.ok(g.overflow<=2&&g.documentOverflow<=2,label+" "+width+" "+JSON.stringify(g));
       const shot=await send("Page.captureScreenshot",{format:"png"});
       await writeFile(join(output,"member-"+g.page+"-"+width+".png"),Buffer.from(shot.data,"base64"));
     }
@@ -273,6 +274,35 @@ try {
   await click(".af-training-assessment button","Submit assessment");
   await poll(()=>evaluate("Array.from(document.querySelectorAll('.af-training-assignments li')).some(e=>e.textContent.includes('Passed'))"),"assigned training passed");
   console.log("PASS future staff plan, cancellation and assigned training completion");
+
+  // Native disclosure keyboard behavior and actual mobile/touch emulation.
+  await click(".af-staff-nav button","Residential care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-settings summary'))"),"care preferences disclosure");
+  await evaluate("document.querySelector('.af-care-settings summary').focus()");
+  assert.equal(await evaluate("document.activeElement===document.querySelector('.af-care-settings summary')"),true);
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:" ",code:"Space",windowsVirtualKeyCode:32});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:" ",code:"Space",windowsVirtualKeyCode:32});
+  await poll(()=>evaluate("document.querySelector('.af-care-settings').open"),"keyboard opens disclosure");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:" ",code:"Space",windowsVirtualKeyCode:32});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:" ",code:"Space",windowsVirtualKeyCode:32});
+  await poll(()=>evaluate("!document.querySelector('.af-care-settings').open"),"keyboard closes disclosure");
+  console.log("PASS native disclosure keyboard operation");
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:"portraitPrimary",angle:0}});
+  await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
+  await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  const phone=await evaluate(`(()=>({width:innerWidth,touch:navigator.maxTouchPoints,portrait:matchMedia('(orientation: portrait)').matches,compact:Boolean(document.querySelector('.af-compact-navigation select').getClientRects().length)}))()`);
+  assert.ok(phone.width===390&&phone.touch>0&&phone.portrait&&phone.compact,JSON.stringify(phone));
+  const target=await evaluate(`(()=>{const b=document.querySelector('[data-care-kind="meal"]');b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,height:r.height};})()`);
+  assert.ok(target.height>=44&&target.width>=44,JSON.stringify(target));
+  await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:target.x,y:target.y}]});
+  await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await poll(()=>evaluate("document.querySelector('[data-care-kind=meal]').getAttribute('aria-pressed')==='true'"),"mobile touch selects care category");
+  const mobileGeometry=await evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth");
+  assert.ok(mobileGeometry<=2,"touch viewport overflow "+mobileGeometry);
+  const mobileShot=await send("Page.captureScreenshot",{format:"png"});
+  await writeFile(join(output,"care-phone-touch.png"),Buffer.from(mobileShot.data,"base64"));
+  console.log("PASS mobile touch interaction and target geometry",JSON.stringify(phone),JSON.stringify(target));
+  await send("Emulation.setTouchEmulationEnabled",{enabled:false});
   console.log("PASS member/staff help and compact navigation");
 } finally {
   socket?.close();

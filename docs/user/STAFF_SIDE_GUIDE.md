@@ -470,3 +470,5 @@ Portrait screens up to 1200px use the compact page selector, while wide landscap
 
 ## Staff and training assignments
 Daily work > Staff assignments: choose a fictional staff alias, member, responsibility, future start/end and one or up to eight weekly occurrences. Review overlap warnings. Cancel a plan to retain its history; use All planned and cancelled to see it. Overview shows current/upcoming counts for the selected member. These plans do not demonstrate attendance or coverage. In Training & assessments, choose a module version, expand Training assignments, enter an alias and due date. A matching pass after assignment changes status; an earlier or different-version pass does not. Training reset clears assignments as well. Staff plans and training data are browser-local and separate from member backups.
+
+Desktop and portrait layouts use the same workspace data. The member and page selectors remain available in compact layout. All 13 staff pages passed browser overflow checks at phone-sized, portrait monitor and landscape desktop viewports in CI 48105748389. Expanded panel and assistive technology testing remains iterative.

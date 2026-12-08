@@ -18,3 +18,5 @@
 - Member self-reporting is optional and privacy-conscious. Preserve original source and uncertainty; staff review must not be represented as direct observation. No real member data in the prototype.
 
 - User has authorized fresh free infrastructure: manage only the dedicated AccessFlow Render workspace and AccessFlow-v2 Supabase project; leave old project and unrelated services untouched. Public demo remains independent of database. Verify actual deployment and security evidence, never approve charges.
+
+- Treat landscape desktop, narrow portrait monitors/tablets and phones as first-class layouts. Use available container width and orientation, preserve accessibility preferences, and test real browser geometry and interactions. Distinguish viewport simulation, touch emulation and physical device/assistive technology verification.

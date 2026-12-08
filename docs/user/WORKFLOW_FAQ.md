@@ -139,3 +139,5 @@ On a small screen, staff select Help & FAQ from the Workspace page dropdown; on 
 Use compact Workspace page navigation on phone/portrait screens. Review work on Overview links to dated notes, schedule and unfinished form drafts. In Residential care, choose category and source before saving. Member reporting preferences contains the self-report switch. Default staff landing pages in Settings are browser-local role-preview preferences only.
 
 Staff assignments: plan future or weekly fictional support, review overlaps and cancel while retaining history. Training assignments: select module version, assign to a fictional alias with due date, complete the matching assessment, review status. Neither verifies staffing or actual attendance.
+
+Keyboard: focus a native expandable panel heading and press Space or Enter to expand/collapse. On phones, use the compact page selector and touch controls; wider landscape screens have the sidebar. All navigation uses the same routes.
