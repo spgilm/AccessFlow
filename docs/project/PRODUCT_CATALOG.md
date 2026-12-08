@@ -1,4 +1,4 @@
-# Product concept catalog (375 numbered proposals)
+# Product concept catalog (383 numbered proposals)
 
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
@@ -379,6 +379,14 @@
 | 373 | Member-approved sharing preview | authorization | proposed | 355 |
 | 374 | Accessible community outing review | communication | proposed | 362 |
 | 375 | Transition preparation rehearsal | communication | proposed | 361 |
+| 376 | Optional member daily care self-reporting | observation | proposed | 98 |
+| 377 | Assisted self-report provenance | recordLifecycle | proposed | 147 |
+| 378 | Source-separated wellness totals | analytics | proposed | 376 |
+| 379 | Member report sharing preferences | authorization | proposed | 373 |
+| 380 | Self-report review without source reclassification | recordLifecycle | proposed | 377 |
+| 381 | Member-friendly report correction requests | recordLifecycle | proposed | 279 |
+| 382 | Privacy-preserving daily check-in reminders | workflow | proposed | 174 |
+| 383 | Member-selected reporting granularity | communication | proposed | 355 |
 
 ## v57.1 implementation notes
 - #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
@@ -405,3 +413,6 @@ Profile-local recursive form designer and observation draft recovery (#48, #49, 
 
 ## v57.4 implementation notes
 Fluid reporting by day/shift, configurable profile container capacities and fractions, counter occurrence/correction history with legacy baseline, append-only manual measurement corrections, and read-only projection of built-in meal form fluid answers. See JSON annotations; not full clinical or record-level audit coverage.
+
+## v57.6 notes
+Optional member care reporting, assisted-report provenance and separate intake subtotals (#376–378) have prototype foundations; saved designer drafts preserve incomplete labels. Actual member authorization, review and correction workflows remain pending.

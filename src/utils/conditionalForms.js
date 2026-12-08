@@ -6,20 +6,20 @@ const types = new Set(["choice","text","number","count","duration","quantity"]);
 const own = (obj,key) => Object.hasOwn(obj ?? {},key);
 const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
 const validTime = n => Number.isSafeInteger(n) && n>=0 && n<=8640000000000000;
-export function validateTemplate(template) {
+export function validateTemplate(template, {allowBlankLabels=false}={}) {
   if (!validId(template?.id) || !Number.isSafeInteger(template.version) || template.version<1 ||
-      typeof template.title!=="string" || !template.title.trim() || !Array.isArray(template.questions)) throw Error("Invalid form template");
+      typeof template.title!=="string" || (!allowBlankLabels && !template.title.trim()) || !Array.isArray(template.questions)) throw Error("Invalid form template");
   const ids=new Set(); let count=0;
   function walk(questions,depth) {
     if (!Array.isArray(questions) || depth>20) throw Error("Invalid or excessively deep branch");
     for(const q of questions) {
-      if (!validId(q?.id)||ids.has(q.id)||!types.has(q.type)||typeof q.label!=="string"||!q.label.trim()||++count>500) throw Error("Invalid or duplicate question");
+      if (!validId(q?.id)||ids.has(q.id)||!types.has(q.type)||typeof q.label!=="string"||(!allowBlankLabels&&!q.label.trim())||++count>500) throw Error("Invalid or duplicate question");
       ids.add(q.id);
       if (q.type==="choice") {
         if(!Array.isArray(q.options)||!q.options.length||q.options.length>100) throw Error("Choice needs options");
         const values=new Set();
         for(const o of q.options) {
-          if(!validId(o?.value)||values.has(o.value)||typeof o.label!=="string"||!o.label.trim()) throw Error("Invalid or duplicate option");
+          if(!validId(o?.value)||values.has(o.value)||typeof o.label!=="string"||(!allowBlankLabels&&!o.label.trim())) throw Error("Invalid or duplicate option");
           values.add(o.value);
           if(o.questions!==undefined) walk(o.questions,depth+1);
         }

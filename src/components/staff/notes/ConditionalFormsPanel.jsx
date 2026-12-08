@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { conditionalFormTemplates } from "../../../data/conditionalFormTemplates.js";
-import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate } from "../../../utils/formWorkspace.js";
+import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate, saveDesignerDraft, clearDesignerDraft } from "../../../utils/formWorkspace.js";
 import FormDesigner from "./FormDesigner.jsx";
 import { createSubmission, validateAnswers, visibleQuestions } from "../../../utils/conditionalForms.js";
 import { createId } from "../../../utils/formatters.js";
@@ -64,7 +64,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
   return <section className="panel" aria-label="Conditional documentation forms">
     <h2>Conditional documentation forms</h2>
     <p className="field-help">Fictional observations only. Changing an answer removes any now-hidden follow-up answers.</p>
-    <FormDesigner templates={templates.map(t=>({...t,custom:workspace.templates.some(x=>x.id===t.id)}))} onPublish={candidate=>onUpdateFormWorkspace(current=>publishTemplate(current,candidate))}/>
+    <FormDesigner templates={templates.map(t=>({...t,custom:workspace.templates.some(x=>x.id===t.id)}))} savedDraft={workspace.designerDraft} onSaveDraft={candidate=>onUpdateFormWorkspace(current=>saveDesignerDraft(current,candidate))} onDiscardDraft={()=>onUpdateFormWorkspace(clearDesignerDraft)} onPublish={candidate=>onUpdateFormWorkspace(current=>publishTemplate(current,candidate))}/>
     <label>Form template <select value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setMessage("");}}>
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>

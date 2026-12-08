@@ -50,3 +50,8 @@ Verified main d0ff842 and CI 48083877355 success (38 tests from prior log verifi
 Parent 19e2a9d: CI 48086862458 verified 39/39 tests, zero skips/failures and both locked builds. Render auto-deployment verified; main bundle 983.71 to 552.49 kB (43.8% smaller, not a runtime speed claim). Shared WorkflowTabs and ToolGroup replace duplicate implementations; member self-report access no longer depends on About me. Source-separated intake subtotals project legacy and care records without extra persistence. Added reporting regression. CI/Render pending at commit time. No infrastructure changes or paid services.
 
 Executed exact-source JS harness: 1 test / 3 assertions passed before commit.
+
+## v57.6 persistent designer drafts
+Explicit profile-local designer draft save/restore/discard, relaxed label validation only in unpublished drafts, strict publication and automatic clearing of saved draft on publish. Catalog expanded to 383; eight new privacy/self-report concepts. Remaining: autosave, configurable shifts, scheduled checks, reconciliation, corrections, organization-scoped storage/membership-aware UI and browser tests. No paid services or new deployment environments.
+
+Executed exact-source JS harness: 2 new designer tests / 8 assertions passed before commit. Full CI/Render verification pending.

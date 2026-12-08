@@ -30,9 +30,9 @@ function QuestionEditor({question:q,change,depth=0}) {
     <button type="button" className="secondary-button" onClick={()=>change(q.id,()=>null)}>Remove question</button>
   </fieldset>;
 }
-export default function FormDesigner({templates,onPublish}) {
+export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft,onDiscardDraft}) {
   const fresh=()=>({id:createId("template"),version:1,title:"New documentation form",questions:[]});
-  const [draft,setDraft]=useState(fresh);
+  const [draft,setDraft]=useState(()=>savedDraft??fresh());
   const [message,setMessage]=useState("");
   function change(id,edit){setDraft(prev=>({...prev,questions:editQuestion(prev.questions,id,edit)}));setMessage("");}
   function publish(){
@@ -40,7 +40,7 @@ export default function FormDesigner({templates,onPublish}) {
     catch(error){setMessage(error.message);}
   }
   return <details className="panel"><summary>Design a custom conditional form</summary>
-    <p className="field-help">Custom forms are profile-local. Publishing a revision preserves prior submissions and drafts. Editing work is not saved until published.</p>
+    <p className="field-help">Custom forms are profile-local. Publishing a revision preserves prior submissions and drafts. Use Save designer draft to keep unfinished editing work with this profile. Publishing clears the saved designer draft.</p>
     <label>Revise or copy existing template <select value="" onChange={e=>{const t=templates.find(x=>x.id===e.target.value);if(t)setDraft(JSON.parse(JSON.stringify(t.custom?t:{...t,id:createId("template"),version:1,title:t.title+" (copy)"})));setMessage("");}}>
       <option value="">Choose template</option>{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
     </select></label>
@@ -48,7 +48,9 @@ export default function FormDesigner({templates,onPublish}) {
     {draft.questions.map(q=><QuestionEditor key={q.id} question={q} change={change}/>)}
     <div className="row-actions">
       <button type="button" className="secondary-button" onClick={()=>setDraft(prev=>({...prev,questions:[...prev.questions,makeQuestion(createId("question"))]}))}>Add root question</button>
+      <button type="button" className="secondary-button" onClick={()=>{try{validateTemplate(draft,{allowBlankLabels:true});onSaveDraft(draft);setMessage("Designer draft saved.");}catch(error){setMessage(error.message);}}}>Save designer draft</button>
       <button type="button" className="secondary-button" onClick={publish}>Publish form version</button>
+      {savedDraft?<button type="button" className="secondary-button" onClick={()=>{onDiscardDraft();setDraft(fresh());setMessage("Saved designer draft discarded.");}}>Discard saved designer draft</button>:null}
       <button type="button" className="secondary-button" onClick={()=>{setDraft(fresh());setMessage("");}}>New form</button>
     </div>
     {message?<p role="status">{message}</p>:null}

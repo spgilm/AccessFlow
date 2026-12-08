@@ -4,7 +4,7 @@ import { conditionalFormTemplates } from "../data/conditionalFormTemplates.js";
 const clone = value => JSON.parse(JSON.stringify(value));
 const keyFor = template => template.id + ":" + template.version;
 const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id);
-export function emptyFormWorkspace() { return { templates: [], drafts: [] }; }
+export function emptyFormWorkspace() { return { templates: [], drafts: [], designerDraft:null }; }
 
 // Custom templates are immutable published versions; a revision never changes
 // historical submissions or the schema associated with an unfinished draft.
@@ -41,7 +41,22 @@ export function normalizeFormWorkspace(raw) {
     result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,answers:pruneAnswers(template,rawAnswers)});
     draftKeys.add(draft.templateKey);
   }
+  if(raw?.designerDraft) {
+    try {result.designerDraft=validatedDesignerDraft(raw.designerDraft);} catch { /* Reject malformed draft structure. */ }
+  }
   return result;
+}
+// Authoring drafts may contain unfinished labels; published templates may not.
+function validatedDesignerDraft(candidate) {
+  validateTemplate(candidate,{allowBlankLabels:true});
+  if(conditionalFormTemplates.some(t=>t.id===candidate.id))throw Error("Copy a built-in template first");
+  return clone(candidate);
+}
+export function saveDesignerDraft(workspace,candidate) {
+  return {...workspace,designerDraft:validatedDesignerDraft(candidate)};
+}
+export function clearDesignerDraft(workspace) {
+  return {...workspace,designerDraft:null};
 }
 export function publishTemplate(workspace, candidate) {
   validateTemplate(candidate);
@@ -50,7 +65,7 @@ export function publishTemplate(workspace, candidate) {
   const previous = workspace.templates.filter(t=>t.id===candidate.id);
   const version = Math.max(0,...previous.map(t=>t.version))+1;
   const next = clone({...candidate,version});
-  return {...workspace,templates:[...workspace.templates,next]};
+  return {...workspace,templates:[...workspace.templates,next],designerDraft:null};
 }
 export function findDraft(workspace,template) {
   return workspace.drafts.find(d=>d.templateKey===keyFor(template));

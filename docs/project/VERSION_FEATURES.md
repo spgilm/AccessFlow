@@ -413,3 +413,6 @@ Fresh Supabase project with isolated snapshot compatibility schema and rolled-ba
 
 ### Shared workspace follow-up
 Shared tabs and disclosure groups, member self-report independent of About me, source-separated residential intake projection and regression coverage.
+
+## v57.6
+Explicit persistent designer draft save/restore/discard, shared workspace controls, source-separated intake subtotals and 383 concepts.

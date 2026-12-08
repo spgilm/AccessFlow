@@ -2391,5 +2391,64 @@
     "engine": "communication",
     "status": "proposed",
     "relatedConcept": 361
+  },
+  {
+    "id": 376,
+    "title": "Optional member daily care self-reporting",
+    "engine": "observation",
+    "status": "proposed",
+    "relatedConcept": 98,
+    "implementationNote": "v57.6 prototype: optional care entry, distinct source labels and source-separated intake subtotals; actual authorization/review pending."
+  },
+  {
+    "id": 377,
+    "title": "Assisted self-report provenance",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 147,
+    "implementationNote": "v57.6 prototype: optional care entry, distinct source labels and source-separated intake subtotals; actual authorization/review pending."
+  },
+  {
+    "id": 378,
+    "title": "Source-separated wellness totals",
+    "engine": "analytics",
+    "status": "proposed",
+    "relatedConcept": 376,
+    "implementationNote": "v57.6 prototype: optional care entry, distinct source labels and source-separated intake subtotals; actual authorization/review pending."
+  },
+  {
+    "id": 379,
+    "title": "Member report sharing preferences",
+    "engine": "authorization",
+    "status": "proposed",
+    "relatedConcept": 373
+  },
+  {
+    "id": 380,
+    "title": "Self-report review without source reclassification",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 377
+  },
+  {
+    "id": 381,
+    "title": "Member-friendly report correction requests",
+    "engine": "recordLifecycle",
+    "status": "proposed",
+    "relatedConcept": 279
+  },
+  {
+    "id": 382,
+    "title": "Privacy-preserving daily check-in reminders",
+    "engine": "workflow",
+    "status": "proposed",
+    "relatedConcept": 174
+  },
+  {
+    "id": 383,
+    "title": "Member-selected reporting granularity",
+    "engine": "communication",
+    "status": "proposed",
+    "relatedConcept": 355
   }
 ]
