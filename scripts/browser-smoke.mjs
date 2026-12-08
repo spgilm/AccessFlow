@@ -127,7 +127,18 @@ try {
   }
   await verifyWheelResult();
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
-  for(let i=0;i<3;i++){await click(".af-wheel-spin","Spin the wheel");await poll(()=>evaluate("document.querySelector('[data-wheel-result-index]')!==null"),"reduced motion wheel result");await verifyWheelResult();}
+  await poll(()=>evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"),"reduced motion preference");
+  for(let i=0;i<3;i++){
+    const previous=await evaluate("document.querySelector('.af-wheel-rotor').style.transform");
+    await click(".af-wheel-spin","Spin the wheel");
+    // Allow React to commit and Chromium to apply its new style before reading
+    // the computed transform; a DOM click alone is not a rendering barrier.
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    await poll(()=>evaluate("document.querySelector('[data-wheel-result-index]')!==null"),"reduced motion wheel result");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.af-wheel-rotor')).transitionDuration"),"0s");
+    await verifyWheelResult();
+    console.log("PASS reduced motion wheel spin",i+1,previous);
+  }
   await evaluate("document.querySelector('.af-wheel-editor').open=true");
   await click(".af-wheel-editor button","Add choice");
   assert.equal(await evaluate("document.querySelectorAll('.af-wheel-legend li').length"),7);
@@ -135,6 +146,21 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.af-wheel-legend li').length"),6);
   await send("Emulation.setEmulatedMedia",{features:[]});
   console.log("PASS choice wheel animation, pointer alignment, reduced motion, add/reset");
+  // Lightweight interaction checks for existing games, not a full game engine suite.
+  await click(".game-picker-grid button","Tic Tac Toe");
+  await evaluate("document.querySelector('.tic-tac-toe-board button').click()");
+  await poll(()=>evaluate("document.querySelector('.tic-tac-toe-board button').disabled"),"occupied square disabled");
+  assert.match(await evaluate("document.querySelector('.tic-tac-toe-board button').getAttribute('aria-label')"),/Row 1, column 1: X/);
+  await click(".student-game-card button","Reset board");
+  await poll(()=>evaluate("!document.querySelector('.tic-tac-toe-board button').disabled"),"reset board");
+  await click(".game-picker-grid button","Memory Match");
+  await evaluate("document.querySelectorAll('.memory-grid button')[0].click()");
+  await poll(()=>evaluate("document.querySelectorAll('.memory-grid button')[0].disabled"),"first card shown");
+  await evaluate("document.querySelectorAll('.memory-grid button')[1].click()");
+  await click(".student-game-card button","New cards");
+  await delay(900);
+  assert.equal(await evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length"),12);
+  console.log("PASS Tic Tac Toe labels/reset and Memory Match reset during reveal");
   await click(".af-member-shortcuts button","How to use");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
   await click(".combined-toggle button","Staff Mode");

@@ -263,3 +263,5 @@ The Add page and other focused member panels use a consistent inset so headings 
 
 ## Choice Wheel
 Choose Play > Choice Wheel. Spin for an idea or open Edit choices to add, remove or rename 2–8 choices. The numbered legend shows full labels. The result is optional; you may pick something else. Reduced-motion device settings skip spinning animation.
+
+Other games retain simple controls. Memory Match uses numbered cards and resets safely during a reveal. Tic Tac Toe identifies each square by row and column. Use Reset after a game ends.

@@ -24,6 +24,7 @@
   position: absolute;
   inset: 0;
   transform-origin: center;
+  transition: none;
 }
 .af-wheel-rotor.is-spinning {
   transition: transform var(--af-spin-duration,2100ms) cubic-bezier(.14,.72,.18,1);
@@ -88,5 +89,5 @@
   .af-wheel-edit-row { grid-template-columns:minmax(0,1fr); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .af-wheel-rotor.is-spinning { transition:none; }
+  .af-wheel-rotor, .af-wheel-rotor.is-spinning { transition:none !important; }
 }

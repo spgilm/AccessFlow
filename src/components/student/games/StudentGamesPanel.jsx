@@ -4,7 +4,7 @@
  * Small, low-stimulation prototype games for the Student Mode Games tab.
  * Games are intentionally simple, touch-friendly, and label-first.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ChoiceWheel from "./ChoiceWheel.jsx";
 
 const rpsChoices = [
@@ -39,7 +39,13 @@ function chooseRandom(items) {
 }
 
 function shuffle(items) {
-  return [...items].sort(() => Math.random() - 0.5);
+  // Fisher-Yates gives every permutation an equal chance.
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }
 
 function makeMemoryCards() {
@@ -181,7 +187,7 @@ function WordRescueGame() {
   }
 
   return (
-    <GameCard title="Word Rescue" description="A kid-friendly word game. Guess letters to rescue the word.">
+    <GameCard title="Word Rescue" description="Guess letters to reveal the hidden word.">
       <div className="word-rescue-display" aria-label="Word to guess">
         {word.split("").map((letter, index) => (
           <span key={`${letter}-${index}`}>{guesses.includes(letter) || outOfTries ? letter : "_"}</span>
@@ -189,7 +195,7 @@ function WordRescueGame() {
       </div>
 
       <div className="game-status-card" role="status">
-        <span>Clouds</span>
+        <span>Incorrect guesses</span>
         <strong>{wrongGuesses.length} / 6</strong>
         <p>
           {rescued
@@ -250,7 +256,7 @@ function TicTacToeGame() {
 
       <div className="tic-tac-toe-board" aria-label="Tic Tac Toe board">
         {board.map((value, index) => (
-          <button key={`square-${index}`} type="button" onClick={() => playSquare(index)}>
+          <button key={`square-${index}`} type="button" disabled={Boolean(value || winner)} aria-label={`Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}: ${value || "empty"}`} onClick={() => playSquare(index)}>
             {value || " "}
           </button>
         ))}
@@ -287,7 +293,9 @@ function SnakeGame() {
 
         const hitWall =
           nextHead.x < 0 || nextHead.x >= snakeGridSize || nextHead.y < 0 || nextHead.y >= snakeGridSize;
-        const hitSelf = currentSnake.some((cell) => cell.x === nextHead.x && cell.y === nextHead.y);
+        const ateFood = food && nextHead.x === food.x && nextHead.y === food.y;
+        const body = ateFood ? currentSnake : currentSnake.slice(0, -1);
+        const hitSelf = body.some((cell) => cell.x === nextHead.x && cell.y === nextHead.y);
 
         if (hitWall || hitSelf) {
           setRunning(false);
@@ -295,12 +303,15 @@ function SnakeGame() {
           return currentSnake;
         }
 
-        const ateFood = nextHead.x === food.x && nextHead.y === food.y;
         const nextSnake = [nextHead, ...currentSnake];
 
         if (ateFood) {
           setScore((current) => current + 1);
           setFood(getRandomSnakeFood(nextSnake));
+          if (nextSnake.length === snakeGridSize ** 2) {
+            setRunning(false);
+            setGameOver(true);
+          }
           return nextSnake;
         }
 
@@ -341,7 +352,7 @@ function SnakeGame() {
       <div className="game-status-card" role="status">
         <span>Score</span>
         <strong>{score}</strong>
-        {gameOver ? <p>Game over. Try again.</p> : null}
+        {gameOver ? <p>{snake.length === snakeGridSize ** 2 ? "You filled the board!" : "Game over. Try again."}</p> : null}
       </div>
 
       <div className="snake-board" aria-label="Snake game board">
@@ -350,7 +361,7 @@ function SnakeGame() {
           const y = Math.floor(index / snakeGridSize);
           const key = `${x}-${y}`;
           const isSnake = snakeCells.has(key);
-          const isFood = food.x === x && food.y === y;
+          const isFood = food && food.x === x && food.y === y;
 
           return (
             <span key={key} className={isSnake ? "is-snake" : isFood ? "is-food" : ""}>
@@ -376,7 +387,7 @@ function SnakeGame() {
       </div>
 
       <div className="row-actions">
-        <button type="button" className="secondary-button" onClick={() => setRunning((current) => !current)}>
+        <button type="button" className="secondary-button" disabled={gameOver} onClick={() => setRunning((current) => !current)}>
           {running ? "Pause" : "Start"}
         </button>
         <button type="button" className="secondary-button" onClick={reset}>
@@ -390,6 +401,8 @@ function SnakeGame() {
 function DinoJumpGame() {
   const [running, setRunning] = useState(false);
   const [jumping, setJumping] = useState(false);
+  const jumpTimer = useRef(null);
+  useEffect(() => () => clearTimeout(jumpTimer.current), []);
   const [obstacle, setObstacle] = useState(100);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
@@ -426,11 +439,13 @@ function DinoJumpGame() {
       return;
     }
 
+    if (!running || jumping) return;
     setJumping(true);
-    window.setTimeout(() => setJumping(false), 520);
+    jumpTimer.current = window.setTimeout(() => setJumping(false), 520);
   }
 
   function reset() {
+    clearTimeout(jumpTimer.current);
     setRunning(false);
     setJumping(false);
     setObstacle(100);
@@ -454,10 +469,10 @@ function DinoJumpGame() {
       </div>
 
       <div className="row-actions">
-        <button type="button" className="secondary-button" onClick={() => setRunning((current) => !current)}>
+        <button type="button" className="secondary-button" disabled={gameOver} onClick={() => setRunning((current) => !current)}>
           {running ? "Pause" : "Start"}
         </button>
-        <button type="button" className="primary-wide-button" onClick={jump} disabled={gameOver}>
+        <button type="button" className="primary-wide-button" onClick={jump} disabled={gameOver || !running || jumping}>
           Jump
         </button>
         <button type="button" className="secondary-button" onClick={reset}>
@@ -472,11 +487,14 @@ function MemoryMatchGame() {
   const [cards, setCards] = useState(() => makeMemoryCards());
   const [selectedCardIds, setSelectedCardIds] = useState([]);
   const [moves, setMoves] = useState(0);
+  const revealTimer = useRef(null);
+  useEffect(() => () => clearTimeout(revealTimer.current), []);
 
   const matchedCount = cards.filter((card) => card.matched).length;
   const finished = matchedCount === cards.length;
 
   function reset() {
+    clearTimeout(revealTimer.current);
     setCards(makeMemoryCards());
     setSelectedCardIds([]);
     setMoves(0);
@@ -495,7 +513,7 @@ function MemoryMatchGame() {
       const [first, second] = nextSelected.map((id) => cards.find((item) => item.id === id));
 
       if (first?.symbol === second?.symbol) {
-        window.setTimeout(() => {
+        revealTimer.current = window.setTimeout(() => {
           setCards((currentCards) =>
             currentCards.map((item) =>
               item.id === first.id || item.id === second.id ? { ...item, matched: true } : item
@@ -504,7 +522,7 @@ function MemoryMatchGame() {
           setSelectedCardIds([]);
         }, 350);
       } else {
-        window.setTimeout(() => setSelectedCardIds([]), 800);
+        revealTimer.current = window.setTimeout(() => setSelectedCardIds([]), 800);
       }
     }
   }
@@ -518,7 +536,7 @@ function MemoryMatchGame() {
       </div>
 
       <div className="memory-grid" aria-label="Memory card grid">
-        {cards.map((card) => {
+        {cards.map((card, index) => {
           const isShown = card.matched || selectedCardIds.includes(card.id);
 
           return (
@@ -527,7 +545,8 @@ function MemoryMatchGame() {
               type="button"
               className={card.matched ? "is-matched" : isShown ? "is-shown" : ""}
               onClick={() => selectCard(card)}
-              aria-label={isShown ? `Card showing ${card.symbol}` : "Hidden card"}
+              disabled={card.matched || isShown || selectedCardIds.length >= 2}
+              aria-label={`Card ${index + 1}: ${card.matched ? "matched " : ""}${isShown ? card.symbol : "hidden"}`}
             >
               {isShown ? card.symbol : "?"}
             </button>
@@ -634,7 +653,7 @@ function FloatBirdGame() {
       </div>
 
       <div className="row-actions">
-        <button type="button" className="secondary-button" onClick={() => setRunning((current) => !current)}>
+        <button type="button" className="secondary-button" disabled={gameOver} onClick={() => setRunning((current) => !current)}>
           {running ? "Pause" : "Start"}
         </button>
         <button type="button" className="primary-wide-button" onClick={flap} disabled={gameOver}>

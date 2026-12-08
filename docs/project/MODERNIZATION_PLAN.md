@@ -31,3 +31,5 @@ Grouped staff destinations with persistent member selection, compact grouped pag
 Focused member panels now share responsive content insets to prevent headings touching rounded borders. Added built-demo Chromium geometry and route smoke checks, with screenshot artifacts. Continue visual regression coverage and full CSS ownership cleanup; this is not a complete accessibility audit.
 
 Choice Wheel replaced the collapsed legacy grid/translated chip design with an explicitly sized SVG and pure spin geometry, plus actual browser checks. Continue auditing other games for sizing and accessibility.
+
+Limit game development to maintenance and accessible optional leisure; prioritize core IDD workflows. Choice wheel and existing game fixes remove redundant wheel styles and improve reset behavior.
