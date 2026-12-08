@@ -132,7 +132,7 @@ export default function UnitBedChecks({profiles,onSave,onRecord,onSaveRoster,ini
    <label>Unit name<input list="af-night-units" maxLength={80} value={unit} onChange={e=>setUnit(e.target.value)}/><datalist id="af-night-units">{names.map(n=><option key={n} value={n}/>)}</datalist></label>
    <label>Staff initials or display name<input maxLength={80} value={staff} onChange={e=>setStaff(e.target.value)} placeholder="Required to record"/></label>
   </div>
-  <p className="field-help">Fictional documentation only; not a safety alarm or staffing substitute. Staff display names are self-entered, not authenticated. LOA and not observed are status reports, not direct checks. Record only what was actually observed or reported; late entries retain the real recording time.</p>
+  <p className="field-help">Fictional documentation only; not a safety alarm or staffing substitute. Staff display names are self-entered, not authenticated. LOA and not observed are status reports, not direct checks. Awake and Asleep suggestions must be confirmed after each actual check. LOA ranges are reported absence coverage, not direct observations. Record only what was actually observed or reported; late entries retain the real recording time.</p>
   <RosterEditor key={date+"|"+unit} profiles={profiles} date={date} unit={unit} onSave={onSave} onSaveRoster={onSaveRoster}/>
   <h3>{unit.trim()||"Unnamed unit"} — {date}</h3>
   <div className="af-night-counts">{Object.entries({scheduled:"Scheduled",observed:"Observed",loa:"LOA",unobserved:"Not observed",pending:"Due / unrecorded",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><strong>{totals[k]}</strong><span>{label}</span></div>)}</div>

@@ -58,7 +58,7 @@ try {
   }
   async function evaluate(expression) {
     const result=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
-    if(result.exceptionDetails)throw Error(result.exceptionDetails.text);
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);
     return result.result.value;
   }
   async function click(selector,text) {
@@ -672,9 +672,26 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"full mixed-interval matrix");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix thead th').length"),4);
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.af-night-matrix thead th')).position"),"sticky");
+  // Morgan's preceding LOA range replaces all remaining Awake suggestions.
+  // Exercise actual range cells and explicitly establish a different member's
+  // ongoing status before asserting the existence of suggested cells.
+  assert.ok(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=\"Reported range\"]').length>0"));
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Suggested]').length"),0);
+  await poll(()=>evaluate(`(()=>{const b=[...document.querySelectorAll('.af-night-matrix-box[data-entry-type=Due]')].find(e=>e.getAttribute('aria-label').startsWith('Riley'));if(!b)return false;b.click();return true})()`),"open independent Riley check");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-night-matrix-editor .af-night-entry select'))"),"matrix status editor");
+  await setSelect(".af-night-matrix-editor select","asleep");
+  await click(".af-night-matrix-editor button","Record check");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Suggested][data-status=asleep]').length>0"),"asleep suggestions created without confirmed entries");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded][data-status=asleep]').length"),1);
+  await click(".af-night-matrix-editor button","Close check editor");
   await evaluate("document.querySelector('.af-night-matrix-box[data-entry-type=Suggested]').click()");
   await poll(()=>evaluate("document.activeElement.classList.contains('af-night-matrix-editor')"),"matrix editor focus");
   await auditExpanded("unit-matrix",".af-night-dashboard",70);
+  await resize(1440,900);
+  // Record an actual subsequent observation from the selected suggestion.
+  await click(".af-night-matrix-editor .af-night-confirm","Confirm Asleep");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded][data-status=asleep]').length===2"),"one explicit confirmation increments observed count");
+  assert.ok(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Suggested][data-status=asleep]').length>0"));
   await resize(1440,900);
   await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
   await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
@@ -683,6 +700,22 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-history-card').length===3"),"populated historical counts");
   await setSelect(".af-night-history select","month");
   await auditExpanded("unit-history",".af-night-history",2);
+  await resize(1440,900);
+  const originalTheme=await evaluate("document.documentElement.dataset.theme");
+  if(originalTheme!=="dark"){
+    await poll(()=>evaluate("(()=>{const b=document.querySelector('.theme-segment-button');if(!b)return false;b.click();return true})()"),"staff theme toggle");
+    await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark staff theme applied");
+  }
+  await auditExpanded("unit-matrix-dark",".af-night-dashboard",70);
+  await auditExpanded("unit-history-dark",".af-night-history",2);
+  await resize(1440,900);
+  await click(".af-night-view button","Current round");
+  await auditExpanded("unit-round-dark",".af-night-dashboard",8);
+  await resize(1440,900);
+  if(originalTheme!=="dark"){
+    await evaluate("document.querySelector('.theme-segment-button').click()");
+    await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(originalTheme)}`),"restore theme");
+  }
   console.log("PASS compact matrix, keyboard focus and historical reports");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
