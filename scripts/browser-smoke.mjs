@@ -1,4 +1,4 @@
-// Real Chromium checks against the built public demo. No npm browser library,
+// Real Chromium checks against both build modes. No npm browser library,
 // external site, user data or Supabase credentials are required.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -66,6 +66,19 @@ try {
     await poll(()=>evaluate(expression),"Click "+text);
   }
   await send("Page.navigate",{url:origin});
+  if(process.env.ACCESSFLOW_TEST_WORKSPACE==="1"){
+    await poll(()=>evaluate("Boolean(document.querySelector('#workspace-admission-heading'))"),"workspace admission");
+    await evaluate("localStorage.setItem('accessflow.profiles.v5','legacy-test');localStorage.setItem('accessflow.public-demo.v1:accessflow.profiles.v5','demo-test')");
+    await send("Page.reload",{ignoreCache:true});
+    await poll(()=>evaluate("Boolean(document.querySelector('#workspace-admission-heading'))"),"workspace admission after reload");
+    assert.equal(await evaluate("Boolean(document.querySelector('.student-flow,.af-staff-workspace'))"),false);
+    assert.equal(await evaluate("localStorage.getItem('accessflow.profiles.v5')"),"legacy-test");
+    assert.equal(await evaluate("localStorage.getItem('accessflow.public-demo.v1:accessflow.profiles.v5')"),"demo-test");
+    assert.match(await evaluate("document.body.innerText"),/Supabase not configured/);
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"workspace-no-membership.png"),Buffer.from(shot.data,"base64"));
+    console.log("PASS non-demo admission denies unconfigured access and preserves existing storage");
+  } else {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
@@ -268,12 +281,14 @@ try {
   await poll(()=>evaluate("document.querySelector('.af-assignment-page')?.textContent.includes('No assignments in this view')"),"cancelled plan excluded");
   await click(".af-staff-nav button","Training & assessments");
   await evaluate("document.querySelector('.af-training-assignments').open=true");
+  await evaluate("(()=>{const input=document.querySelector('.af-training-assignments input[type=number]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'1');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await click(".af-training-assignments button","Assign training");
   await poll(()=>evaluate("document.querySelector('.af-training-assignments [role=status]')?.textContent.includes('Training assignment saved')"),"training assignment saved");
   await evaluate("Array.from(document.querySelectorAll('.af-training-assessment fieldset')).forEach((field,i)=>field.querySelectorAll('input[type=radio]')[[1,2,0][i]].click())");
   await click(".af-training-assessment button","Submit assessment");
   await poll(()=>evaluate("Array.from(document.querySelectorAll('.af-training-assignments li')).some(e=>e.textContent.includes('Passed'))"),"assigned training passed");
-  console.log("PASS future staff plan, cancellation and assigned training completion");
+  await poll(()=>evaluate("Array.from(document.querySelectorAll('.af-training-assignments li')).some(e=>e.textContent.includes('Current')&&e.textContent.includes('Expires'))"),"training renewal interval");
+  console.log("PASS future staff plan, cancellation and assigned training completion with renewal");
 
   // Native disclosure keyboard behavior and actual mobile/touch emulation.
   await click(".af-staff-nav button","Residential care");
@@ -303,7 +318,38 @@ try {
   await writeFile(join(output,"care-phone-touch.png"),Buffer.from(mobileShot.data,"base64"));
   console.log("PASS mobile touch interaction and target geometry",JSON.stringify(phone),JSON.stringify(target));
   await send("Emulation.setTouchEmulationEnabled",{enabled:false});
+  // Actual member preset controls and reflow, not direct state mutation.
+  for(const [preset,expected,tabCount] of [["Simple visual schedule","schedule",3],["AAC / communication board","board",0],["First / Then support","schedule",0],["Advanced learning and self-management","schedule",8]]){
+    await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false,screenOrientation:{type:"landscapePrimary",angle:90}});
+    await click(".af-staff-nav button","Members");
+    await poll(()=>evaluate("Boolean(document.querySelector('.student-mode-preset-panel'))"),"member preset controls");
+    await evaluate("Array.from(document.querySelectorAll('.staff-tool-group')).forEach(e=>e.open=true)");
+    await poll(()=>evaluate("(()=>{const b=Array.from(document.querySelectorAll('.student-mode-preset-panel button')).find(b=>b.getAttribute('aria-label')==="+JSON.stringify("Apply "+preset+" preset")+");if(!b||!b.getClientRects().length)return false;b.click();return true})()"),"apply "+preset);
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    await click(".combined-toggle button","Member Mode");
+    await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==="+JSON.stringify(expected)),"member preset "+preset);
+    assert.equal(await evaluate("document.querySelectorAll('.workflow-tabs button').length"),tabCount,preset);
+    for(const [width,height] of [[390,844],[768,1024],[1440,900]]){
+      await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+      await evaluate("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      const geometry=await evaluate("(()=>{const c=document.querySelector('.student-flow');return {overflow:c.scrollWidth-c.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()");
+      console.log("AUDIT preset",preset,width,JSON.stringify(geometry));
+      assert.ok(geometry.overflow<=2&&geometry.documentOverflow<=2,preset+" "+width+" "+JSON.stringify(geometry));
+      const shot=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"preset-"+preset.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+width+".png"),Buffer.from(shot.data,"base64"));
+    }
+    await click(".combined-toggle button","Staff Mode");
+    await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"return to staff");
+  }
+  console.log("PASS alternate member preset layout and navigation");
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel'))"),"handoff report");
+  await evaluate("(()=>{const input=Array.from(document.querySelectorAll('.af-staff-content label')).find(l=>l.textContent.includes('Handoff date')).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'2001-01-01');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.handoff-report-panel pre')?.textContent.includes('Date: 2001-01-01')"),"dated handoff");
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/No saved schedule for this date/);
+  console.log("PASS historical handoff excludes undated activities");
   console.log("PASS member/staff help and compact navigation");
+  }
 } finally {
   socket?.close();
   browser.kill();

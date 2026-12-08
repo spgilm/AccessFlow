@@ -29,15 +29,21 @@ export function careReviewCounts(rows,date,schedule){
 // A candidate is a prompt to review two original records, not a duplicate
 // verdict. Never collapse source categories or alter the recorded totals.
 export function possibleCarePairs(rows,limit=30){
-  const sorted=rows.filter(r=>Number.isFinite(r.occurredAt)).slice().sort((a,b)=>a.occurredAt-b.occurredAt);
-  const candidates=[];
-  for(let i=0;i<sorted.length;i++){
-    const a=sorted[i];
-    for(let j=i+1;j<sorted.length&&sorted[j].occurredAt-a.occurredAt<=300000;j++){
-      const b=sorted[j];
-      if(a.id===b.id||a.kind!==b.kind||a.status!==b.status||a.kind==="bed-check")continue;
-      candidates.push({first:a,second:b});
-      if(candidates.length>=limit)return candidates;
+  const groups=new Map(),candidates=[];
+  for(const row of rows){
+    if(!Number.isFinite(row.occurredAt)||row.kind==="bed-check")continue;
+    const key=JSON.stringify([row.kind,row.status]);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  for(const sorted of groups.values()){
+    sorted.sort((a,b)=>a.occurredAt-b.occurredAt);
+    for(let i=0;i<sorted.length;i++){
+      for(let j=i+1;j<sorted.length&&sorted[j].occurredAt-sorted[i].occurredAt<=300000;j++){
+        if(sorted[i].id===sorted[j].id)continue;
+        candidates.push({first:sorted[i],second:sorted[j]});
+        if(candidates.length>=limit)return candidates;
+      }
     }
   }
   return candidates;

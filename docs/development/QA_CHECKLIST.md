@@ -609,3 +609,9 @@ Use this checklist before adding more features.
 - [ ] SupabaseSyncPanel says Shared staff workspace.
 - [ ] database/v56-1-shared-staff-workspace-policies.sql exists.
 - [ ] Prototype warning still says not to use real student/client data.
+
+## Expanded verification
+- Non-demo build without backend configuration: admission screen only; legacy/demo storage remains untouched.
+- Apply four actual member presets and verify expected navigation and reflow at phone, tablet, desktop sizes.
+- Submit assigned quiz with renewal interval; verify current/expiry state.
+- Select historical handoff date and verify undated activities excluded.

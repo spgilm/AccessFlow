@@ -10,3 +10,5 @@ Main only. npm ci and both CI builds. Verify Render's actual deployed commit, lo
 
 ### Membership admission implementation
 Non-demo main mounts WorkspaceAdmission first. It verifies identity via Auth getUser, reads the configured organization and user's membership under existing RLS, and admits only staff/admin. App is keyed by user/organization; snapshot operations reverify the same membership. Authenticated local-storage reads/writes are disabled pending a validated durable scope design, so unsaved state is discarded on sign-out. Demo storage unchanged. No live migration or workspace deployment this pass. Remaining gate: test actual auth/REST with synthetic accounts, normalized record tables and policies, scoped durable persistence if needed, and redirect validation.
+
+CI now runs a browser admission smoke on the unconfigured standard build before compiling and testing the public demo. This is a no-backend gate test, not proof of successful Auth/REST integration.

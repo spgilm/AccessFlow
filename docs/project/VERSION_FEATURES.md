@@ -453,3 +453,6 @@ Shared local training state, optional renewal periods, version-pinned staffing c
 
 ### Workspace admission
 Membership-aware root gate, server identity and RLS membership lookup, scope-bound snapshot access, memory-only authenticated state. Public demo remains isolated.
+
+### Browser expansion
+Separate workspace admission smoke, four alternate member presets at three sizes, historical handoff and training renewal checks; grouped care-pair scan.
