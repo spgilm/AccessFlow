@@ -429,3 +429,6 @@ Use this workflow:
 ```
 
 Important: this still uses prototype snapshots. It is not approved for real student/client private data.
+
+## v57.1 structured measurements, timers and counters
+Open Staff Mode > Notes > Structured measurements, timers and counters. Select the profile first. Choose fluid intake or output, switch US fl oz/mL, enter a quantity or use a quick button. The total covers all recorded entries for that type, not a shift or a clinical target. Start a labeled event timer, navigate away and return to stop it; multiple timers may run independently. Add a labeled counter, use +1 and -1 to record or correct the count. Records are included in profile backups and normalized export. Use fictional data only; timers are not emergency alerts. No cross-device live sync, occurrence audit trail or clinical interpretation.

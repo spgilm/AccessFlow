@@ -392,3 +392,6 @@ AccessFlow remains a prototype. It is not HIPAA certified, not FERPA certified, 
 
 ## v57 expansion foundation
 Explicit local demo build, storage namespace, no cloud connection in demo, retained workspace session gate, narrower static asset caching, regression suite, fresh deployment plan and 350-concept catalog. Full browser/build verification and dependency pins pending.
+
+## v57.1 structured tracking
+Staff Notes adds profile-specific fluid intake/output with US customary/metric switching, timestamp-based concurrent start/stop timers and nonnegative counters. Original units retained, normalized export includes measurements/timers/counters, legacy imports default to empty tracking. No change to existing countdown timer. Main-only development rule. CI records resolved dependency versions. Fictional records only.

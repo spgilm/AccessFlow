@@ -36,3 +36,5 @@ AccessFlow remains a prototype. It is not HIPAA certified and not FERPA certifie
 
 - [Product concept catalog](project/PRODUCT_CATALOG.md)
 - [Expansion roadmap](project/EXPANSION_ROADMAP.md)
+
+- v57.1 tracking: see the Staff Side Guide, Architecture Overview, version history and development checkpoint.

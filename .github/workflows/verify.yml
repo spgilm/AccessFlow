@@ -15,6 +15,11 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: npm install --registry=https://registry.npmjs.org/
+      # Capture the exact public-registry resolution for the next lockfile pass.
+      - name: Record dependency resolution
+        run: |
+          npm ls --depth=0 --json
+          cat package-lock.json
       - run: npm run build
       - run: npm run build
         env:

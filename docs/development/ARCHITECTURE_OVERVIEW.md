@@ -93,3 +93,6 @@ v29 continues modularization by moving action-heavy handler groups into hooks.
 ## v30 architecture update
 
 v30 changes `App.jsx` into a smaller application shell/coordinator. Most user-action logic now lives in hooks under `src/hooks/`.
+
+## v57.1 tracking architecture
+`measurement.js` handles dimensional conversions and canonical values. `tracking.js` is a deterministic reducer layer; timestamps and IDs come from the UI, not the reducer. `StructuredTrackingPanel.jsx` renders profile-specific input and uses existing App profile updates; only the active timer display ticks. `importHelpers.js` normalizes new tracking fields and `normalizedExport.js` adds table-like arrays without replacing legacy exports. Original countdown timer is unchanged. New schema is prototype-only.

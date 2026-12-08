@@ -11,3 +11,8 @@ Parent: 50268b030b0f77330653dd33957748fed24e5a5b (v56.1).
 Source-harness verification: 13 assertions passed in JavaScript using the exact new pure module and service worker with mocked browser APIs. Node test suite and full CI build not yet executed at commit creation.
 
 Catalog follow-up: 350 ordered concepts persisted; related-concept references and existing-source foundations tagged. Catalog structure checked in JavaScript; dedicated Node test added. Expansion roadmap includes all shared engines and fresh deployment plan.
+
+## v57.1 structured tracking
+Parent b90ae2e. Previous CI run 48078799057 completed successfully: 7/7 tests and both Vite 8.4.2 builds. New tracking utilities, profile-scoped staff Notes panel, backup migration and normalized export additions. New tests cover conversions, cross-dimension rejection, serialization, concurrent timers, idempotent stops, counter corrections, legacy import and normalized export. New CI logs capture resolved dependency versions and public-registry lockfile to enable exact pinning in the next pass. No paid services, branches or database changes. New CI/browser verification pending at commit time. Counters store totals and update timestamps, not individual occurrence audit entries; timers use device wall-clock and are not safety alerts; multi-device synchronization and daily/shift aggregation are not implemented.
+
+Executed exact-source JavaScript tracking harness: 6 test cases / 28 assertions passed (Node test declarations executed in isolated JS with assertion shim). Full Node suite including import/normalized-export integration and Vite builds pending CI.

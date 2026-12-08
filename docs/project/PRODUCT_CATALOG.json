@@ -111,7 +111,8 @@
     "id": 19,
     "title": "Hydration tracking",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 20,
@@ -123,7 +124,8 @@
     "id": 21,
     "title": "Toileting logs",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 22,
@@ -748,25 +750,29 @@
     "id": 121,
     "title": "Integrated event duration tracking",
     "engine": "timing",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 122,
     "title": "Event frequency counter",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 123,
     "title": "Simultaneous timers",
     "engine": "timing",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 124,
     "title": "Persistent timers",
     "engine": "timing",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 125,
@@ -816,7 +822,8 @@
     "title": "Automatic duration calculations",
     "engine": "timing",
     "status": "proposed",
-    "relatedConcept": 121
+    "relatedConcept": 121,
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 133,
@@ -840,21 +847,24 @@
     "id": 136,
     "title": "One-tap event recording",
     "engine": "observation",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 137,
     "title": "Incremental numeric tracking",
     "engine": "measurement",
     "status": "proposed",
-    "relatedConcept": 202
+    "relatedConcept": 202,
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 138,
     "title": "Unit conversion",
     "engine": "measurement",
     "status": "proposed",
-    "relatedConcept": 201
+    "relatedConcept": 201,
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 139,
@@ -1245,13 +1255,15 @@
     "id": 201,
     "title": "US customary and metric measurement support",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 202,
     "title": "Customizable quick-entry buttons",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 203,
@@ -1289,7 +1301,8 @@
     "title": "Measurement audit history",
     "engine": "recordLifecycle",
     "status": "proposed",
-    "relatedConcept": 283
+    "relatedConcept": 283,
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 209,
@@ -1307,7 +1320,8 @@
     "id": 211,
     "title": "Intake versus output tracking",
     "engine": "measurement",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 212,
@@ -1438,7 +1452,8 @@
     "title": "Cumulative duration tracking",
     "engine": "timing",
     "status": "proposed",
-    "relatedConcept": 121
+    "relatedConcept": 121,
+    "implementationNote": "v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending."
   },
   {
     "id": 233,

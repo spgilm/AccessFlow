@@ -37,3 +37,6 @@ Baseline v56.1: 50268b0. Keep original member independence tools available. The 
 - One observation can feed authorized reports, goals and shift handoffs; no fabricated records or unreviewed AI-generated care notes.
 - Use independent public demo storage and fresh Render/Supabase infrastructure only. No paid provisioning.
 - Preserve versioned backup imports, mobile layouts, existing functionality, and standing development rules.
+
+## v57.1 early implementation
+Measurement and timer core moved forward from v59 to v57.1; staff panel demonstrates volume inputs, concurrent elapsed timers and counters. General measurement UI, shift aggregation, audits, configurable presets and full observation/form engine remain open. The main-only rule supersedes any branch-based workflow suggestion.

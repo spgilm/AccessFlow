@@ -46,6 +46,7 @@ import ActivityReadinessReviewPanel from "./reports/ActivityReadinessReviewPanel
 import TryAgainLaterQueuePanel from "./reports/TryAgainLaterQueuePanel.jsx";
 import SessionNoteWizardPanel from "./notes/SessionNoteWizardPanel.jsx";
 import StaffObservationLogPanel from "./notes/StaffObservationLogPanel.jsx";
+import StructuredTrackingPanel from "./notes/StructuredTrackingPanel.jsx";
 import RegulationPlanPanel from "./students/RegulationPlanPanel.jsx";
 import StaffReinforcementPanel from "./students/StaffReinforcementPanel.jsx";
 import StaffCommunicationSupportPanel from "./students/StaffCommunicationSupportPanel.jsx";
@@ -198,6 +199,7 @@ export default function StaffView({
   onUpdateAacExpansionSettings,
   onUpdateAboutMeProfile,
   onAddSupportObservation,
+  onUpdateTracking,
   onAddSessionNote,
   onDownloadHandoffReport,
   onDownloadNormalizedExport,
@@ -640,6 +642,10 @@ export default function StaffView({
         accessibilityReview={accessibilityReview}
         onUpdateAccessibilityReview={onUpdateAccessibilityReview}
       />
+    </StaffToolGroup>
+
+    <StaffToolGroup title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
+      <StructuredTrackingPanel key={selectedProfileId} profile={selectedProfile} onUpdateTracking={onUpdateTracking} />
     </StaffToolGroup>
 
     <StaffToolGroup

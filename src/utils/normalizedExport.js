@@ -4,6 +4,8 @@
  * This converts the current snapshot-shaped data into table-like arrays that
  * match the direction of the v20/v23 normalized Supabase schema.
  */
+import { trackingForProfile } from "./tracking.js";
+
 export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] } = {}) {
   const normalized = {
     exportedAt: new Date().toISOString(),
@@ -13,6 +15,9 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     activities: [],
     steps: [],
     supportEvents: [],
+    measurements: [],
+    eventTimers: [],
+    eventCounters: [],
     progressGoals: [],
     dailyNotes: [],
     choiceBoardItems: [],
@@ -60,6 +65,11 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
         addActivityRows(normalized, activity, scheduleId, index);
       });
     });
+
+    const tracking = trackingForProfile(profile);
+    for (const [key, rows] of [["measurements", tracking.measurements], ["eventTimers", tracking.timers], ["eventCounters", tracking.counters]]) {
+      normalized[key].push(...rows.map(row => ({ ...row, profileId: profile.id })));
+    }
 
     (profile.supportEvents ?? []).forEach((event) => {
       normalized.supportEvents.push({

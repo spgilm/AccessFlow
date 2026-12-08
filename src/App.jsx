@@ -6,6 +6,7 @@
 import { useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import StaffView from "./components/staff/StaffView.jsx";
+import { trackingForProfile } from "./utils/tracking.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
 import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
 import StudentView from "./components/student/StudentView.jsx";
@@ -751,6 +752,10 @@ const {
           onUpdateAacExpansionSettings={handleUpdateAacExpansionSettings}
           onUpdateAboutMeProfile={handleUpdateAboutMeProfile}
           onAddSupportObservation={handleAddSupportObservation}
+          onUpdateTracking={(reducer) => {
+            updateSelectedProfile(profile => ({ ...profile, tracking: reducer(trackingForProfile(profile)) }));
+            clearPortableStatuses();
+          }}
           onAddSessionNote={handleAddSessionNote}
           onDownloadHandoffReport={handleDownloadHandoffReport}
           onDownloadNormalizedExport={handleDownloadNormalizedExport}

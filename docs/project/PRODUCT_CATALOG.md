@@ -354,3 +354,20 @@
 | 348 | Integration activity monitor | integration | proposed |  |
 | 349 | Configurable webhook events | integration | proposed |  |
 | 350 | Portable demonstration scenarios | integration | proposed |  |
+
+## v57.1 implementation notes
+- #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #21: Toileting logs — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #121: Integrated event duration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #122: Event frequency counter — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #123: Simultaneous timers — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #124: Persistent timers — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #132: Automatic duration calculations — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #136: One-tap event recording — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #137: Incremental numeric tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #138: Unit conversion — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #201: US customary and metric measurement support — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #202: Customizable quick-entry buttons — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #208: Measurement audit history — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #211: Intake versus output tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
+- #232: Cumulative duration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.

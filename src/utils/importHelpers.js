@@ -3,6 +3,7 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
+import { normalizeTracking } from "./tracking.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { getDisplaySettings } from "../data/displaySettings.js";
 import { normalizeSchedulesByDate } from "./scheduleDateHelpers.js";
@@ -41,6 +42,7 @@ export function normalizeImportedProfile(profile) {
     accessibilityReview: profile.accessibilityReview && typeof profile.accessibilityReview === "object" ? profile.accessibilityReview : {},
     supportEvents: Array.isArray(profile.supportEvents) ? profile.supportEvents : [],
     supportObservations: Array.isArray(profile.supportObservations) ? profile.supportObservations : [],
+    tracking: normalizeTracking(profile.tracking),
     schedulesByDate: normalizeSchedulesByDate(profile),
     firstThenBoard:
       profile.firstThenBoard && typeof profile.firstThenBoard === "object"
