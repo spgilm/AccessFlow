@@ -27,3 +27,5 @@ Shared workspace controls now replace duplicate implementations; member care acc
 
 ## v57.7 workflow modernization
 Grouped staff destinations with persistent member selection, compact grouped page selector on narrow screens, dedicated care and forms pages, direct dashboard actions, shared role-specific FAQ and scoped workspace tokens. Member navigation presets unchanged; help/report routes are optional supplemental destinations. CI/Render verified for initial workflow commit. Continue browser verification, usability feedback, legacy stylesheet ownership cleanup and normalized auth/persistence.
+
+Focused member panels now share responsive content insets to prevent headings touching rounded borders. Added built-demo Chromium geometry and route smoke checks, with screenshot artifacts. Continue visual regression coverage and full CSS ownership cleanup; this is not a complete accessibility audit.

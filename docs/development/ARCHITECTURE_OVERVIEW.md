@@ -116,3 +116,5 @@ Shared WorkflowTabs/ToolGroup preserve native semantics and workspace CSS hooks.
 
 ## v57.7 navigation and help
 workspaceNavigation.js defines stable staff route IDs and groups; StaffNavigation renders desktop navigation or a compact native selector using one data source. Member supplemental routes are validated independently of primary display presets. HelpCenter consumes helpContent.js; route buttons are conditional on available destinations. workspace.css owns new shell, help and responsive navigation styles. This grouping is not authorization. Route/search regression tests complement builds, not browser interaction evidence.
+
+Browser regression script (`scripts/browser-smoke.mjs`) runs the built public demo in isolated Chromium via CDP, checks actual element geometry across viewport widths and themes and follows member/staff help routes. CI uploads screenshots. No external browser service, live account or database connection is needed.

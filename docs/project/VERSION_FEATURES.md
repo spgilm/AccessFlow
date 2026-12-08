@@ -422,3 +422,6 @@ Profile-local configurable shift boundaries, shared report controls, optional de
 
 ## v57.7
 Grouped staff navigation, dedicated care/forms routes, member picker, simplified dashboard, optional My reports and How to use, searchable staff and plain-language member FAQ. Scoped workspace design tokens; no backend changes.
+
+### v57.7 visual bug fix
+Responsive focused member panel padding and nested empty-state spacing, plus Chromium browser smoke and screenshot capture in CI.

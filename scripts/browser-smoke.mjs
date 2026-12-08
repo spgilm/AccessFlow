@@ -1,0 +1,114 @@
+// Real Chromium checks against the built public demo. No npm browser library,
+// external site, user data or Supabase credentials are required.
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtemp, readFile, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+const executable = process.env.CHROME_BIN || ["google-chrome","chromium","chromium-browser"]
+  .map(name=>spawnSync("which",[name],{encoding:"utf8"}).stdout?.trim())
+  .find(Boolean);
+assert.ok(executable,"Chrome/Chromium is required for browser tests");
+const profile=await mkdtemp(join(tmpdir(),"accessflow-browser-"));
+const output="artifacts/browser";
+await mkdir(output,{recursive:true});
+const origin="http://127.0.0.1:4173";
+const server=spawn(process.execPath,["node_modules/vite/bin/vite.js","preview","--host","127.0.0.1","--port","4173","--strictPort"],{stdio:"inherit"});
+const browser=spawn(executable,["--headless=new","--no-sandbox","--disable-dev-shm-usage",
+  "--disable-background-networking","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+let socket;
+async function poll(fn,label,timeout=20000) {
+  const until=Date.now()+timeout;
+  let last;
+  while(Date.now()<until) {
+    try { const value=await fn(); if(value)return value; }
+    catch(error){last=error;}
+    await delay(100);
+  }
+  throw Error("Timed out: "+label+(last?" ("+last.message+")":""));
+}
+try {
+  await poll(async()=> (await fetch(origin)).ok,"Vite preview");
+  const port=await poll(async()=> (await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0],"Chrome debugging port");
+  const page=await poll(async()=> (await (await fetch("http://127.0.0.1:"+port+"/json/list")).json()).find(t=>t.type==="page"),"Chrome page");
+  socket=new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{
+    socket.addEventListener("open",resolve,{once:true});
+    socket.addEventListener("error",reject,{once:true});
+  });
+  let sequence=0;
+  const pending=new Map();
+  socket.addEventListener("message",event=>{
+    const message=JSON.parse(event.data);
+    const request=pending.get(message.id);
+    if(!request)return;
+    pending.delete(message.id);
+    clearTimeout(request.timer);
+    if(message.error)request.reject(Error(message.error.message));else request.resolve(message.result);
+  });
+  function send(method,params={}) {
+    return new Promise((resolve,reject)=>{
+      const id=++sequence;
+      const timer=setTimeout(()=>{pending.delete(id);reject(Error("CDP timeout: "+method));},15000);
+      pending.set(id,{resolve,reject,timer});
+      socket.send(JSON.stringify({id,method,params}));
+    });
+  }
+  async function evaluate(expression) {
+    const result=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.text);
+    return result.result.value;
+  }
+  async function click(selector,text) {
+    const expression="(()=>{const el=[...document.querySelectorAll("+JSON.stringify(selector)+")].find(e=>e.textContent.trim()==="+JSON.stringify(text)+"&&e.getClientRects().length);if(!el)return false;el.click();return true})()";
+    await poll(()=>evaluate(expression),"Click "+text);
+  }
+  await send("Page.navigate",{url:origin});
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
+  await click(".workflow-tabs button","Add");
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
+  for(const theme of ["light","dark"]) {
+    const current=await evaluate("document.documentElement.dataset.theme");
+    if(current!==theme) {
+      await poll(()=>evaluate("(()=>{const b=document.querySelector('.theme-segment-button');if(!b)return false;b.click();return true})()"),"theme toggle");
+      await poll(async()=>await evaluate("document.documentElement.dataset.theme")===theme,"theme applied");
+    }
+    for(const width of [390,768,1440]) {
+      await send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:false});
+      await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      const geometry=await evaluate(`(()=>{
+        const panel=document.querySelector('.student-choice-screen');
+        const header=panel.querySelector('.focus-header');
+        const empty=panel.querySelector('.small-empty-state');
+        const p=panel.getBoundingClientRect(),h=header.getBoundingClientRect(),e=empty.getBoundingClientRect();
+        return {left:h.left-p.left,top:h.top-p.top,right:p.right-h.right,
+          emptyLeft:e.left-p.left,emptyRight:p.right-e.right,bottom:p.bottom-e.bottom,
+          gap:e.top-h.bottom,overflow:panel.scrollWidth-panel.clientWidth};
+      })()`);
+      for(const key of ["left","top","right","emptyLeft","emptyRight","bottom","gap"]) {
+        assert.ok(geometry[key]>=12,theme+" "+width+" "+key+" inset: "+geometry[key]);
+      }
+      assert.ok(geometry.overflow<=1,theme+" "+width+" panel overflow: "+geometry.overflow);
+      const shot=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"add-"+theme+"-"+width+".png"),Buffer.from(shot.data,"base64"));
+      console.log("PASS member Add geometry",theme,width,JSON.stringify(geometry));
+    }
+  }
+  await click(".af-member-shortcuts button","How to use");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
+  await click(".combined-toggle button","Staff Mode");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"staff navigation");
+  await click(".af-staff-nav button","Help & FAQ");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center input[type=search]'))"),"staff FAQ search");
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:900,deviceScaleFactor:1,mobile:false});
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-compact-navigation select')?.getClientRects().length)"),"mobile page selector");
+  console.log("PASS member/staff help and compact navigation");
+} finally {
+  socket?.close();
+  browser.kill();
+  server.kill();
+  await delay(300);
+  await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+}

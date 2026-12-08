@@ -92,3 +92,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A panel's border is not its content inset. Legacy focused panels had no
+   padding, so their headings and nested empty states touched rounded corners.
+   Keep the inset responsive and independent of the selected theme. */
+.af-shell .student-flow .panel.focused-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--af-gap);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+.af-shell .student-flow .focused-panel > .focus-header,
+.af-shell .student-flow .focused-panel > .small-empty-state {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.af-shell .student-flow .focused-panel > .small-empty-state {
+  margin: 0;
+}
