@@ -3764,9 +3764,9 @@ select:focus-visible {
 }
 
 .support-button strong,
-.choice-board-button span {
+.choice-board-button .af-choice-label {
   font-size: 1.05rem;
-  font-weight: 950;
+  font-weight: 750;
 }
 
 .choice-board-subheading {
@@ -7905,10 +7905,10 @@ a:focus-visible,
   display: block;
 }
 
-.schedule-choice-button span {
+.schedule-choice-button small {
   color: var(--muted);
   font-size: 0.9rem;
-  font-weight: 850;
+  font-weight: 500;
 }
 
 .schedule-choice-button:active {
@@ -7922,9 +7922,6 @@ a:focus-visible,
   font-size: 2.4rem;
 }
 
-.choice-card-action {
-  min-width: fit-content;
-}
 
 @media (min-width: 760px) {
   .schedule-choice-quick-grid {
@@ -7954,7 +7951,7 @@ a:focus-visible,
   border-color: #ffffff;
 }
 
-[data-theme="dark"] .schedule-choice-button span {
+[data-theme="dark"] .schedule-choice-button small {
   color: #ffffff;
 }
 

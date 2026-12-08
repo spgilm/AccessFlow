@@ -459,3 +459,6 @@ Separate workspace admission smoke, four alternate member presets at three sizes
 
 ### Guided demo presentation foundation
 Six task-based scenarios, three fictional profiles, linked schedules/care/forms/notes/training/plans, isolated temporary session and reset/exit controls, presentation regression tests.
+
+### Visual card spacing
+Independent icon and text tracks, wrapping labels, adaptive card columns, contained images, larger accessibility variants and visual gap browser checks. Simplified activity-add cards.

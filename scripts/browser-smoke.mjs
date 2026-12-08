@@ -368,6 +368,48 @@ try {
   await click(".af-presentation button","Reset scenario");
   await poll(()=>evaluate("document.querySelector('.af-staff-content')?.dataset.staffPage==='care'"),"reset guided care");
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('accessflow.public-demo.v1:')).sort())"),sandbox);
+  const auditCards=async (name,width)=>{
+    const geometry=await evaluate(`(()=>{
+      const cards=Array.from(document.querySelectorAll('.student-flow :is(.choice-card-button,.choice-board-button,.support-button,.support-choice-button,.calm-action-button,.switch-scan-choice,.schedule-choice-button)')).filter(e=>e.getClientRects().length);
+      const failures=[];let pairs=0;
+      for(const card of cards){
+        const symbol=Array.from(card.children).find(e=>e.matches('.visual-support,.icon-symbol,span[aria-hidden=true]')&&e.getClientRects().length);
+        const label=Array.from(card.children).find(e=>e.matches('strong,.af-choice-label,.choice-card-label,.af-schedule-choice-copy')&&e.getClientRects().length);
+        if(!symbol||!label)continue;
+        pairs++;
+        const a=symbol.getBoundingClientRect(),b=label.getBoundingClientRect(),c=card.getBoundingClientRect();
+        const gap=Math.max(b.top-a.bottom,a.top-b.bottom,b.left-a.right,a.left-b.right);
+        if(gap<7||a.left<c.left-1||a.right>c.right+1||b.left<c.left-1||b.right>c.right+1||b.top<c.top-1||b.bottom>c.bottom+1||card.scrollWidth>card.clientWidth+2)failures.push({label:label.textContent,gap});
+      }
+      return {pairs,failures,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+    })()`);
+    assert.ok(geometry.pairs>0,name+" expected visible symbol/label cards");
+    assert.deepEqual(geometry.failures,[],name+" "+width);
+    assert.ok(geometry.overflow<=2,name+" "+width);
+    console.log("PASS visual card geometry",name,width,JSON.stringify(geometry));
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"visual-cards-"+name+"-"+width+".png"),Buffer.from(shot.data,"base64"));
+  };
+  const chooseScenario=async id=>{
+    await evaluate("(()=>{const s=document.querySelector('.af-presentation select');s.value="+JSON.stringify(id)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    await click(".af-presentation button","Start selected scenario");
+  };
+  await chooseScenario("communication");
+  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='board'"),"guided AAC");
+  for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    await auditCards("communication",width);
+  }
+  await chooseScenario("independence");
+  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='care'"),"guided member reports");
+  await click(".workflow-tabs button","Add");
+  await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
+  for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    await auditCards("activities",width);
+  }
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

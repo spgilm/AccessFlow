@@ -205,7 +205,7 @@ export default function StudentChoiceBoard({
               aria-label={`Add ${choice.phraseText || choice.label} to message`}
             >
               {showVisuals ? <VisualSupport visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
-              {showWords ? <span>{choice.label}</span> : null}
+              {showWords ? <span className="af-choice-label">{choice.label}</span> : null}
             </button>
           ))}
         </div>
@@ -225,10 +225,11 @@ export default function StudentChoiceBoard({
                 key={item.id}
                 type="button"
                 className="choice-board-button"
+                aria-label={`Add ${item.label} to schedule`}
                 onClick={() => onAddActivity({ type: "bank", choiceId: item.id })}
               >
                 {showVisuals ? <VisualSupport visual={item.visual ?? item.emoji} className="choice-board-visual" /> : null}
-                {showWords ? <span>{item.label}</span> : null}
+                {showWords ? <span className="af-choice-label">{item.label}</span> : null}
               </button>
             ))}
           </div>

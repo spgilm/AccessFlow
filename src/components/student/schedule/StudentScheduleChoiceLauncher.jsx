@@ -68,8 +68,7 @@ export default function StudentScheduleChoiceLauncher({
                 ) : null}
                 {showText ? (
                   <>
-                    <strong>{choice.label}</strong>
-                    <span>Add to my schedule</span>
+                    <span className="af-schedule-choice-copy"><strong>{choice.label}</strong><small>Add to my schedule</small></span>
                   </>
                 ) : null}
               </button>

@@ -89,7 +89,7 @@ export default function StudentChoiceBank({
               {showText ? (
                 <span className="choice-card-label">{item.label}</span>
               ) : null}
-              {showText ? <span className="choice-card-action">Add to schedule</span> : null}
+
             </button>
           ))}
         </div>

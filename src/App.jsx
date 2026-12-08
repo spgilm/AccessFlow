@@ -101,11 +101,11 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
   );
   const [documentationDate, setDocumentationDate] = useLocalStorage(
     DOCUMENTATION_DATE_STORAGE_KEY,
-    getTodayDateKey()
+    demoSeed?.date??getTodayDateKey()
   );
   const [scheduleDate, setScheduleDate] = useLocalStorage(
     SCHEDULE_DATE_STORAGE_KEY,
-    getTodayDateKey()
+    demoSeed?.date??getTodayDateKey()
   );
   const [selectedActivityId, setSelectedActivityId] = useState(
     initialProfiles.find(p=>p.id===(demoSeed?.scenario.memberId??initialProfiles[0]?.id))?.activities[0]?.id??null

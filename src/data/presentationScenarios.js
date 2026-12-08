@@ -34,7 +34,7 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
   activity("m-breakfast","Breakfast","🥣",["Choose breakfast","Prepare meal","Clean up"],3),
   activity("m-library","Library visit","📚",["Pack bag","Choose a book","Return home"],1),
   activity("m-laundry","Laundry","🧺",["Sort clothes","Load washer","Put clothes away"])
- ],{studentNavigationPreset:"core",defaultStudentView:"schedule",showGamesTab:false});
+ ],{studentNavigationPreset:"custom",defaultStudentView:"schedule",showChooseTab:true,showGamesTab:false});
  m.careSelfReportEnabled=true;
  m.activityBank=[activity("m-bank-music","Listen to music","🎵",["Choose music","Listen"]),activity("m-bank-walk","Take a walk","🚶",["Choose a route","Take a walk"]),activity("m-bank-art","Drawing","🎨",["Choose materials","Draw"])];
  m.careSchedule={...defaultCareSchedule(),bedCheckInterval:0};

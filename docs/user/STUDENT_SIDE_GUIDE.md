@@ -271,3 +271,5 @@ When Add is a primary navigation option, use it to choose new activities. Layout
 My reports now offers directly selectable categories and optional time/notes. Choose the actual source and what happened; no report is required. Phone and portrait layouts retain personalized navigation.
 
 Guided demonstration: choose Independent member reporting or Accessible communication to try a fictional member's personalized interface. Changes are temporary; reset or exit returns to the original sandbox.
+
+Visual cards now reserve separate space for the symbol and label, wrap long labels and retain larger accessibility touch targets. Choose a card on Add to place the activity in your schedule.
