@@ -62,7 +62,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
       if(first)document.getElementById("conditional-"+first.question.id)?.focus();
       return;
     }
-    const metadata={id:draft?.id??createId("form"),recordedAt:Date.now()};
+    const metadata={id:draft?.id??createId("form"),recordedAt:Date.now(),draftUpdatedAt:draft?.updatedAt??null};
     createSubmission(template,answers,metadata);
     onSaveSubmission(template,metadata);setAttempted(false);setMessage("Fictional form submitted.");
   }
@@ -75,6 +75,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     </select></label>
     {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
+    <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.</p>
     <form className="af-observation-form" noValidate onSubmit={submit}>
       {fields.map(({question:q,depth})=><div key={q.id} className={"af-form-question"+(depth?" af-form-followup":"")} style={{"--af-question-depth":Math.min(depth,4)}}>
         <label htmlFor={"conditional-"+q.id}>{q.label}{q.required?" (required)":""}</label>
@@ -86,7 +87,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     </form>
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>
-    {(profile.formSubmissions??[]).slice(-5).reverse().map(s=><details key={s.id}><summary>{s.template?.title} — {new Date(s.recordedAt).toLocaleString()}</summary>
+    {(profile.formSubmissions??[]).slice(-5).reverse().map(s=><details key={s.id}><summary>{s.template?.title} (v{s.templateVersion}) — {new Date(s.recordedAt).toLocaleString()}</summary>
       <dl>{visibleQuestions(s.template,s.answers).filter(({question:q})=>Object.hasOwn(s.answers,q.id)).map(({question:q})=>{
         const v=s.answers[q.id];
         const text=q.type==="quantity"?v.originalValue+" "+units[v.originalUnit].label:q.type==="choice"?q.options.find(o=>o.value===v)?.label:String(v);

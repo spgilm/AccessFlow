@@ -583,8 +583,10 @@ try {
   await poll(()=>evaluate("document.querySelector('#conditional-old-note')?.value==='Saved original version answer'&&!document.querySelector('#conditional-new-note')"),"resume original template version");
   await auditExpanded("form-draft-index",".af-conditional-forms",5);
   await resize(1440,900);
+  assert.match(await evaluate("document.querySelector('.af-form-version-note').textContent"),/Published version 1/);
   await click(".af-observation-form button","Submit observation");
   await poll(()=>evaluate("document.querySelector('.af-conditional-forms').textContent.includes('Fictional form submitted.')&&!document.querySelector('.af-form-draft-index').textContent.includes('Resume Fixture versioned form v1')"),"submit original version without newer required field");
+  await poll(()=>evaluate("[...document.querySelectorAll('.af-conditional-forms details summary')].some(e=>e.textContent.includes('Fixture versioned form (v1)'))"),"submission displays immutable version");
   await click(".af-form-draft-index button","Resume Meal and intake observation v1");
   await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"other unfinished draft survives versioned submission");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
@@ -969,9 +971,12 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"all members restored");
   console.log("PASS member filter, pinned round progression and next outstanding matrix editor");
   await evaluate("document.querySelector('.af-night-outstanding').open=true");
-  const memberQueue=await evaluate("[...document.querySelectorAll('.af-night-outstanding-member')].find(e=>e.querySelector('strong').textContent==='Riley'&&e.querySelector('button'))?.querySelector('button').textContent");
+  const rileyQueue=".af-night-outstanding-member[data-member-id='demo-riley']";
+  await poll(()=>evaluate(`Boolean(document.querySelector(${JSON.stringify(rileyQueue+" button")}))`),"Riley has outstanding work");
+  assert.match(await evaluate(`document.querySelector(${JSON.stringify(rileyQueue+" strong")}).textContent`),/Riley/);
+  const memberQueue=await evaluate(`document.querySelector(${JSON.stringify(rileyQueue+" button")}).textContent`);
   assert.ok(memberQueue);
-  await click(".af-night-outstanding-member button",memberQueue);
+  await click(rileyQueue+" button",memberQueue);
   await poll(()=>evaluate("document.querySelector('.af-night-member-filter').value==='demo-riley'&&document.querySelector('.af-night-filter').value==='pending'&&document.querySelectorAll('.af-night-cell').length===1"),"member-specific queue jump");
   await evaluate("document.querySelector('.af-night-history').open=true");
   await fillInput(".af-night-history-cutoff","2000-01-01");

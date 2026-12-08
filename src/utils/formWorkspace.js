@@ -79,14 +79,30 @@ export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
 export function clearDraft(workspace,template) {
   return {...workspace,drafts:workspace.drafts.filter(d=>d.templateKey!==keyFor(template))};
 }
-export function submitProfileDraft(profile,template,{id,recordedAt}) {
+// Resolve the authoritative published schema by ID and version. Compare
+// structural values without depending on JSON property insertion order.
+function stableSchema(value){
+ if(Array.isArray(value))return value.map(stableSchema);
+ if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(k=>[k,stableSchema(value[k])]));
+ return value;
+}
+export function publishedTemplate(workspace,template){
+ const saved=[...conditionalFormTemplates,...workspace.templates].find(t=>keyFor(t)===keyFor(template));
+ if(!saved||JSON.stringify(stableSchema(saved))!==JSON.stringify(stableSchema(template)))throw Error("Published template version does not match. Reopen the saved form.");
+ return saved;
+}
+export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
-  const draft=findDraft(workspace,template);
-  // A delayed duplicate action must not consume a newer draft.
-  if ((profile.formSubmissions??[]).some(s=>s.id===id) || (draft && draft.id!==id)) return profile;
+  // Idempotent replay is safe, including when the original template is no
+  // longer selected. Reject altered schemas before using any draft answers.
+  if((profile.formSubmissions??[]).some(s=>s.id===id))return profile;
+  const saved=publishedTemplate(workspace,template),draft=findDraft(workspace,saved);
+  if(draft&&draft.id!==id)return profile;
+  if(draftUpdatedAt!==undefined&&draftUpdatedAt!==(draft?.updatedAt??null))throw Error("Draft changed. Review the current answers before submitting.");
+  if(draft&&recordedAt<draft.updatedAt)throw Error("Submission cannot precede its draft");
   const submissionId=id;
-  const submission=createSubmission(template,draft?.answers??{},{id:submissionId,recordedAt});
-  return {...profile,formWorkspace:clearDraft(workspace,template),formSubmissions:[...(profile.formSubmissions??[]),submission]};
+  const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt});
+  return {...profile,formWorkspace:clearDraft(workspace,saved),formSubmissions:[...(profile.formSubmissions??[]),submission]};
 }
 // Update by stable ID rather than array index; only the edited path is rebuilt.
 export function editQuestion(questions,id,edit) {
