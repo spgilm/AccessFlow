@@ -167,6 +167,36 @@ try {
   await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"staff navigation");
   await click(".af-staff-nav button","Help & FAQ");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center input[type=search]'))"),"staff FAQ search");
+  // Audit nested disclosures and the dense member editor at desktop width.
+  await click(".af-staff-nav button","Members");
+  await poll(()=>evaluate("Boolean(document.querySelector('.staff-tab-screen .staff-tool-group'))"),"members route");
+  const disclosure=await evaluate(`(()=>{
+    const parent=document.querySelector('.af-staff-content .staff-tool-group');
+    const nested=document.createElement('details');
+    nested.innerHTML='<summary>Nested check</summary><p>Example</p>';
+    parent.querySelector('.staff-tool-group-body').append(nested);
+    parent.open=true;
+    const label=()=>getComputedStyle(nested.querySelector('summary'),'::after').content;
+    const closed=label();nested.open=true;const opened=label();nested.remove();
+    return {closed,opened};
+  })()`);
+  assert.equal(disclosure.closed,'"Open"');
+  assert.equal(disclosure.opened,'"Close"');
+  console.log("PASS nested disclosure state");
+  await evaluate("Array.from(document.querySelectorAll('.staff-tool-group')).forEach(e=>e.open=true)");
+  for(const width of [390,768,1440]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:false});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    const geometry=await evaluate(`(()=>{
+      const cards=[...document.querySelectorAll('.aac-editor-card,.visual-choice-editor-card')].filter(e=>e.getClientRects().length);
+      return {count:cards.length,overflow:cards.reduce((max,e)=>Math.max(max,e.scrollWidth-e.clientWidth),0)};
+    })()`);
+    assert.ok(geometry.count>0,"expected visible editors");
+    assert.ok(geometry.overflow<=2,JSON.stringify(geometry));
+    const shot=await send("Page.captureScreenshot",{format:"png"});
+    await writeFile(join(output,"members-"+width+".png"),Buffer.from(shot.data,"base64"));
+    console.log("PASS member editor overflow",width,JSON.stringify(geometry));
+  }
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:900,deviceScaleFactor:1,mobile:false});
   await poll(()=>evaluate("Boolean(document.querySelector('.af-compact-navigation select')?.getClientRects().length)"),"mobile page selector");
   console.log("PASS member/staff help and compact navigation");

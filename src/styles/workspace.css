@@ -110,3 +110,88 @@
 .af-shell .student-flow .focused-panel > .small-empty-state {
   margin: 0;
 }
+
+/* Recording audit: size editors by their own available width, not viewport.
+   Start-aligned children avoid stretching short settings cards beside lists. */
+.af-shell .af-staff-content :is(.communication-settings-grid,.staff-management-grid,.role-grid,.dashboard-card-grid,.weekly-stat-grid,.visual-library-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+}
+.af-shell .af-staff-content .communication-settings-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.af-shell .af-staff-content :is(.aac-editor-card,.visual-choice-editor-card) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+  min-width: 0;
+}
+.af-shell .af-staff-content :is(.aac-editor-preview,.visual-choice-preview) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.af-shell .af-staff-content :is(.communication-settings-grid,.staff-management-grid,.role-grid,.visual-library-grid,.aac-editor-list,.visual-choice-editor-card,.aac-editor-card) > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.af-shell .af-staff-content :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.af-shell .af-staff-content :is(.compact-input-row,.aac-add-row) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: end;
+}
+.af-shell .af-staff-content :is(.staff-grid,.workspace-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+}
+.af-shell .af-staff-content :is(.detail-panel,.staff-editor-panel) { position: static; }
+.af-shell .af-staff-content pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Only a disclosure's own open attribute determines its label. Native
+   summary remains the keyboard-operable, accessible interactive control. */
+.af-shell .af-staff-content details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  cursor: pointer;
+  min-height: 44px;
+  padding: .75rem;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.af-shell .af-staff-content details > summary::-webkit-details-marker { display: none; }
+.af-shell .af-staff-content details > summary > span { min-width: 0; flex: 1 1 12rem; }
+.af-shell .af-staff-content details > summary::after {
+  content: "Open";
+  flex: 0 0 auto;
+  padding: .25rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--control-bg);
+}
+.af-shell .af-staff-content details[open] > summary::after { content: "Close"; }
+.af-shell .student-flow .student-tool-group > summary::after {
+  content: "Open";
+  width: auto;
+  height: auto;
+  min-height: 2rem;
+  padding: .25rem .6rem;
+  border-width: 1px;
+  font-size: .85rem;
+}
+.af-shell .student-flow .student-tool-group[open] > summary::after { content: "Close"; }
+/* More readable section titles and descriptions, without altering the
+   member's text-size, color contrast or touch-target settings. */
+.af-shell .af-staff-content .staff-tool-group > summary small { font-weight: 500; }
+.af-shell .af-staff-content .staff-tool-group-body > .panel + .panel { margin-top: 0; }
+.af-shell .af-staff-content .panel { min-width: 0; overflow-wrap: anywhere; }

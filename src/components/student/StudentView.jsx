@@ -286,14 +286,14 @@ useEffect(() => {
             />
           ) : null}
 
-          <StudentScheduleChoiceLauncher
+          {!hasAddTab ? <StudentScheduleChoiceLauncher
             libraryItems={studentActivityLibrary}
             independenceSettings={independenceSettings}
             displaySettings={displaySettings}
             onAddActivity={onStudentAddActivity}
             canOpenAddTab={hasAddTab}
             onOpenAddTab={() => setActiveStudentTab("choose")}
-          />
+          /> : null}
 
           {hasActivityReadinessTools ? (
             <ToolGroup

@@ -254,16 +254,29 @@ export default function StaffView({
 {activeStaffTab === "students" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-students-heading">
     <div className="focus-header compact-focus-header">
-      <p className="eyebrow">Students</p>
+      <p className="eyebrow">Members</p>
       <h2 id="staff-students-heading">Profile and settings</h2>
-      <p>Start with presets and profile settings, then open deeper support settings only when needed.</p>
+      <p>Edit the member profile first. Open presets or advanced support settings only when needed.</p>
     </div>
 
     <ToolGroup staff
-      title="Profile, presets, and Student Mode layout"
-      description="Main place to choose a student, reduce clutter, enable Play, and control independence"
+      title="Member profile and display settings"
+      description="Edit the selected member and their day-to-day access preferences"
       defaultOpen
     >
+      <ProfileManager
+        profiles={profiles}
+        selectedProfile={selectedProfile}
+        selectedProfileId={selectedProfileId}
+        onSelectProfile={onSelectProfile}
+        onAddProfile={onAddProfile}
+        onUpdateProfile={onUpdateProfile}
+        onDeleteProfile={onDeleteProfile}
+        displaySettings={displaySettings}
+      />
+    </ToolGroup>
+
+    <ToolGroup staff title="Member interface presets" description="Choose a starting layout and support tools when needed">
       <FeaturePresetPanel
         selectedProfile={selectedProfile}
         onUpdateProfile={onUpdateProfile}
@@ -275,17 +288,6 @@ export default function StaffView({
         displaySettings={displaySettings}
         onUpdateProfile={onUpdateProfile}
         onOpenStudentMode={onOpenStudentMode}
-      />
-
-      <ProfileManager
-        profiles={profiles}
-        selectedProfile={selectedProfile}
-        selectedProfileId={selectedProfileId}
-        onSelectProfile={onSelectProfile}
-        onAddProfile={onAddProfile}
-        onUpdateProfile={onUpdateProfile}
-        onDeleteProfile={onDeleteProfile}
-        displaySettings={displaySettings}
       />
     </ToolGroup>
 

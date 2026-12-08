@@ -430,3 +430,6 @@ Responsive focused member panel padding and nested empty-state spacing, plus Chr
 Responsive SVG wheel with fixed pointer, clear equal segments, 2–8 editable choices, accessible result, reduced-motion support and repeated-spin alignment tests.
 
 Minor existing-game quality fixes: memory shuffle/reset, Tic Tac Toe accessibility, Dino timer cleanup, Snake end state and game-over controls. Removed legacy wheel CSS; browser test explicitly verifies reduced motion and rendering.
+
+### Recording-driven usability fixes
+Correct nested disclosure actions, responsive communication editors, non-stretched settings cards, member profile/preset separation and removal of redundant Add content on Schedule.

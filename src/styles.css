@@ -7006,12 +7006,7 @@ a:focus-visible,
   height: 2.8rem;
 }
 
-@media (min-width: 760px) {
-  .aac-editor-card {
-    grid-template-columns: minmax(9rem, 1fr) minmax(10rem, 1.2fr) minmax(7rem, 0.8fr) minmax(10rem, 1.1fr) auto;
-    align-items: end;
-  }
-}
+
 
 [data-theme="dark"] .aac-editor-card {
   background: #052f52;
@@ -7057,12 +7052,7 @@ a:focus-visible,
   font-size: 2.2rem;
 }
 
-@media (min-width: 760px) {
-  .visual-choice-editor-card {
-    grid-template-columns: minmax(9rem, 1fr) minmax(10rem, 1.2fr) minmax(7rem, 0.8fr) minmax(10rem, 1.1fr) auto;
-    align-items: end;
-  }
-}
+
 
 [data-theme="dark"] .visual-choice-editor-card {
   background: #052f52;
@@ -7089,13 +7079,7 @@ a:focus-visible,
   width: 100%;
 }
 
-@media (min-width: 940px) {
-  .visual-choice-editor-card,
-  .aac-editor-card {
-    grid-template-columns: minmax(8rem, 1fr) minmax(9rem, 1fr) minmax(9rem, 1fr) minmax(7rem, 0.8fr) minmax(9rem, 1fr) auto;
-    align-items: end;
-  }
-}
+
 
 .saved-visual-note {
   font-size: 0.9rem;
@@ -8068,7 +8052,7 @@ a:focus-visible,
   overflow: hidden;
 }
 
-.staff-tool-group summary {
+.staff-tool-group > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8080,7 +8064,7 @@ a:focus-visible,
   font-weight: 950;
 }
 
-.staff-tool-group summary::after {
+.staff-tool-group > summary::after {
   content: "Open";
   border: 2px solid var(--border-strong);
   border-radius: 999px;
@@ -8091,20 +8075,20 @@ a:focus-visible,
   font-weight: 950;
 }
 
-.staff-tool-group[open] summary::after {
+.staff-tool-group[open] > summary::after {
   content: "Close";
 }
 
-.staff-tool-group summary span {
+.staff-tool-group > summary span {
   display: grid;
   gap: 0.25rem;
 }
 
-.staff-tool-group summary strong {
+.staff-tool-group > summary strong {
   font-size: 1.1rem;
 }
 
-.staff-tool-group summary small {
+.staff-tool-group > summary small {
   color: var(--muted);
   font-weight: 800;
   line-height: 1.25;
@@ -8128,15 +8112,15 @@ a:focus-visible,
   border-color: #ffffff;
 }
 
-[data-theme="dark"] .staff-tool-group summary {
+[data-theme="dark"] .staff-tool-group > summary {
   color: #ffffff;
 }
 
-[data-theme="dark"] .staff-tool-group summary small {
+[data-theme="dark"] .staff-tool-group > summary small {
   color: #ffffff;
 }
 
-[data-theme="dark"] .staff-tool-group summary::after {
+[data-theme="dark"] .staff-tool-group > summary::after {
   background: #063b66;
   color: #ffffff;
   border-color: #ffe066;

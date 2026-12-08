@@ -33,3 +33,5 @@ Focused member panels now share responsive content insets to prevent headings to
 Choice Wheel replaced the collapsed legacy grid/translated chip design with an explicitly sized SVG and pure spin geometry, plus actual browser checks. Continue auditing other games for sizing and accessibility.
 
 Limit game development to maintenance and accessible optional leisure; prioritize core IDD workflows. Choice wheel and existing game fixes remove redundant wheel styles and improve reset behavior.
+
+Recording audit (0–580 seconds sampled): corrected ancestor disclosure selectors and fixed-width editor columns, reduced settings clutter and redundant Add content. Expand browser coverage beyond these checks; no claim of full accessibility conformance.
