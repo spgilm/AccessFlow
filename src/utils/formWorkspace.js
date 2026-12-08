@@ -94,7 +94,7 @@ export function publishedTemplate(workspace,template){
  if(!saved||JSON.stringify(stableSchema(saved))!==JSON.stringify(stableSchema(template)))throw Error("Published template version does not match. Reopen the saved form.");
  return saved;
 }
-export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision}) {
+export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision,sessionContext}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
   // Idempotent replay is safe, including when the original template is no
   // longer selected. Reject altered schemas before using any draft answers.
@@ -105,7 +105,7 @@ export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedA
   if(draftRevision!==undefined&&draftRevision!==(draft?.revision??0))throw Error("Draft changed. Review the current answers before submitting.");
   if(draft&&recordedAt<draft.updatedAt)throw Error("Submission cannot precede its draft");
   const submissionId=id;
-  const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt});
+  const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt,sessionContext});
   return {...profile,formWorkspace:clearDraft(workspace,saved),formSubmissions:[...(profile.formSubmissions??[]),submission]};
 }
 // Update by stable ID rather than array index; only the edited path is rebuilt.

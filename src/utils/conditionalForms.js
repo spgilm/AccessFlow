@@ -1,4 +1,5 @@
 import { createMeasurement, numericValue } from "./measurement.js";
+import {normalizeReviewSessionContext} from "./reviewSessionContext.js";
 
 // Branches belong to choice options. Unique IDs and a bounded recursive walk
 // prevent ambiguous answers and excessive nesting in imported templates.
@@ -88,12 +89,13 @@ export function validateAnswers(template,rawAnswers={}) {
   }
   return {answers,errors,valid:Object.keys(errors).length===0};
 }
-export function createSubmission(template,rawAnswers,{id,recordedAt}) {
+export function createSubmission(template,rawAnswers,{id,recordedAt,sessionContext}) {
   validateTemplate(template);
   if(!validId(id)||!validTime(recordedAt)) throw Error("Invalid submission metadata");
   const result=validateAnswers(template,rawAnswers);
   if(!result.valid)throw Error("Complete all applicable required fields");
-  return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers};
+  const context=normalizeReviewSessionContext(sessionContext);
+  return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers,...(context?{sessionContext:context}:{})};
 }
 // Preserve the exact schema used for historical submissions. Recompute
 // normalized quantities from their original units rather than trusting imports.

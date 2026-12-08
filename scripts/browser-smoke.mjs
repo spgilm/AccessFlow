@@ -598,6 +598,36 @@ try {
   await click(".af-form-reset-confirm button","Keep draft");
   await poll(()=>evaluate("!document.querySelector('.af-form-reset-confirm')&&document.querySelector('#conditional-meal').value==='breakfast'&&document.querySelector('#conditional-assistance').value==='verbal'"),"cancel reset preserves draft");
   console.log("PASS confirmed draft reset and cancel preserves unfinished answers");
+  assert.match(await evaluate("document.activeElement.textContent"),/Reset form/);
+  await setSelect(".af-form-template-select","fixture-versioned:2");
+  const writeFormText=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});const prototype=e.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
+  await writeFormText("#conditional-old-note","New draft on version two");
+  await poll(()=>evaluate("document.querySelector('#conditional-old-note')?.value==='New draft on version two'"),"version two draft");
+  await click(".af-observation-form button","Reset form");
+  await poll(()=>evaluate("document.activeElement.textContent==='Keep draft'"),"safe reset focus");
+  await writeFormText("#conditional-old-note","Edited after reset opened");
+  await click(".af-form-reset-confirm button","Discard saved answers");
+  await poll(()=>evaluate("document.querySelector('.af-conditional-forms').textContent.includes('Draft changed. Review the current answers before resetting.')&&document.querySelector('#conditional-old-note').value==='Edited after reset opened'"),"stale reset preserves later edit");
+  await click(".af-observation-form button","Reset form");
+  await poll(()=>evaluate("document.activeElement.textContent==='Keep draft'"),"reset focus restored");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await poll(()=>evaluate("!document.querySelector('.af-form-reset-confirm')&&document.activeElement.textContent==='Reset form'&&document.querySelector('#conditional-old-note').value==='Edited after reset opened'"),"Escape retains draft and restores focus");
+  await click(".af-observation-form button","Reset form");
+  await click(".af-form-reset-confirm button","Discard saved answers");
+  await poll(()=>evaluate("document.querySelector('#conditional-old-note')?.value===''&&!document.querySelector('.af-form-reset-confirm')&&document.querySelector('.af-conditional-forms').textContent.includes('Draft reset.')"),"explicit reset discards only selected draft");
+  assert.equal(await evaluate("document.activeElement.id"),"conditional-old-note");
+  assert.ok(await evaluate("[...document.querySelectorAll('.af-conditional-forms details summary')].some(e=>e.textContent.includes('Fixture versioned form (v1)'))"));
+  await click(".af-form-draft-index button","Resume Meal and intake observation v1");
+  await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"separate draft retained after reset");
+  const resetTheme=await evaluate("document.documentElement.dataset.theme");
+  if(resetTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark reset theme");}
+  await click(".af-observation-form button","Reset form");
+  await auditExpanded("form-reset-dark",".af-conditional-forms",5);
+  await resize(1440,900);
+  await click(".af-form-reset-confirm button","Keep draft");
+  if(resetTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(resetTheme)}`),"restore reset theme");}
+  console.log("PASS stale and explicit reset, Escape focus, independent draft and historical submission preservation");
   await resize(1440,900);
   await click(".af-structured-tracking button","Metric (mL)");
   const fillInput=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);

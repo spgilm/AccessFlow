@@ -666,3 +666,6 @@
 .af-shell .af-form-reset-confirm .row-actions {flex-wrap:wrap}
 .af-shell .af-form-reset-confirm button {min-height:44px;max-width:100%;white-space:normal}
 .af-shell .af-form-reset-confirm button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-form-submission-provenance {overflow-wrap:anywhere;min-width:0;font-size:.875rem}
+.af-shell .af-form-reset-confirm :is(button,input):focus-visible {outline:3px solid var(--primary);outline-offset:2px}

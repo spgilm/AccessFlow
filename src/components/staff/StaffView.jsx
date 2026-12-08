@@ -628,7 +628,7 @@ export default function StaffView({
   <section className="staff-tab-screen" aria-labelledby="staff-forms-heading">
     <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading">Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>
     <ToolGroup staff title="Conditional documentation forms" description="Complete or design a form" defaultOpen>
-      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} />
+      <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} reviewContext={reviewContext} />
     </ToolGroup>
     <ToolGroup staff title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
       <StructuredTrackingPanel key={selectedProfileId} profile={selectedProfile} onUpdateTracking={onUpdateTracking} />

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import {normalizeReviewSessionContext} from "../../../utils/reviewSessionContext.js";
 import { conditionalFormTemplates } from "../../../data/conditionalFormTemplates.js";
 import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate, saveDesignerDraft, clearDesignerDraft } from "../../../utils/formWorkspace.js";
 import FormDesigner from "./FormDesigner.jsx";
@@ -40,7 +41,7 @@ function QuestionInput({question:q,value,onChange,tracking,inputId,error}) {
     </label>:null}
   </div>;
 }
-export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdateFormWorkspace}) {
+export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdateFormWorkspace,reviewContext}) {
   const [templateId,setTemplateId]=useState(conditionalFormTemplates[0].id);
   const [version,setVersion]=useState(null);
   const workspace=normalizeFormWorkspace(profile?.formWorkspace);
@@ -48,6 +49,8 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
   const choices=[...templates,...workspace.templates.filter(t=>!templates.some(latest=>latest.id===t.id&&latest.version===t.version)&&findDraft(workspace,t))];
   const [attempted,setAttempted]=useState(false);
   const [message,setMessage]=useState(""),[resetTarget,setResetTarget]=useState(null);
+  const keepDraftButton=useRef(null),resetButton=useRef(null);
+  useEffect(()=>{if(resetTarget)keepDraftButton.current?.focus();},[resetTarget]);
   const template=choices.find(t=>t.id===templateId&&(version===null||t.version===version))??templates[0];
   const draft=findDraft(workspace,template);
   const answers=draft?.answers??{};
@@ -70,12 +73,13 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     <h2>Conditional documentation forms</h2>
     <p className="field-help">Fictional observations only. Changing an answer removes any now-hidden follow-up answers.</p>
     <FormDesigner templates={templates.map(t=>({...t,custom:workspace.templates.some(x=>x.id===t.id)}))} savedDraft={workspace.designerDraft} onSaveDraft={candidate=>onUpdateFormWorkspace(current=>saveDesignerDraft(current,candidate))} onDiscardDraft={()=>onUpdateFormWorkspace(clearDesignerDraft)} onPublish={candidate=>onUpdateFormWorkspace(current=>publishTemplate(current,candidate))}/>
-    <label>Form template <select value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setMessage("");}}>
+    <label>Form template <select className="af-form-template-select" value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setResetTarget(null);setMessage("");}}>
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
-    {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
+    {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setResetTarget(null);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
     <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.</p>
+    {reviewContext?<p className="field-help">Admitted account context will be recorded with the submission; client-recorded metadata is not server-verified audit evidence.</p>:null}
     <form className="af-observation-form" noValidate onSubmit={submit}>
       {fields.map(({question:q,depth})=><div key={q.id} className={"af-form-question"+(depth?" af-form-followup":"")} style={{"--af-question-depth":Math.min(depth,4)}}>
         <label htmlFor={"conditional-"+q.id}>{q.label}{q.required?" (required)":""}</label>
@@ -83,12 +87,13 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
         {attempted&&result.errors[q.id]?<p id={"conditional-"+q.id+"-error"} className="form-error" role="alert">{result.errors[q.id]}</p>:null}
       </div>)}
       <div className="row-actions"><button type="submit" className="secondary-button">Submit observation</button>
-      <button type="button" className="secondary-button" disabled={!draft} onClick={()=>{setResetTarget({...draft});setMessage("");}}>Reset form</button></div>
-      {resetTarget&&resetTarget.templateKey===template.id+":"+template.version?<section className="af-form-reset-confirm" aria-label="Confirm draft reset"><p>Discard the saved answers for {template.title} (v{template.version})? Submitted observations are not affected.</p><div className="row-actions"><button type="button" className="secondary-button" onClick={()=>{setResetTarget(null);setMessage("Draft retained.");}}>Keep draft</button><button type="button" className="secondary-button" onClick={()=>{if(draft?.id!==resetTarget.id||draft.updatedAt!==resetTarget.updatedAt||(draft.revision??0)!==(resetTarget.revision??0)){setMessage("Draft changed. Review the current answers before resetting.");setResetTarget(null);return;}onUpdateFormWorkspace(current=>clearDraft(current,template,resetTarget));setResetTarget(null);setAttempted(false);setMessage("Draft reset.");}}>Discard saved answers</button></div></section>:null}
+      <button type="button" className="secondary-button" ref={resetButton} disabled={!draft} onClick={()=>{setResetTarget({...draft});setMessage("");}}>Reset form</button></div>
+      {resetTarget&&resetTarget.templateKey===template.id+":"+template.version?<section className="af-form-reset-confirm" aria-label="Confirm draft reset" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();setResetTarget(null);setMessage("Draft retained.");resetButton.current?.focus();}}}><p>Discard the saved answers for {template.title} (v{template.version})? Submitted observations are not affected.</p><div className="row-actions"><button type="button" className="secondary-button" ref={keepDraftButton} onClick={()=>{setResetTarget(null);setMessage("Draft retained.");resetButton.current?.focus();}}>Keep draft</button><button type="button" className="secondary-button" onClick={()=>{if(draft?.id!==resetTarget.id||draft.updatedAt!==resetTarget.updatedAt||(draft.revision??0)!==(resetTarget.revision??0)){setMessage("Draft changed. Review the current answers before resetting.");setResetTarget(null);resetButton.current?.focus();return;}onUpdateFormWorkspace(current=>clearDraft(current,template,resetTarget));setResetTarget(null);setAttempted(false);setMessage("Draft reset.");document.getElementById("conditional-"+template.questions[0]?.id)?.focus();}}>Discard saved answers</button></div></section>:null}
     </form>
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>
     {(profile.formSubmissions??[]).slice(-5).reverse().map(s=><details key={s.id}><summary>{s.template?.title} (v{s.templateVersion}) — {new Date(s.recordedAt).toLocaleString()}</summary>
+      {normalizeReviewSessionContext(s.sessionContext)?<p className="af-form-submission-provenance">{s.sessionContext.role} account {s.sessionContext.userId} · client-recorded session context; not server-verified</p>:null}
       <dl>{visibleQuestions(s.template,s.answers).filter(({question:q})=>Object.hasOwn(s.answers,q.id)).map(({question:q})=>{
         const v=s.answers[q.id];
         const text=q.type==="quantity"?v.originalValue+" "+units[v.originalUnit].label:q.type==="choice"?q.options.find(o=>o.value===v)?.label:String(v);

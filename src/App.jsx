@@ -779,8 +779,10 @@ const {
           onUpdateAboutMeProfile={handleUpdateAboutMeProfile}
           onAddSupportObservation={handleAddSupportObservation}
           onSaveSubmission={(template, metadata) => {
-            submitProfileDraft(selectedProfile,template,metadata);
-            updateSelectedProfile(profile => submitProfileDraft(profile, template, metadata));
+            const input={...metadata,sessionContext:reviewSessionContext(deploymentMode,session,workspaceMembership)};
+            const next=submitProfileDraft(selectedProfile,template,input);
+            if(next===selectedProfile&&!(selectedProfile.formSubmissions??[]).some(s=>s.id===input.id))throw Error("Draft changed. Review the current answers before submitting.");
+            updateSelectedProfile(profile => submitProfileDraft(profile, template, input));
             clearPortableStatuses();
           }}
           onUpdateFormWorkspace={(reducer) => {
