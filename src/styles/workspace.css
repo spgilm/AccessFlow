@@ -456,3 +456,31 @@
 .af-shell .emoji-picker-popover .emoji-custom-row {display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}
 .af-shell .emoji-picker-popover .emoji-custom-row input {flex:1 1 6rem;width:0;min-width:0;padding:.5rem;font-size:1.25rem;min-height:var(--af-picker-cell)}
 .af-shell .emoji-picker-popover .emoji-custom-row button,.af-shell .emoji-picker-popover .emoji-picker-close {min-height:var(--af-picker-cell);font-size:1rem;padding:.5rem .8rem}
+
+/* Allow narrow grids and controls to shrink at 320 CSS px instead of
+   expanding the document to an intrinsic minimum width. */
+.af-shell .student-flow,.af-shell .student-flow .student-tab-screen,
+.af-shell .student-flow .schedule-section,.af-shell .student-flow .schedule-list,
+.af-shell .student-flow .inline-steps-panel,.af-shell .student-flow .progress-panel {
+  min-width:0;grid-template-columns:minmax(0,1fr);
+}
+.af-shell .student-flow :is(.student-schedule-item,.now-next-card,.now-next-copy,.student-tool-group,.step-item,.step-list,.prompt-select-label,.schedule-date-strip label) {
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+.af-shell .student-flow .now-next-content {grid-template-columns:auto minmax(0,1fr);gap:.85rem}
+.af-shell .student-flow .now-next-copy strong {overflow-wrap:anywhere;line-height:1.25}
+.af-shell .student-flow .schedule-date-strip input,.af-shell .student-flow .prompt-select-label select {width:100%;min-width:0;max-width:100%}
+.af-shell .student-flow .student-profile-strip {max-width:100%;flex-wrap:wrap}
+.af-shell .student-flow .workflow-tabs button {min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .af-presentation .row-actions button {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow .section-heading-row,.af-shell .student-flow .inline-steps-header {flex-wrap:wrap;gap:.75rem}
+@media(max-width:360px){
+  .af-shell .student-flow .now-next-card {padding:.75rem}
+  .af-shell .student-flow .now-next-copy strong {font-size:1.2rem}
+  .af-shell .student-flow .now-next-visual {width:3.5rem;height:3.5rem;font-size:2rem}
+  .af-shell .student-flow .inline-steps-panel {padding:.65rem}
+  .af-shell .student-flow .inline-step-row {gap:.5rem;flex-wrap:wrap}
+  .af-shell .student-flow .inline-step-row .step-button {flex:1 1 7rem}
+  .af-shell .student-flow .inline-step-row .step-label {flex:1 1 4rem}
+  .af-shell .student-flow .student-card-actions.editing-actions button {white-space:normal;overflow-wrap:anywhere}
+}

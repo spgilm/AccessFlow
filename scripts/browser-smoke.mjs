@@ -412,7 +412,7 @@ try {
   }
   await click(".workflow-tabs button","Schedule");
   await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"guided schedule cards");
-  await poll(()=>evaluate("Boolean(document.querySelector('.activity-card .emoji-picker-visual svg'))&&Boolean(document.querySelector('.activity-card .emoji-picker-visual img')?.complete)"),"typed schedule visuals");
+  await poll(()=>evaluate("Boolean(document.querySelector('.activity-card .emoji-picker-visual svg'))&&document.querySelector('.activity-card .emoji-picker-visual img')?.naturalWidth>0"),"typed schedule visuals");
   const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
   const resize=async(width,height)=>{
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false,screenOrientation:{type:height>width?"portraitPrimary":"landscapePrimary",angle:height>width?0:90}});
@@ -428,10 +428,10 @@ try {
         if(b.left-a.right<10||a.width>c.width+1||a.height>c.height+1||card.scrollWidth>card.clientWidth+2)failures.push({label:label.textContent,gap:b.left-a.right,icon:a.width,slot:c.width});
       }
       const img=document.querySelector('.activity-card .emoji-picker-visual img');
-      return {cards:cards.length,failures,fit:getComputedStyle(img).objectFit,loaded:img.naturalWidth>0,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+      return {cards:cards.length,failures,fit:getComputedStyle(img).objectFit,loaded:img.naturalWidth>0,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,offenders:[...document.querySelectorAll('.af-shell *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2}).slice(0,12).map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right}))};
     })()`);
     assert.deepEqual(g.failures,[],width+" schedule");
-    assert.equal(g.fit,"contain");assert.ok(g.loaded&&g.overflow<=2);
+    assert.equal(g.fit,"contain");assert.ok(g.loaded&&g.overflow<=2,JSON.stringify(g));
     console.log("PASS schedule visual spacing",width,height,JSON.stringify(g));
     const shot=await send("Page.captureScreenshot",{format:"png"});
     await writeFile(join(output,"schedule-visuals-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
