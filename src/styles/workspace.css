@@ -572,3 +572,28 @@
  .af-night-print > section {break-before:page}
  .af-night-print > section:first-of-type {break-before:auto}
 }
+
+/* Compact overnight matrix. Scrolling is local, with sticky time and member headings. */
+.af-shell .af-night-matrix-panel,.af-shell .af-night-matrix-editor,.af-shell .af-night-history {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-night-matrix-scroll {max-width:100%;min-width:0;overflow:auto;max-height:65vh;border:1px solid var(--border);border-radius:.5rem;overscroll-behavior:contain}
+.af-shell .af-night-matrix {width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:max-content}
+.af-shell .af-night-matrix th,.af-shell .af-night-matrix td {border-inline-end:1px solid var(--border);border-block-end:1px solid var(--border);padding:.35rem;vertical-align:middle;min-width:7rem}
+.af-shell .af-night-matrix th {background:var(--surface-strong,var(--surface));color:var(--text);text-align:start;font-size:.85rem;min-width:8rem}
+.af-shell .af-night-matrix thead th {position:sticky;top:0;z-index:2}
+.af-shell .af-night-matrix tr > th:first-child {position:sticky;left:0;z-index:1;width:8rem}
+.af-shell .af-night-matrix thead tr > th:first-child {z-index:3}
+.af-shell .af-night-matrix th small,.af-shell .af-night-matrix-box small {display:block;font-size:.72rem}
+.af-shell .af-night-matrix-box {width:100%;min-width:0;min-height:48px;display:grid;align-content:center;gap:.15rem;text-align:start;padding:.35rem;border:1px solid var(--border);border-inline-start:4px solid var(--border);border-radius:.4rem;color:var(--text);background:var(--surface)}
+.af-shell .af-night-matrix-box[data-status=awake] {border-inline-start-color:#3784c5}
+.af-shell .af-night-matrix-box[data-status=asleep] {border-inline-start-color:#9371ce}
+.af-shell .af-night-matrix-box[data-status=loa] {border-inline-start-color:#37936d}
+.af-shell .af-night-matrix-box[data-status=toilet] {border-inline-start-color:#bc872b}
+.af-shell .af-night-matrix-box[data-status=unobserved] {border-inline-start-color:#c85858}
+.af-shell .af-night-matrix-box[data-entry-type=Suggested],.af-shell .af-night-matrix-box[data-entry-type="Reported range"] {border-style:dashed}
+.af-shell .af-night-matrix-box[aria-pressed=true],.af-shell .af-night-matrix-box:focus-visible {outline:2px solid var(--primary);outline-offset:-2px}
+.af-shell .af-night-na {font-size:.75rem}
+.af-shell .af-night-matrix-editor,.af-shell .af-night-history {margin-block:.75rem;padding:.65rem;border:1px solid var(--border);border-radius:var(--af-radius)}
+.af-shell .af-night-history-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.af-shell .af-night-history-card {border:1px solid var(--border);padding:.65rem;border-radius:var(--af-radius);min-width:0}
+.af-shell .af-night-history-card dl > div {display:flex;justify-content:space-between;gap:.5rem}
+.af-shell .af-night-history-card dd {margin:0;font-weight:700}

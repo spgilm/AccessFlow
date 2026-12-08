@@ -86,7 +86,10 @@ export function currentCheck(night,slot){
 const ongoing=new Set(["awake","asleep","loa"]);
 export function carriedCheck(night,slot){
  if(currentCheck(night,slot))return null;
- const previous=nightSlots(night).filter(t=>t<slot).map(t=>currentCheck(night,t)).filter(e=>e&&ongoing.has(e.status)).at(-1);
+ const latest=new Map();
+ for(const entry of night.entries)if(entry.scheduledFor<slot)latest.set(entry.scheduledFor,entry);
+ let previous;
+ for(const entry of latest.values())if(ongoing.has(entry.status)&&(!previous||entry.scheduledFor>previous.scheduledFor))previous=entry;
  return previous?{status:previous.status,from:previous.scheduledFor,entryId:previous.id,loaRange:previous.status==="loa"&&previous.loaThroughEnd===true}:null;
 }
 export function currentRound(chart,now=Date.now()){
@@ -147,4 +150,33 @@ export function nightRangeSummary(night,now=Date.now()){
 }
 export function unitHandoff(chart,now=Date.now()){
  return chart.members.map(m=>({...m,summary:nightSummary(m.night,now),range:nightRangeSummary(m.night,now)}));
+}
+
+// Copy exactly the most recent prior unit roster; do not union old assignments.
+export function previousUnitRoster(profiles,date,unit){
+ const matches=profiles.flatMap(p=>normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.unit===unit.trim()&&n.date<date).map(n=>({memberId:p.id,...n})));
+ const latest=matches.reduce((max,n)=>n.date>max?n.date:max,"");
+ return {date:latest,roster:matches.filter(n=>n.date===latest).map(({memberId,start,end,interval})=>({memberId,start,end,interval}))};
+}
+export function precedingNightDate(date){
+ const [y,m,d]=dayParts(date);
+ return new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10);
+}
+export function bedCheckHistory(profiles,unit,date,period="week",now=Date.now()){
+ const [y,m,d]=dayParts(date);
+ if(!["week","month"].includes(period))throw Error("Choose week or month");
+ const start=new Date(Date.UTC(y,m-1,period==="week"?d-6:1)).toISOString().slice(0,10);
+ const members=profiles.flatMap(p=>{
+  const nights=normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.unit===unit.trim()&&n.date>=start&&n.date<=date);
+  if(!nights.length)return [];
+  const counts={nights:nights.length,scheduled:0,asleep:0,awake:0,toilet:0,other:0,loa:0,unobserved:0,loaRangeDue:0,actionableDue:0,upcoming:0};
+  for(const n of nights){
+   const summary=nightSummary(n,now),range=nightRangeSummary(n,now);
+   counts.scheduled+=summary.scheduled;counts.upcoming+=summary.upcoming;
+   counts.loaRangeDue+=range.loaRangeDue;counts.actionableDue+=range.actionableDue;
+   for(const t of nightSlots(n)){const entry=currentCheck(n,t);if(entry)counts[entry.status]++;}
+  }
+  return [{memberId:p.id,name:p.name,...counts}];
+ });
+ return {start,end:date,members};
 }

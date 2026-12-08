@@ -152,3 +152,10 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 - Scope limits: one reusable unit per profile; no authenticated staff attribution, alarms, or production database persistence. Printed chart shows latest entries, correction history remains in application/backup. Multi-device and actual print output require further review.
 
 - Initial 60dcd2b run #38: unit-test and build steps passed; original full-chart audits passed (126 controls per viewport); new current-round CDP poll mistakenly returned a DOM object and timed out. Replaced it with a boolean asserting round advancement and a separate persisted confirmed-count assertion. No prior assertions removed; rerun pending.
+
+
+## Compact matrix and historical reporting checkpoint
+- Parent e0006a8 CI #39 / 48123224655: 86/86, zero failures/skips; all 24 bed-check geometry cases passed. Render dep-dcc47495efls73bu1q0g live.
+- Added compact accessible matrix with fixed member columns per selected roster, sticky time and member headings, contained scrolling, explicit recorded/suggested/range labels, native keyboard buttons and focused selected-check editor with Escape/focus restoration. Existing chart preserved; mobile initial view uses current round. Status accent colors are supplemental to text. Previous night copies only most recent saved roster, never observations or union of old memberships.
+- Added trailing seven-night and month-to-selected-date reports for actual latest point observations, separate LOA range coverage and actionable outstanding slots; no inferred continuous sleep duration. Prior-night morning handoff explicitly separate from selected night's records. Printable corrections identified. Carry lookup now scans latest entries once instead of enumerating every earlier slot.
+- Added unit cases for historical corrections, copy semantics, prior-night reporting and DST repeated/skipped hours. Added browser matrix and history audits at six sizes. Full CI and deployment pending at commit; physical device/print, cross-device persistence, authenticated attribution and broader quantitative care amendments remain pending.
