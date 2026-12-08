@@ -201,7 +201,7 @@ useEffect(() => {
   }
 
   return (
-    <div className={studentFlowClasses}>
+    <div className={studentFlowClasses} data-member-page={activeStudentTab}>
       {!hideStaffAccess ? (
         <StaffAccessPanel
           session={session}

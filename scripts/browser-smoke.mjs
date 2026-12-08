@@ -161,6 +161,19 @@ try {
   await delay(900);
   assert.equal(await evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length"),12);
   console.log("PASS Tic Tac Toe labels/reset and Memory Match reset during reveal");
+  // Visit every primary member page exposed by the current preset in phone and portrait layouts.
+  const memberPages=await evaluate("Array.from(document.querySelectorAll('.workflow-tabs button')).map(b=>b.textContent.trim())");
+  for(const [width,height] of [[390,844],[1080,1872],[1440,900]]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    for(const label of memberPages){
+      await click(".workflow-tabs button",label);
+      await evaluate("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      const g=await evaluate("(()=>{const c=document.querySelector('.student-flow');return {page:c.dataset.memberPage,overflow:c.scrollWidth-c.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()");
+      console.log("AUDIT member page",width,height,label,JSON.stringify(g));
+      const shot=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"member-"+g.page+"-"+width+".png"),Buffer.from(shot.data,"base64"));
+    }
+  }
   await click(".af-member-shortcuts button","How to use");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
   await click(".combined-toggle button","Staff Mode");
@@ -226,7 +239,7 @@ try {
       console.log("AUDIT staff page",width,height,page.id,JSON.stringify(geometry));
       const image=await send("Page.captureScreenshot",{format:"png"});
       await writeFile(join(output,"staff-"+page.id+"-"+width+".png"),Buffer.from(image.data,"base64"));
-      if(page.id==="care"||page.id==="dashboard")assert.ok(geometry.overflow<=2,JSON.stringify(geometry));
+      assert.ok(geometry.overflow<=2&&geometry.documentOverflow<=2,page.id+" "+width+" "+JSON.stringify(geometry));
     }
   }
   await click(".af-staff-nav button","Residential care");
@@ -239,6 +252,27 @@ try {
   await poll(()=>evaluate("document.querySelector('.af-care-entry')?.parentElement.textContent.includes('Member-reported information — 1')"),"source-separated care timeline");
   assert.equal(await evaluate("document.querySelector('.af-care-form button[type=submit]').disabled"),true);
   console.log("PASS explicit care source, saved record and source-separated timeline");
+  await click(".af-staff-nav button","Staff assignments");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-assignment-form'))"),"assignment planner");
+  await evaluate(`(()=>{
+    const inputs=document.querySelectorAll('.af-assignment-form input[type=datetime-local]');
+    const format=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());};
+    const now=Date.now();
+    const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
+    inputs.forEach((input,i)=>{setter.call(input,format(new Date(now+(i+1)*3600000)));input.dispatchEvent(new Event("input",{bubbles:true}));});
+  })()`);
+  await click(".af-assignment-form button","Save planned assignment");
+  await poll(()=>evaluate("document.querySelector('.af-assignment-form [role=status]')?.textContent.includes('planned assignment')"),"planned assignment saved");
+  await click(".af-assignment-page button","Cancel plan");
+  await poll(()=>evaluate("document.querySelector('.af-assignment-page')?.textContent.includes('No assignments in this view')"),"cancelled plan excluded");
+  await click(".af-staff-nav button","Training & assessments");
+  await evaluate("document.querySelector('.af-training-assignments').open=true");
+  await click(".af-training-assignments button","Assign training");
+  await poll(()=>evaluate("document.querySelector('.af-training-assignments [role=status]')?.textContent.includes('Training assignment saved')"),"training assignment saved");
+  await evaluate("Array.from(document.querySelectorAll('.af-training-assessment fieldset')).forEach((field,i)=>field.querySelectorAll('input[type=radio]')[[1,2,0][i]].click())");
+  await click(".af-training-assessment button","Submit assessment");
+  await poll(()=>evaluate("Array.from(document.querySelectorAll('.af-training-assignments li')).some(e=>e.textContent.includes('Passed'))"),"assigned training passed");
+  console.log("PASS future staff plan, cancellation and assigned training completion");
   console.log("PASS member/staff help and compact navigation");
 } finally {
   socket?.close();

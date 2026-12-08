@@ -439,3 +439,6 @@ External video links, sample/custom modules, multiple-choice questions, configur
 
 ### Portrait and desktop usability follow-up
 Orientation-aware compact navigation, role-preview landing page preferences, actionable review rows, direct care category selection and explicit source selection, optional detail disclosure, expanded staff route browser audit.
+
+### Daily operations and training assignment follow-up
+Future staff plans, weekly occurrences and overlap warnings, role-specific landing pages, dated documentation review, source-aware care entry, version-pinned training assignments, responsive training radio fix and expanded browser audit.

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TrainingAssignments from "./TrainingAssignments.jsx";
 import { useLocalStorage } from "../../../hooks/useLocalStorage.js";
 import { deploymentMode } from "../../../utils/deploymentMode.js";
 import { createId } from "../../../utils/formatters.js";
@@ -63,7 +64,7 @@ function Assessment({module,onAttempt}) {
       {module.questions.map((q,i)=><fieldset key={i} disabled={Boolean(result)}>
         <legend>{i+1}. {q.prompt}</legend>
         {q.options.map((option,j)=><label className="af-training-option" key={j}>
-          <input type="radio" name={"training-question-"+i} required checked={answers[i]===j} onChange={()=>setAnswers(previous=>previous.map((value,k)=>k===i?j:value))}/>{option}
+          <input type="radio" name={"training-question-"+i} required checked={answers[i]===j} onChange={()=>setAnswers(previous=>previous.map((value,k)=>k===i?j:value))}/><span>{option}</span>
         </label>)}
         {result?<p>{answers[i]===q.correct?"Correct":"Review: "+q.options[q.correct]}</p>:null}
       </fieldset>)}
@@ -87,6 +88,7 @@ function DemoTraining() {
     <div className="focus-header"><p className="eyebrow">Staff development</p><h2>Training & assessments</h2><p>Practice a knowledge check or create a fictional training module.</p></div>
     <p className="field-help">Demo only. Use fictional staff aliases. Modules and attempts stay in this browser, separately from member backups. No video hosting, verified identity or official certification.</p>
     <label>Training module <select value={moduleKey} onChange={e=>setModuleKey(e.target.value)}>{modules.map(m=><option key={m.id+":"+m.version} value={m.id+":"+m.version}>{m.title} (v{m.version})</option>)}</select></label>
+    <TrainingAssignments modules={modules} selectedModule={module} assignments={state.assignments} attempts={state.attempts} onAssign={row=>setRaw(current=>{const s=normalizeTraining(current);return {...s,assignments:[...s.assignments,row]};})} onCancel={id=>setRaw(current=>{const s=normalizeTraining(current);return {...s,assignments:s.assignments.map(row=>row.id===id?{...row,cancelledAt:Date.now()}:row)};})}/>
     <Assessment key={moduleKey+":"+resetVersion} module={module} onAttempt={input=>setRaw(current=>appendAttempt(normalizeTraining(current),module,input))}/>
     <ModuleBuilder key={resetVersion} onPublish={candidate=>{setRaw(current=>publishModule(normalizeTraining(current),candidate));setModuleKey(candidate.id+":"+candidate.version);}}/>
     <details><summary>Assessment history ({state.attempts.length})</summary>
@@ -95,8 +97,8 @@ function DemoTraining() {
         <span>{a.participant} · {a.correct}/{a.total} · {a.passed?"Passed":"Not passed"} · {new Date(a.completedAt).toLocaleString()}</span>
       </li>)}</ul>}
     </details>
-    <details><summary>Demo training data</summary><p>Clear custom modules and attempts from this browser. The sample lesson remains.</p>
-      <button type="button" className="secondary-button" onClick={()=>{if(window.confirm("Clear all fictional training modules and assessment history?")){setRaw(emptyTraining());setModuleKey(sampleModule.id+":1");setResetVersion(v=>v+1);}}}>Reset training data</button>
+    <details><summary>Demo training data</summary><p>Clear custom modules, assignments and attempts from this browser. The sample lesson remains.</p>
+      <button type="button" className="secondary-button" onClick={()=>{if(window.confirm("Clear all fictional training modules, assignments and assessment history?")){setRaw(emptyTraining());setModuleKey(sampleModule.id+":1");setResetVersion(v=>v+1);}}}>Reset training data</button>
     </details>
   </section>;
 }

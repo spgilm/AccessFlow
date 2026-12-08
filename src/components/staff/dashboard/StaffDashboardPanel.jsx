@@ -9,6 +9,7 @@ export default function StaffDashboardPanel({
   dailyNote,
   documentationDate,
   scheduleDate,
+  upcomingAssignmentCount,
   supportEvents,
   weeklyProgressSummary,
   hasUnsavedCloudChanges,
@@ -28,6 +29,7 @@ export default function StaffDashboardPanel({
       </div>
 
       {selectedProfile?<section className="af-task-section" aria-labelledby="af-work-review"><h3 id="af-work-review">Review work</h3><p className="field-help">Review selected dates before handoff. A started record is not an approved or complete record.</p><div className="af-review-list">
+        {isDemo?<button type="button" onClick={()=>onGoToTab("assignments")}><span><strong>Staff assignments</strong><small>{upcomingAssignmentCount} current or upcoming plans · selected member</small></span><span aria-hidden="true">›</span></button>:null}
         <button type="button" onClick={()=>onGoToTab("schedule")}><span><strong>Schedule</strong><small>{scheduleDate} · {review.remainingActivities} of {review.totalActivities} activities remaining</small></span><span aria-hidden="true">›</span></button>
         <button type="button" onClick={()=>onGoToTab("notes")}><span><strong>Daily note</strong><small>{documentationDate} · {review.noteState}</small></span><span aria-hidden="true">›</span></button>
         <button type="button" onClick={()=>onGoToTab("forms")}><span><strong>Unfinished forms</strong><small>{review.formDrafts} response drafts{review.designerDraft?" · 1 designer draft":""} · all dates</small></span><span aria-hidden="true">›</span></button>

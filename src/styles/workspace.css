@@ -244,3 +244,11 @@
   .af-shell .af-care-form {padding:.75rem;}
   .af-shell .af-care-kind-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* Prevent a legacy 100%-wide input from consuming an entire radio row. */
+.af-shell .af-training-option input[type=radio] {
+  width:1.25rem;min-width:1.25rem;height:1.25rem;min-height:1.25rem;flex:0 0 1.25rem;margin:0;accent-color:var(--primary);
+}
+.af-training-option > span {min-width:0;overflow-wrap:anywhere;}
+.af-training-page > *, .af-training-form > *, .af-assignment-page > * {min-width:0;max-width:100%;}
+.af-assignment-page .af-training-history li,.af-training-assignments .af-training-history li {overflow-wrap:anywhere;}

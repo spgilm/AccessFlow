@@ -43,13 +43,15 @@
     "id": 7,
     "title": "New employee orientation",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Fictional version-pinned training assignment, alias-based post-assignment passed attempt matching, due date and status. No verified staff identity or role automation."
   },
   {
     "id": 8,
     "title": "Competency evaluations",
     "engine": "learning",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Fictional version-pinned training assignment, alias-based post-assignment passed attempt matching, due date and status. No verified staff identity or role automation."
   },
   {
     "id": 9,
@@ -92,7 +94,7 @@
     "title": "Training analytics",
     "engine": "learning",
     "status": "proposed",
-    "implementationNote": "Prototype foundation: external-link training modules, 2–10 multiple-choice questions, configurable pass mark, automatic scoring and fictional browser-local attempt history. No authenticated certification, assigned training or production analytics."
+    "implementationNote": "Fictional version-pinned training assignment, alias-based post-assignment passed attempt matching, due date and status. No verified staff identity or role automation."
   },
   {
     "id": 16,
@@ -192,19 +194,22 @@
     "id": 31,
     "title": "Future-dated staff assignments",
     "engine": "scheduling",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Fictional browser-local planner: future member-linked staff shifts, 1–8 weekly occurrences, overlap warnings and cancellation history. No verified staff identities, coverage, qualification or attendance."
   },
   {
     "id": 32,
     "title": "Recurring shift templates",
     "engine": "scheduling",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Fictional browser-local planner: future member-linked staff shifts, 1–8 weekly occurrences, overlap warnings and cancellation history. No verified staff identities, coverage, qualification or attendance."
   },
   {
     "id": 33,
     "title": "Staff scheduling",
     "engine": "scheduling",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Fictional browser-local planner: future member-linked staff shifts, 1–8 weekly occurrences, overlap warnings and cancellation history. No verified staff identities, coverage, qualification or attendance."
   },
   {
     "id": 34,
@@ -2045,7 +2050,8 @@
     "title": "Assignment conflict detection",
     "engine": "scheduling",
     "status": "proposed",
-    "relatedConcept": 35
+    "relatedConcept": 35,
+    "implementationNote": "Fictional browser-local planner: future member-linked staff shifts, 1–8 weekly occurrences, overlap warnings and cancellation history. No verified staff identities, coverage, qualification or attendance."
   },
   {
     "id": 323,
@@ -2485,6 +2491,47 @@
     "status": "proposed",
     "title": "Resume unfinished work from shift handoff",
     "engine": "workflow",
-    "relatedConcept": 360
+    "relatedConcept": 360,
+    "implementationNote": "Overview review rows expose selected-date note state, remaining activities and all-date saved drafts; direct links to relevant workspace, not individual draft deep links."
+  },
+  {
+    "id": 388,
+    "title": "Orientation-aware workspace layouts",
+    "engine": "communication",
+    "relatedConcept": 386,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
+  },
+  {
+    "id": 389,
+    "title": "Role-specific default workspace destinations",
+    "engine": "authorization",
+    "relatedConcept": 386,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
+  },
+  {
+    "id": 390,
+    "title": "Explicit source choice before staff care submission",
+    "engine": "observation",
+    "relatedConcept": 377,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
+  },
+  {
+    "id": 391,
+    "title": "Version-pinned training due-date assignments",
+    "engine": "learning",
+    "relatedConcept": 7,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
+  },
+  {
+    "id": 392,
+    "title": "Documented shift overlap review",
+    "engine": "scheduling",
+    "relatedConcept": 322,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
   }
 ]

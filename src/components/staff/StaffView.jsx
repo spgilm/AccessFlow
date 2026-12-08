@@ -6,6 +6,8 @@
 import { useState } from "react";
 import StaffNavigation from "./StaffNavigation.jsx";
 import TrainingPanel from "./training/TrainingPanel.jsx";
+import AssignmentPlanner from "./operations/AssignmentPlanner.jsx";
+import {normalizeAssignments,addAssignments,cancelAssignment,upcomingAssignments} from "../../utils/assignmentPlanning.js";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {staffRouteIds,resolveStaffLanding,defaultStaffLanding,staffLandingRoles,staffNavigation} from "../../data/workspaceNavigation.js";
 import {useLocalStorage} from "../../hooks/useLocalStorage.js";
@@ -207,6 +209,8 @@ export default function StaffView({
   onResetDemo,
   onClearSchedule,
 }) {
+  const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",[]);
+  const assignmentRows=deploymentMode==="demo"?normalizeAssignments(rawAssignments):[];
   const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
   const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?resolveStaffLanding(landingPreferences,rolePermissions?.activeRole):"dashboard");
 
@@ -222,6 +226,7 @@ export default function StaffView({
         dailyNote={dailyNote}
         documentationDate={documentationDate}
         scheduleDate={scheduleDate}
+        upcomingAssignmentCount={upcomingAssignments(assignmentRows,selectedProfileId,Date.now()).length}
         supportEvents={supportEvents}
         weeklyProgressSummary={weeklyProgressSummary}
         hasUnsavedCloudChanges={hasUnsavedCloudChanges}
@@ -230,6 +235,8 @@ export default function StaffView({
         onGoToTab={setActiveStaffTab}
       />
 ) : null}
+
+{activeStaffTab === "assignments" ? (deploymentMode==="demo"?<AssignmentPlanner key={selectedProfileId} profiles={profiles} selectedProfileId={selectedProfileId} rows={assignmentRows} onAdd={items=>setRawAssignments(current=>addAssignments(normalizeAssignments(current),items))} onCancel={id=>setRawAssignments(current=>cancelAssignment(normalizeAssignments(current),id,Date.now()))}/>:<section className="panel"><h2>Staff assignments</h2><p>Authenticated planning requires staff identities and organization authorization.</p></section>) : null}
 
 {activeStaffTab === "setup" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-setup-heading">

@@ -1,3 +1,5 @@
+import {normalizeTrainingAssignments} from "./trainingAssignments.js";
+
 // Modules are immutable once published. A quiz pass does not verify attendance or competence.
 export const sampleModule = {
   id: "reporting-basics", version: 1, title: "Member reporting basics",
@@ -47,7 +49,7 @@ export function createAttempt(module,{id,participant,answers,completedAt}) {
   return {id,moduleId:module.id,moduleVersion:module.version,participant:clean(participant,80),
     answers:[...answers],completedAt,...score};
 }
-export function emptyTraining() {return {modules:[],attempts:[]};}
+export function emptyTraining() {return {modules:[],attempts:[],assignments:[]};}
 export function normalizeTraining(value) {
   const result=emptyTraining(),versions=new Map([[sampleModule.id+":1",sampleModule]]);
   for(const candidate of Array.isArray(value?.modules)?value.modules:[]) {
@@ -65,6 +67,7 @@ export function normalizeTraining(value) {
       result.attempts.push(createAttempt(module,candidate));ids.add(candidate.id);
     }catch{/* Invalid attempts cannot count toward completion. */}
   }
+  result.assignments=normalizeTrainingAssignments([...versions.values()],value?.assignments);
   return result;
 }
 export function publishModule(state,candidate) {

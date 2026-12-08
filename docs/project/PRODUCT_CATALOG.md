@@ -1,4 +1,4 @@
-# Product concept catalog (387 numbered proposals)
+# Product concept catalog (392 numbered proposals)
 
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
@@ -391,6 +391,11 @@
 | 385 | Profile-aware help navigation | communication | proposed | 224 |
 | 386 | Responsive intent-grouped workspace navigation | communication | proposed | 338 |
 | 387 | Resume unfinished work from shift handoff | workflow | proposed | 360 |
+| 388 | Orientation-aware workspace layouts | communication | proposed | 386 |
+| 389 | Role-specific default workspace destinations | authorization | proposed | 386 |
+| 390 | Explicit source choice before staff care submission | observation | proposed | 377 |
+| 391 | Version-pinned training due-date assignments | learning | proposed | 7 |
+| 392 | Documented shift overlap review | scheduling | proposed | 322 |
 
 ## v57.1 implementation notes
 - #19: Hydration tracking — v57.1 partial foundation: prototype tracking utilities and/or staff Notes demo; full concept and browser validation pending.
@@ -426,3 +431,6 @@ Role-specific searchable help, profile-aware guide routes and responsive intent-
 
 ## Training assessment prototype
 Concepts #1, #3, #4 and #15 now have a fictional browser-local foundation; #2 video uploads deferred in favor of external links. Full LMS, attendance and practical competency verification remain proposed.
+
+## Daily operations and training assignment foundations
+Future staff plans (#31–33, #322), version-pinned training assignments (#7, #8, #15), role landing, explicit care provenance, and orientation-aware layout (#388–392) are partial browser-local prototypes. Actual identities, qualifications, attendance, authorization and formal review remain pending.

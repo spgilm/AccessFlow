@@ -64,3 +64,5 @@ Shared controls, source-aware intake subtotals, explicit saved designer drafts, 
 Workflow and FAQ modernization, responsive grouped staff navigation and persistent member selection, dedicated care/forms destinations and optional member self-report/help routes. Catalog 387; future handoff-resume idea queued. Next: browser usability and visual validation, further care workflow consolidation, persistent draft handoff, observation reconciliation, normalized authorization/storage. Public demo remains independent of backend.
 
 Training foundation: basic module authoring and quiz scoring implemented for fictional demo use. Next learning priorities: versioned revisions, staff identities and assignments, prerequisites, supervisor-reviewed competency, real completion reports. Video hosting deferred.
+
+Daily operations prototype: future recurring staff plans with conflict warnings, actionable review rows, role landing preferences, version-pinned training assignments and portrait-aware navigation. Next: actual identity/organization boundaries, assignment qualifications, handoff completion and explicit record reconciliation. Catalog 392.
