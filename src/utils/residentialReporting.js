@@ -1,4 +1,5 @@
-import { createMeasurement } from "./measurement.js";
+import { createMeasurement, totalMeasurements } from "./measurement.js";
+import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
 import { effectiveMeasurements } from "./trackingHistory.js";
 
 export const reportPeriods = [
@@ -44,4 +45,16 @@ export function residentialMeasurements(profile,tracking) {
     } catch { /* Invalid imported answers must not affect a total. */ }
   }
   return [...manual,...derived].sort((a,b)=>a.occurredAt-b.occurredAt);
+}
+
+// Legacy entries lack explicit provenance; never assume direct staff observation.
+export function fluidTotalsBySource(profile,tracking,date,period,unit) {
+  const legacy=residentialMeasurements(profile,tracking).filter(r=>r.kind==="fluid-intake")
+    .map(row=>({...row,group:"other"}));
+  const care=normalizeCareObservations(profile?.careObservations)
+    .filter(row=>row.kind==="drink"&&row.status==="drank"&&row.quantity)
+    .map(row=>({...row.quantity,occurredAt:row.occurredAt,group:careSourceGroup(row.source)}));
+  const groups={"observed":[],"self-report":[],"other":[]};
+  for(const row of recordsInWindow([...legacy,...care],date,period))groups[row.group].push(row);
+  return Object.fromEntries(Object.entries(groups).map(([group,entries])=>[group,{count:entries.length,total:totalMeasurements(entries,unit)}]));
 }

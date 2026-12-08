@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import CareObservationForm from "../../shared/CareObservationForm.jsx";
 import { careKinds,careSources,careSourceGroup,careTimeline } from "../../../utils/careObservations.js";
-import { localDateKey,recordsInWindow,reportPeriods,reportingWindow } from "../../../utils/residentialReporting.js";
-import { units } from "../../../utils/measurement.js";
+import { fluidTotalsBySource,localDateKey,recordsInWindow,reportPeriods,reportingWindow } from "../../../utils/residentialReporting.js";
+import { units,volumeUnit } from "../../../utils/measurement.js";
+import { trackingForProfile } from "../../../utils/tracking.js";
 
 const groups = {observed:"Direct staff observations","self-report":"Member-reported information",other:"Other / unspecified source"};
 export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport}) {
@@ -12,11 +13,13 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport})
   const [kind,setKind] = useState("all");
   const timeline = useMemo(()=>careTimeline(profile),[profile?.careObservations,profile?.formSubmissions]);
   const filtered = recordsInWindow(timeline,date,period).filter(r=>(kind==="all"||r.kind===kind)&&(source==="all"||careSourceGroup(r.source)===source));
+  const unit=volumeUnit(profile?.tracking?.unitSystem);
+  const totals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,date,period,unit]);
   if(!profile)return null;
   return <section className="panel" aria-label="Residential care dashboard">
     <h2>Residential care dashboard</h2>
     <p>Fictional records only. Member reports remain separate from direct staff observations; neither is automatically verified.</p>
-    <label><input type="checkbox" checked={Boolean(profile.careSelfReportEnabled)} onChange={e=>onSetSelfReport(e.target.checked)}/> Enable member self-reporting in About me</label>
+    <label><input type="checkbox" checked={Boolean(profile.careSelfReportEnabled)} onChange={e=>onSetSelfReport(e.target.checked)}/> Enable optional member self-reporting</label>
     <details><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord}/></details>
     <div className="row-actions">
       <label>Period <select value={period} onChange={e=>setPeriod(e.target.value)}>{reportPeriods.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -24,6 +27,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport})
       <label>Category <select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All</option>{Object.entries(careKinds).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
       <label>Source <select value={source} onChange={e=>setSource(e.target.value)}><option value="all">All sources</option>{Object.entries(groups).map(([s,label])=><option key={s} value={s}>{label}</option>)}</select></label>
     </div>
+    {(kind==="all"||kind==="drink")?<section><h3>Recorded intake by information source</h3><ul>{Object.entries(groups).filter(([g])=>source==="all"||source===g).map(([g,label])=><li key={g}>{label}: {totals[g].total.toLocaleString(undefined,{maximumFractionDigits:2})} {units[unit].label} ({totals[g].count} quantitative entries)</li>)}</ul><p className="field-help">Separate source subtotals, not verified clinical totals. Other includes legacy intake and meal forms.</p></section>:null}
     {Object.entries(groups).filter(([g])=>source==="all"||source===g).map(([g,label])=>{
       const rows=filtered.filter(r=>careSourceGroup(r.source)===g);
       return <section key={g}><h3>{label} — {rows.length}</h3>
@@ -34,6 +38,6 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport})
         </li>)}</ul>:<p>No entries in this selection.</p>}
       </section>;
     })}
-    <p className="field-help">Care observations and legacy forms share a timeline. Fluid quantities are not added to the existing tracking total automatically; avoid entering the same event twice. This demo does not enforce private member accounts.</p>
+    <p className="field-help">Care observations and legacy forms share a timeline. Intake subtotals project existing records without writing duplicate measurements. Independently entered duplicate events are not reconciled yet. The older tracking panel remains unchanged. This demo does not enforce private member accounts.</p>
   </section>;
 }

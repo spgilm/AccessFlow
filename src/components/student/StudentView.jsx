@@ -4,6 +4,8 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useEffect, useMemo, useState } from "react";
+import WorkflowTabs from "../shared/WorkflowTabs.jsx";
+import ToolGroup from "../shared/ToolGroup.jsx";
 import ActivityCard from "../shared/ActivityCard.jsx";
 import EmptyState from "../shared/EmptyState.jsx";
 import FirstThenView from "./schedule/FirstThenView.jsx";
@@ -50,37 +52,6 @@ import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 import { resolveInitialStudentTab, resolveStudentTabs } from "../../data/displaySettings.js";
 import { getVisualPreferenceClass, getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
 
-function WorkflowTabs({ tabs, activeTab, onChange, label }) {
-  return (
-    <nav className="workflow-tabs" aria-label={label}>
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          className={activeTab === tab.id ? "is-active" : ""}
-          onClick={() => onChange(tab.id)}
-          aria-pressed={activeTab === tab.id}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-function StudentToolGroup({ title, description, defaultOpen = false, children }) {
-  return (
-    <details className="student-tool-group" open={defaultOpen}>
-      <summary>
-        <span>
-          <strong>{title}</strong>
-          {description ? <small>{description}</small> : null}
-        </span>
-      </summary>
-      <div className="student-tool-group-body">{children}</div>
-    </details>
-  );
-}
 
 function StudentAccessibilitySummary({ displaySettings }) {
   return (
@@ -259,6 +230,12 @@ useEffect(() => {
         <strong>{profile?.name ?? "No profile selected"}</strong>
       </section>
 
+      {profile?.careSelfReportEnabled ? (
+        <ToolGroup title="My daily care reports" description="Choose what you want to share with staff">
+          <CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/>
+        </ToolGroup>
+      ) : null}
+
       {displaySettings?.showStudentToolSummary !== false ? (
         <StudentAccessibilitySummary displaySettings={displaySettings} />
       ) : null}
@@ -289,10 +266,6 @@ useEffect(() => {
 
           {displaySettings?.showCheckIn !== false ? (
             <StudentCheckInPanel onRecordCheckIn={onRecordCheckIn} />
-          ) : null}
-
-          {profile?.careSelfReportEnabled ? (
-            <section><h3>My daily care reports</h3><CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/></section>
           ) : null}
 
           {displaySettings?.showRewardBoard !== false ? (
@@ -334,7 +307,7 @@ useEffect(() => {
           />
 
           {hasActivityReadinessTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="Activity support"
               description="Prepare, reflect, and ask to try later"
               defaultOpen={studentPanelLayout === "open"}
@@ -361,7 +334,7 @@ useEffect(() => {
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : null}
 
           {!isFirstThenOnly ? (
@@ -550,7 +523,7 @@ useEffect(() => {
           />
 
           {hasAacExpansionTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="AAC words and phrases"
               description="Core words, quick phrases, feelings, and social scripts"
               defaultOpen={studentPanelLayout === "open"}
@@ -582,11 +555,11 @@ useEffect(() => {
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : null}
 
           {hasLifeSkillsTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="Community and work"
               description="Community access and vocational supports"
               defaultOpen={studentPanelLayout === "open"}
@@ -604,7 +577,7 @@ useEffect(() => {
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : null}
         </section>
       ) : null}
@@ -618,7 +591,7 @@ useEffect(() => {
           </div>
 
           {hasHelpTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="Help and support"
               description="Ask for help, request a break, solve stuck moments, or ask for a change"
               defaultOpen
@@ -681,7 +654,7 @@ useEffect(() => {
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : (
             <div className="games-placeholder-card">
               <strong>No help tools are turned on</strong>
@@ -700,7 +673,7 @@ useEffect(() => {
           </div>
 
           {hasCommunicationTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="Body, sensory, and waiting"
               description="Pain/body, sensory, feelings, and waiting support"
               defaultOpen={studentPanelLayout === "open"}
@@ -732,11 +705,11 @@ useEffect(() => {
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : null}
 
           {hasAlternativeAccessTools ? (
-            <StudentToolGroup
+            <ToolGroup
               title="Calm and access tools"
               description="Calm screen, repair messages, and switch scanning"
               defaultOpen={studentPanelLayout === "open" || displaySettings?.reducedChoiceMode === true}
@@ -755,7 +728,7 @@ useEffect(() => {
               {displaySettings?.showSwitchScannerPanel !== false ? (
                 <StudentSwitchScannerPanel onSupportRequest={onSupportRequest} />
               ) : null}
-            </StudentToolGroup>
+            </ToolGroup>
           ) : null}
         </section>
       ) : null}

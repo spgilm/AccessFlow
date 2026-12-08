@@ -410,3 +410,6 @@ Staff-enabled member self-reporting in About me; shared care form, source-aware 
 
 ### v57.5 deployment foundation follow-up
 Fresh Supabase project with isolated snapshot compatibility schema and rolled-back policy tests; public Render static site verified live; separate demo Blueprint, publishable-key configuration and lazy member/staff workspace imports. Authenticated UI deployment pending.
+
+### Shared workspace follow-up
+Shared tabs and disclosure groups, member self-report independent of About me, source-separated residential intake projection and regression coverage.

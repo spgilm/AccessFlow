@@ -4,6 +4,8 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useState } from "react";
+import WorkflowTabs from "../shared/WorkflowTabs.jsx";
+import ToolGroup from "../shared/ToolGroup.jsx";
 import AddActivityForm from "./schedule/AddActivityForm.jsx";
 import AuthPanel from "./settings/AuthPanel.jsx";
 import DataManagementPanel from "./settings/DataManagementPanel.jsx";
@@ -80,37 +82,6 @@ const staffTabs = [
   { id: "save", label: "Settings" },
 ];
 
-function WorkflowTabs({ tabs, activeTab, onChange, label }) {
-  return (
-    <nav className="workflow-tabs staff-workflow-tabs" aria-label={label}>
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          className={activeTab === tab.id ? "is-active" : ""}
-          onClick={() => onChange(tab.id)}
-          aria-pressed={activeTab === tab.id}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-function StaffToolGroup({ title, description, defaultOpen = false, children }) {
-  return (
-    <details className="staff-tool-group" open={defaultOpen}>
-      <summary>
-        <span>
-          <strong>{title}</strong>
-          {description ? <small>{description}</small> : null}
-        </span>
-      </summary>
-      <div className="staff-tool-group-body">{children}</div>
-    </details>
-  );
-}
 
 export default function StaffView({
   profiles,
@@ -249,7 +220,7 @@ export default function StaffView({
         <strong>{selectedProfile?.name ?? "No profile selected"}</strong>
       </section>
 
-      <WorkflowTabs
+      <WorkflowTabs staff
         tabs={staffTabs}
         activeTab={activeStaffTab}
         onChange={setActiveStaffTab}
@@ -264,7 +235,7 @@ export default function StaffView({
       <p>Use this page for the fastest overview before opening deeper staff tools.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Daily overview"
       description="Current student, schedule status, sync status, and quick actions"
       defaultOpen
@@ -280,9 +251,9 @@ export default function StaffView({
         onOpenStudentMode={onOpenStudentMode}
         onGoToTab={setActiveStaffTab}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Readiness and clutter review"
       description="Prototype readiness, interface clarity, and release checks"
     >
@@ -298,14 +269,14 @@ export default function StaffView({
       />
 
       <StaffGuiReviewPanel displaySettings={displaySettings} />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Feature guide"
       description="Where each major tool lives in Staff Mode"
     >
       <StaffFeatureGuidePanel onGoToTab={setActiveStaffTab} />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -317,7 +288,7 @@ export default function StaffView({
       <p>Use this path when setting up AccessFlow for a new student/client.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Guided setup wizard"
       description="Fast path for creating choices and testing Student Mode"
       defaultOpen
@@ -331,7 +302,7 @@ export default function StaffView({
         onAddBankChoiceToSchedule={onAddBankChoiceToSchedule}
         onOpenStudentMode={onOpenStudentMode}
       />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -343,7 +314,7 @@ export default function StaffView({
       <p>Start with presets and profile settings, then open deeper support settings only when needed.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Profile, presets, and Student Mode layout"
       description="Main place to choose a student, reduce clutter, enable Play, and control independence"
       defaultOpen
@@ -371,9 +342,9 @@ export default function StaffView({
         onDeleteProfile={onDeleteProfile}
         displaySettings={displaySettings}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="About Me, access needs, and templates"
       description="Student identity, access guidance, saved schedule templates, and transition settings"
     >
@@ -396,9 +367,9 @@ export default function StaffView({
         transitionSettings={transitionSettings}
         onUpdateTransitionSettings={onUpdateTransitionSettings}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Motivation, regulation, and recommendations"
       description="Rewards, regulation plan, and staff recommendations"
     >
@@ -418,9 +389,9 @@ export default function StaffView({
         regulationPlan={regulationPlan}
         onUpdateRegulationPlan={onUpdateRegulationPlan}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Communication, AAC, self-advocacy, and life skills"
       description="Deeper Talk, Help, AAC, community, and vocational settings"
     >
@@ -458,7 +429,7 @@ export default function StaffView({
         visualLibrary={visualLibrary}
         onUpdateLifeSkillsSettings={onUpdateLifeSkillsSettings}
       />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -470,7 +441,7 @@ export default function StaffView({
       <p>Create approved activities students can add, communication buttons, and visual supports.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Student schedule choices"
       description="Approved activity cards the student can add from Schedule or Add"
       defaultOpen
@@ -490,9 +461,9 @@ export default function StaffView({
         onSelectActivity={onSelectActivity}
         onAddBankChoiceToSchedule={onAddBankChoiceToSchedule}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Talk board and First / Then"
       description="Communication board buttons and quick First / Then setup"
     >
@@ -510,9 +481,9 @@ export default function StaffView({
         onUpdateFirstThenBoard={onUpdateFirstThenBoard}
         onAddFirstThenToSchedule={onAddFirstThenToSchedule}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Visual library and icons"
       description="Saved visuals, uploaded images, emojis, and Font Awesome icons"
     >
@@ -526,7 +497,7 @@ export default function StaffView({
         onDeleteVisualLibraryItem={onDeleteVisualLibraryItem}
         onResetVisualLibrary={onResetVisualLibrary}
       />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -538,7 +509,7 @@ export default function StaffView({
       <p>Add one-time activities or edit today’s assigned activities.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Date, print, and routine shortcuts"
       description="Pick the day, print the visual schedule, and apply routine templates"
       defaultOpen
@@ -557,9 +528,9 @@ export default function StaffView({
       />
 
       <DailyTemplateButtons onApplyDailyTemplate={onApplyDailyTemplate} />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Review and add activities"
       description="Review student-created items and add staff-created activities"
     >
@@ -571,9 +542,9 @@ export default function StaffView({
       />
 
       <AddActivityForm onAddActivity={onAddActivity} />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Edit schedule and steps"
       description="Select an activity, reorder items, edit steps, and save reusable choices"
     >
@@ -599,7 +570,7 @@ export default function StaffView({
           onDeleteActivity={onDeleteActivity}
         />
       </div>
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -611,7 +582,7 @@ export default function StaffView({
       <p>Write notes, log observations, update goals, and review accessibility supports.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Daily note"
       description="Write, copy, and download the daily documentation note"
       defaultOpen
@@ -629,9 +600,9 @@ export default function StaffView({
         onDownloadDailyNote={onDownloadDailyNote}
         onDownloadActivityCsv={onDownloadActivityCsv}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Goals and accessibility review"
       description="Track goals and review access supports"
     >
@@ -648,21 +619,21 @@ export default function StaffView({
         accessibilityReview={accessibilityReview}
         onUpdateAccessibilityReview={onUpdateAccessibilityReview}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup title="Residential care and member reports" description="Source-aware care timeline and self-report settings">
+    <ToolGroup staff title="Residential care and member reports" description="Source-aware care timeline and self-report settings">
       <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport}/>
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup title="Conditional documentation forms" description="Try nested, response-dependent observation forms">
+    <ToolGroup staff title="Conditional documentation forms" description="Try nested, response-dependent observation forms">
       <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
+    <ToolGroup staff title="Structured measurements, timers and counters" description="Record fictional quantitative observations">
       <StructuredTrackingPanel key={selectedProfileId} profile={selectedProfile} onUpdateTracking={onUpdateTracking} />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Session notes, observations, and event log"
       description="Capture staff observations and review support events"
     >
@@ -674,7 +645,7 @@ export default function StaffView({
       />
 
       <EventLogPanel events={supportEvents} />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -686,7 +657,7 @@ export default function StaffView({
       <p>Review weekly progress, support patterns, readiness, communication history, and handoff summaries.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Progress and handoff reports"
       description="Weekly summaries, handoff reports, caregiver summaries, and About Me export"
       defaultOpen
@@ -711,9 +682,9 @@ export default function StaffView({
         selectedProfile={selectedProfile}
         aboutMeProfile={aboutMeProfile}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Communication and support patterns"
       description="Communication history, activity support patterns, readiness, and recommendations"
     >
@@ -737,7 +708,7 @@ export default function StaffView({
         supportEvents={supportEvents}
         progressGoals={progressGoals}
       />
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 
@@ -749,7 +720,7 @@ export default function StaffView({
       <p>Use these tools for account access, backup/export, security review, and prototype safety.</p>
     </div>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Prototype safety and data health"
       description="Review prototype warnings, data quality, and backend-readiness status"
       defaultOpen
@@ -766,9 +737,9 @@ export default function StaffView({
       <BackendNormalizationStartPanel dataHealth={dataHealth} />
 
       <ComplianceReadinessPanel />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Account and cloud sync"
       description="Staff sign-in, cloud snapshot save/load, and sync status"
     >
@@ -792,9 +763,9 @@ export default function StaffView({
         onSaveCloudSnapshot={onSaveCloudSnapshot}
         onLoadCloudSnapshot={onLoadCloudSnapshot}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Security, permissions, and exports"
       description="PIN/security settings, role permissions, CSV exports, backup, and import"
     >
@@ -822,9 +793,9 @@ export default function StaffView({
         onExportBackup={onExportBackup}
         onImportBackup={onImportBackup}
       />
-    </StaffToolGroup>
+    </ToolGroup>
 
-    <StaffToolGroup
+    <ToolGroup staff
       title="Danger zone"
       description="Reset demo data or clear the selected profile schedule"
     >
@@ -836,7 +807,7 @@ export default function StaffView({
           Clear selected profile schedule
         </button>
       </section>
-    </StaffToolGroup>
+    </ToolGroup>
   </section>
 ) : null}
 

@@ -446,3 +446,5 @@ The report date selector validates calendar dates. Repeated or delayed form subm
 
 ## v57.5 residential and member reporting
 Staff Mode > Notes > Residential care and member reports: enable self-reporting per fictional profile. Member Mode > About me (where that tab is available) offers optional sleep, food, drink and bowel reports with self/assisted source labels and optional event time. Staff entry includes bed checks and source selection. Staff dashboard groups direct observations, member-reported information and other/unspecified records, filtered by date/shift/category. Reports are visible to staff, not private accounts. Legacy form observations remain unspecified. Existing structured intake totals do not yet include new care-log fluid records. Do not record an event twice. Bed checks are recorded, not scheduled. Fictional data only.
+
+My daily care reports appears above member navigation whenever enabled. Residential dashboard shows separate intake subtotals, including legacy quantities as unspecified source. Older measurement panel remains separate. Avoid recording an event twice; no verified clinical total or automatic reconciliation.
