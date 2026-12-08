@@ -75,6 +75,11 @@ export function appendBedCheck(profiles,memberId,date,input,now=Date.now()){
  const p=profiles.find(p=>p.id===memberId),nights=normalizeBedCheckNights(p?.bedCheckNights),night=nights.find(n=>n.date===date);
  if(!night)throw Error("Saved night chart unavailable");
  if(night.entries.some(e=>e.id===input.id))return profiles;
+ if(input.expectUnrecorded&&currentCheck(night,input.scheduledFor))throw Error("This check has already been recorded. Review the saved entry.");
+ if(input.expectedLoaRangeId){
+  const carry=carriedCheck(night,input.scheduledFor);
+  if(!["awake","asleep"].includes(input.status)||!carry?.loaRange||carry.entryId!==input.expectedLoaRangeId||!earlyLoaReturnOptions({members:[{memberId,name:p.name,night}]},now).some(m=>m.slots.includes(input.scheduledFor)))throw Error("Reported LOA coverage has changed. Review the current return options.");
+ }
  const entry=validateEntry({...input,recordedAt:now},night,night.entries);
  return profiles.map(row=>row.id===memberId?{...row,bedCheckNights:nights.map(n=>n.date===date?{...n,entries:[...n.entries,entry]}:n)}:row);
 }
@@ -245,4 +250,15 @@ export function projectBedCheckProfiles(profiles,asOf){
 export function recordingRound(chart,selected,now=Date.now()){
  const pending=outstandingRounds(chart,now),round=outstandingRoundFor(chart,selected,now);
  return {round,rounds:pending,remaining:pending.reduce((n,[,members])=>n+members.length,0),nextScheduled:chart.rows.find(([t])=>t>now)?.[0]??null};
+}
+
+// Only a still-active reported LOA range can be ended from the recording view.
+// Offer due, unrecorded slots within that range, not invented return times.
+export function earlyLoaReturnOptions(chart,now=Date.now()){
+ return chart.members.flatMap(m=>{
+  const due=nightSlots(m.night).filter(t=>t<=now),latest=due.map(t=>currentCheck(m.night,t)).filter(e=>e&&ongoing.has(e.status)).at(-1);
+  if(latest?.status!=="loa"||!latest.loaThroughEnd)return [];
+  const slots=due.filter(t=>t>latest.scheduledFor&&carriedCheck(m.night,t)?.entryId===latest.id&&carriedCheck(m.night,t)?.loaRange);
+  return [{...m,rangeId:latest.id,from:latest.scheduledFor,slots}];
+ });
 }

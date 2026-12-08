@@ -2,7 +2,7 @@ import {useState,useMemo,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {createId} from "../../../utils/formatters.js";
 import {recordedThrough} from "../../../utils/careSchedule.js";
-import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound} from "../../../utils/unitBedChecks.js";
+import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound,earlyLoaReturnOptions} from "../../../utils/unitBedChecks.js";
 
 function CheckCell({member,date,staff,now,onRecord}){
  const {night,slot,name,memberId}=member;
@@ -52,7 +52,9 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
  function saveReusable(){
   try{onSaveRoster(profiles.filter(p=>selected[p.id]?.included).map(p=>({memberId:p.id,...selected[p.id]})),unit);setError("");setMessage("Reusable unit roster saved. Existing night schedules unchanged.");}catch(e){setError(e.message);}
  }
+ const selectedCount=profiles.filter(p=>selected[p.id]?.included&&!normalizeBedCheckNights(p.bedCheckNights).some(n=>n.date===date)).length;
  return <details className="af-night-roster" open><summary>Choose members and configure check schedules</summary>
+  <div className="af-night-setup-intro"><p><strong>{selectedCount}</strong> new member schedules selected. Saved charts are not changed here.</p><button type="button" className="secondary-button" onClick={copyPrevious}>Copy previous night roster</button></div>
   <form onSubmit={submit}>
    <div className="af-night-roster-grid">{profiles.map(p=>{
     const nights=normalizeBedCheckNights(p.bedCheckNights),saved=nights.find(n=>n.date===date),prior=nights.filter(n=>n.unit===unit&&n.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];
@@ -70,7 +72,7 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
     </fieldset>;
    })}</div>
    <p className="field-help">The date is the evening the chart starts. An earlier end time means the next day; a check at the end time is included when it falls on the interval. Saved charts preserve the original schedule.</p>
-   <div className="row-actions"><button type="button" className="secondary-button" onClick={copyPrevious}>Copy previous night roster</button><button type="button" className="secondary-button" onClick={saveReusable}>Save reusable roster</button><button type="submit" className="primary-wide-button">Save selected member schedules</button></div>
+   <div className="row-actions"><button type="submit" className="primary-wide-button" disabled={!selectedCount}>Save selected member schedules</button></div><details className="af-night-reusable"><summary>Manage reusable roster for future nights</summary><p>Saving these preferences does not change existing charts.</p><button type="button" className="secondary-button" onClick={saveReusable}>Save reusable roster</button></details>
    {message?<p role="status">{message}</p>:null}
    {error?<p role="alert">{error}</p>:null}
   </form>
@@ -102,7 +104,7 @@ function NightMatrix({chart,now,date,staff,onRecord,filter}){
  }
  function open(e,memberId,slot){if(restoreFrame.current!==null){cancelAnimationFrame(restoreFrame.current);restoreFrame.current=null;}trigger.current=e.currentTarget;setSelection({memberId,slot});}
  return <section className="af-night-matrix-panel" aria-label="Compact overnight matrix">
-  <p className="field-help">Select any scheduled box to record or review a check. Dashed boxes are suggestions, not observations. Scroll inside the matrix for additional members or times. Arrow keys move between scheduled boxes; Home and End move within a row. Enter opens a check. Moving focus never records an observation.</p>
+  <p className="field-help">Choose a cell to review or correct. Suggested statuses are not recorded. Scroll for more times and members.</p><details className="af-matrix-keyboard-help"><summary>Keyboard and navigation help</summary><p>Arrow keys move between scheduled boxes; Home and End move within a row. Enter opens a check. Moving focus never records an observation.</p></details>
   <label className="checkbox-row af-night-auto-advance"><input type="checkbox" checked={advance} disabled={filter==="recorded"} onChange={e=>setAdvance(e.target.checked)}/> Open next outstanding editor after recording</label>
   <div className="af-night-matrix-scroll" ref={matrix} tabIndex={0} role="region" aria-label="Scrollable overnight chart">
    <table className="af-night-matrix" onKeyDown={navigate}><caption className="sr-only">Overnight checks by time and member</caption><thead><tr><th scope="col">Time</th>{chart.members.map(m=><th scope="col" key={m.memberId}>{m.name}<small>{m.night.interval} min</small></th>)}</tr></thead>
@@ -158,7 +160,7 @@ function QuickCheck({member,date,staff,onRecord}){
  const {night,slot,name,memberId}=member,carry=carriedCheck(night,slot);
  const [exception,setException]=useState(""),[note,setNote]=useState(""),[range,setRange]=useState(false),[error,setError]=useState("");
  const ready=Boolean(staff.trim());
- function save(status){try{onRecord(memberId,date,{id:createId("bed-check"),scheduledFor:slot,status,staff,note:exception===status?note:"",loaThroughEnd:status==="loa"&&range});setError("");}catch(e){setError(e.message);}}
+ function save(status){try{onRecord(memberId,date,{id:createId("bed-check"),scheduledFor:slot,status,staff,note:exception===status?note:"",loaThroughEnd:status==="loa"&&range,expectUnrecorded:true});setError("");}catch(e){setError(e.message);}}
  return <article className="af-quick-check" data-member-id={memberId} data-slot={slot}>
   <h4>{name}</h4><p className="af-quick-scheduled">{nightTimeLabel(slot,night.zone)} · {night.interval} minute schedule</p>
   <p className="af-quick-pending">Check not recorded</p>
@@ -173,21 +175,37 @@ function QuickCheck({member,date,staff,onRecord}){
   </details>{error?<p role="alert">{error}</p>:null}
  </article>;
 }
+function LoaReturnCard({member,date,staff,onRecord}){
+ const [selected,setSelected]=useState(null),[error,setError]=useState("");
+ const slot=member.slots.includes(selected)?selected:member.slots.at(-1);
+ function record(status){try{onRecord(member.memberId,date,{id:createId("bed-check"),scheduledFor:slot,status,staff,expectUnrecorded:true,expectedLoaRangeId:member.rangeId,note:"Return from reported LOA; observed "+shortStatus[status]});setError("");}catch(e){setError(e.message);}}
+ return <article className="af-loa-return-card" data-member-id={member.memberId}>
+  <h4>{member.name}</h4><p>Reported LOA since {nightTimeLabel(member.from,member.night.zone)}.</p>
+  {slot!==undefined?<><label>Scheduled check when return was observed<select value={slot} onChange={e=>setSelected(Number(e.target.value))}>{member.slots.map(t=><option key={t} value={t}>{nightTimeLabel(t,member.night.zone)}</option>)}</select></label>
+  <p className="field-help">Choose the actual observed check. Earlier reported absence slots remain unchanged; later checks need confirmation.</p>
+  <div className="af-quick-actions">{["awake","asleep"].map(s=><button key={s} type="button" data-return-status={s} disabled={!staff.trim()} className="secondary-button" onClick={()=>record(s)}>Returned — observed {shortStatus[s]}</button>)}</div></>:<p>No unrecorded due range slot yet. Use the chart to review existing documentation; do not record a future check.</p>}
+  {error?<p role="alert">{error}</p>:null}
+ </article>;
+}
 function RecordingView({chart,date,staff,now,onRecord,onReview,onSetup}){
  const [selected,setSelected]=useState(null);
  const {round,rounds,remaining,nextScheduled}=recordingRound(chart,selected,now);
+ const returns=earlyLoaReturnOptions(chart,now);
+ const heading=useRef(null),recorded=useRef(false);
+ useEffect(()=>{if(recorded.current){recorded.current=false;heading.current?.focus();}},[remaining,round?.[0],returns.length]);
+ function record(memberId,date,input){onRecord(memberId,date,input);recorded.current=true;}
  return <section className="af-night-recording" aria-label="Perform bed checks">
   <h3>Perform checks</h3>
   {!chart.members.length?<><p>No saved member schedules for this unit and night.</p><button type="button" className="secondary-button" onClick={onSetup}>Set up this night</button></>:<>
-   <p role="status" className="af-quick-progress"><strong>{remaining}</strong> due checks left · {rounds.length} outstanding rounds</p>
+   <p role="status" tabIndex={-1} ref={heading} className="af-quick-progress"><strong>{remaining}</strong> due checks left · {rounds.length} outstanding rounds</p>
    {!staff.trim()&&remaining?<p className="af-quick-instruction">Enter your staff initials above to record checks.</p>:null}
    {round?<><h4 className="af-quick-round-time">Scheduled round: {nightTimeLabel(round[0],round[1][0].night.zone)}</h4>
     <p className="field-help">Record only what was actually observed at the scheduled check. If it was missed, report Not observed. A late entry retains its real recording time.</p>
     <div className="af-quick-round-nav"><label>Choose outstanding round<select value={round[0]} onChange={e=>setSelected(Number(e.target.value))}>{rounds.map(([t,m])=><option key={t} value={t}>{nightTimeLabel(t,m[0].night.zone)} · {m.length} left</option>)}</select></label><button type="button" className="secondary-button" onClick={()=>setSelected(null)}>Oldest outstanding</button><button type="button" className="secondary-button" onClick={()=>setSelected(rounds.at(-1)[0])}>Latest outstanding</button></div>
-    <div className="af-quick-grid">{round[1].map(m=><QuickCheck key={m.memberId+"-"+m.slot} member={m} date={date} staff={staff} onRecord={onRecord}/>)}</div>
+    <div className="af-quick-grid">{round[1].map(m=><QuickCheck key={m.memberId+"-"+m.slot} member={m} date={date} staff={staff} onRecord={record}/>)}</div>
    </>:<p role="status">{nextScheduled?"No checks due yet or outstanding. Next scheduled round: "+nightTimeLabel(nextScheduled,chart.rows.find(([t])=>t===nextScheduled)[1][0].night.zone):"No outstanding due checks in this saved night."}</p>}
-   <p className="field-help">LOA range slots are reported absence, not observed checks. To document an early return or correct a recorded check, use Review chart.</p>
-   <button type="button" className="secondary-button" onClick={onReview}>Review chart / early LOA return</button>
+   {returns.length?<details className="af-loa-returns"><summary>Reported away — {returns.length} {returns.length===1?"member":"members"} · document return</summary><p>Report an early return only when actually observed at a due scheduled check. No earlier checks are backfilled.</p>{returns.map(m=><LoaReturnCard key={m.memberId+"|"+m.rangeId} member={m} date={date} staff={staff} onRecord={record}/>)}</details>:null}
+   <button type="button" className="secondary-button" onClick={onReview}>Review or correct a saved check</button>
   </>}
  </section>;
 }
@@ -219,12 +237,12 @@ export default function UnitBedChecks({profiles,onSave,onRecord,onSaveRoster,ini
   <nav className="af-night-task-nav" aria-label="Bed-check tasks">{[["guided","Perform checks"],["setup","Set up night"],["matrix","Review chart"],["reports","Reports"]].map(([id,label])=><button type="button" key={id} className="secondary-button" aria-pressed={id==="matrix"?["matrix","chart","round"].includes(view):view===id} onClick={()=>{setView(id);setFilter("all");setMemberFilter("all");setRoundSlot(null);}}>{label}</button>)}</nav>
   {view==="guided"?<RecordingView key={date+"|"+unit} chart={chart} date={date} staff={staff} now={now} onRecord={onRecord} onReview={()=>{setView("matrix");setFilter("all");setMemberFilter("all");}} onSetup={()=>setView("setup")}/>:null}
   {view==="setup"?<><h3>Set up night</h3><p>Choose members, monitoring intervals and times. Copy the previous roster if available; observations are never copied.</p></>:null}
-  {view!=="guided"&&view!=="reports"?<RosterEditor key={date+"|"+unit} profiles={profiles} date={date} unit={unit} onSave={onSave} onSaveRoster={onSaveRoster}/>:null}
+  {view==="setup"?<RosterEditor key={date+"|"+unit} profiles={profiles} date={date} unit={unit} onSave={onSave} onSaveRoster={onSaveRoster}/>:null}
   {view==="setup"?<button type="button" className="secondary-button" onClick={()=>setView("guided")}>Return to perform checks</button>:null}
   {["matrix","chart","round","reports"].includes(view)?<>
   <h3>{unit.trim()||"Unnamed unit"} — {date}</h3>
-  <div className="af-night-counts">{Object.entries({scheduled:"Scheduled",observed:"Observed",loa:"LOA",unobserved:"Not observed",pending:"Due / unrecorded",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><strong>{totals[k]}</strong><span>{label}</span></div>)}</div>
-  <p className="af-night-range-summary">Due LOA range slots: {coverage} · future reported-range slots: {futureCoverage} · due without entry or LOA range: {totals.pending-coverage}. Range slots are not individually confirmed.</p>
+  <div className="af-night-counts">{Object.entries({observed:"Observed",pending:"Outstanding",loa:"LOA entries",unobserved:"Not observed"}).map(([k,label])=><div key={k}><strong>{k==="pending"?totals.pending-coverage:totals[k]}</strong><span>{label}</span></div>)}</div>
+  <details className="af-night-range-details"><summary>Schedule and reported absence totals</summary><p className="af-night-range-summary">{totals.scheduled} scheduled · {totals.upcoming} upcoming (includes future LOA range). Due LOA range slots: {coverage} · future reported-range slots: {futureCoverage} · due without entry or LOA range: {totals.pending-coverage}. Range slots are not individually confirmed.</p></details>
   {view!=="reports"?<div className="row-actions af-night-view"><button type="button" aria-pressed={view==="chart"} onClick={()=>setView("chart")}>Full chart</button><button type="button" aria-pressed={view==="matrix"} onClick={()=>setView("matrix")}>Compact matrix</button><button type="button" aria-pressed={view==="round"} onClick={()=>{setView("round");setRoundSlot(null);}}>Current round</button><button type="button" className="secondary-button" onClick={()=>print("night")}>Print overnight chart</button></div>:<button type="button" className="secondary-button" onClick={()=>print("night")}>Print overnight chart</button>}
   <details className="af-night-outstanding"><summary>Outstanding checks — {outstanding.checkCount} across {outstanding.roundCount} rounds</summary>
    <p role="status">{outstanding.checkCount?"Due checks without a recorded entry or reported LOA range. Suggested Awake or Asleep still require confirmation.":"No due checks without an entry or reported LOA range in this saved chart."}</p>

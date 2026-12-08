@@ -688,3 +688,12 @@
 .af-shell .af-quick-actions button[data-suggested=true] {outline:2px solid var(--primary);outline-offset:-2px;font-weight:750}
 .af-shell .af-quick-exception {border-top:1px solid var(--border)}
 .af-shell .af-night-recording :is(button,select,summary):focus-visible,.af-shell .af-night-task-nav button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-night-setup-intro {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-block:.5rem}
+.af-shell .af-night-setup-intro p {flex:1 1 12rem;margin:0}
+.af-shell :is(.af-loa-returns,.af-night-reusable,.af-night-range-details,.af-matrix-keyboard-help) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-loa-returns {border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem}
+.af-shell .af-loa-return-card {display:grid;gap:.5rem;border-top:1px solid var(--border);padding-block:.65rem;min-width:0}
+.af-shell .af-loa-return-card :is(h4,p) {margin:0}
+.af-shell .af-quick-progress:focus {outline:2px solid var(--primary);outline-offset:3px}
+.af-shell .af-loa-return-card :is(button,select) {min-height:48px;max-width:100%;white-space:normal}

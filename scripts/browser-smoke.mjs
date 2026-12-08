@@ -814,7 +814,7 @@ try {
   await click(".af-night-view button","Full chart");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-cell').length===71"),"populated overnight unit chart");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-row').length"),43);
-  await evaluate("document.querySelector('.af-night-roster').open=false");
+  assert.equal(await evaluate("document.querySelector('.af-night-roster')===null"),true);
   const setInput=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
   await setInput(".af-night-dashboard input[placeholder='Required to record']","Demo staff Casey");
   await setSelect(".af-night-cell[data-check-state=pending] select","toilet");
@@ -858,7 +858,9 @@ try {
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.af-night-print')).display"),"block");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-print tbody tr').length"),71);
   await send("Emulation.setEmulatedMedia",{media:"screen"});
+  await click(".af-night-task-nav button","Set up night");
   await evaluate("document.querySelector('.af-night-roster').open=true");
+  await evaluate("document.querySelector('.af-night-reusable').open=true");
   await evaluate("document.querySelector('.af-night-roster input[type=checkbox]').click()");
   await click(".af-night-roster button","Save reusable roster");
   await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Reusable unit roster saved')"),"save reusable roster");
@@ -867,7 +869,7 @@ try {
   await resize(1440,900);
   await click(".af-night-roster button","Copy previous night roster");
   await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('No earlier chart for this unit')"),"empty previous roster feedback");
-  await click(".af-night-view button","Compact matrix");
+  await click(".af-night-task-nav button","Review chart");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"full mixed-interval matrix");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix thead th').length"),4);
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.af-night-matrix thead th')).position"),"sticky");
@@ -922,13 +924,14 @@ try {
   const nextNight=new Date(Date.parse(oldNight+"T12:00:00Z")+86400000).toISOString().slice(0,10);
   await setInput(".af-night-date",nextNight);
   await poll(()=>evaluate("document.querySelector('.af-night-dashboard').textContent.includes('No saved member schedules for this unit and night.')"),"new night empty");
+  await click(".af-night-task-nav button","Set up night");
   await evaluate("document.querySelector('.af-night-roster').open=true");
   await click(".af-night-roster button","Copy previous night roster");
   await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Copied schedules from')"),"copied previous roster");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-roster input[type=checkbox]:checked').length"),3);
   await click(".af-night-roster button","Save selected member schedules");
   await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Night schedules saved.')"),"new night roster saved");
-  await click(".af-night-view button","Compact matrix");
+  await click(".af-night-task-nav button","Review chart");
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"new night matrix");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded],.af-night-matrix-box[data-entry-type=Suggested]').length"),0);
   await auditExpanded("unit-new-night",".af-night-dashboard",70);
@@ -1061,6 +1064,25 @@ try {
   await click(".af-night-task-nav button","Perform checks");
   await poll(()=>evaluate(`Number(document.querySelector('.af-quick-progress strong').textContent)===${dueBefore-1}`),"navigation does not record");
   console.log("PASS focused recording, explicit quick action, setup and reporting separation");
+  await evaluate("document.querySelector('.af-loa-returns').open=true");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-loa-return-card select'))"),"active reported LOA return options");
+  await auditExpanded("unit-loa-return-focused",".af-night-recording",8);
+  await resize(1440,900);
+  const returnTheme=await evaluate("document.documentElement.dataset.theme");
+  if(returnTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark return view");}
+  await auditExpanded("unit-loa-return-dark",".af-night-recording",8);
+  await resize(1440,900);
+  if(returnTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(returnTheme)}`),"restore return theme");}
+  const returnId=await evaluate("document.querySelector('.af-loa-return-card').dataset.memberId");
+  const returnSlot=await evaluate("document.querySelector('.af-loa-return-card select').options[0].value");
+  await setSelect(".af-loa-return-card select",returnSlot);
+  await click(".af-loa-return-card button","Returned — observed Awake");
+  await poll(()=>evaluate(`![...document.querySelectorAll('.af-loa-return-card')].some(e=>e.dataset.memberId===${JSON.stringify(returnId)})`),"explicit return ends active range");
+  await click(".af-night-task-nav button","Review chart");
+  const returnCell=await evaluate(`[...document.querySelectorAll('.af-night-matrix-box')].find(e=>e.dataset.member===${JSON.stringify(returnId)}&&e.dataset.slot===${JSON.stringify(returnSlot)})?.dataset.entryType`);
+  assert.equal(returnCell,"Recorded");
+  assert.equal(await evaluate(`[...document.querySelectorAll('.af-night-matrix-box')].filter(e=>e.dataset.member===${JSON.stringify(returnId)}&&Number(e.dataset.slot)>Number(${JSON.stringify(returnSlot)})&&e.dataset.entryType==="Suggested"&&e.dataset.status==="awake").length>0`),true);
+  console.log("PASS direct early LOA return with subsequent unconfirmed Awake suggestions");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
