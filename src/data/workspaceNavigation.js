@@ -5,6 +5,14 @@ export const staffNavigation=[
  {label:"Support",items:[["training","Training & assessments"],["faq","Help & FAQ"]]}
 ];
 export const staffRouteIds=staffNavigation.flatMap(group=>group.items.map(([id])=>id));
+
+// Landing preferences are navigation conveniences, never permissions.
+export const staffLandingRoles = [["admin","Administrator"],["directSupport","Direct support"],["teacherSpecialist","Teacher / specialist"],["caregiver","Caregiver"]];
+export const defaultStaffLanding = Object.freeze({admin:"dashboard",directSupport:"dashboard",teacherSpecialist:"schedule",caregiver:"dashboard"});
+export function resolveStaffLanding(preferences,role){
+ const chosen=preferences?.[role];
+ return staffRouteIds.includes(chosen)?chosen:defaultStaffLanding[role]??"dashboard";
+}
 // Supplemental routes do not alter existing primary navigation presets.
 export function resolveMemberRoute(route,tabs,enabled){
  if(route==="faq"||(route==="care"&&enabled))return route;

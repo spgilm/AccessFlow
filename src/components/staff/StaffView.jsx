@@ -7,7 +7,9 @@ import { useState } from "react";
 import StaffNavigation from "./StaffNavigation.jsx";
 import TrainingPanel from "./training/TrainingPanel.jsx";
 import HelpCenter from "../shared/HelpCenter.jsx";
-import {staffRouteIds} from "../../data/workspaceNavigation.js";
+import {staffRouteIds,resolveStaffLanding,defaultStaffLanding,staffLandingRoles,staffNavigation} from "../../data/workspaceNavigation.js";
+import {useLocalStorage} from "../../hooks/useLocalStorage.js";
+import {deploymentMode} from "../../utils/deploymentMode.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
 import AddActivityForm from "./schedule/AddActivityForm.jsx";
 import AuthPanel from "./settings/AuthPanel.jsx";
@@ -205,18 +207,21 @@ export default function StaffView({
   onResetDemo,
   onClearSchedule,
 }) {
-  const [activeStaffTab, setActiveStaffTab] = useState("dashboard");
+  const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
+  const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?resolveStaffLanding(landingPreferences,rolePermissions?.activeRole):"dashboard");
 
   return (
     <div className="staff-view af-staff-workspace">
       <StaffNavigation profiles={profiles} selectedProfileId={selectedProfileId} onSelectProfile={onSelectProfile} active={activeStaffTab} onNavigate={setActiveStaffTab}/>
-      <div className="af-staff-content">
+      <div className="af-staff-content" data-staff-page={activeStaffTab}>
 
 {activeStaffTab === "dashboard" ? (
       <StaffDashboardPanel
         selectedProfile={selectedProfile}
         activities={activities}
         dailyNote={dailyNote}
+        documentationDate={documentationDate}
+        scheduleDate={scheduleDate}
         supportEvents={supportEvents}
         weeklyProgressSummary={weeklyProgressSummary}
         hasUnsavedCloudChanges={hasUnsavedCloudChanges}
@@ -675,6 +680,11 @@ export default function StaffView({
       <p>Use these tools for account access, backup/export, security review, and prototype safety.</p>
     </div>
 
+    {deploymentMode==="demo"?<ToolGroup staff title="Default staff landing pages" description="Choose a starting page for each fictional role preview">
+      <section className="panel af-task-section"><p>Applies when Staff Mode opens. These browser-local preferences do not grant or restrict permissions.</p>
+        <div className="af-adaptive-fields">{staffLandingRoles.map(([role,label])=><label key={role}>{label}<select value={resolveStaffLanding(landingPreferences,role)} onChange={e=>setLandingPreferences(current=>({...current,[role]:e.target.value}))}>{staffNavigation.flatMap(group=>group.items).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>)}</div>
+      </section>
+    </ToolGroup>:null}
     <ToolGroup staff
       title="Readiness and clutter review"
       description="Prototype readiness, interface clarity, and release checks"

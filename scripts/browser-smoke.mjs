@@ -209,6 +209,36 @@ try {
   const shot=await send("Page.captureScreenshot",{format:"png"});
   await writeFile(join(output,"training-assessment.png"),Buffer.from(shot.data,"base64"));
   console.log("PASS sample training assessment and attempt history");
+  // True portrait aspect ratio from the user's recording, plus a phone-sized viewport.
+  for(const [width,height] of [[1080,1872],[390,844],[1440,900]]){
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+    const compact=await evaluate("Boolean(document.querySelector('.af-compact-navigation select').getClientRects().length)");
+    assert.equal(compact,width!==1440,"navigation layout "+width);
+    const pages=await evaluate("Array.from(document.querySelectorAll('.af-compact-navigation option')).map(e=>({id:e.value,label:e.textContent}))");
+    for(const page of pages){
+      if(compact){
+        await evaluate("(()=>{const s=document.querySelector('.af-compact-navigation select');s.value="+JSON.stringify(page.id)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+      }else await click(".af-staff-nav button",page.label);
+      await poll(()=>evaluate("document.querySelector('.af-staff-content')?.dataset.staffPage==="+JSON.stringify(page.id)),"staff page "+page.id);
+      await evaluate("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      const geometry=await evaluate(`(()=>{const c=document.querySelector('.af-staff-content');return {overflow:c.scrollWidth-c.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};})()`);
+      console.log("AUDIT staff page",width,height,page.id,JSON.stringify(geometry));
+      const image=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"staff-"+page.id+"-"+width+".png"),Buffer.from(image.data,"base64"));
+      if(page.id==="care"||page.id==="dashboard")assert.ok(geometry.overflow<=2,JSON.stringify(geometry));
+    }
+  }
+  await click(".af-staff-nav button","Residential care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-form'))"),"care form");
+  assert.equal(await evaluate("document.querySelector('.af-care-form button[type=submit]').disabled"),true);
+  await click(".af-care-kind-grid button","Fluid intake");
+  await evaluate("(()=>{const selects=document.querySelectorAll('.af-care-form select');selects[0].value='reported';selects[0].dispatchEvent(new Event('change',{bubbles:true}));selects[1].value='drank';selects[1].dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await click(".af-care-form button","Save observation");
+  await poll(()=>evaluate("document.querySelector('.af-care-form [role=status]')?.textContent.includes('Observation saved')"),"care saved");
+  await poll(()=>evaluate("document.querySelector('.af-care-entry')?.parentElement.textContent.includes('Member-reported information — 1')"),"source-separated care timeline");
+  assert.equal(await evaluate("document.querySelector('.af-care-form button[type=submit]').disabled"),true);
+  console.log("PASS explicit care source, saved record and source-separated timeline");
   console.log("PASS member/staff help and compact navigation");
 } finally {
   socket?.close();

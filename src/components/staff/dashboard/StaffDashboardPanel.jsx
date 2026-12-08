@@ -2,10 +2,13 @@
  * Staff dashboard landing panel.
  */
 import {deploymentMode} from "../../../utils/deploymentMode.js";
+import {reviewCounts} from "../../../utils/workspaceReview.js";
 export default function StaffDashboardPanel({
   selectedProfile,
   activities,
   dailyNote,
+  documentationDate,
+  scheduleDate,
   supportEvents,
   weeklyProgressSummary,
   hasUnsavedCloudChanges,
@@ -14,19 +17,21 @@ export default function StaffDashboardPanel({
   onGoToTab,
 }) {
   const isDemo=deploymentMode==="demo";
-  const incompleteDailyNote =
-    !dailyNote?.observation?.trim() &&
-    !dailyNote?.supportStrategies?.trim() &&
-    !dailyNote?.nextSteps?.trim();
+  const review=reviewCounts(selectedProfile,activities,dailyNote);
 
   return (
     <section className="staff-tab-screen dashboard-screen" aria-labelledby="staff-dashboard-heading">
       <div className="focus-header compact-focus-header">
         <p className="eyebrow">Dashboard</p>
-        <h2 id="staff-dashboard-heading">Today at a glance</h2>
+        <h2 id="staff-dashboard-heading">Overview</h2>
         <p>{selectedProfile?.name ?? "No profile selected"}</p>
       </div>
 
+      {selectedProfile?<section className="af-task-section" aria-labelledby="af-work-review"><h3 id="af-work-review">Review work</h3><p className="field-help">Review selected dates before handoff. A started record is not an approved or complete record.</p><div className="af-review-list">
+        <button type="button" onClick={()=>onGoToTab("schedule")}><span><strong>Schedule</strong><small>{scheduleDate} · {review.remainingActivities} of {review.totalActivities} activities remaining</small></span><span aria-hidden="true">›</span></button>
+        <button type="button" onClick={()=>onGoToTab("notes")}><span><strong>Daily note</strong><small>{documentationDate} · {review.noteState}</small></span><span aria-hidden="true">›</span></button>
+        <button type="button" onClick={()=>onGoToTab("forms")}><span><strong>Unfinished forms</strong><small>{review.formDrafts} response drafts{review.designerDraft?" · 1 designer draft":""} · all dates</small></span><span aria-hidden="true">›</span></button>
+        </div></section>:null}
       <div className="dashboard-card-grid">
         <article className="dashboard-card">
           <span>Schedule</span>
@@ -68,9 +73,7 @@ export default function StaffDashboardPanel({
         <button type="button" className="secondary-button" onClick={()=>onGoToTab("faq")}>Help & FAQ</button>
       </div>
 
-      {incompleteDailyNote ? (
-        <p className="form-error">Daily note appears incomplete.</p>
-      ) : null}
+
     </section>
   );
 }

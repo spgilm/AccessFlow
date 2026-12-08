@@ -10,7 +10,7 @@ const sources = {member:["member","assisted"],staff:["observed","reported","othe
 
 export default function CareObservationForm({channel,unitSystem,onRecord}) {
   const [kind,setKind] = useState("sleep");
-  const [source,setSource] = useState(sources[channel][0]);
+  const [source,setSource] = useState(channel==="member"?"member":"");
   const [status,setStatus] = useState("");
   const [amount,setAmount] = useState("");
   const [unit,setUnit] = useState(volumeUnit(unitSystem));
@@ -28,6 +28,7 @@ export default function CareObservationForm({channel,unitSystem,onRecord}) {
       createCareObservation(input);
       onRecord(input);
       setStatus("");setAmount("");setWhen("");setNotes("");
+      if(!member)setSource("");
       setFeedback({text:member?"Your report was saved.":"Observation saved."});
     } catch(error) {setFeedback({error:true,text:error.message});}
   }
@@ -38,12 +39,13 @@ export default function CareObservationForm({channel,unitSystem,onRecord}) {
     }
     setUnit(next);
   }
-  return <form className="panel" onSubmit={submit} aria-label={member?"My care report":"Staff care observation"}>
+  return <form className="panel af-care-form" onSubmit={submit} aria-label={member?"My care report":"Staff care observation"}>
     <p>{member?"Share what you want to report. Staff can see saved reports in this demo. You can choose not to answer.":"Choose the actual information source. A member's account is not direct staff observation."}</p>
-    <label>What are you reporting? <select value={kind} onChange={e=>{setKind(e.target.value);setStatus("");setAmount("");setFeedback(null);}}>
-      {(member?memberKinds:Object.keys(careKinds)).map(k=><option key={k} value={k}>{careKinds[k]}</option>)}
-    </select></label>
-    <label>Information source <select value={source} onChange={e=>setSource(e.target.value)}>
+    <fieldset className="af-care-choice"><legend>What are you reporting?</legend><div className="af-care-kind-grid">
+      {(member?memberKinds:Object.keys(careKinds)).map(k=><button type="button" key={k} aria-pressed={kind===k} data-care-kind={k} className="secondary-button" onClick={()=>{setKind(k);setStatus("");setAmount("");setFeedback(null);}}>{careKinds[k]}</button>)}
+    </div></fieldset>
+    <label>Information source <select required value={source} onChange={e=>setSource(e.target.value)}>
+      {!member?<option value="">Choose how you know</option>:null}
       {sources[channel].map(s=><option key={s} value={s}>{careSources[s]}</option>)}
     </select></label>
     <label>What happened? <select required value={status} onChange={e=>{setStatus(e.target.value);setAmount("");}}>
@@ -51,9 +53,9 @@ export default function CareObservationForm({channel,unitSystem,onRecord}) {
     </select></label>
     {quantitative?<label>{kind==="sleep"?"Sleep duration (minutes, optional)":kind==="meal"?"Food consumed (%, optional)":"Amount drunk (optional)"} <input type="number" min="0" step={kind==="sleep"?1:"any"} value={amount} onChange={e=>setAmount(e.target.value)}/></label>:null}
     {quantitative&&kind==="drink"?<label>Volume unit <select value={unit} onChange={e=>changeUnit(e.target.value)}><option value="us_fl_oz">US fl oz</option><option value="mL">mL</option></select></label>:null}
-    <label>When did it happen? (optional; defaults to now) <input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></label>
-    <label>Anything else? (optional) <textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
-    <button type="submit" className="secondary-button" disabled={!status}>{member?"Save my report":"Save observation"}</button>
+    <details className="af-care-extra"><summary>Optional time and notes{when||notes?" (entered)":""}</summary><label>When did it happen? (defaults to now) <input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></label>
+    <label>Anything else? <textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label></details>
+    <button type="submit" className="primary-wide-button" disabled={!status||!source}>{member?"Save my report":"Save observation"}</button>
     {feedback?<p role={feedback.error?"alert":"status"}>{feedback.text}</p>:null}
   </form>;
 }

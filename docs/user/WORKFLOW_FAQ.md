@@ -134,3 +134,6 @@ On a small screen, staff select Help & FAQ from the Workspace page dropdown; on 
 2. Read a module's instructions or follow the optional external video link.
 3. Answer every question and submit to receive a score and feedback.
 4. Create a training module with custom questions and pass mark. Use fictional aliases. Browser-local results do not verify actual attendance or competency.
+
+## Portrait workflow updates
+Use compact Workspace page navigation on phone/portrait screens. Review work on Overview links to dated notes, schedule and unfinished form drafts. In Residential care, choose category and source before saving. Member reporting preferences contains the self-report switch. Default staff landing pages in Settings are browser-local role-preview preferences only.

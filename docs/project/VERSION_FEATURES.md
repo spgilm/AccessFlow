@@ -436,3 +436,6 @@ Correct nested disclosure actions, responsive communication editors, non-stretch
 
 ### Training assessment prototype
 External video links, sample/custom modules, multiple-choice questions, configurable pass marks, scoring and browser-local attempt history. No video hosting or verified staff completion.
+
+### Portrait and desktop usability follow-up
+Orientation-aware compact navigation, role-preview landing page preferences, actionable review rows, direct care category selection and explicit source selection, optional detail disclosure, expanded staff route browser audit.

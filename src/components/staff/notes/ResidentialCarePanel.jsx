@@ -21,14 +21,15 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   return <section className="panel" aria-label="Residential care dashboard">
     <h2>Residential care dashboard</h2>
     <p>Fictional records only. Member reports remain separate from direct staff observations; neither is automatically verified.</p>
-    <label><input type="checkbox" checked={Boolean(profile.careSelfReportEnabled)} onChange={e=>onSetSelfReport(e.target.checked)}/> Enable optional member self-reporting</label>
-    <details><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord}/></details>
-    <div className="row-actions">
+    <details open className="af-care-entry"><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord}/></details>
+    <details className="af-care-settings"><summary>Member reporting preferences</summary><label className="checkbox-row"><input type="checkbox" checked={Boolean(profile.careSelfReportEnabled)} onChange={e=>onSetSelfReport(e.target.checked)}/> Enable optional member self-reporting</label></details>
+    <CareSchedulePanel profile={profile} date={date} onSave={onSaveSchedule} onRecord={onRecord}/>
+    <h3>Review recorded care</h3>
+    <div className="af-adaptive-fields">
       <ReportPeriodPicker date={date} period={period} schedule={profile.careSchedule} onDate={setDate} onPeriod={setPeriod}/>
       <label>Category <select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All</option>{Object.entries(careKinds).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
       <label>Source <select value={source} onChange={e=>setSource(e.target.value)}><option value="all">All sources</option>{Object.entries(groups).map(([s,label])=><option key={s} value={s}>{label}</option>)}</select></label>
     </div>
-    <CareSchedulePanel profile={profile} date={date} onSave={onSaveSchedule} onRecord={onRecord}/>
     {(kind==="all"||kind==="drink")?<section><h3>Recorded intake by information source</h3><ul>{Object.entries(groups).filter(([g])=>source==="all"||source===g).map(([g,label])=><li key={g}>{label}: {totals[g].total.toLocaleString(undefined,{maximumFractionDigits:2})} {units[unit].label} ({totals[g].count} quantitative entries)</li>)}</ul><p className="field-help">Separate source subtotals, not verified clinical totals. Other includes legacy intake and meal forms.</p></section>:null}
     {Object.entries(groups).filter(([g])=>source==="all"||source===g).map(([g,label])=>{
       const rows=filtered.filter(r=>careSourceGroup(r.source)===g);

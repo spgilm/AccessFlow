@@ -464,3 +464,6 @@ Member profile and display settings now precede optional interface presets. Nest
 
 ## Staff training and knowledge checks
 Open Training & assessments from Support. Choose the example or create a fictional module with instructions, optional HTTPS video link, 2–10 questions and pass mark. Answer all questions and submit. Review the score and feedback, retry, and open Assessment history. Use fictional staff aliases only. The separate browser-local training data is not included in member backups; reset it from Demo training data. No attendance, formal certification or verified staff identity.
+
+## Portrait and daily workflow improvements
+Portrait screens up to 1200px use the compact page selector, while wide landscape screens retain the sidebar. Overview > Review work shows selected schedule date, documentation date and unfinished forms across dates. A started record is not complete. Residential care opens the entry form by default; choose a category, explicitly choose the actual source and status, and expand optional time/notes only as needed. Member reporting preferences now contains the optional self-report setting. In Settings & data > Default staff landing pages, choose a page for each role preview; applies on next Staff Mode open and does not enforce permissions.

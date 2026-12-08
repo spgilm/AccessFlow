@@ -267,3 +267,5 @@ Choose Play > Choice Wheel. Spin for an idea or open Edit choices to add, remove
 Other games retain simple controls. Memory Match uses numbered cards and resets safely during a reveal. Tic Tac Toe identifies each square by row and column. Use Reset after a game ends.
 
 When Add is a primary navigation option, use it to choose new activities. Layouts without Add keep their schedule choice launcher. Open/Close labels indicate the current disclosure action.
+
+My reports now offers directly selectable categories and optional time/notes. Choose the actual source and what happened; no report is required. Phone and portrait layouts retain personalized navigation.

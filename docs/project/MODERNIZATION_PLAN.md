@@ -37,3 +37,5 @@ Limit game development to maintenance and accessible optional leisure; prioritiz
 Recording audit (0–580 seconds sampled): corrected ancestor disclosure selectors and fixed-width editor columns, reduced settings clutter and redundant Add content. Expand browser coverage beyond these checks; no claim of full accessibility conformance.
 
 Added a separate training workflow rather than placing training controls in member documentation. Keep video links external; authenticated staff learning records require future organization authorization.
+
+Portrait monitor recording is 1080x1872; media queries now consider orientation as well as width. Add all-staff route browser screenshots and overflow audits in phone, portrait monitor and desktop layouts. Review work and direct care categories reduce daily navigation and explicit provenance prevents an accidental direct-observation default. Future: resolve audited overflow, test member routes and implement assignment planning.
