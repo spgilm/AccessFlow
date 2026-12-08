@@ -533,7 +533,7 @@ try {
         return {controls:controls.length,overflow:panel.scrollWidth-panel.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,offenders};
       })()`);
       console.log("AUDIT populated",name,width,height,JSON.stringify(g));
-      assert.ok(g.controls>=minimum&&g.overflow<=2&&g.documentOverflow<=2,JSON.stringify({name,width,height,...g}));
+      assert.ok(g.controls>=minimum&&g.overflow<=2&&g.documentOverflow<=2&&g.offenders.length===0,JSON.stringify({name,width,height,...g}));
       const shot=await send("Page.captureScreenshot",{format:"png"});
       await writeFile(join(output,"populated-"+name+"-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
     }
@@ -565,6 +565,8 @@ try {
   await setSelect("#conditional-assistance","verbal");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
   await evaluate("document.querySelector('.af-conditional-forms details:last-child').open=true");
+  await click(".af-observation-form button","Submit observation");
+  await poll(()=>evaluate("document.activeElement.id==='conditional-consumption'&&document.activeElement.getAttribute('aria-invalid')==='true'&&Boolean(document.getElementById(document.activeElement.getAttribute('aria-describedby')))"),"invalid form focuses first missing question");
   await auditExpanded("conditional-form",".af-conditional-forms",8);
   await evaluate("document.querySelector('.af-form-designer').open=true");
   await setSelect(".af-form-designer select","meal-observation");
@@ -578,11 +580,30 @@ try {
   assert.equal(sourceSelector,true);
   await setSelect("#audit-source","observed");
   await poll(()=>evaluate("document.querySelector('.af-reconciliation').textContent.includes('Member described water with breakfast')"),"cross-source reconciliation");
+  await evaluate("document.querySelector('.af-reconciliation .af-care-review-editor').open=true");
+  await setSelect(".af-reconciliation .af-care-review-editor select","separate");
+  const fillText=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set;setter.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
+  await fillText(".af-reconciliation .af-care-review-editor textarea","Reviewed both fictional accounts separately.");
+  await click(".af-reconciliation .af-review-form button","Save review decision");
+  await poll(()=>evaluate("document.querySelector('.af-reconciliation .af-review-history')?.textContent.includes('Reviewed both fictional accounts separately.')"),"saved disposition");
+  await evaluate("document.querySelector('.af-care-dashboard li .af-care-review-editor').open=true");
+  await fillText(".af-care-dashboard li .af-care-review-editor textarea","Clarification: fictional breakfast context.");
+  await click(".af-care-dashboard li .af-care-review-editor button","Save addendum");
+  await poll(()=>evaluate("document.querySelector('.af-care-dashboard li .af-review-history')?.textContent.includes('Clarification: fictional breakfast context.')"),"saved observation addendum");
   await auditExpanded("care-reconciliation",".af-care-dashboard",10);
   await resize(1440,900);
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"populated report");
   assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Morgan/);
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Staff care review decisions recorded on this date: 1/);
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Staff care addenda recorded on this date: 1/);
+  await click(".af-staff-nav button","Residential care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-dashboard'))"),"return to saved care");
+  await evaluate("[...document.querySelectorAll('.af-care-dashboard details')].forEach(e=>e.open=true)");
+  assert.match(await evaluate("document.querySelector('.af-reconciliation').textContent"),/Reviewed both fictional accounts separately/);
+  assert.match(await evaluate("document.querySelector('.af-care-dashboard').textContent"),/Clarification: fictional breakfast context/);
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"return to handoff");
   await auditExpanded("handoff",".handoff-report-panel",1);
   await resize(1440,900);
   await click(".af-staff-nav button","Activities & AAC");

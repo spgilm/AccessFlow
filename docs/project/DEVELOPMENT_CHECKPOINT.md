@@ -131,3 +131,10 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 - First/Then uses shared task-step controls, including timer, prompt and step number preferences. Visual fallback state exposes accessible labels for unavailable icons.
 - Consolidated conditional form layout, recursive editor and First/Then responsive styles; fixtures include populated visual library and intentionally invalid local image/icon for testing in the forms scenario.
 - Extended actual guided workflow browser checks across all six viewports. New CI/deploy evidence pending; no independent live browser inspection. No new paid services, dependencies, or database requirements.
+
+
+## Append-only care review and validation checkpoint
+- Parent 5957d89 CI 48119010028: 75 tests passed, zero skips; 36 populated geometry cases passed. Render deployment dep-dcc3t7etlv9c73eunpug live.
+- Added staff advisory disposition and addendum events with reasons, timestamps, stable original references, immutable source records, reopen history, import normalization and normalized export. Handoff reports count review actions by recording date without modifying source totals. Addenda are narrative clarification only, not quantitative amendments or authenticated author attribution.
+- Form validation focuses the first invalid input and exposes linked error text via ARIA. Strengthened populated audit to assert no internal overflow offenders; browser suite tests saved review/addendum across navigation and dated reports.
+- Invalid visuals opt in only for CI demo build; clean public demo rebuilt separately. Ordinary deployment defaults off. No new infrastructure or dependencies. CI and live verification pending at commit.

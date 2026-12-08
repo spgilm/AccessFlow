@@ -2,6 +2,7 @@
  * Handoff report helpers.
  */
 import { getCompletionStats } from "./documentationHelpers.js";
+import {careReviewActivityCounts} from "./careReviewEvents.js";
 import {careTimeline} from "./careObservations.js";
 import {careReviewCounts} from "./datedReview.js";
 import {dailyNoteState,reviewCounts} from "./workspaceReview.js";
@@ -20,6 +21,7 @@ export function buildHandoffReport({
   const name = profile?.name ?? "Selected profile";
   const latestCheckIn = Array.isArray(checkIns) ? checkIns[checkIns.length - 1] : null;
   const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,profile?.careSchedule);
+  const careReviews=careReviewActivityCounts(profile,dailyNote?.date);
   const review=reviewCounts(profile,activities,dailyNote);
   const activeGoals = (progressGoals ?? []).filter((goal) => goal.isActive !== false);
 
@@ -40,6 +42,9 @@ export function buildHandoffReport({
     "Member-reported information: "+counts["self-report"],
     "Other / unspecified: "+counts.other,
     "These counts are not verified clinical totals or completed responsibilities.",
+    "Staff care review decisions recorded on this date: "+careReviews.dispositions,
+    "Staff care addenda recorded on this date: "+careReviews.addenda,
+    "Review activity does not change original source counts.",
     "",
     "Latest Check-In:",
     latestCheckIn

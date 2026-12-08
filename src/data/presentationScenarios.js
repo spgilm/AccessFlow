@@ -25,7 +25,7 @@ function profile(id,name,notes,date,now,activities,settings){
  const base=clone(createBlankProfile(name));
  return {...base,id,name,notes,activities,displaySettings:{...base.displaySettings,...settings},schedulesByDate:{[date]:{date,activities,updatedAt:new Date(now).toISOString()}}};
 }
-export function buildPresentationSeed(scenarioId,now=Date.now()){
+export function buildPresentationSeed(scenarioId,now=Date.now(),{testFixtures=false}={}){
  const scenario=presentationScenarios.find(s=>s.id===scenarioId)??presentationScenarios[0];
  const date=localDateKey(now),midnight=new Date(now);midnight.setHours(0,0,0,0);
  // Keep today's fictional observations in the past, even just after midnight.
@@ -46,7 +46,7 @@ export function buildPresentationSeed(scenarioId,now=Date.now()){
   {id:"demo-visual-photo",label:"Laundry machine",category:"Custom",visual:m.activities[2].visual},
   {id:"demo-visual-book",label:"Library book",category:"Custom",visual:m.activities[1].visual}
  ];
- if(scenario.id==="forms"){
+ if(testFixtures&&scenario.id==="forms"){
    m.visualLibrary.push(
     {id:"demo-visual-missing-image",label:"Unavailable photo (test)",category:"Custom",visual:{type:"image",value:"data:image/png;base64,AAAA",altText:"Unavailable photo"}},
     {id:"demo-visual-missing-icon",label:"Unavailable icon (test)",category:"Custom",visual:{type:"fontawesome",value:"__proto__",altText:"Unavailable icon"}});

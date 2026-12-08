@@ -177,6 +177,7 @@ export default function StaffView({
   onRecordCare,
   onSetCareSelfReport,
   onSaveCareSchedule,
+  onRecordCareReview,
   onSaveSubmission,
   onUpdateFormWorkspace,
   onAddSessionNote,
@@ -614,7 +615,7 @@ export default function StaffView({
 
 {activeStaffTab === "care" ? (
   <section className="staff-tab-screen" aria-label="Residential care">
-      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule}/>
+      <ResidentialCarePanel key={selectedProfileId} profile={selectedProfile} onRecord={onRecordCare} onSetSelfReport={onSetCareSelfReport} onSaveSchedule={onSaveCareSchedule} onRecordReview={onRecordCareReview}/>
   </section>
 ) : null}
 {activeStaffTab === "forms" ? (

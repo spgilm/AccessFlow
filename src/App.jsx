@@ -6,6 +6,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
+import { appendCareReviewEvent } from "./utils/careReviewEvents.js";
 import { appendCareObservation } from "./utils/careObservations.js";
 import { normalizeFormWorkspace, submitProfileDraft } from "./utils/formWorkspace.js";
 import StaffAuthGate from "./components/app/StaffAuthGate.jsx";
@@ -783,6 +784,10 @@ const {
           }}
           onRecordCare={(input) => {
             updateSelectedProfile(profile => appendCareObservation(profile,input,"staff"));
+            clearPortableStatuses();
+          }}
+          onRecordCareReview={(input) => {
+            updateSelectedProfile(profile => appendCareReviewEvent(profile,input));
             clearPortableStatuses();
           }}
           onSaveCareSchedule={(careSchedule) => {

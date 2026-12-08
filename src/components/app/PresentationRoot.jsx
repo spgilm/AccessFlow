@@ -8,7 +8,7 @@ export default function PresentationRoot(){
  const [session,setSession]=useState(null);
  const [revision,setRevision]=useState(0);
  function start(id){
-  setSession({seed:buildPresentationSeed(id),store:new Map()});setRevision(value=>value+1);
+  setSession({seed:buildPresentationSeed(id,Date.now(),{testFixtures:import.meta.env.VITE_ACCESSFLOW_TEST_FIXTURES==="true"}),store:new Map()});setRevision(value=>value+1);
  }
  function confirmReset(action){
   if(window.confirm("Discard changes in this guided session? Your ordinary sandbox is not changed."))action();

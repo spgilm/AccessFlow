@@ -527,3 +527,12 @@
  .af-shell .af-staff-content .af-answer-branch {padding-inline-start:.2rem}
  .af-shell .student-flow .first-then-workspace {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Staff review addenda and decisions share the adaptive form contract. */
+.af-shell .af-care-review-editor {min-width:0;max-width:100%;border:1px solid var(--border);border-radius:var(--af-radius);padding:.35rem;margin-block:.5rem}
+.af-shell .af-review-form {display:grid;gap:.6rem;min-width:0;padding:.5rem}
+.af-shell .af-review-form label,.af-shell .af-review-history li {min-width:0;overflow-wrap:anywhere}
+.af-shell .af-review-form textarea {min-height:5rem}
+.af-shell .af-review-history {display:grid;gap:.5rem;margin:.5rem 0;padding-inline-start:1rem}
+.af-shell .af-review-history p {margin:.25rem 0;white-space:pre-wrap}
+.af-shell .af-observation-form [aria-invalid=true] {border-color:var(--danger)}
