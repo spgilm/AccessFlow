@@ -4,6 +4,7 @@
 import { getCompletionStats } from "./documentationHelpers.js";
 import {careReviewActivityCounts,quantitativeAmendmentCount} from "./careReviewEvents.js";
 import {normalizeBedCheckNights,nightSummary,nightRangeSummary,precedingNightDate} from "./unitBedChecks.js";
+import {careScheduleAt} from "./careSchedule.js";
 import {careTimeline} from "./careObservations.js";
 import {careReviewCounts} from "./datedReview.js";
 import {dailyNoteState,reviewCounts} from "./workspaceReview.js";
@@ -21,7 +22,7 @@ export function buildHandoffReport({
   const stats = getCompletionStats(activities);
   const name = profile?.name ?? "Selected profile";
   const latestCheckIn = Array.isArray(checkIns) ? checkIns[checkIns.length - 1] : null;
-  const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,profile?.careSchedule);
+  const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,careScheduleAt(profile,dailyNote?.date).schedule);
   const careReviews=careReviewActivityCounts(profile,dailyNote?.date);
   const nights=normalizeBedCheckNights(profile?.bedCheckNights);
   let priorDate;try{priorDate=precedingNightDate(dailyNote?.date);}catch{/* no valid date */}
@@ -46,6 +47,7 @@ export function buildHandoffReport({
     "Review before handoff:",
     "Daily note: "+dailyNoteState(dailyNote),
     "Unfinished response drafts (all dates): "+review.formDrafts,
+    "Reporting schedule: "+(()=>{const {revision,schedule}=careScheduleAt(profile,dailyNote?.date);return revision?"Version "+revision.version+"; effective "+revision.effectiveDate+"; zone "+(schedule.zone??"device-local (legacy)"):"Unversioned baseline; zone "+(schedule.zone??"device-local (legacy)");})(),
     "Care records for this calendar day, by source:",
     "Direct staff observations: "+counts.observed,
     "Member-reported information: "+counts["self-report"],

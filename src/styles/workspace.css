@@ -642,3 +642,7 @@
 .af-shell .af-schedule-history ol {padding-inline-start:clamp(1rem,4vw,1.75rem)}
 .af-shell .af-structured-tracking :is(button,summary) {max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .af-shell :is(.af-care-schedule,.af-structured-tracking) :is(button,summary,input,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-night-matrix-editor .section-heading-row {flex-wrap:wrap;gap:.5rem}
+.af-shell .af-night-matrix-editor :is(button,select):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .af-future-schedule-load {display:block;margin-block:.4rem;max-width:100%;white-space:normal}

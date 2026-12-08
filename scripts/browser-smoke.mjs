@@ -603,6 +603,12 @@ try {
   await auditExpanded("timestamped-manual-tracking",".af-structured-tracking",8);
   console.log("PASS timestamped manual quantity and correction browser workflow");
   await resize(1440,900);
+  const measurementTheme=await evaluate("document.documentElement.dataset.theme");
+  if(measurementTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark measurement theme");}
+  await auditExpanded("timestamped-manual-dark",".af-structured-tracking",8);
+  await resize(1440,900);
+  if(measurementTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(measurementTheme)}`),"restore measurement theme");}
+  await resize(1440,900);
   await click(".af-staff-nav button","Residential care");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-care-dashboard'))"),"populated care");
   await evaluate("[...document.querySelectorAll('.af-care-dashboard details')].forEach(e=>e.open=true)");
@@ -675,6 +681,29 @@ try {
   await fillInput(".af-care-dashboard .af-adaptive-fields input[type=date]",eventDay);
   await poll(()=>evaluate("document.querySelector('.af-care-schedule-version').textContent.includes('Version 1')"),"return to effective revision");
   console.log("PASS effective-date schedule revision and preserved earlier baseline");
+  const futureDay=new Date(Date.parse(eventDay+"T12:00:00Z")+86400000*3).toISOString().slice(0,10);
+  await fillInput(".af-schedule-effective",futureDay);
+  await fillInput(".af-schedule-shift-name","Future shift");
+  await fillInput(".af-schedule-reason","Future schedule");
+  await click(".af-care-schedule button","Save care schedule");
+  await poll(()=>evaluate("document.querySelector('.af-future-schedule-load')!==null"),"future schedule saved");
+  await click(".af-schedule-history button","Load future version 2");
+  await poll(()=>evaluate("document.querySelector('.af-schedule-shift-name').value==='Future shift'"),"load future schedule");
+  await fillInput(".af-schedule-shift-name","Replacement future shift");
+  await fillInput(".af-schedule-reason","Replace future revision");
+  await click(".af-care-schedule button","Save care schedule");
+  await poll(()=>evaluate("document.querySelector('.af-schedule-history summary').textContent.includes('(3)')"),"future revision replaced by append");
+  assert.match(await evaluate("document.querySelector('.af-care-schedule-version').textContent"),/Version 1/);
+  await fillInput(".af-care-dashboard .af-adaptive-fields input[type=date]",futureDay);
+  await poll(()=>evaluate("document.querySelector('.af-care-schedule-version').textContent.includes('Version 3')"),"replacement future revision effective");
+  await fillInput(".af-care-dashboard .af-adaptive-fields input[type=date]",eventDay);
+  await poll(()=>evaluate("document.querySelector('.af-care-schedule-version').textContent.includes('Version 1')"),"today unchanged");
+  const scheduleTheme=await evaluate("document.documentElement.dataset.theme");
+  if(scheduleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark schedule theme");}
+  await auditExpanded("care-schedule-dark",".af-care-schedule",8);
+  await resize(1440,900);
+  if(scheduleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(scheduleTheme)}`),"restore schedule theme");}
+  console.log("PASS future revision replacement and dark schedule and manual tracking audits");
   await resize(1440,900);
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"populated report");
@@ -884,6 +913,28 @@ try {
   await auditExpanded("unit-outstanding-round",".af-night-dashboard",8);
   await resize(1440,900);
   console.log("PASS outstanding-only round filtering");
+  await setSelect(".af-night-member-filter","demo-riley");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-cell').length===1&&document.querySelector('.af-night-cell strong').textContent.includes('Riley')"),"member outstanding round");
+  const pinned=await evaluate("document.querySelector('.af-night-round-select').value");
+  await setSelect(".af-night-round-select",pinned);
+  await setInput(".af-night-dashboard input[placeholder='Required to record']","Demo staff Casey");
+  await setSelect(".af-night-cell select","awake");
+  await click(".af-night-cell button","Record check");
+  await poll(()=>evaluate(`document.querySelector('.af-night-round-select').value!==${JSON.stringify(pinned)}`),"explicit confirmation advances pinned outstanding round");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-cell[data-check-state=awake]').length"),0);
+  await auditExpanded("unit-member-round",".af-night-dashboard",8);
+  await resize(1440,900);
+  await click(".af-night-view button","Compact matrix");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix thead th').length===2"),"filtered matrix member column");
+  await evaluate("document.querySelector('.af-night-matrix-box').click()");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-night-matrix-editor'))"),"filtered check editor");
+  const beforeNext=await evaluate("document.querySelector('.af-night-matrix-editor .af-night-cell small').textContent");
+  await click(".af-night-matrix-editor button","Open next outstanding check");
+  await poll(()=>evaluate(`document.querySelector('.af-night-matrix-editor .af-night-cell small').textContent!==${JSON.stringify(beforeNext)}`),"next outstanding editor without recording");
+  await setSelect(".af-night-member-filter","all");
+  await setSelect(".af-night-filter","all");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"all members restored");
+  console.log("PASS member filter, pinned round progression and next outstanding matrix editor");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

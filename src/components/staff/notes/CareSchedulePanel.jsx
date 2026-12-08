@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { bedCheckSlots, completedBedCheckInput, minuteLabel, careScheduleAt, normalizeCareScheduleRevisions, localDateKey, parseMinute, validateCareSchedule } from "../../../utils/careSchedule.js";
+import { bedCheckSlots, completedBedCheckInput, minuteLabel, careScheduleAt, normalizeCareScheduleRevisions, localDateKey, deviceScheduleZone, parseMinute, validateCareSchedule } from "../../../utils/careSchedule.js";
 
 export default function CareSchedulePanel({profile,date,onSave,onRecord}) {
   const [draft,setDraft]=useState(()=>careScheduleAt(profile,localDateKey(Date.now())).schedule);
@@ -18,10 +18,11 @@ export default function CareSchedulePanel({profile,date,onSave,onRecord}) {
     catch(error){setMessage(error.message);}
   }
   return <details className="af-care-schedule"><summary>Configure shifts and bed-check plan</summary>
-    <p className="field-help">Fictional planning only. Shift times use this device's time zone. Overlapping shifts are allowed; select each report separately. New revisions take effect on the selected date and retain prior definitions. The unversioned baseline has no verified effective date. Not a reminder or safety system.</p>
-    <p className="af-care-schedule-version">Selected report: {revision?"Version "+revision.version+" · effective "+revision.effectiveDate:"Unversioned baseline (historical effective date unknown)"}</p>
+    <p className="field-help">Fictional planning only. New revisions retain their reporting time zone. Unversioned schedules without a saved zone use this device's time zone. Overlapping shifts are allowed; select each report separately. New revisions take effect on the selected date and retain prior definitions. The unversioned baseline has no verified effective date. Not a reminder or safety system.</p>
+    <p className="af-care-schedule-version">Selected report: {revision?"Version "+revision.version+" · effective "+revision.effectiveDate+" · "+(revision.schedule.zone??"device-local (legacy)"):"Unversioned baseline (historical effective date unknown)"}</p>
     <form onSubmit={save}>
       <label>Effective date<input className="af-schedule-effective" type="date" required min={localDateKey(Date.now())} value={effectiveDate} onChange={e=>setEffectiveDate(e.target.value)}/></label>
+      <p className="field-help">Reporting zone: {draft.zone??deviceScheduleZone()}. To replace a future revision, load its original definition and save a new revision on the same date. Existing versions remain in history.</p>
       <label>Revision reason<input className="af-schedule-reason" required maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)}/></label>
       {draft.shifts.map(s=><fieldset key={s.id}>
         <legend>{s.label}</legend>
@@ -34,7 +35,7 @@ export default function CareSchedulePanel({profile,date,onSave,onRecord}) {
       <button type="submit" className="secondary-button">Save care schedule</button>
     </form>
     {message?<p role="status">{message}</p>:null}
-    {history.length?<details className="af-schedule-history"><summary>Schedule revision history ({history.length})</summary><ol>{history.map(r=><li key={r.id}>Version {r.version} · effective {r.effectiveDate} · recorded {new Date(r.recordedAt).toLocaleString()} · {r.reason}<ul>{r.schedule.shifts.map(s=><li key={s.id}>{s.label} {minuteLabel(s.startMinute)}–{minuteLabel(s.endMinute)}</li>)}</ul></li>)}</ol></details>:null}
+    {history.length?<details className="af-schedule-history"><summary>Schedule revision history ({history.length})</summary><ol>{history.map(r=><li key={r.id}>Version {r.version} · effective {r.effectiveDate} · recorded {new Date(r.recordedAt).toLocaleString()} · {r.reason} · {r.schedule.zone??"device-local (legacy)"}{r.effectiveDate>localDateKey(now)?<button type="button" className="secondary-button af-future-schedule-load" onClick={()=>{setDraft(r.schedule);setEffectiveDate(r.effectiveDate);setReason("");setMessage("Loaded version "+r.version+" into the editor. Saving creates another revision.");}}>Load future version {r.version}</button>:null}<ul>{r.schedule.shifts.map(s=><li key={s.id}>{s.label} {minuteLabel(s.startMinute)}–{minuteLabel(s.endMinute)}</li>)}</ul></li>)}</ol></details>:null}
     <h3>Planned checks for {date} ({schedule.shifts.find(s=>s.id===schedule.bedCheckShift)?.label})</h3>
     <p className="field-help">Slots start at shift start and repeat by elapsed minutes. Explicitly record a check only after performing it. As of {new Date(now).toLocaleString()}.</p>
     <button type="button" className="secondary-button" onClick={()=>setNow(Date.now())}>Refresh due status</button>

@@ -20,7 +20,9 @@ export function validateCareSchedule(value) {
   const interval=value.bedCheckInterval;
   if(!Number.isInteger(interval)||(interval!==0&&(interval<5||interval>480)))throw Error("Choose 0 (disabled) or an interval of 5–480 minutes");
   if(!shifts.some(s=>s.id===value.bedCheckShift))throw Error("Choose a bed-check shift");
-  return {shifts,bedCheckInterval:interval,bedCheckShift:value.bedCheckShift};
+  const zone=value.zone;
+  if(zone!==undefined){if(typeof zone!=="string"||!zone||zone.length>100)throw Error("Choose a valid time zone");new Intl.DateTimeFormat("en-US",{timeZone:zone});}
+  return {shifts,bedCheckInterval:interval,bedCheckShift:value.bedCheckShift,...(zone?{zone}:{})};
 }
 export function normalizeCareSchedule(value) {
   try{return validateCareSchedule(value);}catch{return defaultCareSchedule();}
@@ -41,14 +43,29 @@ export function localDateKey(time) {
   const d=new Date(time);
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 }
+export function deviceScheduleZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone;}
+function zonedWallEpoch(y,m,d,minute,zone){
+ const target=Date.UTC(y,m-1,d,0,minute);
+ const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+ const wall=t=>{const p=Object.fromEntries(formatter.formatToParts(t).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);};
+ const offsets=new Set([-36,-12,0,12,36].map(h=>{const probe=target+h*3600000;return wall(probe)-probe;}));
+ const candidates=[...offsets].map(offset=>target-offset).sort((a,b)=>a-b);
+ const exact=candidates.find(t=>wall(t)===target);
+ if(exact!==undefined)return exact;
+ const later=candidates.filter(t=>wall(t)>target).sort((a,b)=>wall(a)-wall(b)||a-b);
+ if(!later.length)throw Error("Cannot resolve shift boundary in saved time zone");
+ return later[0];
+}
 export function reportingWindow(date,period,schedule) {
   if(period==="all")return {start:-Infinity,end:Infinity};
   if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error("Choose a valid date");
   const [y,m,d]=date.split("-").map(Number),startDate=new Date(y,m-1,d);
   if(localDateKey(startDate.getTime())!==date)throw Error("Choose a valid date");
-  const shift=period==="day"?{startMinute:0,endMinute:1440}:normalizeCareSchedule(schedule).shifts.find(s=>s.id===period);
+  const settings=normalizeCareSchedule(schedule);
+  const shift=period==="day"?{startMinute:0,endMinute:1440}:settings.shifts.find(s=>s.id===period);
   if(!shift)throw Error("Invalid reporting period");
   const endMinute=shift.endMinute<=shift.startMinute?shift.endMinute+1440:shift.endMinute;
+  if(settings.zone)return {start:zonedWallEpoch(y,m,d,shift.startMinute,settings.zone),end:zonedWallEpoch(y,m,d,endMinute,settings.zone)};
   return {start:new Date(y,m-1,d,0,shift.startMinute).getTime(),end:new Date(y,m-1,d,0,endMinute).getTime()};
 }
 export function recordsInWindow(records,date,period,timeKey="occurredAt",schedule) {
@@ -95,7 +112,7 @@ export function appendCareScheduleRevision(profile,input){
  const history=normalizeCareScheduleRevisions(profile.careScheduleRevisions);
  if(history.some(r=>r.id===input.id))return profile;
  if(input.effectiveDate<localDateKey(input.recordedAt))throw Error("Choose today or a future effective date; past dates cannot be rewritten");
- const prior=history.at(-1),row=validateScheduleRevision({...input,version:(prior?.version??0)+1,supersedes:prior?.id??null},history);
+ const prior=history.at(-1),row=validateScheduleRevision({...input,schedule:{...input.schedule,zone:input.schedule?.zone??deviceScheduleZone()},version:(prior?.version??0)+1,supersedes:prior?.id??null},history);
  return {...profile,careSchedule:normalizeCareSchedule(profile.careSchedule),careScheduleRevisions:[...history,row]};
 }
 export function careScheduleAt(profile,date,asOf=Infinity){

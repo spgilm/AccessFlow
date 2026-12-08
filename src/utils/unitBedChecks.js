@@ -212,3 +212,15 @@ export function bedCheckNightTrend(profiles,unit,date,period="week",now=Date.now
   return counts;
  });
 }
+
+export function filterNightChart(chart,memberId="all"){
+ if(memberId==="all")return chart;
+ return {members:chart.members.filter(m=>m.memberId===memberId),rows:chart.rows.map(([t,m])=>[t,m.filter(r=>r.memberId===memberId)]).filter(([,m])=>m.length)};
+}
+// Keep a selected outstanding round while it still has work. When the last
+// explicit observation is recorded, fall forward to the next due round,
+// wrapping to older outstanding checks so none are silently omitted.
+export function outstandingRoundFor(chart,selected,now=Date.now()){
+ const rounds=outstandingRounds(chart,now);
+ return rounds.find(([t])=>t===selected)??rounds.find(([t])=>selected!==null&&t>selected)??rounds[0]??null;
+}
