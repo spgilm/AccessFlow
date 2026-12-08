@@ -73,6 +73,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     <label>Form template <select value={template.id+":"+template.version} onChange={e=>{const selected=choices.find(t=>t.id+":"+t.version===e.target.value);if(selected){setTemplateId(selected.id);setVersion(selected.version);}setAttempted(false);setMessage("");}}>
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
+    {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
     <form className="af-observation-form" noValidate onSubmit={submit}>
       {fields.map(({question:q,depth})=><div key={q.id} className={"af-form-question"+(depth?" af-form-followup":"")} style={{"--af-question-depth":Math.min(depth,4)}}>

@@ -101,3 +101,12 @@ export function isUnresolvedPair(first,second,decisions){
  return !["same","separate"].includes(decisions.get(pairKey(first.id,second.id))?.disposition);
 }
 export function reviewerLabel(e){return e.reviewer?e.reviewer+" (self-entered)":"Staff (identity not recorded)";}
+
+// Explicit recorded-time snapshot of timestamped care records and review events.
+export function careSnapshot(profile,asOf){
+ if(!Number.isSafeInteger(asOf)||asOf<0||asOf>8640000000000000)throw Error("Choose a valid recording cutoff");
+ const original=careTimeline(profile).filter(r=>r.recordedAt<=asOf);
+ const amended=amendedCareRows(profile,asOf).filter(r=>r.recordedAt<=asOf);
+ const reviews=normalizeCareReviewEvents(profile).filter(e=>e.recordedAt<=asOf);
+ return {original,amended,reviews};
+}

@@ -180,3 +180,35 @@ export function bedCheckHistory(profiles,unit,date,period="week",now=Date.now())
  });
  return {start,end:date,members};
 }
+
+// Outstanding work is a derived queue, never a stored observation.
+export function outstandingRounds(chart,now=Date.now()){
+ return chart.rows.filter(([slot])=>slot<=now).map(([slot,members])=>[slot,members.filter(m=>!currentCheck(m.night,slot)&&!carriedCheck(m.night,slot)?.loaRange)]).filter(([,members])=>members.length);
+}
+export function unitOutstandingSummary(chart,now=Date.now()){
+ const rounds=outstandingRounds(chart,now);
+ return {roundCount:rounds.length,checkCount:rounds.reduce((sum,[,members])=>sum+members.length,0),earliest:rounds[0]?.[0]??null,
+ members:chart.members.map(m=>{const slots=rounds.filter(([,rows])=>rows.some(r=>r.memberId===m.memberId)).map(([slot])=>slot);return {memberId:m.memberId,name:m.name,zone:m.night.zone,count:slots.length,earliest:slots[0]??null};})};
+}
+// Navigation uses actual scheduled cells and skips holes in mixed intervals.
+export function matrixNeighbor(cells,current,key){
+ const horizontal=key==="ArrowLeft"||key==="ArrowRight",vertical=key==="ArrowUp"||key==="ArrowDown";
+ if(!horizontal&&!vertical&&key!=="Home"&&key!=="End")return null;
+ const same=cells.filter(c=>horizontal||key==="Home"||key==="End"?c.row===current.row:c.column===current.column);
+ const axis=vertical?"row":"column",sorted=[...same].sort((a,b)=>a[axis]-b[axis]);
+ if(key==="Home")return sorted[0]??null;if(key==="End")return sorted.at(-1)??null;
+ return key==="ArrowRight"||key==="ArrowDown"?sorted.find(c=>c[axis]>current[axis])??null:sorted.filter(c=>c[axis]<current[axis]).at(-1)??null;
+}
+export function bedCheckNightTrend(profiles,unit,date,period="week",now=Date.now()){
+ const range=bedCheckHistory(profiles,unit,date,period,now);
+ const dates=[...new Set(profiles.flatMap(p=>normalizeBedCheckNights(p.bedCheckNights).filter(n=>n.unit===unit.trim()&&n.date>=range.start&&n.date<=range.end).map(n=>n.date)))].sort();
+ return dates.map(day=>{
+  const chart=unitNightRows(profiles,day,unit.trim()),counts={date:day,members:chart.members.length,scheduled:0,awake:0,asleep:0,otherObserved:0,loaEntries:0,loaRangeDue:0,notObserved:0,outstanding:0,upcoming:0};
+  for(const m of chart.members){
+   const s=nightSummary(m.night,now),r=nightRangeSummary(m.night,now);
+   counts.scheduled+=s.scheduled;counts.loaEntries+=s.loa;counts.loaRangeDue+=r.loaRangeDue;counts.notObserved+=s.unobserved;counts.outstanding+=r.actionableDue;counts.upcoming+=s.upcoming;
+   for(const slot of nightSlots(m.night)){const e=currentCheck(m.night,slot);if(e?.status==="awake")counts.awake++;else if(e?.status==="asleep")counts.asleep++;else if(e?.source==="staff-observation")counts.otherObserved++;}
+  }
+  return counts;
+ });
+}

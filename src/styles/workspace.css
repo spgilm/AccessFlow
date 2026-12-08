@@ -610,3 +610,18 @@
 :root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=toilet] {background:#513912;color:#fff3dc;border-inline-start-color:#ffd18a}
 :root[data-theme=dark] .af-shell .af-night-matrix-box[data-status=unobserved] {background:#582b2b;color:#ffe9e9;border-inline-start-color:#ffb1b1}
 .af-shell .af-night-matrix-box :is(strong,small) {color:inherit}
+
+/* Shared residential summary cards and historical trend rows. */
+.af-shell :is(.af-night-outstanding,.af-care-snapshot) {min-width:0;max-width:100%;overflow-wrap:anywhere;padding:.65rem;border:1px solid var(--border);border-radius:var(--af-radius);margin-block:.6rem}
+.af-shell .af-night-outstanding-member {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.4rem;align-items:center;border-top:1px solid var(--border);padding-block:.5rem;min-width:0}
+.af-shell .af-night-trends {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.af-shell .af-night-trend-row {min-width:0;border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem;overflow-wrap:anywhere}
+.af-shell .af-night-trend-row dl > div {display:flex;justify-content:space-between;gap:.5rem}
+.af-shell .af-night-trend-row dd {margin:0;font-weight:700}
+.af-shell .af-care-snapshot ul {padding-inline-start:clamp(.8rem,3vw,1.5rem)}
+@media print {
+ .af-night-print .af-night-trends {display:block}
+ .af-night-print .af-night-trend-row {break-inside:avoid;border:1px solid #444;padding:6pt;margin-block:6pt}
+ .af-night-print .af-night-trend-row dl > div {display:flex;justify-content:space-between}
+ .af-night-print .af-night-trend-row dd {margin:0}
+}
