@@ -2,7 +2,7 @@
 
 [Expansion roadmap](docs/project/EXPANSION_ROADMAP.md) · [350-concept catalog](docs/project/PRODUCT_CATALOG.md) · [Development checkpoint](docs/project/DEVELOPMENT_CHECKPOINT.md) · [Fresh deployment](docs/deployment/FRESH_DEPLOYMENT.md)
 
-Public demo: set `VITE_ACCESSFLOW_DEMO=true` at build time. Demo storage is separate and cloud access disabled. Normal workspace still requires staff authentication. All data must be fictional. Run `npm test` for dependency-free regression checks.
+Public demo: set `VITE_ACCESSFLOW_DEMO=true` at build time. Demo storage is separate and cloud access disabled. Normal workspace still requires staff authentication. All data must be fictional. Run `npm test` for dependency-free regression checks. Development and deployment use main only.
 
 ## Documentation
 
@@ -206,7 +206,7 @@ This repo also includes `render.yaml`.
 
 ## Render npm timeout fix preserved
 
-This package intentionally excludes `package-lock.json` and includes:
+Historical v10 workaround (superseded in v57.1): this package previously excluded `package-lock.json` and included:
 
 ```txt
 .npmrc
@@ -215,7 +215,7 @@ This package intentionally excludes `package-lock.json` and includes:
 
 Reason: a lockfile generated in some hosted environments can contain internal registry tarball URLs. Render cannot fetch those URLs and may fail with `ETIMEDOUT`.
 
-If your GitHub repo already has `package-lock.json`, delete it from the repo before deploying this version.
+Do not delete the new public-registry lockfile. v57.1 re-enables lockfile generation and pins direct dependencies; the next verified lockfile commit will allow npm ci.
 
 ## Recommended v11
 

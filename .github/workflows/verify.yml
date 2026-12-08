@@ -1,7 +1,7 @@
 name: AccessFlow verification
 on:
   push:
-  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
       - name: Record dependency resolution
         run: |
           npm ls --depth=0 --json
-          cat package-lock.json
+          node -e 'const fs=require("fs");const lock=JSON.parse(fs.readFileSync("package-lock.json","utf8"));for(const p of Object.values(lock.packages)){if(p.resolved&&!p.resolved.startsWith("https://registry.npmjs.org/"))throw Error("Non-public dependency URL");}console.log("ACCESSFLOW_LOCK_JSON="+JSON.stringify(lock))'
       - run: npm run build
       - run: npm run build
         env:

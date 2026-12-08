@@ -4,4 +4,4 @@ services:
     runtime: static
     buildCommand: npm install --registry=https://registry.npmjs.org/ && npm run build
     staticPublishPath: ./dist
-    pullRequestPreviewsEnabled: true
+    pullRequestPreviewsEnabled: false
