@@ -6,6 +6,7 @@ import { units,volumeUnit } from "../../../utils/measurement.js";
 import { trackingForProfile } from "../../../utils/tracking.js";
 import ReportPeriodPicker from "../../shared/ReportPeriodPicker.jsx";
 import CareSchedulePanel from "./CareSchedulePanel.jsx";
+import {possibleCarePairs} from "../../../utils/datedReview.js";
 
 const groups = {observed:"Direct staff observations","self-report":"Member-reported information",other:"Other / unspecified source"};
 export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,onSaveSchedule}) {
@@ -15,6 +16,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   const [kind,setKind] = useState("all");
   const timeline = useMemo(()=>careTimeline(profile),[profile?.careObservations,profile?.formSubmissions]);
   const filtered = recordsInWindow(timeline,date,period,"occurredAt",profile?.careSchedule).filter(r=>(kind==="all"||r.kind===kind)&&(source==="all"||careSourceGroup(r.source)===source));
+  const candidates=useMemo(()=>possibleCarePairs(filtered),[filtered]);
   const unit=volumeUnit(profile?.tracking?.unitSystem);
   const totals=useMemo(()=>fluidTotalsBySource(profile,trackingForProfile(profile),date,period,unit),[profile?.tracking,profile?.careObservations,profile?.formSubmissions,profile?.careSchedule,date,period,unit]);
   if(!profile)return null;
@@ -41,6 +43,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
         </li>)}</ul>:<p>No entries in this selection.</p>}
       </section>;
     })}
+    <details className="af-reconciliation"><summary>Review possible repeated entries ({candidates.length}{candidates.length===30?"+":""})</summary><p>Same category and status within five minutes. These may be separate events or different accounts of one event. Compare originals; no automatic merge, deletion or total adjustment occurs.</p>{candidates.length?<ul className="af-training-history">{candidates.map(({first,second})=><li key={first.id+":"+second.id}><strong>{careKinds[first.kind]} — {first.status}</strong>{[first,second].map(row=><span key={row.id}>{new Date(row.occurredAt).toLocaleString()} · {careSources[row.source]}{row.quantity?" · "+row.quantity.originalValue+" "+units[row.quantity.originalUnit].label:""}{row.notes?" · "+row.notes:""}</span>)}</li>)}</ul>:<p>No candidates in the selected view.</p>}</details>
     <p className="field-help">Care observations and legacy forms share a timeline. Intake subtotals project existing records without writing duplicate measurements. Independently entered duplicate events are not reconciled yet. The older tracking panel remains unchanged. This demo does not enforce private member accounts.</p>
   </section>;
 }

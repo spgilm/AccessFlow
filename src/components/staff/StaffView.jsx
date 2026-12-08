@@ -9,7 +9,7 @@ import TrainingPanel from "./training/TrainingPanel.jsx";
 import AssignmentPlanner from "./operations/AssignmentPlanner.jsx";
 import {normalizeAssignments,addAssignments,cancelAssignment,upcomingAssignments} from "../../utils/assignmentPlanning.js";
 import HelpCenter from "../shared/HelpCenter.jsx";
-import {staffRouteIds,resolveStaffLanding,defaultStaffLanding,staffLandingRoles,staffNavigation} from "../../data/workspaceNavigation.js";
+import {staffRouteIds,resolveStaffLanding,defaultStaffLanding,staffLandingRoles,staffNavigation,resolveQuickActions} from "../../data/workspaceNavigation.js";
 import {useLocalStorage} from "../../hooks/useLocalStorage.js";
 import {deploymentMode} from "../../utils/deploymentMode.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
@@ -86,6 +86,8 @@ export default function StaffView({
   selectedProfileId,
   templates,
   activities,
+  datedSchedule,
+  datedEvents,
   activityBank,
   choiceBoardItems,
   visualLibrary,
@@ -211,6 +213,9 @@ export default function StaffView({
 }) {
   const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",[]);
   const assignmentRows=deploymentMode==="demo"?normalizeAssignments(rawAssignments):[];
+  const [quickPreferences,setQuickPreferences]=useLocalStorage("staff-quick-actions-v1",{});
+  const quickRole=rolePermissions?.activeRole??"admin";
+  const quickActions=resolveQuickActions(quickPreferences,quickRole);
   const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
   const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?resolveStaffLanding(landingPreferences,rolePermissions?.activeRole):"dashboard");
 
@@ -227,6 +232,8 @@ export default function StaffView({
         documentationDate={documentationDate}
         scheduleDate={scheduleDate}
         upcomingAssignmentCount={upcomingAssignments(assignmentRows,selectedProfileId,Date.now()).length}
+        quickActions={quickActions}
+        onChangeQuickActions={deploymentMode==="demo"?ids=>setQuickPreferences(current=>({...current,[quickRole]:ids})):undefined}
         supportEvents={supportEvents}
         weeklyProgressSummary={weeklyProgressSummary}
         hasUnsavedCloudChanges={hasUnsavedCloudChanges}
@@ -547,12 +554,13 @@ export default function StaffView({
       description="Write, copy, and download the daily documentation note"
       defaultOpen
     >
+      {!datedSchedule.recorded?<p className="field-help">No saved schedule exists for this documentation date. Undated legacy activities are not included in this note.</p>:null}
       <DocumentationPanel
         profile={selectedProfile}
-        activities={activities}
+        activities={datedSchedule.activities}
         documentationDate={documentationDate}
         dailyNote={dailyNote}
-        supportEvents={supportEvents}
+        supportEvents={datedEvents}
         copyStatus={copyStatus}
         onDocumentationDateChange={onDocumentationDateChange}
         onUpdateDailyNote={onUpdateDailyNote}
@@ -635,6 +643,7 @@ export default function StaffView({
         onDownloadWeeklyReport={onDownloadWeeklyReport}
       />
 
+      <label>Handoff date<input type="date" value={documentationDate} onChange={e=>{if(e.target.value)onDocumentationDateChange(e.target.value);}}/></label>
       <HandoffReportPanel
         handoffReport={handoffReport}
         onDownloadHandoffReport={onDownloadHandoffReport}

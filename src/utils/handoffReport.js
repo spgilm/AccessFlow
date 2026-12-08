@@ -2,10 +2,14 @@
  * Handoff report helpers.
  */
 import { getCompletionStats } from "./documentationHelpers.js";
+import {careTimeline} from "./careObservations.js";
+import {careReviewCounts} from "./datedReview.js";
+import {dailyNoteState,reviewCounts} from "./workspaceReview.js";
 
 export function buildHandoffReport({
   profile,
   activities,
+  scheduleRecorded=true,
   dailyNote,
   supportEvents,
   progressGoals,
@@ -15,16 +19,27 @@ export function buildHandoffReport({
   const stats = getCompletionStats(activities);
   const name = profile?.name ?? "Selected profile";
   const latestCheckIn = Array.isArray(checkIns) ? checkIns[checkIns.length - 1] : null;
+  const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,profile?.careSchedule);
+  const review=reviewCounts(profile,activities,dailyNote);
   const activeGoals = (progressGoals ?? []).filter((goal) => goal.isActive !== false);
 
   return [
     "AccessFlow Handoff Report",
-    `Student/Client: ${name}`,
+    `Member: ${name}`,
     `Date: ${dailyNote?.date ?? ""}`,
     "",
     "Schedule:",
-    `${stats.completedActivities}/${stats.totalActivities} activities complete.`,
-    `${stats.completedSteps}/${stats.totalSteps} steps complete.`,
+    scheduleRecorded?`${stats.completedActivities}/${stats.totalActivities} activities complete.`:"No saved schedule for this date; undated legacy activities excluded.",
+    scheduleRecorded?`${stats.completedSteps}/${stats.totalSteps} steps complete.`:"",
+    "",
+    "Review before handoff:",
+    "Daily note: "+dailyNoteState(dailyNote),
+    "Unfinished response drafts (all dates): "+review.formDrafts,
+    "Care records for this calendar day, by source:",
+    "Direct staff observations: "+counts.observed,
+    "Member-reported information: "+counts["self-report"],
+    "Other / unspecified: "+counts.other,
+    "These counts are not verified clinical totals or completed responsibilities.",
     "",
     "Latest Check-In:",
     latestCheckIn
@@ -51,5 +66,7 @@ export function buildHandoffReport({
     "",
     "Daily Note:",
     dailyNote?.observation?.trim() || "No daily observation recorded.",
+    "Support strategies: "+(dailyNote?.supportStrategies?.trim()||"Not recorded"),
+    "Next steps: "+(dailyNote?.nextSteps?.trim()||"Not recorded"),
   ].join("\n");
 }

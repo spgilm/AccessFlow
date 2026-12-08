@@ -18,3 +18,10 @@ export function resolveMemberRoute(route,tabs,enabled){
  if(route==="faq"||(route==="care"&&enabled))return route;
  return tabs.some(t=>t.id===route)?route:(tabs[0]?.id??"schedule");
 }
+
+export const quickActionOptions=staffNavigation.flatMap(g=>g.items).filter(([id])=>id!=="dashboard");
+export const defaultQuickActions=["care","notes","forms"];
+export function resolveQuickActions(preferences,role){
+  const stored=preferences&&Object.hasOwn(preferences,role)?preferences[role]:defaultQuickActions;
+  return [...new Set(Array.isArray(stored)?stored:defaultQuickActions)].filter(id=>quickActionOptions.some(([key])=>key===id)).slice(0,4);
+}

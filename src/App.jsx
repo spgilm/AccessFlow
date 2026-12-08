@@ -57,6 +57,7 @@ import { useFirstThenActions } from "./hooks/useFirstThenActions.js";
 
 import { getDailyNote, getTodayDateKey } from "./utils/documentationHelpers.js";
 import { getScheduleForDate, updateProfileScheduleForDate } from "./utils/scheduleDateHelpers.js";
+import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
 import { buildWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
 import {
@@ -173,18 +174,22 @@ export default function App() {
     [selectedProfile, documentationDate, progressGoals]
   );
 
+  const datedSchedule=useMemo(()=>recordedSchedule(selectedProfile,documentationDate),[selectedProfile,documentationDate]);
+  const datedEvents=useMemo(()=>recordsForDay(supportEvents,documentationDate),[supportEvents,documentationDate]);
+  const datedCheckIns=useMemo(()=>recordsForDay(checkIns,documentationDate),[checkIns,documentationDate]);
   const handoffReport = useMemo(
     () =>
       buildHandoffReport({
         profile: selectedProfile,
-        activities,
+        activities:datedSchedule.activities,
+        scheduleRecorded:datedSchedule.recorded,
         dailyNote,
-        supportEvents,
+        supportEvents:datedEvents,
         progressGoals,
-        checkIns,
+        checkIns:datedCheckIns,
         regulationPlan,
       }),
-    [selectedProfile, activities, dailyNote, supportEvents, progressGoals, checkIns, regulationPlan]
+    [selectedProfile, datedSchedule, dailyNote, datedEvents, progressGoals, datedCheckIns, regulationPlan]
   );
 
   const workspaceData = useMemo(
@@ -339,9 +344,9 @@ function playStudentAudioFeedback(message) {
     handleDownloadActivityCsv,
   } = useDailyDocumentationActions({
     selectedProfile,
-    activities,
+    activities:datedSchedule.activities,
     dailyNote,
-    supportEvents,
+    supportEvents:datedEvents,
     documentationDate,
     updateSelectedProfile,
     clearPortableStatuses,
@@ -526,6 +531,7 @@ const {
   weeklyProgressSummary,
   weeklyProgressReport,
   handoffReport,
+  documentationDate,
   profiles,
   templates,
   setCopyStatus,
@@ -678,6 +684,8 @@ const {
           selectedProfileId={selectedProfile?.id ?? selectedProfileId}
           templates={templates}
           activities={activities}
+          datedSchedule={datedSchedule}
+          datedEvents={datedEvents}
           activityBank={activityBank}
           choiceBoardItems={choiceBoardItems}
           visualLibrary={visualLibrary}

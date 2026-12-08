@@ -4,6 +4,7 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useState } from "react";
+import {deploymentMode} from "../../../utils/deploymentMode.js";
 import { getIndependenceSettings } from "../../../data/independenceSettings.js";
 import { getDisplaySettings, studentNavigationPresets } from "../../../data/displaySettings.js";
 import { getVisualPreferenceLabel, visualPreferenceOptions } from "../../../utils/visualPreferences.js";
@@ -85,13 +86,13 @@ function getStudentPreviewSummary() {
       <div className="section-heading-row">
         <div>
           <p className="eyebrow">Profiles</p>
-          <h2 id="profile-heading">Student / client</h2>
+          <h2 id="profile-heading">Member profiles</h2>
         </div>
       </div>
 
       <div className="staff-preview-note shared-student-workspace-note" aria-label="Shared student workspace note">
-        <strong>Shared staff student list</strong>
-        <span>Student profiles are intended to be shared across staff in the same workspace. After adding or editing students, use Settings → Shared staff workspace → Save shared student list so other staff can load them.</span>
+        <strong>{deploymentMode==="demo"?"Fictional browser-local profiles":"Workspace profiles"}</strong>
+        <span>{deploymentMode==="demo"?"Use fictional information only. Changes stay in this browser, not a shared staff account.":"Shared profile access requires verified organization membership and scoped storage."}</span>
       </div>
 
       <div className="profile-layout">

@@ -444,3 +444,6 @@ Orientation-aware compact navigation, role-preview landing page preferences, act
 Future staff plans, weekly occurrences and overlap warnings, role-specific landing pages, dated documentation review, source-aware care entry, version-pinned training assignments, responsive training radio fix and expanded browser audit.
 
 Verified desktop/portrait pass: 60/60 Node tests and 57 route measurements with zero horizontal overflow. Added stronger member layout assertions and native keyboard/touch smoke checks; new run pending.
+
+### Daily workflow integrity
+Date-specific notes/handoffs, source-separated care summary, read-only repeated-entry candidates, per-role quick actions, preset navigation correction and honest local profile copy.

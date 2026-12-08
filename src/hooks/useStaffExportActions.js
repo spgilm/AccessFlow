@@ -25,6 +25,7 @@ export function useStaffExportActions({
   weeklyProgressSummary,
   weeklyProgressReport,
   handoffReport,
+  documentationDate,
   profiles,
   templates,
   setCopyStatus,
@@ -41,7 +42,7 @@ export function useStaffExportActions({
 
   function handleDownloadHandoffReport() {
     downloadTextFile(
-      `${getTodayDateKey()}-${buildSafeFilename(selectedProfile?.name ?? "profile")}-handoff.txt`,
+      `${documentationDate}-${buildSafeFilename(selectedProfile?.name ?? "profile")}-handoff.txt`,
       handoffReport,
       "text/plain"
     );

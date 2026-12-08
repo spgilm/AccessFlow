@@ -15,6 +15,7 @@ const presets = [
     displaySettings: {
       interfaceLevel: "simple",
       studentModeLayout: "tabs",
+      studentNavigationPreset: "simple",
       studentPanelLayout: "minimal",
       defaultStudentView: "today",
       touchSize: "large",
@@ -123,6 +124,7 @@ const presets = [
     displaySettings: {
       interfaceLevel: "standard",
       studentModeLayout: "tabs",
+      studentNavigationPreset: "core",
       studentPanelLayout: "grouped",
       defaultStudentView: "today",
       touchSize: "large",
@@ -159,6 +161,7 @@ const presets = [
     displaySettings: {
       interfaceLevel: "advanced",
       studentModeLayout: "tabs",
+      studentNavigationPreset: "full",
       studentPanelLayout: "open",
       defaultStudentView: "today",
       touchSize: "standard",
@@ -230,13 +233,13 @@ export default function StudentModePresetPanel({
       <div className="section-heading-row">
         <div>
           <p className="eyebrow">Guided configuration</p>
-          <h2 id="student-mode-preset-heading">Student Mode presets</h2>
+          <h2 id="student-mode-preset-heading">Member Mode presets</h2>
           <p className="field-help">
             Apply a clean starting point, then adjust individual settings if needed.
           </p>
         </div>
         <button type="button" className="secondary-button" onClick={onOpenStudentMode}>
-          Preview Student Mode
+          Preview Member Mode
         </button>
       </div>
 
@@ -255,7 +258,7 @@ export default function StudentModePresetPanel({
               <li>{preset.displaySettings.studentPanelLayout} panels</li>
               <li>{preset.displaySettings.touchSize} touch</li>
             </ul>
-            <button type="button" className="primary-wide-button" onClick={() => applyPreset(preset)}>
+            <button type="button" className="primary-wide-button" aria-label={"Apply "+preset.title+" preset"} onClick={() => applyPreset(preset)}>
               Apply preset
             </button>
           </article>

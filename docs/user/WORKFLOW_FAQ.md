@@ -141,3 +141,5 @@ Use compact Workspace page navigation on phone/portrait screens. Review work on 
 Staff assignments: plan future or weekly fictional support, review overlaps and cancel while retaining history. Training assignments: select module version, assign to a fictional alias with due date, complete the matching assessment, review status. Neither verifies staffing or actual attendance.
 
 Keyboard: focus a native expandable panel heading and press Space or Enter to expand/collapse. On phones, use the compact page selector and touch controls; wider landscape screens have the sidebar. All navigation uses the same routes.
+
+Quick actions can be pinned on Overview. Handoff date selects calendar-day records; missing dated schedules are labeled. Possible repeated care entries are review prompts only, not automatic corrections.

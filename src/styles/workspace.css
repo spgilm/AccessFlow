@@ -252,3 +252,7 @@
 .af-training-option > span {min-width:0;overflow-wrap:anywhere;}
 .af-training-page > *, .af-training-form > *, .af-assignment-page > * {min-width:0;max-width:100%;}
 .af-assignment-page .af-training-history li,.af-training-assignments .af-training-history li {overflow-wrap:anywhere;}
+
+.af-shell .af-task-section .checkbox-row {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;min-width:0;min-height:44px;gap:.6rem;}
+.af-shell .af-task-section .checkbox-row input {width:1.4rem;min-height:1.4rem;}
+.af-reconciliation {min-width:0;overflow-wrap:anywhere;border:1px solid var(--border);border-radius:var(--af-radius);padding:.75rem;}

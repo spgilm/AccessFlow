@@ -3,6 +3,7 @@
  */
 import {deploymentMode} from "../../../utils/deploymentMode.js";
 import {reviewCounts} from "../../../utils/workspaceReview.js";
+import {quickActionOptions} from "../../../data/workspaceNavigation.js";
 export default function StaffDashboardPanel({
   selectedProfile,
   activities,
@@ -10,6 +11,8 @@ export default function StaffDashboardPanel({
   documentationDate,
   scheduleDate,
   upcomingAssignmentCount,
+  quickActions,
+  onChangeQuickActions,
   supportEvents,
   weeklyProgressSummary,
   hasUnsavedCloudChanges,
@@ -60,20 +63,14 @@ export default function StaffDashboardPanel({
         </article>
       </div>
 
-      <div className="dashboard-action-grid">
-        <button type="button" className="primary-wide-button" onClick={onOpenStudentMode}>
-          Open member mode
-        </button>
-        <button type="button" className="secondary-button" onClick={() => onGoToTab("schedule")}>
-          Edit schedule
-        </button>
-        <button type="button" className="secondary-button" onClick={() => onGoToTab("notes")}>
-          Review notes
-        </button>
-        <button type="button" className="secondary-button" onClick={()=>onGoToTab("care")}>Residential care</button>
-        <button type="button" className="secondary-button" onClick={()=>onGoToTab("forms")}>Forms & tracking</button>
-        <button type="button" className="secondary-button" onClick={()=>onGoToTab("faq")}>Help & FAQ</button>
-      </div>
+      <section className="af-task-section" aria-label="Quick actions">
+        <h3>Quick actions</h3>
+        <div className="dashboard-action-grid">
+          {quickActions.map(id=><button key={id} type="button" className="secondary-button" onClick={()=>onGoToTab(id)}>{quickActionOptions.find(([key])=>key===id)?.[1]}</button>)}
+          <button type="button" className="primary-wide-button" onClick={onOpenStudentMode}>Open member mode</button>
+        </div>
+        {onChangeQuickActions?<details><summary>Customize quick actions</summary><p>Pin up to four tools for the current fictional role preview.</p><div className="af-adaptive-fields">{quickActionOptions.map(([id,label])=><label className="checkbox-row" key={id}><input type="checkbox" checked={quickActions.includes(id)} disabled={!quickActions.includes(id)&&quickActions.length>=4} onChange={e=>onChangeQuickActions(e.target.checked?[...quickActions,id]:quickActions.filter(key=>key!==id))}/><span>{label}</span></label>)}</div></details>:null}
+      </section>
 
 
     </section>
