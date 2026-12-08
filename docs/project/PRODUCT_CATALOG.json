@@ -239,7 +239,8 @@
     "id": 38,
     "title": "Qualification-aware scheduling",
     "engine": "scheduling",
-    "status": "proposed"
+    "status": "proposed",
+    "implementationNote": "Optional required module version in staff plan; advisory check of matching recorded pass and expiry through shift. Not professional qualification."
   },
   {
     "id": 39,
@@ -2064,7 +2065,8 @@
     "title": "Qualification conflict warnings",
     "engine": "authorization",
     "status": "proposed",
-    "relatedConcept": 38
+    "relatedConcept": 38,
+    "implementationNote": "Optional required module version in staff plan; advisory check of matching recorded pass and expiry through shift. Not professional qualification."
   },
   {
     "id": 325,
@@ -2533,5 +2535,45 @@
     "relatedConcept": 322,
     "status": "proposed",
     "implementationNote": "Partial fictional demo foundation; production access and workflow validation remain pending."
+  },
+  {
+    "id": 393,
+    "title": "Training validity throughout planned shift",
+    "engine": "scheduling",
+    "relatedConcept": 324,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; authenticated review and broader workflow validation remain pending."
+  },
+  {
+    "id": 394,
+    "title": "Independent historical training outcome and renewal status",
+    "engine": "learning",
+    "relatedConcept": 7,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; authenticated review and broader workflow validation remain pending."
+  },
+  {
+    "id": 395,
+    "title": "Date-aligned handoff evidence",
+    "engine": "recordLifecycle",
+    "relatedConcept": 39,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; authenticated review and broader workflow validation remain pending."
+  },
+  {
+    "id": 396,
+    "title": "Review-only repeated observation candidates",
+    "engine": "recordLifecycle",
+    "relatedConcept": 288,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; authenticated review and broader workflow validation remain pending."
+  },
+  {
+    "id": 397,
+    "title": "Role-preview pinned daily tools",
+    "engine": "workflow",
+    "relatedConcept": 386,
+    "status": "proposed",
+    "implementationNote": "Partial fictional demo foundation; authenticated review and broader workflow validation remain pending."
   }
 ]

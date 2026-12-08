@@ -3,13 +3,14 @@ const validId=value=>typeof value==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(valu
 const validTime=value=>Number.isSafeInteger(value)&&value>=0&&value<=8640000000000000;
 export const aliasKey=value=>String(value??"").trim().replace(/\s+/g," ").toLowerCase();
 export function validateAssignment(row){
-  const {id,memberId,startAt,endAt,cancelledAt=null}=row??{};
+  const {id,memberId,startAt,endAt,cancelledAt=null,trainingRequirement=null}=row??{};
   const alias=typeof row?.alias==="string"?row.alias.trim().replace(/\s+/g," "):"";
   const task=typeof row?.task==="string"?row.task.trim():"";
   if(!validId(id)||!validId(memberId)||!alias||alias.length>80||!task||task.length>120||
      !validTime(startAt)||!validTime(endAt)||endAt<=startAt||endAt-startAt>25*3600000||
      (cancelledAt!==null&&!validTime(cancelledAt)))throw Error("Enter a member, fictional staff alias, task and valid shift of at most 25 hours.");
-  return {id,memberId,alias,task,startAt,endAt,cancelledAt};
+  if(trainingRequirement!==null&&(!validId(trainingRequirement.moduleId)||!Number.isSafeInteger(trainingRequirement.moduleVersion)||trainingRequirement.moduleVersion<1))throw Error("Choose a valid training module version.");
+  return {id,memberId,alias,task,startAt,endAt,cancelledAt,...(trainingRequirement?{trainingRequirement:{moduleId:trainingRequirement.moduleId,moduleVersion:trainingRequirement.moduleVersion}}:{})};
 }
 export function normalizeAssignments(raw){
   const rows=[],seen=new Set();

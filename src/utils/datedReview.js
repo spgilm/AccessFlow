@@ -1,4 +1,5 @@
 import {localDateKey,reportingWindow} from "./careSchedule.js";
+import {careSourceGroup} from "./careObservations.js";
 // Report only records with an explicit calendar association. The editor's
 // legacy activity fallback is intentionally not used for historical reports.
 export function recordedSchedule(profile,date){
@@ -20,7 +21,7 @@ export function careReviewCounts(rows,date,schedule){
   try{window=reportingWindow(date,"day",schedule);}catch{return counts;}
   for(const row of rows){
     if(row.occurredAt<window.start||row.occurredAt>=window.end)continue;
-    const group=row.source==="observed"?"observed":["member","assisted","reported"].includes(row.source)?"self-report":"other";
+    const group=careSourceGroup(row.source);
     counts[group]++;
   }
   return counts;

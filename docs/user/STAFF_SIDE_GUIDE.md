@@ -475,3 +475,5 @@ Desktop and portrait layouts use the same workspace data. The member and page se
 
 ## Daily review and handoff
 Overview > Customize quick actions pins up to four tools per fictional role. Reports > Handoff date controls the calendar day summarized; only dated schedules and matching events/check-ins are included. Undated schedules are excluded, not lost. Handoffs distinguish care sources, note state and unfinished response drafts. Residential care > Review possible repeated entries lists similar entries for review without merging or changing totals. Member presets set navigation explicitly; demo profiles are local only.
+
+Training assignments may specify renewal days. Validity is separate from the original pass result and renews from the latest qualifying pass. In Staff assignments, select optional Required training; review missing or expiring pass warnings through the planned shift. No renewal interval means the validity is unspecified. This is fictional knowledge-check evidence, not qualification verification.

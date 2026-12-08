@@ -3,7 +3,8 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
-import { useState } from "react";
+import { useMemo,useState } from "react";
+import {emptyTraining,normalizeTraining,sampleModule} from "../../utils/training.js";
 import StaffNavigation from "./StaffNavigation.jsx";
 import TrainingPanel from "./training/TrainingPanel.jsx";
 import AssignmentPlanner from "./operations/AssignmentPlanner.jsx";
@@ -211,6 +212,8 @@ export default function StaffView({
   onResetDemo,
   onClearSchedule,
 }) {
+  const [rawTraining,setRawTraining]=useLocalStorage("training-v1",emptyTraining());
+  const trainingState=useMemo(()=>normalizeTraining(rawTraining),[rawTraining]);
   const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",[]);
   const assignmentRows=deploymentMode==="demo"?normalizeAssignments(rawAssignments):[];
   const [quickPreferences,setQuickPreferences]=useLocalStorage("staff-quick-actions-v1",{});
@@ -243,7 +246,7 @@ export default function StaffView({
       />
 ) : null}
 
-{activeStaffTab === "assignments" ? (deploymentMode==="demo"?<AssignmentPlanner key={selectedProfileId} profiles={profiles} selectedProfileId={selectedProfileId} rows={assignmentRows} onAdd={items=>setRawAssignments(current=>addAssignments(normalizeAssignments(current),items))} onCancel={id=>setRawAssignments(current=>cancelAssignment(normalizeAssignments(current),id,Date.now()))}/>:<section className="panel"><h2>Staff assignments</h2><p>Authenticated planning requires staff identities and organization authorization.</p></section>) : null}
+{activeStaffTab === "assignments" ? (deploymentMode==="demo"?<AssignmentPlanner key={selectedProfileId} profiles={profiles} selectedProfileId={selectedProfileId} rows={assignmentRows} trainingModules={[sampleModule,...trainingState.modules]} trainingAssignments={trainingState.assignments} trainingAttempts={trainingState.attempts} onAdd={items=>setRawAssignments(current=>addAssignments(normalizeAssignments(current),items))} onCancel={id=>setRawAssignments(current=>cancelAssignment(normalizeAssignments(current),id,Date.now()))}/>:<section className="panel"><h2>Staff assignments</h2><p>Authenticated planning requires staff identities and organization authorization.</p></section>) : null}
 
 {activeStaffTab === "setup" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-setup-heading">
@@ -810,7 +813,7 @@ export default function StaffView({
   </section>
 ) : null}
 
-      {activeStaffTab === "training" ? <TrainingPanel/> : null}
+      {activeStaffTab === "training" ? <TrainingPanel state={trainingState} setRaw={setRawTraining}/> : null}
       {activeStaffTab === "faq" ? <section className="staff-tab-screen"><HelpCenter audience="staff" availableRoutes={staffRouteIds} onNavigate={setActiveStaffTab}/>
     <ToolGroup staff
       title="Feature guide"

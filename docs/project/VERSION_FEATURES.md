@@ -447,3 +447,6 @@ Verified desktop/portrait pass: 60/60 Node tests and 57 route measurements with 
 
 ### Daily workflow integrity
 Date-specific notes/handoffs, source-separated care summary, read-only repeated-entry candidates, per-role quick actions, preset navigation correction and honest local profile copy.
+
+### Training renewal and staffing review
+Shared local training state, optional renewal periods, version-pinned staffing checks, preserved assessment history, no credential certification.

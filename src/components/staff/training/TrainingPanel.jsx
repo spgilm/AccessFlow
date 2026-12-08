@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import TrainingAssignments from "./TrainingAssignments.jsx";
-import { useLocalStorage } from "../../../hooks/useLocalStorage.js";
 import { deploymentMode } from "../../../utils/deploymentMode.js";
 import { createId } from "../../../utils/formatters.js";
 import { sampleModule, emptyTraining, normalizeTraining, validateModule, publishModule, createAttempt, appendAttempt } from "../../../utils/training.js";
@@ -77,9 +76,7 @@ function Assessment({module,onAttempt}) {
     </form>
   </section>;
 }
-function DemoTraining() {
-  const [raw,setRaw]=useLocalStorage("training-v1",emptyTraining());
-  const state=useMemo(()=>normalizeTraining(raw),[raw]);
+function DemoTraining({state,setRaw}) {
   const modules=[sampleModule,...state.modules];
   const [moduleKey,setModuleKey]=useState(sampleModule.id+":1");
   const [resetVersion,setResetVersion]=useState(0);
@@ -102,6 +99,6 @@ function DemoTraining() {
     </details>
   </section>;
 }
-export default function TrainingPanel(){
-  return deploymentMode==="demo"?<DemoTraining/>:<section className="panel"><h2>Training & assessments</h2><p>Available in the public fictional demo. Authenticated training requires separate staff identity, authorization and persistent records.</p></section>;
+export default function TrainingPanel({state,setRaw}){
+  return deploymentMode==="demo"?<DemoTraining state={state} setRaw={setRaw}/>:<section className="panel"><h2>Training & assessments</h2><p>Available in the public fictional demo. Authenticated training requires separate staff identity, authorization and persistent records.</p></section>;
 }

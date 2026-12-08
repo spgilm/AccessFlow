@@ -143,3 +143,5 @@ Staff assignments: plan future or weekly fictional support, review overlaps and 
 Keyboard: focus a native expandable panel heading and press Space or Enter to expand/collapse. On phones, use the compact page selector and touch controls; wider landscape screens have the sidebar. All navigation uses the same routes.
 
 Quick actions can be pinned on Overview. Handoff date selects calendar-day records; missing dated schedules are labeled. Possible repeated care entries are review prompts only, not automatic corrections.
+
+Training renewals: specify optional elapsed-day renewal interval when assigning a version. Staff plans can reference that version and show advisory missing/expiring training warnings. Later passing attempts renew the interval; original assessment outcomes remain intact.
