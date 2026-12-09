@@ -710,3 +710,9 @@
 .af-shell .af-quick-empty {padding:.75rem;border:1px solid var(--border);border-radius:var(--af-radius);background:var(--surface);overflow-wrap:anywhere}
 .af-shell .af-quick-queue-nav button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 .af-shell .af-quick-round-nav select {min-height:48px;max-width:100%}
+
+.af-shell :is(.af-night-shared-schedule,.af-roster-change-confirm) {border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-night-shared-schedule .af-adaptive-fields {margin-block:.5rem}
+.af-shell .af-roster-change-confirm .row-actions {flex-wrap:wrap}
+.af-shell :is(.af-night-shared-schedule,.af-roster-change-confirm) :is(button,input,select,summary) {min-height:44px;max-width:100%;white-space:normal}
+.af-shell :is(.af-night-shared-schedule,.af-roster-change-confirm) :focus-visible {outline:3px solid var(--primary);outline-offset:2px}

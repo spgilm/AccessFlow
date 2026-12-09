@@ -1139,6 +1139,45 @@ try {
   assert.equal(returnCell,"Recorded");
   assert.equal(await evaluate(`[...document.querySelectorAll('.af-night-matrix-box')].filter(e=>e.dataset.member===${JSON.stringify(returnId)}&&Number(e.dataset.slot)>Number(${JSON.stringify(returnSlot)})&&e.dataset.entryType==="Suggested"&&e.dataset.status==="awake").length>0`),true);
   console.log("PASS direct early LOA return with subsequent unconfirmed Awake suggestions");
+  // Separate fictional first-night setup: create new unit without reusing
+  // prior observations, apply common settings then override one member.
+  const setupDate=new Date(Date.parse(nextNight+"T12:00:00Z")+86400000).toISOString().slice(0,10);
+  await setInput(".af-night-date",setupDate);
+  await setInput(".af-night-dashboard input[list=af-night-units]","Unit B");
+  await click(".af-night-task-nav button","Set up night");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-member').length===3"),"first-night roster");
+  await evaluate("[...document.querySelectorAll('.af-night-member input[type=checkbox]')].slice(0,2).forEach(e=>{if(!e.checked)e.click()})");
+  await poll(()=>evaluate("document.querySelector('.af-night-shared-schedule')!==null"),"shared settings available for two selected residents");
+  await evaluate("document.querySelector('.af-night-shared-schedule').open=true");
+  await setSelect(".af-night-shared-schedule select","30");
+  await fillInput(".af-night-shared-schedule input[type=time]","21:00");
+  await click(".af-night-shared-schedule button","Apply to 2 selected new schedules");
+  await poll(()=>evaluate("[...document.querySelectorAll('.af-night-member select')].length===2&&[...document.querySelectorAll('.af-night-member select')].every(e=>e.value==='30')"),"shared interval applied only to selected residents");
+  assert.ok(await evaluate("[...document.querySelectorAll('.af-night-member input[type=time]')].filter((e,i)=>i%2===0).every(e=>e.value==='21:00')"));
+  await setSelect(".af-night-member select","15");
+  await auditExpanded("unit-first-night-shared",".af-night-roster",10);
+  await resize(1440,900);
+  await evaluate("document.querySelector('.af-night-reusable').open=true");
+  await click(".af-night-roster button","Save reusable roster");
+  await poll(()=>evaluate("document.querySelector('.af-roster-change-confirm')?.textContent.includes('Move')"),"cross-unit preference change requires confirmation");
+  const setupTheme=await evaluate("document.documentElement.dataset.theme");
+  if(setupTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark roster confirmation");}
+  await auditExpanded("unit-roster-change-dark",".af-night-roster",10);
+  await resize(1440,900);
+  if(setupTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(setupTheme)}`),"restore setup theme");}
+  await click(".af-roster-change-confirm button","Keep existing roster");
+  await poll(()=>evaluate("!document.querySelector('.af-roster-change-confirm')"),"cancel retains reusable roster");
+  await click(".af-night-roster button","Save selected member schedules");
+  await poll(()=>evaluate("document.querySelector('.af-night-roster').textContent.includes('Night schedules saved.')"),"shared settings and individual override saved");
+  await click(".af-night-task-nav button","Review chart");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===56"),"new chart has individual 15/30 minute schedules");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded],.af-night-matrix-box[data-entry-type=Suggested]').length"),0);
+  assert.ok(await evaluate("document.querySelector('.af-night-matrix thead').textContent.includes('15 min')&&document.querySelector('.af-night-matrix thead').textContent.includes('30 min')"));
+  await setInput(".af-night-date",oldNight);
+  await setInput(".af-night-dashboard input[list=af-night-units]","Unit A");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"original chart unchanged by new unit setup");
+  assert.ok(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded]').length>0"));
+  console.log("PASS first-night shared settings, individual override, canceled roster move and historical chart preservation");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

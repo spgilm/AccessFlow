@@ -287,3 +287,26 @@ export function recordingQueues(chart,now=Date.now()){
  const count=rows=>rows.reduce((n,[,members])=>n+members.length,0);
  return {active,current,earlier,currentCount:count(current),earlierCount:count(earlier)};
 }
+
+// Shared settings are a draft-only operation. Never touch a saved night or
+// implicitly include another resident. Individual edits can follow application.
+export function applySharedNightSchedule(profiles,selected,date,unit,input){
+ const settings=normalizeBedCheckPreference({...input,unit});
+ if(!settings)throw Error("Choose a valid interval and different start/end times");
+ // Validate local dates and DST boundaries just as saving a chart would.
+ createNightPlan({...settings,date});
+ const next={...selected};
+ for(const p of profiles)if(selected[p.id]?.included&&!normalizeBedCheckNights(p.bedCheckNights).some(n=>n.date===date))
+  next[p.id]={...selected[p.id],start:settings.start,end:settings.end,interval:settings.interval};
+ return next;
+}
+export function reusableRosterChanges(profiles,roster,unit){
+ const name=text(unit,80),ids=new Set(roster.map(r=>r.memberId));
+ const removed=[],moved=[];
+ for(const p of profiles){
+  const prior=normalizeBedCheckPreference(p.bedCheckPreference);
+  if(prior?.unit===name&&!ids.has(p.id))removed.push({memberId:p.id,name:p.name});
+  if(prior&&prior.unit!==name&&ids.has(p.id))moved.push({memberId:p.id,name:p.name,from:prior.unit});
+ }
+ return {removed,moved};
+}

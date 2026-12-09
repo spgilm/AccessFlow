@@ -2,7 +2,7 @@ import {useState,useMemo,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {createId} from "../../../utils/formatters.js";
 import {recordedThrough} from "../../../utils/careSchedule.js";
-import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound,earlyLoaReturnOptions,recordingQueues,initialRecordingQueue} from "../../../utils/unitBedChecks.js";
+import {defaultNightDate,normalizeBedCheckNights,saveUnitNight,appendBedCheck,unitNightRows,nightSummary,nightTimeLabel,currentCheck,checkStatuses,carriedCheck,currentRound,normalizeBedCheckPreference,unitHandoff,nightRangeSummary,nightSlots,previousUnitRoster,bedCheckHistory,unitOutstandingSummary,matrixNeighbor,bedCheckNightTrend,filterNightChart,outstandingRoundFor,outstandingRounds,nextOutstandingCheck,projectBedCheckProfiles,recordingRound,earlyLoaReturnOptions,recordingQueues,initialRecordingQueue,applySharedNightSchedule,reusableRosterChanges} from "../../../utils/unitBedChecks.js";
 
 function CheckCell({member,date,staff,now,onRecord}){
  const {night,slot,name,memberId}=member;
@@ -38,7 +38,11 @@ function CheckCell({member,date,staff,now,onRecord}){
 }
 function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
  const [selected,setSelected]=useState(()=>Object.fromEntries(profiles.flatMap(p=>{const pref=normalizeBedCheckPreference(p.bedCheckPreference);return pref?.unit===unit.trim()?[[p.id,{...pref,included:true}]]:[];}))),[error,setError]=useState(""),[message,setMessage]=useState("");
- function update(p,patch){setSelected(old=>({...old,[p.id]:{included:false,start:"20:00",end:"06:00",interval:15,...old[p.id],...patch}}));}
+ const [shared,setShared]=useState({start:"20:00",end:"06:00",interval:15}),[pendingRoster,setPendingRoster]=useState(null);
+ function applyShared(){
+  try{setSelected(applySharedNightSchedule(profiles,selected,date,unit,shared));setPendingRoster(null);setError("");setMessage("Shared times applied to selected new schedules. Review individual monitoring requirements before saving.");}catch(e){setError(e.message);}
+ }
+ function update(p,patch){setPendingRoster(null);setSelected(old=>({...old,[p.id]:{included:false,start:"20:00",end:"06:00",interval:15,...old[p.id],...patch}}));}
  function submit(e){
   e.preventDefault();
   const roster=profiles.filter(p=>selected[p.id]?.included&&!normalizeBedCheckNights(p.bedCheckNights).some(n=>n.date===date)).map(p=>({memberId:p.id,...selected[p.id]}));
@@ -47,10 +51,23 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
  function copyPrevious(){
   const previous=previousUnitRoster(profiles,date,unit);
   if(!previous.roster.length){setError("No earlier chart for this unit.");return;}
-  setSelected(Object.fromEntries(previous.roster.map(r=>[r.memberId,{...r,included:true}])));setError("");setMessage("Copied schedules from "+previous.date+". Review before saving; observations were not copied.");
+  setPendingRoster(null);setSelected(Object.fromEntries(previous.roster.map(r=>[r.memberId,{...r,included:true}])));setError("");setMessage("Copied schedules from "+previous.date+". Review before saving; observations were not copied.");
+ }
+ function selectedRoster(){return profiles.filter(p=>selected[p.id]?.included).map(p=>({memberId:p.id,...selected[p.id]}));}
+ function commitReusable(roster){
+  try{onSaveRoster(roster,unit);setPendingRoster(null);setError("");setMessage("Reusable unit roster saved. Existing night schedules unchanged.");}catch(e){setError(e.message);}
  }
  function saveReusable(){
-  try{onSaveRoster(profiles.filter(p=>selected[p.id]?.included).map(p=>({memberId:p.id,...selected[p.id]})),unit);setError("");setMessage("Reusable unit roster saved. Existing night schedules unchanged.");}catch(e){setError(e.message);}
+  const roster=selectedRoster(),changes=reusableRosterChanges(profiles,roster,unit);
+  if(changes.removed.length||changes.moved.length){setPendingRoster({roster,changes});setMessage("");setError("");return;}
+  commitReusable(roster);
+ }
+ function confirmReusable(){
+  const current=reusableRosterChanges(profiles,selectedRoster(),unit);
+  if(JSON.stringify(current)!==JSON.stringify(pendingRoster.changes)||JSON.stringify(selectedRoster())!==JSON.stringify(pendingRoster.roster)){
+   setPendingRoster(null);setError("Roster changed. Review the current selection before saving.");return;
+  }
+  commitReusable(pendingRoster.roster);
  }
  const selectedCount=profiles.filter(p=>selected[p.id]?.included&&!normalizeBedCheckNights(p.bedCheckNights).some(n=>n.date===date)).length;
  return <details className="af-night-roster" open><summary>Choose members and configure check schedules</summary>
@@ -71,8 +88,13 @@ function RosterEditor({profiles,date,unit,onSave,onSaveRoster}){
      </>
     </fieldset>;
    })}</div>
+   {selectedCount>1?<details className="af-night-shared-schedule"><summary>Use the same times for selected new schedules</summary><p>Apply only if these residents have the same prescribed monitoring requirements. Individual schedules can still be adjusted. Saved charts and future roster preferences are not changed until explicitly saved.</p><div className="af-adaptive-fields">
+    <label>Shared interval<select value={shared.interval} onChange={e=>setShared(s=>({...s,interval:Number(e.target.value)}))}>{[15,30,60].map(v=><option key={v} value={v}>{v} minutes</option>)}</select></label>
+    <label>Shared start<input type="time" value={shared.start} onChange={e=>setShared(s=>({...s,start:e.target.value}))}/></label><label>Shared end<input type="time" value={shared.end} onChange={e=>setShared(s=>({...s,end:e.target.value}))}/></label>
+   </div><button type="button" className="secondary-button" onClick={applyShared}>Apply to {selectedCount} selected new schedules</button></details>:null}
    <p className="field-help">The date is the evening the chart starts. An earlier end time means the next day; a check at the end time is included when it falls on the interval. Saved charts preserve the original schedule.</p>
-   <div className="row-actions"><button type="submit" className="primary-wide-button" disabled={!selectedCount}>Save selected member schedules</button></div><details className="af-night-reusable"><summary>Manage reusable roster for future nights</summary><p>Saving these preferences does not change existing charts.</p><button type="button" className="secondary-button" onClick={saveReusable}>Save reusable roster</button></details>
+   <div className="row-actions"><button type="submit" className="primary-wide-button" disabled={!selectedCount}>Save selected member schedules</button></div><details className="af-night-reusable"><summary>Manage reusable roster for future nights</summary><p>Saving these preferences does not change existing charts.</p><button type="button" className="secondary-button" onClick={saveReusable}>Save reusable roster</button>
+    {pendingRoster?<section className="af-roster-change-confirm" aria-label="Confirm future roster changes"><p><strong>Review changes to future assignments</strong></p><ul>{pendingRoster.changes.removed.map(m=><li key={m.memberId}>Remove {m.name} from future {unit} roster</li>)}{pendingRoster.changes.moved.map(m=><li key={m.memberId}>Move {m.name} from {m.from} to {unit} for future nights</li>)}</ul><p>Existing saved nightly charts and observations will remain unchanged.</p><div className="row-actions"><button type="button" className="secondary-button" onClick={()=>setPendingRoster(null)}>Keep existing roster</button><button type="button" className="secondary-button" onClick={confirmReusable}>Confirm future roster changes</button></div></section>:null}</details>
    {message?<p role="status">{message}</p>:null}
    {error?<p role="alert">{error}</p>:null}
   </form>
