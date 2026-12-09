@@ -65,6 +65,29 @@ try {
     const expression="(()=>{const el=[...document.querySelectorAll("+JSON.stringify(selector)+")].find(e=>e.textContent.trim()==="+JSON.stringify(text)+"&&e.getClientRects().length);if(!el)return false;el.click();return true})()";
     await poll(()=>evaluate(expression),"Click "+text);
   }
+  const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
+  const resize=async(width,height)=>{
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false,screenOrientation:{type:height>width?"portraitPrimary":"landscapePrimary",angle:height>width?0:90}});
+    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  };
+  const setInput=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
+  // Populated state audit across all six viewport sizes.
+  const auditExpanded=async(name,selector,minimum=1)=>{
+    for(const [width,height] of sizes){
+      await resize(width,height);
+      const g=await evaluate(`(()=>{
+        const panel=document.querySelector(${JSON.stringify(selector)});
+        const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
+        const controls=[...panel.querySelectorAll('button,input,select,textarea,summary')].filter(visible);
+        const offenders=[...panel.querySelectorAll('button,input,select,textarea,fieldset,legend,summary,.visual-library-card,.first-then-card')].filter(e=>visible(e)&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({tag:e.tagName,text:(e.textContent||e.getAttribute("aria-label")||"").trim().slice(0,70),width:e.clientWidth,scroll:e.scrollWidth})).filter(e=>!['INPUT','SELECT','TEXTAREA'].includes(e.tag)).slice(0,12);
+        return {controls:controls.length,overflow:panel.scrollWidth-panel.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,offenders};
+      })()`);
+      console.log("AUDIT populated",name,width,height,JSON.stringify(g));
+      assert.ok(g.controls>=minimum&&g.overflow<=2&&g.documentOverflow<=2&&g.offenders.length===0,JSON.stringify({name,width,height,...g}));
+      const shot=await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(join(output,"populated-"+name+"-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
+    }
+  };
   await send("Page.navigate",{url:origin});
   if(process.env.ACCESSFLOW_TEST_WORKSPACE==="1"){
     await poll(()=>evaluate("Boolean(document.querySelector('#workspace-admission-heading'))"),"workspace admission");
@@ -422,11 +445,6 @@ try {
   await click(".workflow-tabs button","Schedule");
   await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"guided schedule cards");
   await poll(()=>evaluate("Boolean(document.querySelector('.activity-card .emoji-picker-visual svg'))&&document.querySelector('.activity-card .emoji-picker-visual img')?.naturalWidth>0"),"typed schedule visuals");
-  const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
-  const resize=async(width,height)=>{
-    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false,screenOrientation:{type:height>width?"portraitPrimary":"landscapePrimary",angle:height>width?0:90}});
-    await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
-  };
   for(const [width,height] of sizes){
     await resize(width,height);
     const g=await evaluate(`(()=>{
@@ -530,23 +548,6 @@ try {
     await writeFile(join(output,"accessible-schedule-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
   }
 
-  // Populated state audit across all six viewport sizes.
-  const auditExpanded=async(name,selector,minimum=1)=>{
-    for(const [width,height] of sizes){
-      await resize(width,height);
-      const g=await evaluate(`(()=>{
-        const panel=document.querySelector(${JSON.stringify(selector)});
-        const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
-        const controls=[...panel.querySelectorAll('button,input,select,textarea,summary')].filter(visible);
-        const offenders=[...panel.querySelectorAll('button,input,select,textarea,fieldset,legend,summary,.visual-library-card,.first-then-card')].filter(e=>visible(e)&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({tag:e.tagName,text:(e.textContent||e.getAttribute("aria-label")||"").trim().slice(0,70),width:e.clientWidth,scroll:e.scrollWidth})).filter(e=>!['INPUT','SELECT','TEXTAREA'].includes(e.tag)).slice(0,12);
-        return {controls:controls.length,overflow:panel.scrollWidth-panel.clientWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,offenders};
-      })()`);
-      console.log("AUDIT populated",name,width,height,JSON.stringify(g));
-      assert.ok(g.controls>=minimum&&g.overflow<=2&&g.documentOverflow<=2&&g.offenders.length===0,JSON.stringify({name,width,height,...g}));
-      const shot=await send("Page.captureScreenshot",{format:"png"});
-      await writeFile(join(output,"populated-"+name+"-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
-    }
-  };
   // First/Then must reuse task-step settings and preserve meaningful labels.
   await resize(1440,900);
   await click(".view-mini-toggle button","First / Then");
@@ -899,7 +900,6 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-cell').length===71"),"populated overnight unit chart");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-row').length"),43);
   assert.equal(await evaluate("document.querySelector('.af-night-roster')===null"),true);
-  const setInput=async(selector,value)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
   await setInput(".af-night-dashboard input[placeholder='Required to record']","Demo staff Casey");
   await setSelect(".af-night-cell[data-check-state=pending] select","toilet");
   await click(".af-night-cell[data-check-state=pending] button","Record check");
