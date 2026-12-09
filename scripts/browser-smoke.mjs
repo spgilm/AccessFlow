@@ -634,6 +634,12 @@ try {
   await fillInput(".af-manual-measurement-form input","250");
   await click(".af-manual-measurement-form button","Record quantity");
   await poll(()=>evaluate("document.querySelector('.af-structured-tracking').textContent.includes('250 mL')&&document.querySelector('.af-structured-tracking li small')?.textContent.startsWith('Recorded ')"),"manual quantity and recording timestamp");
+  await poll(()=>evaluate("document.querySelector('.af-measurement-receipt')?.textContent.includes('Saved: 250 mL')&&document.querySelector('.af-measurement-receipt').textContent.includes('Morgan')&&document.querySelector('.af-measurement-receipt').textContent.includes('Included in the selected report.')"),"persisted measurement receipt names member and report inclusion");
+  const measurementDate=await evaluate("document.querySelector('.af-structured-tracking input[type=date]').value");
+  await fillInput(".af-structured-tracking input[type=date]","2000-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-measurement-receipt').textContent.includes('Outside the selected report filter.')"),"saved receipt survives historical report filter");
+  await fillInput(".af-structured-tracking input[type=date]",measurementDate);
+  await poll(()=>evaluate("document.querySelector('.af-measurement-receipt').textContent.includes('Included in the selected report.')"),"measurement report inclusion restored");
   await click(".af-structured-tracking li button","Correct quantity");
   await fillInput(".af-manual-correction-form input[type=number]","300");
   await fillInput(".af-manual-correction-form input:not([type=number])","Fictional cup correction");
@@ -784,7 +790,30 @@ try {
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"return to handoff");
   await auditExpanded("handoff",".handoff-report-panel",1);
+  await resize(390,844);
+  const selectedResidentialMember=await evaluate("document.querySelector('.af-member-picker select').value");
+  const residentialHandoff=await evaluate("document.querySelector('.handoff-report-panel pre').textContent");
+  assert.ok(await evaluate("document.querySelector('.handoff-report-panel').getBoundingClientRect().top<document.querySelector('.handoff-report-panel').closest('.staff-tool-group-body').children[2].getBoundingClientRect().top"));
+  assert.deepEqual(await evaluate("[...document.querySelector('.af-compact-navigation optgroup[label=\"Residential documentation\"]').querySelectorAll('option')].map(e=>e.value)"),["bedchecks","care","forms","notes","reports"]);
+  await setSelect(".af-compact-navigation select","bedchecks");
+  await poll(()=>evaluate("document.querySelector('.af-staff-scope')?.textContent.includes('selected unit')&&!!document.querySelector('.af-night-recording')"),"mobile unit scope");
+  await auditExpanded("residential-navigation-unit",".af-staff-sidebar",2);
+  await resize(390,844);
+  await setSelect(".af-compact-navigation select","forms");
+  await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"mobile return to saved form draft");
+  await evaluate("[...document.querySelectorAll('.staff-tool-group')].find(e=>e.querySelector('.af-structured-tracking')).open=true");
+  await poll(()=>evaluate("document.querySelector('.af-structured-tracking').textContent.includes('300 mL')"),"mobile return to corrected measurement");
+  await setSelect(".af-compact-navigation select","care");
+  await poll(()=>evaluate("document.querySelector('.af-care-dashboard')?.textContent.includes('Clarification: fictional breakfast context')"),"mobile return to care history");
+  await setSelect(".af-compact-navigation select","reports");
+  await poll(()=>evaluate(`document.querySelector('.handoff-report-panel pre')?.textContent===${JSON.stringify(residentialHandoff)}`),"mobile return to unchanged handoff");
+  assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),selectedResidentialMember);
+  const residentialTheme=await evaluate("document.documentElement.dataset.theme");
+  if(residentialTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark residential navigation");}
+  await auditExpanded("residential-navigation-handoff-dark",".af-staff-sidebar",2);
   await resize(1440,900);
+  if(residentialTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(residentialTheme)}`),"restore navigation theme");}
+  console.log("PASS grouped residential navigation, unit/member scope, preserved draft, correction, care history and handoff");
   await click(".af-staff-nav button","Activities & AAC");
   await poll(()=>evaluate("Boolean(document.querySelector('.visual-library-panel'))"),"visual library route");
   await evaluate("[...document.querySelectorAll('.staff-tool-group')].forEach(e=>{if(e.querySelector('.visual-library-panel'))e.open=true})");

@@ -645,19 +645,19 @@ export default function StaffView({
 
     <ToolGroup staff
       title="Progress and handoff reports"
-      description="Weekly summaries, handoff reports, caregiver summaries, and About Me export"
+      description="Start with the selected member's dated handoff, then review weekly progress and caregiver summaries"
       defaultOpen
     >
-      <WeeklyProgressPanel
-        summary={weeklyProgressSummary}
-        report={weeklyProgressReport}
-        onDownloadWeeklyReport={onDownloadWeeklyReport}
-      />
-
       <label>Handoff date<input type="date" value={documentationDate} onChange={e=>{if(e.target.value)onDocumentationDateChange(e.target.value);}}/></label>
       <HandoffReportPanel
         handoffReport={handoffReport}
         onDownloadHandoffReport={onDownloadHandoffReport}
+      />
+
+      <WeeklyProgressPanel
+        summary={weeklyProgressSummary}
+        report={weeklyProgressReport}
+        onDownloadWeeklyReport={onDownloadWeeklyReport}
       />
 
       <CaregiverHandoffPanel

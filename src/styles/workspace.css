@@ -725,3 +725,10 @@
 .af-shell .af-night-setup-preview {min-width:0;border-top:1px solid var(--border);padding:.6rem 0;overflow-wrap:anywhere}
 .af-shell .af-night-setup-preview p {margin:0}
 .af-shell .af-member-schedule-edit summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+/* Explicitly remove closed schedule controls from layout and focus order. */
+.af-shell .af-member-schedule-edit:not([open]) > .af-adaptive-fields {display:none}
+.af-shell .af-staff-scope {margin:.35rem 0;font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
+.af-shell .af-measurement-receipt {border:1px solid var(--border);border-radius:var(--af-radius);padding:.65rem;overflow-wrap:anywhere;margin-block:.5rem}
+.af-shell .af-measurement-receipt p {margin:0}
+.af-shell .af-measurement-receipt small {display:block}

@@ -8,7 +8,7 @@ export default function StaffNavigation({
   return (
     <aside className="af-staff-sidebar" aria-label="Staff workspace navigation">
       <label className="af-member-picker">
-        Working with
+        {active==="bedchecks"?"Member for other documentation":"Working with"}
         <select
           value={selectedProfileId ?? ""}
           onChange={event => onSelectProfile(event.target.value)}
@@ -20,6 +20,7 @@ export default function StaffNavigation({
           ))}
         </select>
       </label>
+      {active==="bedchecks"?<p className="af-staff-scope">Bed checks cover the selected unit, not just this member.</p>:null}
       <label className="af-compact-navigation">
         Workspace page
         <select value={active} onChange={event => onNavigate(event.target.value)}>

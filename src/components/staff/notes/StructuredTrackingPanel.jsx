@@ -28,6 +28,8 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
   const [counterLabel,setCounterLabel]=useState("Target behavior");
   const [now,setNow]=useState(()=>Date.now());
   const [error,setError]=useState("");
+  const [receiptId,setReceiptId]=useState(null);
+  const receipt=state.measurements.find(m=>m.id===receiptId);
   const active=state.timers.some(timer=>timer.endedAt===null);
   const unit=volumeUnit(state.unitSystem);
   // Tick only the visible display, never persist a decrementing timer every second.
@@ -44,6 +46,7 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
       // Validate before queuing a React state update.
       recordMeasurement(state,entry);
       update(current=>recordMeasurement(current,entry));
+      setReceiptId(entry.id);
       setAmount("");
     } catch(err) { setError(err.message); }
   }
@@ -92,6 +95,7 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     <h2>Measurement and event tracking</h2>
     <p className="field-help">Fictional observations only. Timers are documentation aids, not medical alarms. Records are stored with this profile.</p>
     <h3>Fluid intake and output</h3>
+    <p className="field-help">Recording for <strong>{profile.name}</strong>. The date below filters reports; it does not backdate new entries.</p>
     <div className="row-actions" role="group" aria-label="Measurement system">
       <button type="button" className="secondary-button" aria-pressed={state.unitSystem==="us"} onClick={()=>changeSystem("us")}>US customary (fl oz)</button>
       <button type="button" className="secondary-button" aria-pressed={state.unitSystem==="metric"} onClick={()=>changeSystem("metric")}>Metric (mL)</button>
@@ -100,12 +104,13 @@ export default function StructuredTrackingPanel({ profile, onUpdateTracking }) {
     <div className="row-actions">
       <ReportPeriodPicker date={date} period={period} schedule={schedule} onDate={next=>{setDate(next);setError("");}} onPeriod={setPeriod} onError={setError}/>
     </div>
-    <p className="field-help">Reports use the device time zone; new entries use the current time. Meal-form quantities use submission time and appear here without a second stored record. Do not enter the same intake twice.</p>
+    <p className="field-help">Reports use the applicable saved schedule time zone, or the device time zone for legacy schedules. New entries use the current time. Meal-form quantities use submission time and appear here without a second stored record. Do not enter the same intake twice.</p>
     <p><strong>Recorded {kind==="fluid-intake"?"intake":"output"}: {formatNumber(total)} {units[unit].label}</strong></p>
     <form className="af-manual-measurement-form" onSubmit={e=>{e.preventDefault();saveMeasurement(amount);}}>
       <label>Quantity ({units[unit].label}) <input type="number" min="0" step="any" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <button type="submit" className="secondary-button">Record quantity</button>
     </form>
+    {receipt?<div className="af-measurement-receipt" role="status"><p><strong>Saved: {formatNumber(receipt.originalValue)} {units[receipt.originalUnit].label} — {profile.name}</strong></p><small>Recorded {formatTime(receipt.recordedAt)}. {matching.some(m=>m.source==="manual"&&m.id===receipt.id)?"Included in the selected report.":"Outside the selected report filter."}</small></div>:null}
     <div className="row-actions" aria-label="Quick quantities">{(unit==="mL"?[50,100,125,250,500]:[2,4,6,8,12,16]).map(value=><button type="button" className="secondary-button" key={value} onClick={()=>saveMeasurement(value)}>+ {value} {units[unit].label}</button>)}</div>
     <details><summary>Container presets</summary>
       <form onSubmit={savePreset}>

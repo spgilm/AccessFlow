@@ -1,6 +1,7 @@
 // Group routes by the work a staff member is trying to accomplish.
 export const staffNavigation=[
- {label:"Daily work",items:[["dashboard","Overview"],["assignments","Staff assignments"],["schedule","Schedule"],["care","Residential care"],["bedchecks","Unit bed checks"],["notes","Daily notes"],["forms","Forms & tracking"],["reports","Reports"]]},
+ {label:"Daily work",items:[["dashboard","Overview"],["assignments","Staff assignments"],["schedule","Schedule"]]},
+ {label:"Residential documentation",items:[["bedchecks","Unit bed checks"],["care","Residential care"],["forms","Forms & tracking"],["notes","Daily notes"],["reports","Reports"]]},
  {label:"Manage",items:[["students","Members"],["choices","Activities & AAC"],["setup","Guided setup"],["save","Settings & data"]]},
  {label:"Support",items:[["training","Training & assessments"],["faq","Help & FAQ"]]}
 ];
