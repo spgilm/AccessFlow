@@ -1152,9 +1152,28 @@ try {
   await setSelect(".af-night-shared-schedule select","30");
   await fillInput(".af-night-shared-schedule input[type=time]","21:00");
   await click(".af-night-shared-schedule button","Apply to 2 selected new schedules");
+  await poll(()=>evaluate("[...document.querySelectorAll('.af-member-schedule-summary')].length===2&&[...document.querySelectorAll('.af-member-schedule-summary')].every(e=>e.dataset.interval==='30'&&e.dataset.start==='21:00')"),"shared settings visible in compact schedule summaries");
+  assert.equal(await evaluate("document.querySelectorAll('.af-member-schedule-edit[open]').length"),0);
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-member select').length"),2);
+  assert.ok(await evaluate("[...document.querySelectorAll('.af-night-member select')].every(e=>e.getClientRects().length===0)"));
+  assert.match(await evaluate("document.querySelector('.af-night-setup-preview').textContent"),/2 new schedules · 38 planned checks/);
+  await evaluate("document.querySelector('.af-night-shared-schedule').open=false");
+  await auditExpanded("unit-compact-setup",".af-night-roster",7);
+  await resize(1440,900);
+  const compactTheme=await evaluate("document.documentElement.dataset.theme");
+  if(compactTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark compact setup");}
+  await auditExpanded("unit-compact-setup-dark",".af-night-roster",7);
+  await resize(1440,900);
+  if(compactTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(compactTheme)}`),"restore compact theme");}
+  await evaluate("[...document.querySelectorAll('.af-member-schedule-edit')].forEach(e=>e.open=true);document.querySelector('.af-night-shared-schedule').open=true");
   await poll(()=>evaluate("[...document.querySelectorAll('.af-night-member select')].length===2&&[...document.querySelectorAll('.af-night-member select')].every(e=>e.value==='30')"),"shared interval applied only to selected residents");
   assert.ok(await evaluate("[...document.querySelectorAll('.af-night-member input[type=time]')].filter((e,i)=>i%2===0).every(e=>e.value==='21:00')"));
   await setSelect(".af-night-member select","15");
+  await poll(()=>evaluate("document.querySelector('.af-night-setup-preview').textContent.includes('56 planned checks')"),"individual override updates planned count");
+  await fillInput(".af-night-member input[type=time]","06:00");
+  await poll(()=>evaluate("document.querySelector('.af-night-setup-preview [role=alert]')&&document.querySelector('.af-night-roster button[type=submit]').disabled"),"invalid equal start and end prevents save");
+  await fillInput(".af-night-member input[type=time]","21:00");
+  await poll(()=>evaluate("!document.querySelector('.af-night-setup-preview [role=alert]')&&!document.querySelector('.af-night-roster button[type=submit]').disabled"),"valid individual schedule restores save");
   await auditExpanded("unit-first-night-shared",".af-night-roster",10);
   await resize(1440,900);
   await evaluate("document.querySelector('.af-night-reusable').open=true");
@@ -1178,6 +1197,7 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"original chart unchanged by new unit setup");
   assert.ok(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded]').length>0"));
   console.log("PASS first-night shared settings, individual override, canceled roster move and historical chart preservation");
+  console.log("PASS compact roster summaries, planned check preview, invalid schedule guard and six-size dark/light geometry");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

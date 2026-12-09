@@ -310,3 +310,22 @@ export function reusableRosterChanges(profiles,roster,unit){
  }
  return {removed,moved};
 }
+
+// Prefer explicit saved future settings for this unit; otherwise reuse the
+// most recent relevant saved schedule (including tonight). Never silently
+// inherit another unit's monitoring requirements.
+export function rosterDraftSettings(profile,date,unit){
+ const name=unit.trim(),pref=normalizeBedCheckPreference(profile.bedCheckPreference);
+ if(pref?.unit===name)return {included:true,start:pref.start,end:pref.end,interval:pref.interval};
+ const plan=normalizeBedCheckNights(profile.bedCheckNights).filter(n=>n.unit===name&&n.date<=date).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ return {included:false,start:plan?.start??"20:00",end:plan?.end??"06:00",interval:plan?.interval??15};
+}
+export function previewNightRoster(profiles,selected,date,unit,now=Date.now()){
+ const rows=[],errors=[];
+ for(const p of profiles){
+  const s=selected[p.id];if(!s?.included||normalizeBedCheckNights(p.bedCheckNights).some(n=>n.date===date))continue;
+  try{const plan=createNightPlan({...s,date,unit},now);rows.push({memberId:p.id,count:nightSlots(plan).length});}
+  catch(e){errors.push({memberId:p.id,name:p.name,message:e.message});}
+ }
+ return {rows,errors,totalChecks:rows.reduce((n,r)=>n+r.count,0)};
+}
