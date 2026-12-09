@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {saveUnitNight,appendBedCheck,unitNightRows,nightSlots,projectBedCheckProfiles,nextOutstandingCheck,bedCheckHistory,currentCheck,outstandingRounds,currentRound} from "../src/utils/unitBedChecks.js";
+import {saveUnitNight,appendBedCheck,unitNightRows,nightSlots,projectBedCheckProfiles,nextOutstandingCheck,bedCheckHistory,currentCheck,outstandingRounds,currentRound,matchesBedCheckFilter} from "../src/utils/unitBedChecks.js";
 const date="2026-12-06",unit="Unit A",roster=[{memberId:"a",start:"20:00",end:"21:00",interval:15}];
 const t=new Date(2026,11,6,12).getTime();
 test("recorded-time projection retains original until correction timestamp and excludes later chart creation",()=>{
@@ -41,4 +41,29 @@ test("current round and outstanding queue agree after explicit observation and L
  assert.deepEqual(outstandingRounds(chart,now).map(([slot])=>slot),[slots[1]]);
  assert.equal(currentRound(chart,now)[0],slots[1]);
  assert.equal(p[0].bedCheckNights[0].entries.length,2);
+});
+
+test("review filters distinguish future slots, suggestions and confirmed observations",()=>{
+ let p=saveUnitNight([{id:"a",name:"A"}],roster,date,unit,t);
+ const slots=nightSlots(p[0].bedCheckNights[0]);
+ p=appendBedCheck(p,"a",date,{id:"a1",scheduledFor:slots[0],status:"awake",staff:"AB"},slots[0]);
+ const night=p[0].bedCheckNights[0],now=slots[1];
+ assert.equal(matchesBedCheckFilter(night,slots[0],"recorded",now),true);
+ assert.equal(matchesBedCheckFilter(night,slots[0],"pending",now),false);
+ assert.equal(matchesBedCheckFilter(night,slots[1],"recorded",now),false);
+ assert.equal(matchesBedCheckFilter(night,slots[1],"pending",now),true);
+ assert.equal(matchesBedCheckFilter(night,slots[2],"pending",now),false);
+ assert.equal(matchesBedCheckFilter(night,slots[2],"all",now),true);
+ assert.equal(night.entries.length,1);
+});
+test("review filters exclude reported LOA coverage without counting it as a recorded check",()=>{
+ let p=saveUnitNight([{id:"a",name:"A"}],roster,date,unit,t);
+ const slots=nightSlots(p[0].bedCheckNights[0]);
+ p=appendBedCheck(p,"a",date,{id:"a1",scheduledFor:slots[0],status:"loa",staff:"AB",loaThroughEnd:true},slots[0]);
+ const night=p[0].bedCheckNights[0],now=slots[1];
+ assert.equal(matchesBedCheckFilter(night,slots[0],"recorded",now),true);
+ assert.equal(matchesBedCheckFilter(night,slots[1],"recorded",now),false);
+ assert.equal(matchesBedCheckFilter(night,slots[1],"pending",now),false);
+ assert.equal(matchesBedCheckFilter(night,slots[1],"all",now),true);
+ assert.equal(night.entries.length,1);
 });

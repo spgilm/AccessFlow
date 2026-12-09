@@ -291,3 +291,8 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 - Parent 2645223: CI 48371681031 / job 148545305126 verified 142/142 tests, zero failures/skips, 354 populated geometry audits with zero overflow violations.
 - Consolidate latest-entry lookup and actionable round predicate; document utility contracts and explicit loops; append two regression cases without removing existing assertions. Component architecture and accessibility source findings documented; complete component modularization and remaining collection traversal annotations are pending.
 - New CI target 144 tests and 354 audits; authored cases are not yet executed. Local clone unavailable (DNS); Render workspace authorization pending. No new features, dependencies, paid resources or changes to timestamp/confirmation policy.
+
+
+## Overnight presentation modularization
+- Parent 14fc66e CI 48388333150 / job 148604870501: 144/144 tests, zero failures/skips, 354 populated geometry audits, zero overflow violations; all build and smoke stages passed.
+- Extract cell, roster, matrix, reporting and recording components and shared compact labels; preserve existing DOM, props, keys, callbacks, confirmation and timestamp semantics. Shared review filter delegates to actionable-slot predicate. Two new filter regressions authored (target 146); prior assertions retained. New CI pending. Remaining traversal annotations and broader residential audit pending. Render authorization pending; no new features, dependencies or paid resources.

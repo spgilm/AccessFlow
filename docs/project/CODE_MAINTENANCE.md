@@ -40,9 +40,24 @@ This is an incremental maintenance standard, not a claim that all existing funct
 ## Overnight bed-check architecture (incremental audit)
 
 - `src/utils/unitBedChecks.js`: pure plan validation, append-only entry validation, chronological chart projection, actionable queue classification, historical reporting and draft roster operations. Latest-entry lookup follows append order, not scheduled-time sorting; current and outstanding rounds share the actionable-slot predicate. Clock values are passed explicitly where deterministic behavior is required.
-- `src/components/staff/notes/UnitBedChecks.jsx`: owns recording, setup, matrix, reporting and print UI. Quick actions explicitly record status; suggestions do not constitute observations. The matrix restores focus and navigates actual scheduled cells; correction handlers carry expected entry identity. LOA coverage remains distinct from direct observation. Further component decomposition and traversal documentation remain pending.
+- `src/components/staff/notes/UnitBedChecks.jsx`: coordinates navigation, date/unit scope, clock and print selection; delegates recording, setup, matrix and reporting UI. Quick actions explicitly record status; suggestions do not constitute observations. The matrix restores focus and navigates actual scheduled cells; correction handlers carry expected entry identity. LOA coverage remains distinct from direct observation. Component boundaries are listed below; remaining collection traversal documentation is incremental.
 - `test/bed-check-recorded-history.test.js`: cutoff and correction history, matrix navigation, latest-entry lookup and actionable-round agreement.
 
 Flow: draft roster -> validated immutable night plan -> due slot -> explicit staff action -> append with actual recording timestamp -> latest-entry projection -> reporting or historical cutoff. Do not use scheduled time as recording time or treat inferred status as a confirmed observation. No database is needed for these pure operations.
 
 Accessibility review: existing source includes explicit status buttons, labeled form controls, matrix row/column headers, keyboard navigation, focus restoration and alert feedback. This is source inspection, not new browser or assistive-technology validation.
+
+### Overnight presentation boundaries
+
+All files below reside in `src/components/staff/notes/`. Components remain module-scope React functions with unchanged props, DOM structure, keys and persistence callbacks. The shared review predicate in the utility is used by both matrix and timeline; it delegates due/unrecorded classification to the same actionable predicate as the queue.
+
+| Module | Responsibility |
+| --- | --- |
+| BedCheckCell.jsx | Explicit recording and append-only correction editor, historical entry display |
+| BedCheckRoster.jsx | Draft schedules, reusable preference consent, schedule preview |
+| BedCheckMatrix.jsx | Filtered matrix, focus restoration, keyboard navigation and saved-entry advance |
+| BedCheckReports.jsx | Handoff, historical trend, cutoff controls and print projections |
+| BedCheckRecording.jsx | Current/earlier queues, explicit quick actions, LOA return and saved receipt |
+| bedCheckLabels.js | Shared compact status labels |
+
+Source accessibility review retained existing labeled controls, status/alert regions, keyboard help, focus restoration, explicit action buttons and textual trend equivalents. No new capabilities were implemented. Browser and physical assistive-technology validation remain distinct; collection traversal annotations remain incremental.

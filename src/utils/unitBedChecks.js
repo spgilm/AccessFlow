@@ -230,6 +230,11 @@ function isActionableDue(night,slot){
  return !currentCheck(night,slot)&&!carriedCheck(night,slot)?.loaRange;
 }
 
+/** Match a scheduled cell against the review filter at now; read-only, with suggestions distinct from confirmed entries. */
+export function matchesBedCheckFilter(night,slot,filter,now){
+ return filter==="all"||(filter==="recorded"?Boolean(currentCheck(night,slot)):slot<=now&&isActionableDue(night,slot));
+}
+
 // Outstanding work is a derived queue, never a stored observation.
 /** Return due rows containing only unrecorded cells without reported LOA range coverage. Pure with respect to supplied records. */
 export function outstandingRounds(chart,now=Date.now()){
