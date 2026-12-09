@@ -1,0 +1,23 @@
+# Approved IDD expansion roadmap
+
+Approved by the user in this conversation on 2026-12-09: nine areas, fictional prototype implementation and planning only, no new charges. This is a cross-reference to the existing 397-concept catalog, not 397 new commitments or nine duplicate engines. All prototype data must be fictional. Preserve member autonomy, no forced compliance, no inferred clinical observations or consent, actual timestamps, privacy, historical integrity, explicit Awake/Asleep confirmation and database-independent operation. No clinical diagnosis, treatment, medication calculation or emergency monitoring automation; qualified review is required before clinical use.
+
+| Area / priority | Existing catalog IDs | Next workflow and acceptance criteria |
+| --- | --- | --- |
+| AAC / P1 | 85,86,97,339–342,353,363 | Extend existing boards and repair tools; individual vocabulary retained; explicit message selection only; assisted provenance separate. |
+| Adaptive accessibility / P1 | 95,96,336–338,343,388 | Reuse display settings and switch scanner; consistent target size, contrast, motion and keyboard navigation; member preferences survive reload. |
+| Self-advocacy / P1 | 89,351,354,355,366,373,379,381,383 | Existing decision tool includes refusal and deferral independent of offered choices; no automatic consent or task completion; explicit support event only. |
+| Sensory toolkit / P2 | 96,319,352,369 | Reuse sensory, break and regulation panels; member-chosen supports and opt-out; no imposed physical intervention or withholding breaks. |
+| Emotional wellness / P2 | 24,140,352,354,376,377 | Optional check-in and coping choices; no forced disclosure, clinical classification or punitive score; distinguish member/assisted report. |
+| Independent living / P2 | 84,92–94,144,145,259,299,303,356–358,368 | Extend task guides; editable sequence and assistance level; explicit observed evidence separate from checklist progress. |
+| Individualized health / P3 | 16–30,241,246,249,257,291,307,312–315 | Approved plan reference plus configurable observations, actual event/entry times and explicit source; no software-generated clinical instructions or dose changes. |
+| Community participation / P3 | 91,258,303,362,364,374,375 | Outing preparation and reflection through existing community cards; voluntary participation, no continuous location tracking. |
+| Social skills / P3 | 87,97,353,363,375 | Extend existing social scripts with optional scenarios and boundaries; allow declining and asking for help; no masking/compliance score. |
+
+## First increment
+
+Extend StudentDecisionSupport with a separate always-available response group while the tool is enabled. Refusal and deferral use existing decision-choice history, never a consent or completed-care record. Extend default AAC quick phrases for essential needs; explicitly configured arrays (including empty arrays) remain unchanged. No new storage schema or backend. Two pure regression cases cover independent alternatives, unknown IDs, immutable defaults and custom vocabulary preservation. Browser validation is pending. Existing support events are client-recorded messages; do not interpret these as verified identity or legally valid consent. Staff and member preview modes are not authorization boundaries.
+
+## Later increments
+
+Audit existing member routes and display settings, add member-specific vocabulary and accessible interaction testing, then extend sensory/emotional workflows and task assistance. Health features require care-plan review and explicit observational provenance. Community and social practice should reuse existing preparation and reflection workflows. Each increment must document exact acceptance criteria and preserve existing CI coverage. Approval applies to the nine listed areas, not unrelated functionality.

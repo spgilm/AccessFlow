@@ -442,3 +442,7 @@ Future staff plans (#31–33, #322), version-pinned training assignments (#7, #8
 
 ## Daily workflow and knowledge-check validity
 Concepts #393–397 have partial fictional prototype foundations: advisory training validity, renewal, date-aligned handoff, possible repeated-entry review and quick actions. No verified competency, identity or automatic duplicate reconciliation.
+
+
+## Approved IDD expansion crosswalk
+See [IDD_EXPANSION.md](IDD_EXPANSION.md) for the nine approved development areas, mapped to existing IDs rather than duplicate entries. First prototype increment extends #355 accessible consent and choice (refusal and deferral messages, not legal consent) and #339 custom communication vocabulary (default essential-needs phrases; custom arrays unchanged). Existing 397 IDs retained. CI pending.

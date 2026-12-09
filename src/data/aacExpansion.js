@@ -29,6 +29,10 @@ export const defaultQuickPhrases = [
   { id: "show-me", label: "Show me", emoji: "👀", icon: "eye" },
   { id: "too-much", label: "This is too much", emoji: "🧱", icon: "circle-exclamation" },
   { id: "im-finished", label: "I’m finished", emoji: "✅", icon: "check" },
+  { id: "i-need-water", label: "I need a drink", emoji: "💧", icon: "drink" },
+  { id: "i-need-bathroom", label: "I need the bathroom", emoji: "🚻", icon: "toilet" },
+  { id: "something-hurts", label: "Something hurts", emoji: "⚠️", icon: "care" },
+  { id: "i-need-more-time", label: "I need more time", emoji: "⏳", icon: "clock" },
 ];
 
 export const defaultFeelings = [

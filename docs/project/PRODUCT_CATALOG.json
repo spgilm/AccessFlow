@@ -2159,7 +2159,8 @@
     "title": "Custom communication vocabulary",
     "engine": "communication",
     "status": "proposed",
-    "relatedConcept": 85
+    "relatedConcept": 85,
+    "implementationNote": "Approved IDD prototype increment: extend default AAC essential-needs vocabulary without replacing configured arrays. CI pending."
   },
   {
     "id": 340,
@@ -2262,7 +2263,8 @@
     "title": "Accessible consent and choice",
     "engine": "communication",
     "status": "proposed",
-    "relatedConcept": 89
+    "relatedConcept": 89,
+    "implementationNote": "Approved IDD prototype increment: existing decision tool adds independent refusal and deferral messages; no legal consent assertion. CI pending."
   },
   {
     "id": 356,

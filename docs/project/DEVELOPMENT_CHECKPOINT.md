@@ -306,3 +306,8 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 ## Conditional form modularization
 - Parent 4e5ad395: CI 48390091122 job 148611213351 completed successfully with 148/148 tests, zero failures/skips and 354 populated geometry audits with zero overflow violations. Overnight domain extraction verified.
 - Extract schema, answer and submission modules behind unchanged conditionalForms.js public exports; extract controlled question input and read-only submitted form components. Document workspace reducer contracts and traversals. Two new regression cases authored for facade identity and immutable historical snapshots, target 150. Preserve existing assertions, timestamp and revision guards, client-only provenance and database-independent operation. New CI pending; comprehensive remaining annotations and physical accessibility audit pending. Render authorization pending. No new dependencies or features.
+
+
+## Approved person-centered IDD expansion
+- Parent 33b81df: CI 48391548023 job 148616464476 and 48391604647 job 148616664525 each passed 150/150 tests, zero failures/skips, 354 populated geometry audits with zero overflow violations. JSX comment correction verified.
+- User explicitly approved nine IDD feature areas for planning and fictional prototype implementation; see IDD_EXPANSION.md for existing catalog crosswalk, phases, safeguards and acceptance criteria. First increment extends existing decision support with independent refusal/deferral actions and default AAC needs vocabulary without overriding customized arrays. Two new tests authored (target 152); new CI pending. No new dependencies/storage schema/paid resources. Render authorization and physical accessibility validation pending.

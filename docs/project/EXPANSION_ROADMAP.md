@@ -68,3 +68,7 @@ Training foundation: basic module authoring and quiz scoring implemented for fic
 Daily operations prototype: future recurring staff plans with conflict warnings, actionable review rows, role landing preferences, version-pinned training assignments and portrait-aware navigation. Next: actual identity/organization boundaries, assignment qualifications, handoff completion and explicit record reconciliation. Catalog 392.
 
 Catalog 397. Added date-aligned reports, role quick actions, candidate-only care reconciliation and training validity throughout planned shifts. Next: persist human reconciliation decisions, shift-specific handoff acknowledgment, verified staff identities and qualifications, accessible alternative preset audit.
+
+
+## Approved person-centered IDD expansion
+See [IDD_EXPANSION.md](IDD_EXPANSION.md) for the approved nine-area crosswalk, priority phases and safeguards. Reuse existing member support and residential engines, keep fictional data only and no new charges. First increment: independent refusal/deferral and default essential-needs AAC phrases. New CI pending.
