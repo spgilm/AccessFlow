@@ -1,5 +1,6 @@
 import { createMeasurement, numericValue } from "./measurement.js";
 import {normalizeReviewSessionContext} from "./reviewSessionContext.js";
+import {conditionalFormTemplates} from "../data/conditionalFormTemplates.js";
 
 // Branches belong to choice options. Unique IDs and a bounded recursive walk
 // prevent ambiguous answers and excessive nesting in imported templates.
@@ -97,18 +98,45 @@ export function createSubmission(template,rawAnswers,{id,recordedAt,sessionConte
   const context=normalizeReviewSessionContext(sessionContext);
   return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers,...(context?{sessionContext:context}:{})};
 }
-// Preserve the exact schema used for historical submissions. Recompute
-// normalized quantities from their original units rather than trusting imports.
-export function normalizeSubmissions(items) {
-  const result=[],seen=new Set();
+// Structural equality ignores property insertion order but preserves every
+// question, option, constraint and array order. It is not a signature.
+function stableSchema(value){
+ if(Array.isArray(value))return value.map(stableSchema);
+ if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(k=>[k,stableSchema(value[k])]));
+ return value;
+}
+export const schemaFingerprint=template=>JSON.stringify(stableSchema(template));
+const schemaKey=template=>template.id+":"+template.version;
+export function publishedSchemaStatus(template,published=[]){
+ const reserved=conditionalFormTemplates.some(t=>t.id===template?.id);
+ const match=[...conditionalFormTemplates,...published.filter(t=>!conditionalFormTemplates.some(b=>b.id===t.id))].find(t=>t.id===template?.id&&t.version===template?.version);
+ return match?(schemaFingerprint(match)===schemaFingerprint(template)?"published":"conflict"):reserved?"conflict":"historical";
+}
+// Preserve exact historical schemas; recompute quantities from original units.
+// Built-in identities cannot be impersonated. Published custom versions must
+// match; conflicting orphan historical versions have no authoritative winner.
+export function normalizeSubmissions(items,published=[]) {
+  const candidates=[],historical=new Map(),ambiguous=new Set();
   for(const item of Array.isArray(items)?items:[]) {
     try {
-      if(!item||seen.has(item.id)||item.templateId!==item.template?.id||item.templateVersion!==item.template?.version)continue;
+      if(!item||item.templateId!==item.template?.id||item.templateVersion!==item.template?.version)continue;
+      const status=publishedSchemaStatus(item.template,published);
+      if(status==="conflict")continue;
       const raw=Object.fromEntries(Object.entries(item.answers??{}).map(([key,value])=>[key,value&&typeof value==="object"&&own(value,"originalUnit")?{value:value.originalValue,unit:value.originalUnit}:value]));
-      result.push(createSubmission(item.template,raw,item));seen.add(item.id);
+      const submission=createSubmission(item.template,raw,item),key=schemaKey(item.template);
+      if(status==="historical"){
+        const fingerprint=schemaFingerprint(item.template);
+        if(historical.has(key)&&historical.get(key)!==fingerprint)ambiguous.add(key);
+        historical.set(key,fingerprint);
+      }
+      candidates.push(submission);
     } catch { /* Reject malformed prototype submissions. */ }
   }
-  return result;
+  const seen=new Set();
+  return candidates.filter(s=>{
+    if(ambiguous.has(schemaKey(s.template))||seen.has(s.id))return false;
+    seen.add(s.id);return true;
+  });
 }
 
 // Stepper actions obey the same nonnegative integer bounds as validation.

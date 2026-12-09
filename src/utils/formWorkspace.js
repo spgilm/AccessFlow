@@ -1,4 +1,4 @@
-import { validateTemplate, pruneAnswers, createSubmission, updateAnswer } from "./conditionalForms.js";
+import { validateTemplate, pruneAnswers, createSubmission, updateAnswer, schemaFingerprint } from "./conditionalForms.js";
 import { conditionalFormTemplates } from "../data/conditionalFormTemplates.js";
 
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -58,12 +58,14 @@ export function saveDesignerDraft(workspace,candidate) {
 export function clearDesignerDraft(workspace) {
   return {...workspace,designerDraft:null};
 }
-export function publishTemplate(workspace, candidate) {
+export function publishTemplate(workspace, candidate, historical=[]) {
   validateTemplate(candidate);
   if (!candidate.questions.length) throw Error("Add at least one question");
   if (conditionalFormTemplates.some(t=>t.id===candidate.id)) throw Error("Create a custom copy of a built-in template");
   const previous = workspace.templates.filter(t=>t.id===candidate.id);
-  const version = Math.max(0,...previous.map(t=>t.version))+1;
+  const used=historical.filter(s=>s?.templateId===candidate.id&&Number.isSafeInteger(s.templateVersion)&&s.templateVersion>0).map(s=>s.templateVersion);
+  const version = Math.max(0,...previous.map(t=>t.version),...used)+1;
+  if(!Number.isSafeInteger(version))throw Error("No further template version is available");
   const next = clone({...candidate,version});
   return {...workspace,templates:[...workspace.templates,next],designerDraft:null};
 }
@@ -84,14 +86,9 @@ export function clearDraft(workspace,template,expected) {
 }
 // Resolve the authoritative published schema by ID and version. Compare
 // structural values without depending on JSON property insertion order.
-function stableSchema(value){
- if(Array.isArray(value))return value.map(stableSchema);
- if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(k=>[k,stableSchema(value[k])]));
- return value;
-}
 export function publishedTemplate(workspace,template){
  const saved=[...conditionalFormTemplates,...workspace.templates].find(t=>keyFor(t)===keyFor(template));
- if(!saved||JSON.stringify(stableSchema(saved))!==JSON.stringify(stableSchema(template)))throw Error("Published template version does not match. Reopen the saved form.");
+ if(!saved||schemaFingerprint(saved)!==schemaFingerprint(template))throw Error("Published template version does not match. Reopen the saved form.");
  return saved;
 }
 export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision,sessionContext}) {

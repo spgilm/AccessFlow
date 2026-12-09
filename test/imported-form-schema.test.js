@@ -1,0 +1,40 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {createSubmission,normalizeSubmissions,publishedSchemaStatus} from "../src/utils/conditionalForms.js";
+import {conditionalFormTemplates} from "../src/data/conditionalFormTemplates.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {emptyFormWorkspace,publishTemplate} from "../src/utils/formWorkspace.js";
+import {careTimeline} from "../src/utils/careObservations.js";
+import {residentialMeasurements} from "../src/utils/residentialReporting.js";
+const meal=conditionalFormTemplates[0],answers={meal:"breakfast",participated:"yes",consumption:85,assistance:"independent",fluid:{value:250,unit:"mL"}};
+const custom={id:"custom-history",version:3,title:"Historical",questions:[{id:"note",label:"Original note",type:"text",required:true}]};
+test("import rejects altered or unknown built-in versions and retains exact schema regardless of object key order",()=>{
+ const good=createSubmission(meal,answers,{id:"good",recordedAt:100});
+ const changed={...meal,title:"Changed meaning"};
+ const forged=createSubmission(changed,answers,{id:"forged",recordedAt:101});
+ const unknown=createSubmission({...meal,version:2},answers,{id:"unknown",recordedAt:102});
+ const reordered={...good,template:Object.fromEntries(Object.entries(good.template).reverse())};
+ const p=normalizeImportedProfile({id:"p",name:"P",formSubmissions:[forged,unknown,reordered]});
+ assert.deepEqual(p.formSubmissions,[good]);
+ assert.equal(careTimeline(p).length,1);
+ assert.equal(residentialMeasurements(p,{measurements:[],measurementCorrections:[]}).length,1);
+ assert.equal(publishedSchemaStatus(changed),"conflict");
+});
+test("custom schema must match a retained publication; unambiguous orphan history remains readable",()=>{
+ const record=createSubmission(custom,{note:"Original"},{id:"old",recordedAt:100});
+ const changed={...custom,questions:[{...custom.questions[0],label:"Different"}]};
+ const forged=createSubmission(changed,{note:"Other"},{id:"bad",recordedAt:101});
+ const p=normalizeImportedProfile({id:"p",name:"P",formWorkspace:{templates:[custom]},formSubmissions:[forged,record]});
+ assert.deepEqual(p.formSubmissions,[record]);
+ assert.deepEqual(normalizeSubmissions([record]),[record]);
+ assert.equal(publishedSchemaStatus(record.template),"historical");
+ assert.deepEqual(normalizeSubmissions([record,forged]),[]);
+ assert.deepEqual(normalizeSubmissions([forged,record]),[]);
+});
+test("publishing after an orphan historical custom submission never reuses its version",()=>{
+ const old=createSubmission(custom,{note:"Original"},{id:"old",recordedAt:100});
+ const w=publishTemplate(emptyFormWorkspace(),{...custom,title:"New version"},[old]);
+ assert.equal(w.templates[0].version,4);
+ assert.equal(old.template.version,3);
+ assert.equal(old.answers.note,"Original");
+ assert.deepEqual(normalizeSubmissions([old],w.templates),[old]);
+});

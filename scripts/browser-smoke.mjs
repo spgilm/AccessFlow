@@ -600,6 +600,19 @@ try {
   assert.ok(await evaluate("document.querySelector('.af-form-receipt')?.textContent.includes('Fixture versioned form (v1)')&&document.querySelector('.af-form-receipt').textContent.includes('Recorded')&&document.querySelector('.af-form-receipt').textContent.includes(document.querySelector('.af-member-picker select').selectedOptions[0].textContent)"));
   await auditExpanded("form-saved-receipt",".af-conditional-forms",5);
   await resize(1440,900);
+  await evaluate("document.querySelector('.af-submitted-form[data-submission-id=fixture-old-draft]').open=true");
+  await poll(()=>evaluate("document.querySelector('.af-submitted-form[data-submission-id=fixture-old-draft] .af-form-history-schema')?.textContent.includes('Matches the retained published version.')"),"historical version matches published schema");
+  assert.ok(await evaluate("document.querySelector('.af-submitted-form[data-submission-id=fixture-old-draft] dl').textContent.includes('Saved original version answer')"));
+  assert.equal(await evaluate("document.querySelectorAll('.af-submitted-form[data-submission-id=fixture-old-draft] input,.af-submitted-form[data-submission-id=fixture-old-draft] textarea,.af-submitted-form[data-submission-id=fixture-old-draft] select').length"),0);
+  await auditExpanded("form-history-readonly",".af-conditional-forms",5);
+  await resize(1440,900);
+  const schemaTheme=await evaluate("document.documentElement.dataset.theme");
+  if(schemaTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark form history");}
+  await auditExpanded("form-history-readonly-dark",".af-conditional-forms",5);
+  await resize(1440,900);
+  if(schemaTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(schemaTheme)}`),"restore history theme");}
+  await evaluate("document.querySelector('.af-submitted-form[data-submission-id=fixture-old-draft]').open=false");
+  console.log("PASS read-only historical schema and original answer in both themes");
   await click(".af-form-draft-index button","Resume Meal and intake observation v1");
   await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"other unfinished draft survives versioned submission");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");

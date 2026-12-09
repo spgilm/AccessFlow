@@ -26,6 +26,8 @@ import { getAboutMeProfile } from "../data/aboutMeProfile.js";
 import { getAacExpansionSettings } from "../data/aacExpansion.js";
 
 export function normalizeImportedProfile(profile) {
+  const formWorkspace=normalizeFormWorkspace(profile.formWorkspace);
+  const formSubmissions=normalizeSubmissions(profile.formSubmissions,formWorkspace.templates);
   return {
     id: profile.id,
     name: profile.name || "Imported Profile",
@@ -49,11 +51,11 @@ export function normalizeImportedProfile(profile) {
     supportEvents: Array.isArray(profile.supportEvents) ? profile.supportEvents : [],
     supportObservations: Array.isArray(profile.supportObservations) ? profile.supportObservations : [],
     tracking: normalizeTracking(profile.tracking),
-    formSubmissions: normalizeSubmissions(profile.formSubmissions),
-    formWorkspace: normalizeFormWorkspace(profile.formWorkspace),
+    formSubmissions,
+    formWorkspace,
     careSelfReportEnabled: profile.careSelfReportEnabled === true,
     careObservations: normalizeCareObservations(profile.careObservations),
-    careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions:normalizeSubmissions(profile.formSubmissions)}),
+    careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions}),
     careSchedule: normalizeCareSchedule(profile.careSchedule),
     careScheduleRevisions: normalizeCareScheduleRevisions(profile.careScheduleRevisions),
     bedCheckNights: normalizeBedCheckNights(profile.bedCheckNights),

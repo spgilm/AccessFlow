@@ -732,3 +732,9 @@
 .af-shell .af-recording-receipt {border:1px solid var(--border);border-inline-start:4px solid var(--primary);border-radius:var(--af-radius);padding:.65rem;overflow-wrap:anywhere;min-width:0;margin-block:.5rem}
 .af-shell .af-recording-receipt p {margin:0}
 .af-shell .af-recording-receipt small {display:block}
+
+.af-shell :is(.af-submitted-form,.af-older-submissions) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-submitted-form summary {min-height:44px;cursor:pointer}
+.af-shell .af-form-history-schema {font-size:.875rem;overflow-wrap:anywhere}
+.af-shell .af-submitted-form :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
+.af-shell .af-submitted-form summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
