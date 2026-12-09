@@ -1,4 +1,5 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import {scannerCanAutoAdvance} from "../../../utils/voluntarySupport.js";
 
 /**
  * StudentSwitchScannerPanel
@@ -17,14 +18,14 @@ const scannerItems = [
   { id: "board", label: "Board", emoji: "💬", icon: "comment" },
 ];
 
-export default function StudentSwitchScannerPanel({ onSupportRequest }) {
+export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanIndex, setScanIndex] = useState(0);
   const [scanSpeed, setScanSpeed] = useState(1500);
   const items = useMemo(() => scannerItems, []);
 
   useEffect(() => {
-    if (!isScanning) {
+    if (!scannerCanAutoAdvance(isScanning,reduceMotion)) {
       return undefined;
     }
 
@@ -33,8 +34,9 @@ export default function StudentSwitchScannerPanel({ onSupportRequest }) {
     }, scanSpeed);
 
     return () => window.clearInterval(timer);
-  }, [isScanning, items.length, scanSpeed]);
+  }, [isScanning, items.length, scanSpeed, reduceMotion]);
 
+  /** Emit only an explicit choice; automatic or manual highlighting never records. */
   function selectItem(item = items[scanIndex]) {
     onSupportRequest?.({
       type: "switch-scan-select",
@@ -49,13 +51,15 @@ export default function StudentSwitchScannerPanel({ onSupportRequest }) {
       <div>
         <p className="eyebrow">Switch access</p>
         <h3 id="switch-scanner-heading">Scan choices</h3>
-        <p className="field-help">Prototype single-switch scanning. Use Start scan, then Select highlighted.</p>
+        <p className="field-help">Prototype single-switch scanning. Use Start scan or Next choice, then Select highlighted.</p>
       </div>
 
       <div className="switch-scanner-controls">
-        <button type="button" className="secondary-button" onClick={() => setIsScanning((current) => !current)}>
-          {isScanning ? "Pause scan" : "Start scan"}
+        <button type="button" className="secondary-button" disabled={reduceMotion} onClick={() => setIsScanning((current) => !current)}>
+          {isScanning && !reduceMotion ? "Pause scan" : "Start scan"}
         </button>
+        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>(current+1)%items.length)}>Next choice</button>
+        {reduceMotion?<p className="field-help">Automatic scanning is off for reduced motion. Use Next choice.</p>:null}
         <button type="button" className="primary-wide-button" onClick={() => selectItem()}>
           Select highlighted
         </button>
@@ -69,12 +73,12 @@ export default function StudentSwitchScannerPanel({ onSupportRequest }) {
         </label>
       </div>
 
-      <div className="switch-scan-grid" role="list" aria-label="Switch scanning choices">
+      <div className="switch-scan-grid" role="group" aria-label="Switch scanning choices">
+        {/* Preserve scanner ordering and native button semantics for every choice. */}
         {items.map((item, index) => (
           <button
             key={item.id}
             type="button"
-            role="listitem"
             className={index === scanIndex ? "switch-scan-choice is-scanning" : "switch-scan-choice"}
             onClick={() => {
               setScanIndex(index);

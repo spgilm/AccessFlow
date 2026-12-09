@@ -687,6 +687,7 @@ useEffect(() => {
 
               {displaySettings?.showRegulationPathway !== false ? (
                 <StudentRegulationPathway
+                  key={profile?.id}
                   communicationSupportSettings={communicationSupportSettings}
                   onSupportRequest={onSupportRequest}
                 />
@@ -719,7 +720,7 @@ useEffect(() => {
               ) : null}
 
               {displaySettings?.showSwitchScannerPanel !== false ? (
-                <StudentSwitchScannerPanel onSupportRequest={onSupportRequest} />
+                <StudentSwitchScannerPanel key={profile?.id} onSupportRequest={onSupportRequest} reduceMotion={Boolean(displaySettings?.reduceMotion)} />
               ) : null}
             </ToolGroup>
           ) : null}

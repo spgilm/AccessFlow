@@ -30,6 +30,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
   const [timerStartSignal, setTimerStartSignal] = useState(0);
   const [activeBreakMessage, setActiveBreakMessage] = useState("");
 
+  /** Start a member-selected break timer and emit a request, not proof of readiness. */
   function startBreak() {
     onSupportRequest({
       type: "break-plan",
@@ -60,6 +61,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
       {isOpen ? (
         <div className="break-plan-body">
           <div className="break-choice-grid">
+            {/* Render the available break types in declared order. */}
             {breakTypes.map((breakType) => (
               <button
                 key={breakType.id}
@@ -75,6 +77,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
           </div>
 
           <div className="duration-grid" role="group" aria-label="Break duration">
+            {/* Render optional duration choices; the timer never determines readiness. */}
             {durations.map((minutes) => (
               <button
                 key={minutes}
@@ -104,7 +107,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
             startSignal={timerStartSignal}
           />
 
-          <p className="field-help">When the break is done, return to the schedule.</p>
+          <p className="field-help">The timer is a guide. You can ask for more time or help if you are not ready.</p>
         </div>
       ) : null}
     </section>

@@ -77,3 +77,6 @@ conditionalForms.js validates bounded recursive schemas, projects visible questi
 - ConditionalFormsPanel.jsx coordinates selection, consent and saved receipts. ConditionalQuestionInput.jsx renders controlled fields and SubmittedForm.jsx renders read-only historical records with provenance disclosure.
 
 Source accessibility review: retain input labels, invalid-field descriptions, first-error focus, reset consent and focus restoration, status announcements, stopped-timer selection and original units. Browser execution and real assistive-device validation are separate. Overnight remaining traversal annotations and FormDesigner audit remain incremental.
+
+### Member support and form designer audit
+voluntarySupport.js builds explicit member messages and gates automatic scanning; no state or persistence. Sensory and regulation panels delegate support logging to the existing callback. Profile-keyed regulation/scanner components prevent retained selections on member changes. FormDesigner remains local authoring with stable-ID edits, recursive branch display and explicit save/publish callbacks; document function and traversal intent incrementally. Remaining profile-level accessibility and designer traversal audit pending.

@@ -311,3 +311,8 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 ## Approved person-centered IDD expansion
 - Parent 33b81df: CI 48391548023 job 148616464476 and 48391604647 job 148616664525 each passed 150/150 tests, zero failures/skips, 354 populated geometry audits with zero overflow violations. JSX comment correction verified.
 - User explicitly approved nine IDD feature areas for planning and fictional prototype implementation; see IDD_EXPANSION.md for existing catalog crosswalk, phases, safeguards and acceptance criteria. First increment extends existing decision support with independent refusal/deferral actions and default AAC needs vocabulary without overriding customized arrays. Two new tests authored (target 152); new CI pending. No new dependencies/storage schema/paid resources. Render authorization and physical accessibility validation pending.
+
+
+## Voluntary regulation and adaptive scanning
+- Parent 2a733578 CI 48392206239 job 148618857010 completed successfully: 152/152 tests, zero failures/skips, 354 populated audits, zero overflow violations.
+- Add explicit break and opt-out messages independent of configured sensory/feeling choices, preserve optional regulation context, reduced-motion manual scanner and native button semantics, profile-key isolation, break timer guidance. Two new unit tests (154 target), twelve new populated browser audits (366 target) authored. FormDesigner source review and documentation increment. No new charges, no clinical or overnight changes; CI, physical device review and Render authorization pending.

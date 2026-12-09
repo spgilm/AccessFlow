@@ -21,3 +21,6 @@ Extend StudentDecisionSupport with a separate always-available response group wh
 ## Later increments
 
 Audit existing member routes and display settings, add member-specific vocabulary and accessible interaction testing, then extend sensory/emotional workflows and task assistance. Health features require care-plan review and explicit observational provenance. Community and social practice should reuse existing preparation and reflection workflows. Each increment must document exact acceptance criteria and preserve existing CI coverage. Approval applies to the nine listed areas, not unrelated functionality.
+
+## Sensory and adaptive accessibility increment
+Parent 2a733578 passed 152 tests and 354 populated audits. Extend configured sensory requests with an independent break button; regulation adds voluntary privacy, more-time and break messages without prior disclosure. Declining clears local selections. Break timers are guides, not readiness signals. Switch scanning respects reduced motion, permits manual stepping and retains native button semantics; auto/manual highlight never records. Profile keys isolate local regulation/scanner state. Two unit regressions and twelve new populated browser audits authored, not yet executed. No new storage or services. Broader individualized preference and hardware accessibility testing remain pending.

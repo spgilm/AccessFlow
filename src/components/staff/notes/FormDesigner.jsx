@@ -3,13 +3,16 @@ import { createId } from "../../../utils/formatters.js";
 import { validateTemplate } from "../../../utils/conditionalForms.js";
 import { editQuestion, makeQuestion } from "../../../utils/formWorkspace.js";
 
+/** Supported question types, rendered in declaration order. */
 const types=["choice","text","number","count","duration","quantity"];
+/** Render one authoring question and its nested choices. Edits use stable IDs; no publication occurs here. */
 function QuestionEditor({question:q,change,depth=0}) {
   const set=patch=>change(q.id,current=>({...current,...patch}));
   return <fieldset className="af-question-editor">
     <legend>{q.label}</legend>
     <label>Question label <input value={q.label} onChange={e=>set({label:e.target.value})}/></label>
     <label>Question type <select value={q.type} onChange={e=>{const type=e.target.value;change(q.id,old=>({...makeQuestion(old.id,type),label:old.label,required:old.required}));}}>
+      {/* Preserve the supported question type ordering. */}
       {types.map(type=><option key={type}>{type}</option>)}
     </select></label>
     <label className="checkbox-row"><input type="checkbox" checked={Boolean(q.required)} onChange={e=>set({required:e.target.checked})}/> Required when visible</label>
@@ -17,8 +20,10 @@ function QuestionEditor({question:q,change,depth=0}) {
       <option value="mL">Volume</option><option value="g">Mass</option><option value="cm">Length</option><option value="C">Temperature</option>
     </select></label>:null}
     {q.type==="choice"?<>
+      {/* Traverse option branches in schema order; nested editors retain question IDs. */}
       {q.options.map(o=><div key={o.value} className="af-answer-branch">
         <label>Answer label <input value={o.label} onChange={e=>set({options:q.options.map(x=>x.value===o.value?{...x,label:e.target.value}:x)})}/></label>
+        {/* Recursively render only this option’s children in their saved order. */}
         {(o.questions??[]).map(child=><QuestionEditor key={child.id} question={child} change={change} depth={depth+1}/>)}
         <div className="row-actions">
           <button type="button" className="secondary-button" disabled={depth>=19} onClick={()=>set({options:q.options.map(x=>x.value===o.value?{...x,questions:[...(x.questions??[]),makeQuestion(createId("question"))]}:x)})}>Add follow-up question</button>
@@ -30,11 +35,14 @@ function QuestionEditor({question:q,change,depth=0}) {
     <button type="button" className="secondary-button" onClick={()=>change(q.id,()=>null)}>Remove question</button>
   </fieldset>;
 }
+/** Own local authoring state; callbacks persist drafts or publish immutable versions. */
 export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft,onDiscardDraft}) {
   const fresh=()=>({id:createId("template"),version:1,title:"New documentation form",questions:[]});
   const [draft,setDraft]=useState(()=>savedDraft??fresh());
   const [message,setMessage]=useState("");
+  /** Apply an identity-based question edit without changing published history. */
   function change(id,edit){setDraft(prev=>({...prev,questions:editQuestion(prev.questions,id,edit)}));setMessage("");}
+  /** Validate the complete candidate before requesting explicit publication. */
   function publish(){
     try {validateTemplate(draft);if(!draft.questions.length)throw Error("Add at least one question");onPublish(draft);setMessage("Custom template version published for this profile.");}
     catch(error){setMessage(error.message);}
@@ -45,6 +53,7 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
       <option value="">Choose template</option>{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
     </select></label>
     <label>Form title <input value={draft.title} onChange={e=>setDraft(prev=>({...prev,title:e.target.value}))}/></label>
+    {/* Render root questions in declaration order. */}
     {draft.questions.map(q=><QuestionEditor key={q.id} question={q} change={change}/>)}
     <div className="row-actions">
       <button type="button" className="secondary-button" onClick={()=>setDraft(prev=>({...prev,questions:[...prev.questions,makeQuestion(createId("question"))]}))}>Add root question</button>

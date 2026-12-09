@@ -433,6 +433,19 @@ try {
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     await auditCards("communication",width);
   }
+  // The communication scenario uses the existing member Help and Calm routes; verify explicit alternatives without changing configured choices.
+  await click(".workflow-tabs button","Help");
+  await poll(()=>evaluate("Boolean(document.querySelector('.decision-support-panel [aria-label=\\\"Other ways to respond\\\"]'))"),"member refusal and deferral controls");
+  await evaluate("Array.from(document.querySelectorAll('.student-help-screen details')).forEach(e=>e.open=true)");
+  assert.equal(await evaluate("document.querySelectorAll('.decision-support-panel [aria-label=\\\"Other ways to respond\\\"] button').length"),3);
+  await auditExpanded("member-decision-autonomy",".decision-support-panel",5);
+  await click(".workflow-tabs button","Calm");
+  await poll(()=>evaluate("Boolean(document.querySelector('.regulation-pathway-panel'))"),"voluntary regulation panel");
+  await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
+  assert.equal(await evaluate("document.querySelectorAll('.regulation-pathway-panel [aria-label=\\\"Optional regulation responses\\\"] button').length"),3);
+  assert.equal(await evaluate("Boolean(document.querySelector('.sensory-panel > button'))"),true);
+  await auditExpanded("member-voluntary-regulation",".regulation-pathway-panel",3);
+  console.log("PASS member autonomy and voluntary regulation controls");
   await chooseScenario("independence");
   await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='care'"),"guided member reports");
   await click(".workflow-tabs button","Add");

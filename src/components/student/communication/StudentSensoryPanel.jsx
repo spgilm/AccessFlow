@@ -1,4 +1,5 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import {voluntarySupportEvent} from "../../../utils/voluntarySupport.js";
 
 /**
  * StudentSensoryPanel
@@ -8,6 +9,7 @@ import IconSymbol from "../../shared/IconSymbol.jsx";
 export default function StudentSensoryPanel({ communicationSupportSettings, onSupportRequest }) {
   const requests = communicationSupportSettings?.sensoryRequests ?? [];
 
+  /** Emit the selected configured sensory request without inferring a need. */
   function requestSupport(item) {
     onSupportRequest?.({
       type: "sensory-request",
@@ -24,7 +26,9 @@ export default function StudentSensoryPanel({ communicationSupportSettings, onSu
         <h3 id="sensory-heading">What do you need?</h3>
       </div>
 
+      <p className="field-help">Choose a support if you want one. You can ask for a break without choosing a sensory item.</p>
       <div className="support-choice-grid">
+        {/* Preserve the member's configured choices in their existing order. */}
         {requests.map((item) => (
           <button
             key={item.id}
@@ -38,6 +42,7 @@ export default function StudentSensoryPanel({ communicationSupportSettings, onSu
           </button>
         ))}
       </div>
+      <button type="button" className="secondary-button" onClick={()=>onSupportRequest?.(voluntarySupportEvent("break"))}>I need a break</button>
     </section>
   );
 }

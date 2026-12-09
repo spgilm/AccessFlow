@@ -1,4 +1,5 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import {voluntarySupportEvent} from "../../../utils/voluntarySupport.js";
 
 /**
  * StudentRegulationPathway
@@ -16,6 +17,7 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
   const needs = pathway.needs ?? [];
   const readyOptions = pathway.readyOptions ?? [];
 
+  /** Emit only the explicitly selected pathway step and the current local context. */
   function record(partial) {
     const nextFeeling = partial.feeling ?? feeling;
     const nextNeed = partial.need ?? need;
@@ -27,6 +29,7 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
       nextNeed ? `needs ${nextNeed.label}` : "",
       ready ? `ready check ${ready.label}` : "",
     ]
+      // Omit unset optional context; retain selected label order.
       .filter(Boolean)
       .join(" ");
 
@@ -38,11 +41,18 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
     });
   }
 
+  /** Declining disclosure clears the local pathway; other voluntary actions need no prior selection. */
+  function voluntary(action){
+    if(action==="private"){setFeeling(null);setNeed(null);}
+    onSupportRequest?.(voluntarySupportEvent(action));
+  }
+
   return (
     <section className="student-communication-panel regulation-pathway-panel" aria-labelledby="regulation-pathway-heading">
       <div>
         <p className="eyebrow">Feelings</p>
         <h3 id="regulation-pathway-heading">Help me get ready</h3>
+        <p className="field-help">You can choose any step, ask for more time, or keep your feelings private.</p>
       </div>
 
       <div className="support-builder-summary" aria-live="polite">
@@ -53,6 +63,7 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
       <div className="support-choice-group">
         <h4>I feel...</h4>
         <div className="support-choice-grid">
+          {/* Render configured feelings in order; no selection is required. */}
           {feelings.map((item) => (
             <ChoiceButton
               key={item.id}
@@ -70,6 +81,7 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
       <div className="support-choice-group">
         <h4>I need...</h4>
         <div className="support-choice-grid">
+          {/* Needs remain available without selecting a feeling. */}
           {needs.map((item) => (
             <ChoiceButton
               key={item.id}
@@ -87,6 +99,7 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
       <div className="support-choice-group">
         <h4>Ready?</h4>
         <div className="support-choice-grid two-choice-grid">
+          {/* Readiness is a member message, never a timer or task completion signal. */}
           {readyOptions.map((item) => (
             <ChoiceButton
               key={item.id}
@@ -97,10 +110,16 @@ export default function StudentRegulationPathway({ communicationSupportSettings,
           ))}
         </div>
       </div>
+      <div className="row-actions" role="group" aria-label="Optional regulation responses">
+        <button type="button" className="secondary-button" onClick={()=>voluntary("private")}>Prefer not to share</button>
+        <button type="button" className="secondary-button" onClick={()=>voluntary("time")}>I need more time</button>
+        <button type="button" className="secondary-button" onClick={()=>voluntary("break")}>I need a break</button>
+      </div>
     </section>
   );
 }
 
+/** Render a native accessible choice button; the callback owns explicit recording. */
 function ChoiceButton({ item, selected, onClick }) {
   return (
     <button
