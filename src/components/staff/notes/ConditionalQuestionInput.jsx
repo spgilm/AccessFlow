@@ -33,7 +33,7 @@ export function QuestionInput({question:q,value,onChange,tracking,inputId,error}
       <button type="button" className="secondary-button" aria-label={"Decrease "+q.label} onClick={()=>onChange(adjustCount(q,value,-1))}>−1</button>
       <button type="button" className="secondary-button" aria-label={"Increase "+q.label} onClick={()=>onChange(adjustCount(q,value,1))}>+1</button>
     </div>:null}
-    // Offer stopped timers only and copy elapsed seconds by selected identity.
+    {/* Offer stopped timers only and copy elapsed seconds by selected identity. */}
     {q.type==="duration"&&tracking.timers.some(t=>t.endedAt!==null)?<label>Copy duration from a stopped event timer
       <select value="" onChange={e=>{const t=tracking.timers.find(t=>t.id===e.target.value);if(t?.endedAt!==null&&t)onChange(Math.floor(elapsedMilliseconds(t,t.endedAt)/1000));}}>
         <option value="">Choose a timer</option>{tracking.timers.filter(t=>t.endedAt!==null).map(t=><option key={t.id} value={t.id}>{t.label} — {new Date(t.startedAt).toLocaleString()}</option>)}
