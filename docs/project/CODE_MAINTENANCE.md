@@ -36,3 +36,13 @@ Recursive comparison preserves source array order and source-present fields whil
 6. Remaining modules, scripts and regression fixtures.
 
 This is an incremental maintenance standard, not a claim that all existing functions and loops have already been documented.
+
+## Overnight bed-check architecture (incremental audit)
+
+- `src/utils/unitBedChecks.js`: pure plan validation, append-only entry validation, chronological chart projection, actionable queue classification, historical reporting and draft roster operations. Latest-entry lookup follows append order, not scheduled-time sorting; current and outstanding rounds share the actionable-slot predicate. Clock values are passed explicitly where deterministic behavior is required.
+- `src/components/staff/notes/UnitBedChecks.jsx`: owns recording, setup, matrix, reporting and print UI. Quick actions explicitly record status; suggestions do not constitute observations. The matrix restores focus and navigates actual scheduled cells; correction handlers carry expected entry identity. LOA coverage remains distinct from direct observation. Further component decomposition and traversal documentation remain pending.
+- `test/bed-check-recorded-history.test.js`: cutoff and correction history, matrix navigation, latest-entry lookup and actionable-round agreement.
+
+Flow: draft roster -> validated immutable night plan -> due slot -> explicit staff action -> append with actual recording timestamp -> latest-entry projection -> reporting or historical cutoff. Do not use scheduled time as recording time or treat inferred status as a confirmed observation. No database is needed for these pure operations.
+
+Accessibility review: existing source includes explicit status buttons, labeled form controls, matrix row/column headers, keyboard navigation, focus restoration and alert feedback. This is source inspection, not new browser or assistive-technology validation.

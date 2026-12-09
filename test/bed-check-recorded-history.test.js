@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {saveUnitNight,appendBedCheck,unitNightRows,nightSlots,projectBedCheckProfiles,nextOutstandingCheck,bedCheckHistory} from "../src/utils/unitBedChecks.js";
+import {saveUnitNight,appendBedCheck,unitNightRows,nightSlots,projectBedCheckProfiles,nextOutstandingCheck,bedCheckHistory,currentCheck,outstandingRounds,currentRound} from "../src/utils/unitBedChecks.js";
 const date="2026-12-06",unit="Unit A",roster=[{memberId:"a",start:"20:00",end:"21:00",interval:15}];
 const t=new Date(2026,11,6,12).getTime();
 test("recorded-time projection retains original until correction timestamp and excludes later chart creation",()=>{
@@ -23,4 +23,22 @@ test("matrix next outstanding wraps around without selecting current or treating
  assert.equal(nextOutstandingCheck(chart,{memberId:"a",slot:slots.at(-1)},now).slot,slots[1]);
  assert.equal(nextOutstandingCheck(chart,{memberId:"a",slot:slots[1]},now).slot,slots[2]);
  assert.equal(nextOutstandingCheck(chart,{memberId:"a",slot:slots[1]},slots[1]),null);
+});
+
+test("latest slot lookup preserves append order across interleaved corrections",()=>{
+ const entries=Object.freeze([{id:"first",scheduledFor:10},{id:"other",scheduledFor:20},{id:"correction",scheduledFor:10}].map(Object.freeze));
+ assert.equal(currentCheck({entries},10),entries[2]);
+ assert.equal(currentCheck({entries},20),entries[1]);
+ assert.equal(currentCheck({entries},30),undefined);
+ assert.deepEqual(entries.map(e=>e.id),["first","other","correction"]);
+});
+test("current round and outstanding queue agree after explicit observation and LOA range",()=>{
+ let p=saveUnitNight([{id:"a",name:"A"}],roster,date,unit,t);
+ const slots=nightSlots(p[0].bedCheckNights[0]),now=slots.at(-1)+1000;
+ p=appendBedCheck(p,"a",date,{id:"a1",scheduledFor:slots[0],status:"awake",staff:"AB"},now);
+ p=appendBedCheck(p,"a",date,{id:"a2",scheduledFor:slots[2],status:"loa",staff:"AB",loaThroughEnd:true},now);
+ const chart=unitNightRows(p,date,unit);
+ assert.deepEqual(outstandingRounds(chart,now).map(([slot])=>slot),[slots[1]]);
+ assert.equal(currentRound(chart,now)[0],slots[1]);
+ assert.equal(p[0].bedCheckNights[0].entries.length,2);
 });
