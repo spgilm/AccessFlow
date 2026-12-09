@@ -1279,6 +1279,29 @@ try {
   await click(".af-import-preview button","Cancel restore");
   assert.deepEqual(await evaluate("[...document.querySelector('.af-member-picker select').options].map(e=>e.value)"),beforeImportOptions);
   importFixture.data.profiles[0].formSubmissions=[];
+  importFixture.data.profiles[0].careObservations=[{id:"field-loss",kind:"drink",status:"none",source:"observed",occurredAt:100,recordedAt:101,notes:"Original",quantity:{originalValue:250,originalUnit:"mL"}}];
+  await selectBackup(importFixture);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('fields would change or be removed (quantity)')"),"retained record field loss blocks import");
+  assert.ok(await evaluate("document.querySelector('.af-import-preview button[disabled]')?.textContent.includes('Replace current workspace')"));
+  await auditExpanded("backup-field-loss-review",".data-management-panel",4);
+  await resize(1440,900);
+  await click(".af-import-preview button","Cancel restore");
+  delete importFixture.data.profiles[0].careObservations;
+  await selectBackup(importFixture);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('No exclusions detected')"),"clean preview before stale selection");
+  const otherImportMember=beforeImportOptions.find(id=>id!==beforeImportMember);
+  assert.ok(otherImportMember);
+  await setSelect(".af-member-picker select",otherImportMember);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Current workspace changed since this review')"),"member change invalidates preview");
+  await setSelect(".af-member-picker select",beforeImportMember);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Current workspace changed since this review')&&document.querySelector('.af-import-preview button[disabled]')"),"returning to original selection does not revive preview");
+  const staleTheme=await evaluate("document.documentElement.dataset.theme");
+  if(staleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark stale import preview");}
+  await auditExpanded("backup-stale-review-dark",".data-management-panel",4);
+  await resize(1440,900);
+  if(staleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(staleTheme)}`),"restore stale review theme");}
+  await click(".af-import-preview button","Cancel restore");
+  console.log("PASS retained field loss blocks restore and stale review never revives");
   await selectBackup(importFixture);
   await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('No exclusions detected')"),"clean import preview");
   assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),beforeImportMember);

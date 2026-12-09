@@ -8,7 +8,7 @@ import {
   downloadTextFile,
   validateBackupPayload,
 } from "../utils/exportHelpers.js";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { inspectBackupImport } from "../utils/importHelpers.js";
 import { buildCurrentWorkspacePayload } from "../utils/workspacePayloadHelpers.js";
 import {
@@ -106,7 +106,11 @@ export function useCloudSnapshotActions({
     setPendingImport(null);
     setImportStatus("Import cancelled. Current workspace unchanged.");
   }
-  const importStale=Boolean(pendingImport&&(pendingImport.fingerprint!==workspaceDataFingerprint||pendingImport.scope!==scope));
+  const importStale=Boolean(pendingImport&&(pendingImport.stale||pendingImport.fingerprint!==workspaceDataFingerprint||pendingImport.scope!==scope));
+  // Once invalidated, returning to an earlier selection cannot revive consent.
+  useEffect(()=>{
+    if(importStale&&!pendingImport?.stale)setPendingImport(p=>p?{...p,stale:true}:p);
+  },[importStale,pendingImport?.stale]);
   function confirmImport(){
     if(!pendingImport||pendingImport.excluded||importStale)return;
     applyImportedWorkspace(pendingImport.imported);

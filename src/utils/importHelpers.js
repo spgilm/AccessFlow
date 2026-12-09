@@ -99,7 +99,23 @@ export function normalizeImportedBackupData(data) {
   };
 }
 
-// Preview only; no source mutation, no replacement until the caller explicitly
+// Compare source-present historical fields. Added defaults remain compatible;
+// object key order is irrelevant, array order (including revisions) is not.
+// Do not disclose values or arbitrary imported keys in diagnostic messages.
+function changedFields(raw,saved){
+ if(raw===undefined)return false;
+ if(raw===null||typeof raw!=="object")return raw!==saved;
+ if(!saved||typeof saved!=="object"||Array.isArray(raw)!==Array.isArray(saved))return true;
+ if(Array.isArray(raw))return raw.length!==saved.length||raw.some((v,i)=>changedFields(v,saved[i]));
+ return Object.keys(raw).some(k=>changedFields(raw[k],saved[k]));
+}
+function changedTopFields(raw,saved){
+ if(!raw||typeof raw!=="object"||!saved||typeof saved!=="object")return changedFields(raw,saved)?["record"]:[];
+ return Object.keys(raw).filter(k=>changedFields(raw[k],saved[k]));
+}
+const knownFields=new Set(["id","templateId","templateVersion","template","answers","sessionContext","source","status","occurredAt","recordedAt","scheduledFor","notes","note","quantity","mealPercent","sleepMinutes","reviewer","reviewerAttribution","recordedBy","field","value","version","supersedes","originalSource","otherId","disposition","kind","originalValue","originalUnit","normalizedValue","normalizedUnit","dimension","measurementId","reason","staff","loaThroughEnd","start","end","interval","startAt","endAt","zone","createdAt","date","unit","entries","updatedAt","baselineCount","adjustments","count","label","startedAt","endedAt","capacity","templateKey","revision","shifts","bedCheckInterval","bedCheckShift"]);
+function fieldLabels(fields){return [...new Set(fields.map(k=>knownFields.has(k)?k:"other field"))].join(", ");}
+ // Preview only; no source mutation, no replacement until the caller explicitly
 // confirms a clean preview. Report counts for other normalized history and
 // exact rejection reasons for submitted forms without echoing answer content.
 export function inspectBackupImport(data){
@@ -110,29 +126,41 @@ export function inspectBackupImport(data){
  }
  const imported=normalizeImportedBackupData(data),issues=[];
  const add=(member,category,count,reason)=>{if(count>0)issues.push({member,category,count,reason});};
- const compare=(member,category,raw,normalized)=>{
-  if(raw!==undefined&&raw!==null&&!Array.isArray(raw)){add(member,category,1,"Invalid collection");return;}
-  add(member,category,(raw?.length??0)-(normalized?.length??0),"Records excluded during validation");
+ const compareFields=(member,category,raw,saved,position)=>{
+  const fields=changedTopFields(raw,saved);
+  if(fields.length)add(member,category,1,"Record "+position+": fields would change or be removed ("+fieldLabels(fields)+")");
+ };
+ const compare=(member,category,raw,normalized,{count=true,key="id",fields=true}={})=>{
+  if(raw!==undefined&&raw!==null&&!Array.isArray(raw)){if(count)add(member,category,1,"Invalid collection");return;}
+  if(count)add(member,category,(raw?.length??0)-(normalized?.length??0),"Records excluded during validation");
+  if(!fields)return;
+  const accepted=new Map((normalized??[]).map(r=>[r?.[key],r])),seen=new Set();
+  for(const [i,row] of (raw??[]).entries()){
+   const id=row?.[key],saved=accepted.get(id);
+   if(!saved||seen.has(id))continue;
+   seen.add(id);compareFields(member,category,row,saved,i+1);
+  }
  };
  for(const [i,p] of data.profiles.entries()){
   const n=imported.profiles[i],member=n.name;
   const forms=inspectSubmissions(p.formSubmissions,n.formWorkspace.templates);
   if(p.formSubmissions!=null&&!Array.isArray(p.formSubmissions))add(member,"Submitted forms",1,"Invalid collection");
   for(const issue of forms.issues)add(member,"Submitted forms",1,"Record "+(issue.index+1)+": "+issue.reason);
-  compare(member,"Published form versions",p.formWorkspace?.templates,n.formWorkspace.templates);
+  const rejectedForms=new Set(forms.issues.map(i=>i.index));
+  let acceptedIndex=0;
+  for(const [index,row] of (Array.isArray(p.formSubmissions)?p.formSubmissions:[]).entries())if(!rejectedForms.has(index))compareFields(member,"Submitted forms",row,forms.submissions[acceptedIndex++],index+1);
+  compare(member,"Published form versions",p.formWorkspace?.templates,n.formWorkspace.templates,{fields:false});
   compare(member,"Unfinished form drafts",p.formWorkspace?.drafts,n.formWorkspace.drafts);
   if(p.formWorkspace?.designerDraft&&!n.formWorkspace.designerDraft)add(member,"Form designer draft",1,"Invalid draft");
   compare(member,"Care observations",p.careObservations,n.careObservations);
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);
-  compare(member,"Night charts",p.bedCheckNights,n.bedCheckNights);
+  compare(member,"Night charts",p.bedCheckNights,n.bedCheckNights,{key:"date"});
+  if(p.careSchedule!=null)compareFields(member,"Care schedule",p.careSchedule,n.careSchedule,1);
+  if(p.bedCheckPreference!=null)compareFields(member,"Reusable bed-check preference",p.bedCheckPreference,n.bedCheckPreference,1);
   const sumEntries=nights=>(Array.isArray(nights)?nights:[]).reduce((sum,night)=>sum+(Array.isArray(night?.entries)?night.entries.length:0),0);
   add(member,"Bed-check entries",sumEntries(p.bedCheckNights)-sumEntries(n.bedCheckNights),"Observations or corrections excluded during validation");
   for(const [key,label] of [["measurements","Measurements"],["measurementCorrections","Measurement corrections"],["timers","Event timers"],["counters","Counters"],["containerPresets","Container presets"]])compare(member,label,p.tracking?.[key],n.tracking[key]);
-  for(const original of Array.isArray(p.tracking?.measurements)?p.tracking.measurements:[]){
-   const saved=n.tracking.measurements.find(m=>m.id===original?.id);
-   if(saved&&original.recordedAt!==undefined&&saved.recordedAt===undefined)add(member,"Measurement timestamps",1,"Invalid recording time would be removed");
-  }
   const countAdjustments=counters=>(Array.isArray(counters)?counters:[]).reduce((sum,c)=>sum+(Array.isArray(c?.adjustments)?c.adjustments.length:0),0);
   add(member,"Counter adjustments",countAdjustments(p.tracking?.counters)-countAdjustments(n.tracking.counters),"Adjustments excluded during validation");
  }

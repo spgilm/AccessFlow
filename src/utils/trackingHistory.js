@@ -64,12 +64,14 @@ export function makeMeasurementCorrection(original,{id,value,unit,now,reason}) {
   return {id,measurementId:original.id,recordedAt:now,reason:reasonText(reason),...replacement};
 }
 export function normalizeMeasurementCorrections(items,measurements) {
-  const originals=new Map(measurements.map(m=>[m.id,m])),seen=new Set(),result=[];
+  const originals=new Map(measurements.map(m=>[m.id,m])),seen=new Set(),result=[],latest=new Map();
   for(const item of Array.isArray(items)?items:[]) {
     try {
       if(seen.has(item?.id))continue;
       const correction=makeMeasurementCorrection(originals.get(item?.measurementId),{id:item.id,value:item.originalValue,unit:item.originalUnit,now:item.recordedAt,reason:item.reason});
-      seen.add(correction.id);result.push(correction);
+      const prior=latest.get(correction.measurementId);
+      if(prior&&correction.recordedAt<prior.recordedAt)continue;
+      seen.add(correction.id);result.push(correction);latest.set(correction.measurementId,correction);
     } catch { /* Invalid or orphaned revisions are excluded. */ }
   }
   return result;

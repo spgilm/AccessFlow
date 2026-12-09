@@ -16,6 +16,7 @@ export function buildBackupPayload({
   templates,
   selectedProfileId,
   documentationDate,
+  scheduleDate,
   mode,
   studentViewMode,
 }) {
@@ -28,6 +29,7 @@ export function buildBackupPayload({
       templates,
       selectedProfileId,
       documentationDate,
+      ...(scheduleDate!==undefined?{scheduleDate}:{}),
       mode,
       studentViewMode,
     },
