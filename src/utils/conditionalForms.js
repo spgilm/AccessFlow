@@ -115,13 +115,14 @@ export function publishedSchemaStatus(template,published=[]){
 // Preserve exact historical schemas; recompute quantities from original units.
 // Built-in identities cannot be impersonated. Published custom versions must
 // match; conflicting orphan historical versions have no authoritative winner.
-export function normalizeSubmissions(items,published=[]) {
-  const candidates=[],historical=new Map(),ambiguous=new Set();
-  for(const item of Array.isArray(items)?items:[]) {
+export function inspectSubmissions(items,published=[]) {
+  const candidates=[],historical=new Map(),ambiguous=new Set(),issues=[];
+  const reject=(index,reason)=>issues.push({index,reason});
+  for(const [index,item] of (Array.isArray(items)?items:[]).entries()) {
     try {
-      if(!item||item.templateId!==item.template?.id||item.templateVersion!==item.template?.version)continue;
+      if(!item||item.templateId!==item.template?.id||item.templateVersion!==item.template?.version){reject(index,"Submission identity does not match embedded schema");continue;}
       const status=publishedSchemaStatus(item.template,published);
-      if(status==="conflict")continue;
+      if(status==="conflict"){reject(index,"Schema conflicts with retained published version or reserved built-in identity");continue;}
       const raw=Object.fromEntries(Object.entries(item.answers??{}).map(([key,value])=>[key,value&&typeof value==="object"&&own(value,"originalUnit")?{value:value.originalValue,unit:value.originalUnit}:value]));
       const submission=createSubmission(item.template,raw,item),key=schemaKey(item.template);
       if(status==="historical"){
@@ -129,15 +130,18 @@ export function normalizeSubmissions(items,published=[]) {
         if(historical.has(key)&&historical.get(key)!==fingerprint)ambiguous.add(key);
         historical.set(key,fingerprint);
       }
-      candidates.push(submission);
-    } catch { /* Reject malformed prototype submissions. */ }
+      candidates.push({index,submission});
+    } catch {reject(index,"Invalid schema, answers or submission metadata");}
   }
-  const seen=new Set();
-  return candidates.filter(s=>{
-    if(ambiguous.has(schemaKey(s.template))||seen.has(s.id))return false;
-    seen.add(s.id);return true;
-  });
+  const seen=new Set(),submissions=[];
+  for(const {index,submission:s} of candidates){
+    if(ambiguous.has(schemaKey(s.template))){reject(index,"Conflicting historical schemas share one version");continue;}
+    if(seen.has(s.id)){reject(index,"Duplicate submission identifier");continue;}
+    seen.add(s.id);submissions.push(s);
+  }
+  return {submissions,issues:issues.sort((a,b)=>a.index-b.index)};
 }
+export function normalizeSubmissions(items,published=[]){return inspectSubmissions(items,published).submissions;}
 
 // Stepper actions obey the same nonnegative integer bounds as validation.
 export function adjustCount(question,value,direction){

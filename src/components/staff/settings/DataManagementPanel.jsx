@@ -10,6 +10,7 @@ export default function DataManagementPanel({
   importStatus,
   onExportBackup,
   onImportBackup,
+  importPreview,onCancelImport,onConfirmImport,
 }) {
   const fileInputRef = useRef(null);
   const [pendingFileName, setPendingFileName] = useState("");
@@ -38,7 +39,7 @@ export default function DataManagementPanel({
 
       <p className="field-help">
         Export a JSON backup before major edits or before testing new versions. Import restores
-        profiles, schedules, templates, and documentation stored in this browser.
+        profiles, schedules, templates, and documentation stored in this browser. A selected backup is reviewed before replacing current data.
       </p>
 
       <div className="data-actions-grid">
@@ -60,6 +61,17 @@ export default function DataManagementPanel({
       {pendingFileName ? (
         <p className="data-file-name">Selected file: {pendingFileName}</p>
       ) : null}
+
+      {importPreview?<section className="af-import-preview" aria-label="Backup import review">
+        <h3>Review backup before restoring</h3>
+        <p>{importPreview.fileName} · {importPreview.profiles} members · {importPreview.templates} activity templates.</p>
+        {importPreview.excluded?<><p role="alert"><strong>Restore blocked:</strong> {importPreview.excluded} historical record exclusions detected. Current workspace and source backup are unchanged.</p>
+          <ul>{importPreview.issues.map((issue,i)=><li key={i}><strong>{issue.member} — {issue.category} ({issue.count})</strong><span>{issue.reason}</span></li>)}</ul>
+          <p>Keep the original backup and review the rejected records before choosing a corrected file. No partial restore is performed.</p>
+        </>:<p>No exclusions detected in the checked historical record collections. Restoring replaces the current workspace, not merges it. Export current data first if needed.</p>}
+        {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
+        <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale} onClick={onConfirmImport}>Replace current workspace</button></div>
+      </section>:null}
 
       {exportStatus ? (
         <p className="copy-status" role="status">

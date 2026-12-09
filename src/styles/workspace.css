@@ -738,3 +738,9 @@
 .af-shell .af-form-history-schema {font-size:.875rem;overflow-wrap:anywhere}
 .af-shell .af-submitted-form :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
 .af-shell .af-submitted-form summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-import-preview {border:1px solid var(--border);border-radius:var(--af-radius);padding:.8rem;min-width:0;max-width:100%;overflow-wrap:anywhere;margin-block:.75rem}
+.af-shell .af-import-preview li span {display:block}
+.af-shell .af-import-preview .row-actions {flex-wrap:wrap}
+.af-shell .af-import-preview button {min-height:48px;max-width:100%;white-space:normal}
+.af-shell .af-import-preview button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}

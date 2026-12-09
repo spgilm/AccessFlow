@@ -8,7 +8,8 @@ import {
   downloadTextFile,
   validateBackupPayload,
 } from "../utils/exportHelpers.js";
-import { normalizeImportedBackupData } from "../utils/importHelpers.js";
+import { useRef, useState } from "react";
+import { inspectBackupImport } from "../utils/importHelpers.js";
 import { buildCurrentWorkspacePayload } from "../utils/workspacePayloadHelpers.js";
 import {
   loadLatestWorkspaceSnapshot,
@@ -39,6 +40,9 @@ export function useCloudSnapshotActions({
   markNextWorkspaceClean,
   markWorkspaceDirty,
 }) {
+  const [pendingImport,setPendingImport]=useState(null);
+  const request=useRef(0);
+  const scope=JSON.stringify([workspaceMembership?.userId??null,workspaceMembership?.organizationId??null]);
   function applyImportedWorkspace(imported) {
     setProfiles(imported.profiles);
     setTemplates(imported.templates);
@@ -65,9 +69,13 @@ export function useCloudSnapshotActions({
   }
 
   function handleImportBackup(file) {
+    const token=++request.current;
+    setPendingImport(null);
+    setImportStatus("Reading backup for review…");
     const reader = new FileReader();
 
     reader.onload = () => {
+      if(token!==request.current)return;
       try {
         const payload = JSON.parse(String(reader.result));
         const validationError = validateBackupPayload(payload);
@@ -77,26 +85,39 @@ export function useCloudSnapshotActions({
           return;
         }
 
-        const imported = normalizeImportedBackupData(payload.data);
-        applyImportedWorkspace(imported);
-
-        setImportStatus("Backup imported.");
-        setExportStatus("");
-        setCopyStatus("");
-        setAnnouncement("AccessFlow backup imported.");
-        markWorkspaceDirty("Imported backup is only in this browser until you save a new cloud snapshot.");
-      } catch {
-        setImportStatus("Could not import backup. Make sure the file is valid JSON.");
+        const preview=inspectBackupImport(payload.data);
+        setPendingImport({...preview,fingerprint:workspaceDataFingerprint,scope,fileName:file.name});
+        setImportStatus("");
+      } catch(error) {
+        setImportStatus(error instanceof SyntaxError?"Could not import backup. Make sure the file is valid JSON.":"Could not review backup. "+error.message);
       }
     };
 
     reader.onerror = () => {
+      if(token!==request.current)return;
       setImportStatus("Could not read the selected backup file.");
     };
 
     reader.readAsText(file);
   }
 
+  function cancelImport(){
+    request.current++;
+    setPendingImport(null);
+    setImportStatus("Import cancelled. Current workspace unchanged.");
+  }
+  const importStale=Boolean(pendingImport&&(pendingImport.fingerprint!==workspaceDataFingerprint||pendingImport.scope!==scope));
+  function confirmImport(){
+    if(!pendingImport||pendingImport.excluded||importStale)return;
+    applyImportedWorkspace(pendingImport.imported);
+    request.current++;
+    setPendingImport(null);
+    setImportStatus("Backup imported.");
+    setExportStatus("");
+    setCopyStatus("");
+    setAnnouncement("AccessFlow backup imported.");
+    markWorkspaceDirty("Imported backup is only in this browser until you save a new cloud snapshot.");
+  }
   function restoreWorkspaceFromPayload(payload, sourceLabel = "backup", options = {}) {
     const validationError = validateBackupPayload(payload);
 
@@ -104,7 +125,11 @@ export function useCloudSnapshotActions({
       throw new Error(validationError);
     }
 
-    const imported = normalizeImportedBackupData(payload.data);
+    const preview=inspectBackupImport(payload.data);
+    if(preview.excluded)throw Error("Snapshot restore blocked: "+preview.excluded+" historical record exclusions detected. Current workspace unchanged.");
+    const imported=preview.imported;
+    request.current++;
+    setPendingImport(null);
 
     if (options.markCloudClean) {
       markNextWorkspaceClean();
@@ -180,6 +205,9 @@ export function useCloudSnapshotActions({
   return {
     handleExportBackup,
     handleImportBackup,
+    importPreview:pendingImport?{fileName:pendingImport.fileName,profiles:pendingImport.imported.profiles.length,templates:pendingImport.imported.templates.length,issues:pendingImport.issues,excluded:pendingImport.excluded,stale:importStale}:null,
+    cancelImport,
+    confirmImport,
     handleSaveCloudSnapshot,
     handleLoadCloudSnapshot,
   };

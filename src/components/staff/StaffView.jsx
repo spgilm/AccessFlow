@@ -143,6 +143,7 @@ export default function StaffView({
   onDownloadActivityCsv,
   onExportBackup,
   onImportBackup,
+  importPreview,onCancelImport,onConfirmImport,
   onSaveCloudSnapshot,
   onLoadCloudSnapshot,
   onSelectProfile,
@@ -802,6 +803,7 @@ export default function StaffView({
         importStatus={importStatus}
         onExportBackup={onExportBackup}
         onImportBackup={onImportBackup}
+        importPreview={importPreview} onCancelImport={onCancelImport} onConfirmImport={onConfirmImport}
       />
     </ToolGroup>
 

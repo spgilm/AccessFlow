@@ -1259,6 +1259,32 @@ try {
   assert.ok(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded]').length>0"));
   console.log("PASS first-night shared settings, individual override, canceled roster move and historical chart preservation");
   console.log("PASS compact roster summaries, planned check preview, invalid schedule guard and six-size dark/light geometry");
+  await click(".af-staff-nav button","Settings & data");
+  await evaluate("[...document.querySelectorAll('.staff-tool-group')].find(e=>e.querySelector('.data-management-panel')).open=true");
+  const beforeImportMember=await evaluate("document.querySelector('.af-member-picker select').value");
+  const beforeImportOptions=await evaluate("[...document.querySelector('.af-member-picker select').options].map(e=>e.value)");
+  const importFixture={app:"AccessFlow",backupVersion:"accessflow-backup-v1",data:{profiles:[{id:"import-fixture",name:"Fictional import review",formSubmissions:[{id:"forged",templateId:"meal-observation",templateVersion:1,template:{id:"meal-observation",version:1,title:"Altered",questions:[]},answers:{},recordedAt:100}]}],templates:[],mode:"staff",selectedProfileId:"import-fixture"}};
+  const selectBackup=async payload=>evaluate(`(()=>{const input=document.querySelector('.data-management-panel input[type=file]'),dt=new DataTransfer();dt.items.add(new File([JSON.stringify(${JSON.stringify(payload)})],"fixture-backup.json",{type:"application/json"}));input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));})()`);
+  await selectBackup(importFixture);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Schema conflicts with retained published version')"),"lossy import preview explains schema rejection");
+  assert.ok(await evaluate("document.querySelector('.af-import-preview button[disabled]')?.textContent.includes('Replace current workspace')"));
+  assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),beforeImportMember);
+  await auditExpanded("backup-blocked-review",".data-management-panel",4);
+  await resize(1440,900);
+  const importTheme=await evaluate("document.documentElement.dataset.theme");
+  if(importTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark backup preview");}
+  await auditExpanded("backup-blocked-review-dark",".data-management-panel",4);
+  await resize(1440,900);
+  if(importTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(importTheme)}`),"restore backup theme");}
+  await click(".af-import-preview button","Cancel restore");
+  assert.deepEqual(await evaluate("[...document.querySelector('.af-member-picker select').options].map(e=>e.value)"),beforeImportOptions);
+  importFixture.data.profiles[0].formSubmissions=[];
+  await selectBackup(importFixture);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('No exclusions detected')"),"clean import preview");
+  assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),beforeImportMember);
+  await click(".af-import-preview button","Replace current workspace");
+  await poll(()=>evaluate("document.querySelector('.af-member-picker select').value==='import-fixture'"),"confirmed clean import replaces workspace");
+  console.log("PASS blocked schema import, cancellation, clean preview and explicit restoration");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

@@ -361,6 +361,7 @@ function playStudentAudioFeedback(message) {
   const {
     handleExportBackup,
     handleImportBackup,
+    importPreview,cancelImport,confirmImport,
     handleSaveCloudSnapshot,
     handleLoadCloudSnapshot,
   } = useCloudSnapshotActions({
@@ -747,6 +748,7 @@ const {
           onDownloadActivityCsv={handleDownloadActivityCsv}
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
+          importPreview={importPreview} onCancelImport={cancelImport} onConfirmImport={confirmImport}
           onSaveCloudSnapshot={handleSaveCloudSnapshot}
           onLoadCloudSnapshot={handleLoadCloudSnapshot}
           onSelectProfile={handleSelectProfile}
