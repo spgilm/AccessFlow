@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import RecordingReceipt from "../../shared/RecordingReceipt.jsx";
 import {normalizeReviewSessionContext} from "../../../utils/reviewSessionContext.js";
 import { conditionalFormTemplates } from "../../../data/conditionalFormTemplates.js";
 import { availableTemplates, normalizeFormWorkspace, findDraft, setDraftAnswer, clearDraft, publishTemplate, saveDesignerDraft, clearDesignerDraft } from "../../../utils/formWorkspace.js";
@@ -48,7 +49,8 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
   const templates=availableTemplates(workspace);
   const choices=[...templates,...workspace.templates.filter(t=>!templates.some(latest=>latest.id===t.id&&latest.version===t.version)&&findDraft(workspace,t))];
   const [attempted,setAttempted]=useState(false);
-  const [message,setMessage]=useState(""),[resetTarget,setResetTarget]=useState(null);
+  const [message,setMessage]=useState(""),[resetTarget,setResetTarget]=useState(null),[receiptId,setReceiptId]=useState(null);
+  const receipt=profile?.formSubmissions?.find(s=>s.id===receiptId);
   const keepDraftButton=useRef(null),resetButton=useRef(null);
   useEffect(()=>{if(resetTarget)keepDraftButton.current?.focus();},[resetTarget]);
   const template=choices.find(t=>t.id===templateId&&(version===null||t.version===version))??templates[0];
@@ -67,7 +69,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     }
     const metadata={id:draft?.id??createId("form"),recordedAt:Date.now(),draftUpdatedAt:draft?.updatedAt??null,draftRevision:draft?.revision??0};
     try{createSubmission(template,answers,metadata);
-    onSaveSubmission(template,metadata);setAttempted(false);setResetTarget(null);setMessage("Fictional form submitted.");}catch(error){setMessage(error.message);}
+    onSaveSubmission(template,metadata);setAttempted(false);setResetTarget(null);setReceiptId(metadata.id);setMessage("");}catch(error){setMessage(error.message);}
   }
   return <section className="panel af-conditional-forms" aria-label="Conditional documentation forms">
     <h2>Conditional documentation forms</h2>
@@ -78,6 +80,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     </select></label>
     {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setResetTarget(null);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
+    <p className="field-help">Recording for <strong>{profile.name}</strong>. New submissions use the actual submission time.</p>
     <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.</p>
     {reviewContext?<p className="field-help">Admitted account context will be recorded with the submission; client-recorded metadata is not server-verified audit evidence.</p>:null}
     <form className="af-observation-form" noValidate onSubmit={submit}>
@@ -90,6 +93,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
       <button type="button" className="secondary-button" ref={resetButton} disabled={!draft} onClick={()=>{setResetTarget({...draft});setMessage("");}}>Reset form</button></div>
       {resetTarget&&resetTarget.templateKey===template.id+":"+template.version?<section className="af-form-reset-confirm" aria-label="Confirm draft reset" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();setResetTarget(null);setMessage("Draft retained.");resetButton.current?.focus();}}}><p>Discard the saved answers for {template.title} (v{template.version})? Submitted observations are not affected.</p><div className="row-actions"><button type="button" className="secondary-button" ref={keepDraftButton} onClick={()=>{setResetTarget(null);setMessage("Draft retained.");resetButton.current?.focus();}}>Keep draft</button><button type="button" className="secondary-button" onClick={()=>{if(draft?.id!==resetTarget.id||draft.updatedAt!==resetTarget.updatedAt||(draft.revision??0)!==(resetTarget.revision??0)){setMessage("Draft changed. Review the current answers before resetting.");setResetTarget(null);resetButton.current?.focus();return;}onUpdateFormWorkspace(current=>clearDraft(current,template,resetTarget));setResetTarget(null);setAttempted(false);setMessage("Draft reset.");document.getElementById("conditional-"+template.questions[0]?.id)?.focus();}}>Discard saved answers</button></div></section>:null}
     </form>
+    {receipt?<RecordingReceipt className="af-form-receipt" heading={"Fictional form submitted. "+profile.name+" — "+receipt.template.title+" (v"+receipt.templateVersion+")"} recordedAt={receipt.recordedAt}><small>Published schema and submitted answers retained. Unfinished drafts are separate.</small></RecordingReceipt>:null}
     {message?<p role="status">{message}</p>:null}
     <h3>Recent submitted forms</h3>
     {(profile.formSubmissions??[]).slice(-5).reverse().map(s=><details key={s.id}><summary>{s.template?.title} (v{s.templateVersion}) — {new Date(s.recordedAt).toLocaleString()}</summary>

@@ -790,6 +790,7 @@ const {
             clearPortableStatuses();
           }}
           onRecordCare={(input) => {
+            appendCareObservation(selectedProfile,input,"staff");
             updateSelectedProfile(profile => appendCareObservation(profile,input,"staff"));
             clearPortableStatuses();
           }}

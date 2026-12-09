@@ -47,7 +47,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
   return <section className="panel af-care-dashboard" aria-label="Residential care dashboard">
     <h2>Residential care dashboard</h2>
     <p>Fictional records only. Member reports remain separate from direct staff observations; neither is automatically verified.</p>
-    <details open className="af-care-entry"><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord}/></details>
+    <details open className="af-care-entry"><summary>Record a staff care observation</summary><CareObservationForm channel="staff" unitSystem={profile.tracking?.unitSystem} onRecord={onRecord} memberName={profile.name} savedRecords={timeline.filter(r=>!r.submissionId)} visibleRecords={filtered}/></details>
     <details className="af-care-settings"><summary>Member reporting preferences</summary><label className="checkbox-row"><input type="checkbox" checked={Boolean(profile.careSelfReportEnabled)} onChange={e=>onSetSelfReport(e.target.checked)}/> Enable optional member self-reporting</label></details>
     <CareSchedulePanel profile={profile} date={date} onSave={onSaveSchedule} onRecord={onRecord}/>
     <h3>Review recorded care</h3>

@@ -76,6 +76,9 @@ export function normalizeMeasurementCorrections(items,measurements) {
 }
 export function correctMeasurement(state,measurementId,input) {
   if(state.measurementCorrections.some(c=>c.id===input.id))return state;
+  const prior=state.measurementCorrections.filter(c=>c.measurementId===measurementId).at(-1);
+  if(Object.hasOwn(input,"expectedCorrectionId")&&(prior?.id??null)!==input.expectedCorrectionId)throw Error("Measurement changed. Review the latest quantity before correcting it.");
+  if(prior&&input.now<prior.recordedAt)throw Error("Correction recording time cannot precede the previous correction");
   const correction=makeMeasurementCorrection(state.measurements.find(m=>m.id===measurementId),input);
   return {...state,measurementCorrections:[...state.measurementCorrections,correction]};
 }
@@ -87,4 +90,13 @@ export function effectiveMeasurements(state,{asOf=Infinity,originalOnly=false}={
     const {originalValue,originalUnit,normalizedValue,normalizedUnit,dimension}=c;
     return {...original,originalValue,originalUnit,normalizedValue,normalizedUnit,dimension,correctionId:c.id};
   });
+}
+
+// A receipt is tied to a saved original ID, never the report date or an
+// optimistic form value. Latest correction follows the same append order.
+export function savedMeasurementReceipt(state,id){
+ const original=state.measurements.find(m=>m.id===id);
+ if(!original)return null;
+ const correction=state.measurementCorrections.filter(c=>c.measurementId===id).at(-1)??null;
+ return {original,correction,current:correction??original};
 }

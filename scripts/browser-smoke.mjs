@@ -263,6 +263,15 @@ try {
   await evaluate("(()=>{const selects=document.querySelectorAll('.af-care-form select');selects[0].value='reported';selects[0].dispatchEvent(new Event('change',{bubbles:true}));selects[1].value='drank';selects[1].dispatchEvent(new Event('change',{bubbles:true}));})()");
   await click(".af-care-form button","Save observation");
   await poll(()=>evaluate("document.querySelector('.af-care-form [role=status]')?.textContent.includes('Observation saved')"),"care saved");
+  assert.ok(await evaluate("document.querySelector('.af-care-receipt')?.textContent.includes('Staff recorded member report')&&document.querySelector('.af-care-receipt').textContent.includes('Occurred')&&document.querySelector('.af-care-receipt').textContent.includes('Recorded')"));
+  assert.ok(await evaluate("document.querySelector('.af-care-receipt').textContent.includes(document.querySelector('.af-member-picker select').selectedOptions[0].textContent)"));
+  const careReceiptDate=await evaluate("document.querySelector('.af-care-dashboard .af-adaptive-fields input[type=date]').value");
+  await setInput(".af-care-dashboard .af-adaptive-fields input[type=date]","2000-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-care-receipt')?.textContent.includes('Outside the selected report filter.')"),"care receipt remains after filter change");
+  await auditExpanded("care-saved-receipt",".af-care-form",5);
+  await resize(1440,900);
+  await setInput(".af-care-dashboard .af-adaptive-fields input[type=date]",careReceiptDate);
+  await poll(()=>evaluate("document.querySelector('.af-care-receipt')?.textContent.includes('Included in the selected report.')"),"care receipt restores report inclusion");
   await poll(()=>evaluate("document.querySelector('.af-care-entry')?.parentElement.textContent.includes('Member-reported information — 1')"),"source-separated care timeline");
   assert.equal(await evaluate("document.querySelector('.af-care-form button[type=submit]').disabled"),true);
   console.log("PASS explicit care source, saved record and source-separated timeline");
@@ -587,6 +596,9 @@ try {
   await click(".af-observation-form button","Submit observation");
   await poll(()=>evaluate("document.querySelector('.af-conditional-forms').textContent.includes('Fictional form submitted.')&&!document.querySelector('.af-form-draft-index').textContent.includes('Resume Fixture versioned form v1')"),"submit original version without newer required field");
   await poll(()=>evaluate("[...document.querySelectorAll('.af-conditional-forms details summary')].some(e=>e.textContent.includes('Fixture versioned form (v1)'))"),"submission displays immutable version");
+  assert.ok(await evaluate("document.querySelector('.af-form-receipt')?.textContent.includes('Fixture versioned form (v1)')&&document.querySelector('.af-form-receipt').textContent.includes('Recorded')&&document.querySelector('.af-form-receipt').textContent.includes(document.querySelector('.af-member-picker select').selectedOptions[0].textContent)"));
+  await auditExpanded("form-saved-receipt",".af-conditional-forms",5);
+  await resize(1440,900);
   await click(".af-form-draft-index button","Resume Meal and intake observation v1");
   await poll(()=>evaluate("document.querySelector('#conditional-meal')?.value==='breakfast'&&document.querySelector('#conditional-assistance')?.value==='verbal'"),"other unfinished draft survives versioned submission");
   assert.equal(await evaluate("document.querySelector('#conditional-verbal-count').value"),"");
@@ -645,6 +657,13 @@ try {
   await fillInput(".af-manual-correction-form input:not([type=number])","Fictional cup correction");
   await click(".af-manual-correction-form button","Save correction");
   await poll(()=>evaluate("document.querySelector('.af-structured-tracking').textContent.includes('300 mL')&&document.querySelector('.af-structured-tracking').textContent.includes('Corrected manual entry')"),"manual correction saved");
+  await poll(()=>evaluate("document.querySelector('.af-measurement-receipt')?.textContent.includes('Corrected: 300 mL')&&document.querySelector('.af-measurement-receipt').textContent.includes('Original 250 mL retained.')"),"correction receipt shows latest and original quantities");
+  const receiptTheme=await evaluate("document.documentElement.dataset.theme");
+  if(receiptTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark receipt theme");}
+  await auditExpanded("measurement-corrected-receipt-dark",".af-structured-tracking",8);
+  await resize(1440,900);
+  if(receiptTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(receiptTheme)}`),"restore receipt theme");}
+  console.log("PASS persisted care, form and corrected measurement receipts with recording timestamps");
   await auditExpanded("timestamped-manual-tracking",".af-structured-tracking",8);
   console.log("PASS timestamped manual quantity and correction browser workflow");
   await resize(1440,900);
