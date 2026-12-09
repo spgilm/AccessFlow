@@ -1294,7 +1294,7 @@ try {
   await setSelect(".af-member-picker select",otherImportMember);
   await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Current workspace changed since this review')"),"member change invalidates preview");
   await setSelect(".af-member-picker select",beforeImportMember);
-  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Current workspace changed since this review')&&document.querySelector('.af-import-preview button[disabled]')"),"returning to original selection does not revive preview");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-import-preview')?.textContent.includes('Current workspace changed since this review')&&document.querySelector('.af-import-preview button[disabled]')?.disabled)"),"returning to original selection does not revive preview");
   const staleTheme=await evaluate("document.documentElement.dataset.theme");
   if(staleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark stale import preview");}
   await auditExpanded("backup-stale-review-dark",".data-management-panel",4);
@@ -1302,6 +1302,17 @@ try {
   if(staleTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(staleTheme)}`),"restore stale review theme");}
   await click(".af-import-preview button","Cancel restore");
   console.log("PASS retained field loss blocks restore and stale review never revives");
+  importFixture.data.documentationDate="2026-12-06";
+  await selectBackup(importFixture);
+  await poll(()=>evaluate("document.querySelector('.af-import-compatibility')?.textContent.includes('Legacy backup has no separate schedule date')"),"legacy schedule fallback disclosed");
+  assert.ok(await evaluate("document.activeElement===document.querySelector('.af-import-preview h3')"));
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-import-preview button[disabled]'))"),false);
+  await evaluate("document.querySelector('.af-import-compatibility').open=true");
+  await auditExpanded("backup-compatible-legacy",".data-management-panel",4);
+  await resize(1440,900);
+  await click(".af-import-preview button","Cancel restore");
+  await poll(()=>evaluate("document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"cancel returns keyboard focus to backup selector");
+  console.log("PASS disclosed legacy date fallback and restore review focus");
   await selectBackup(importFixture);
   await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('No exclusions detected')"),"clean import preview");
   assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),beforeImportMember);

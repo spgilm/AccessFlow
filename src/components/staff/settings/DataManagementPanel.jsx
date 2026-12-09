@@ -3,7 +3,7 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function DataManagementPanel({
   exportStatus,
@@ -14,6 +14,13 @@ export default function DataManagementPanel({
 }) {
   const fileInputRef = useRef(null);
   const [pendingFileName, setPendingFileName] = useState("");
+  const previewHeading=useRef(null),hadPreview=useRef(false);
+  const hasPreview=Boolean(importPreview);
+  useEffect(()=>{
+    if(hasPreview&&!hadPreview.current)previewHeading.current?.focus();
+    if(!hasPreview&&hadPreview.current)fileInputRef.current?.focus();
+    hadPreview.current=hasPreview;
+  },[hasPreview]);
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];
@@ -63,12 +70,13 @@ export default function DataManagementPanel({
       ) : null}
 
       {importPreview?<section className="af-import-preview" aria-label="Backup import review">
-        <h3>Review backup before restoring</h3>
+        <h3 ref={previewHeading} tabIndex={-1}>Review backup before restoring</h3>
         <p>{importPreview.fileName} · {importPreview.profiles} members · {importPreview.templates} activity templates.</p>
         {importPreview.excluded?<><p role="alert"><strong>Restore blocked:</strong> {importPreview.excluded} historical record exclusions or field changes detected. Current workspace and source backup are unchanged.</p>
           <ul>{importPreview.issues.map((issue,i)=><li key={i}><strong>{issue.member} — {issue.category} ({issue.count})</strong><span>{issue.reason}</span></li>)}</ul>
           <p>Keep the original backup and review the rejected or changed records before choosing a corrected file. No partial restore is performed.</p>
         </>:<p>No exclusions detected in the checked historical record collections. Source fields checked for changes. Restoring replaces the current workspace, not merges it. Export current data first if needed.</p>}
+        {importPreview.compatibility?.length?<details className="af-import-compatibility"><summary>Compatible legacy representations ({importPreview.compatibility.length})</summary><p>These specific differences do not change saved observations, answers, or correction history.</p><ul>{importPreview.compatibility.map((item,i)=><li key={i}><strong>{item.member} — {item.category}</strong><span>{item.reason}</span></li>)}</ul></details>:null}
         {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
         <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale} onClick={onConfirmImport}>Replace current workspace</button></div>
       </section>:null}

@@ -209,7 +209,7 @@ export function useCloudSnapshotActions({
   return {
     handleExportBackup,
     handleImportBackup,
-    importPreview:pendingImport?{fileName:pendingImport.fileName,profiles:pendingImport.imported.profiles.length,templates:pendingImport.imported.templates.length,issues:pendingImport.issues,excluded:pendingImport.excluded,stale:importStale}:null,
+    importPreview:pendingImport?{fileName:pendingImport.fileName,profiles:pendingImport.imported.profiles.length,templates:pendingImport.imported.templates.length,issues:pendingImport.issues,compatibility:pendingImport.compatibility,excluded:pendingImport.excluded,stale:importStale}:null,
     cancelImport,
     confirmImport,
     handleSaveCloudSnapshot,

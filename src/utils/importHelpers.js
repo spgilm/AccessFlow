@@ -124,10 +124,34 @@ export function inspectBackupImport(data){
   if(!p||typeof p.id!=="string"||!p.id.trim()||ids.has(p.id))throw Error("Backup contains missing or duplicate member identifiers.");
   ids.add(p.id);
  }
- const imported=normalizeImportedBackupData(data),issues=[];
+ const imported=normalizeImportedBackupData(data),issues=[],compatibility=[];
+ const notice=(member,category,reason)=>compatibility.push({member,category,reason});
+ if(data.scheduleDate===undefined&&data.documentationDate)notice("Workspace","Schedule date","Legacy backup has no separate schedule date; documentation date will be used.");
+ if(data.selectedProfileId&&!ids.has(data.selectedProfileId))throw Error("Backup selected member does not exist.");
+ const templateIds=new Set();
+ for(const t of data.templates){
+  if(!t||typeof t.id!=="string"||!t.id.trim()||templateIds.has(t.id))throw Error("Backup contains missing or duplicate activity template identifiers.");
+  templateIds.add(t.id);
+ }
  const add=(member,category,count,reason)=>{if(count>0)issues.push({member,category,count,reason});};
  const compareFields=(member,category,raw,saved,position)=>{
-  const fields=changedTopFields(raw,saved);
+  let comparable=raw;
+  if(category==="Unfinished form drafts"&&raw?.revision===0&&saved&&saved.revision===undefined){
+   const {revision,...rest}=raw;comparable=rest;
+   notice(member,category,"Record "+position+": legacy revision 0 is represented as an absent revision; both mean no prior edit revision.");
+  }
+  if(category==="Night charts"&&Array.isArray(raw?.entries)&&Array.isArray(saved?.entries)){
+   const byId=new Map(saved.entries.map(e=>[e.id,e]));let equivalent=0;
+   const entries=raw.entries.map(e=>{
+    const accepted=byId.get(e?.id);
+    if(e?.loaThroughEnd===false&&accepted&&accepted.loaThroughEnd===undefined){
+     const {loaThroughEnd,...rest}=e;equivalent++;return rest;
+    }
+    return e;
+   });
+   if(equivalent){comparable={...raw,entries};notice(member,category,"Record "+position+": "+equivalent+" explicit false LOA range flags use the equivalent absent flag. No absence range or observation was added.");}
+  }
+  const fields=changedTopFields(comparable,saved);
   if(fields.length)add(member,category,1,"Record "+position+": fields would change or be removed ("+fieldLabels(fields)+")");
  };
  const compare=(member,category,raw,normalized,{count=true,key="id",fields=true}={})=>{
@@ -164,5 +188,5 @@ export function inspectBackupImport(data){
   const countAdjustments=counters=>(Array.isArray(counters)?counters:[]).reduce((sum,c)=>sum+(Array.isArray(c?.adjustments)?c.adjustments.length:0),0);
   add(member,"Counter adjustments",countAdjustments(p.tracking?.counters)-countAdjustments(n.tracking.counters),"Adjustments excluded during validation");
  }
- return {imported,issues,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
+ return {imported,issues,compatibility,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
 }

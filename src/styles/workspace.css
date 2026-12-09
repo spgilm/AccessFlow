@@ -744,3 +744,7 @@
 .af-shell .af-import-preview .row-actions {flex-wrap:wrap}
 .af-shell .af-import-preview button {min-height:48px;max-width:100%;white-space:normal}
 .af-shell .af-import-preview button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-import-preview h3:focus-visible,.af-shell .af-import-compatibility summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .af-import-compatibility {min-width:0;overflow-wrap:anywhere}
+.af-shell .af-import-compatibility summary {min-height:44px;cursor:pointer}
