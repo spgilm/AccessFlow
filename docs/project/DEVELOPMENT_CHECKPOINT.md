@@ -316,3 +316,8 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 ## Voluntary regulation and adaptive scanning
 - Parent 2a733578 CI 48392206239 job 148618857010 completed successfully: 152/152 tests, zero failures/skips, 354 populated audits, zero overflow violations.
 - Add explicit break and opt-out messages independent of configured sensory/feeling choices, preserve optional regulation context, reduced-motion manual scanner and native button semantics, profile-key isolation, break timer guidance. Two new unit tests (154 target), twelve new populated browser audits (366 target) authored. FormDesigner source review and documentation increment. No new charges, no clinical or overnight changes; CI, physical device review and Render authorization pending.
+
+
+## Independent living and browser scenario repair
+- Parent 149b6473 CI 48392826964 job 148621060717: 154/154 unit tests, zero failures/skips; browser failed at Click Help because the communication fixture is boardOnly by design. Six populated audits executed with no overflow; last complete baseline 354. Move new Help/Calm autonomy assertions to independence fixture with existing custom tabs; preserve board-only coverage and all original thresholds.
+- Add activity-linked help, try-later and decline messages through existing support event callback in inline task and First/Then detail; preserve checklist and support values, clarify unverified assistance annotations. Two pure regressions and six additional populated task recovery audits authored (156 tests / 372 audits target). No new persistence, dependencies or charges. New CI pending; staff-observed assistance provenance, physical accessibility, remaining documentation and Render authorization pending.

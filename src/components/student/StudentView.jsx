@@ -365,6 +365,7 @@ useEffect(() => {
                 onUpdateActivityVisual={onUpdateActivityVisual}
                 onUpdateStepVisual={onUpdateStepVisual}
                 onUpdateStepPrompt={onUpdateStepPrompt}
+                onSupportRequest={onSupportRequest}
               />
             </div>
           ) : (
@@ -415,6 +416,7 @@ useEffect(() => {
                             onToggleStep={onToggleStep}
                             onUpdateStepVisual={onUpdateStepVisual}
                             onUpdateStepPrompt={onUpdateStepPrompt}
+                onSupportRequest={onSupportRequest}
                             showPromptControls={displaySettings?.showPromptControls !== false}
                             showStepNumbers={displaySettings?.showStepNumbers !== false}
                             showTimers={displaySettings?.showTimers !== false}

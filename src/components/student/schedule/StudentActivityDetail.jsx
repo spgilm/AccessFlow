@@ -16,6 +16,7 @@ export default function StudentActivityDetail({
   onUpdateActivityVisual,
   onUpdateStepVisual,
   onUpdateStepPrompt,
+  onSupportRequest,
 }) {
   if (!activity) {
     return (
@@ -50,7 +51,7 @@ export default function StudentActivityDetail({
       <p className="detail-summary">{activity.summary}</p>
 
       <StudentInlineSteps activity={activity} displaySettings={displaySettings}
-        onToggleStep={onToggleStep} onUpdateStepVisual={onUpdateStepVisual} onUpdateStepPrompt={onUpdateStepPrompt}
+        onToggleStep={onToggleStep} onUpdateStepVisual={onUpdateStepVisual} onUpdateStepPrompt={onUpdateStepPrompt} onSupportRequest={onSupportRequest}
         showPromptControls={displaySettings?.showPromptControls!==false}
         showStepNumbers={displaySettings?.showStepNumbers!==false}
         showTimers={displaySettings?.showTimers!==false}

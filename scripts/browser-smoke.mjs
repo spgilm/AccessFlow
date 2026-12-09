@@ -433,7 +433,9 @@ try {
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     await auditCards("communication",width);
   }
-  // The communication scenario uses the existing member Help and Calm routes; verify explicit alternatives without changing configured choices.
+  await chooseScenario("independence");
+  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='care'"),"guided member reports");
+  // The independence scenario has Help and Calm routes; the board-only scenario intentionally does not. verify explicit alternatives without changing configured choices.
   await click(".workflow-tabs button","Help");
   await poll(()=>evaluate("Boolean(document.querySelector('.decision-support-panel [aria-label=\\\"Other ways to respond\\\"]'))"),"member refusal and deferral controls");
   await evaluate("Array.from(document.querySelectorAll('.student-help-screen details')).forEach(e=>e.open=true)");
@@ -446,8 +448,6 @@ try {
   assert.equal(await evaluate("Boolean(document.querySelector('.sensory-panel > button'))"),true);
   await auditExpanded("member-voluntary-regulation",".regulation-pathway-panel",3);
   console.log("PASS member autonomy and voluntary regulation controls");
-  await chooseScenario("independence");
-  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='care'"),"guided member reports");
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
@@ -479,6 +479,13 @@ try {
   // Exercise an actual populated, expanded task, including the timer and prompt.
   await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
   await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");
+  // Explicit member requests must not toggle checklist completion or change assistance selections.
+  const beforeTaskRequest=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))");
+  await click(".af-task-recovery button","Try later");
+  await poll(()=>evaluate("document.body.textContent.includes('I want to try later: Library visit recorded.')"),"task recovery recorded");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeTaskRequest);
+  assert.equal(await evaluate("document.querySelectorAll('.af-task-recovery button').length"),3);
+  await auditExpanded("member-task-recovery",".af-task-recovery",3);
   for(const [width,height] of sizes){
     await resize(width,height);
     const g=await evaluate(`(()=>{

@@ -80,3 +80,6 @@ Source accessibility review: retain input labels, invalid-field descriptions, fi
 
 ### Member support and form designer audit
 voluntarySupport.js builds explicit member messages and gates automatic scanning; no state or persistence. Sensory and regulation panels delegate support logging to the existing callback. Profile-keyed regulation/scanner components prevent retained selections on member changes. FormDesigner remains local authoring with stable-ID edits, recursive branch display and explicit save/publish callbacks; document function and traversal intent incrementally. Remaining profile-level accessibility and designer traversal audit pending.
+
+### Task support boundary
+taskRecovery.js builds contextual explicit messages without mutating an activity. StudentInlineSteps renders the existing ordered sequence and assistance controls; its recovery callback is passed through StudentActivityDetail and StudentView. Existing readiness summaries consume known message types without converting them into staff observations. Member checklist and support annotations remain distinct from verified observed performance. Remaining historical assistance provenance and traversal documentation pending.

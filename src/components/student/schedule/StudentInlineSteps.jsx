@@ -6,6 +6,7 @@
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
+import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
 
 const promptOptions = [
   "Independent",
@@ -17,12 +18,14 @@ const promptOptions = [
   "Skipped",
 ];
 
+/** Render the saved task sequence, optional support annotations and explicit recovery actions. Callbacks own persistence. */
 export default function StudentInlineSteps({
   activity,
   displaySettings,
   onToggleStep,
   onUpdateStepVisual,
   onUpdateStepPrompt,
+  onSupportRequest,
   showPromptControls = true,
   showStepNumbers = true,
   showTimers = true,
@@ -32,8 +35,15 @@ export default function StudentInlineSteps({
     return null;
   }
 
+  // Count completed checklist entries only; completion does not establish independent performance.
   const completeSteps = activity.steps.filter((step) => step.completed).length;
   const totalSteps = activity.steps.length;
+
+  /** Send a task-linked request without changing step completion or support level. */
+  function requestRecovery(action){
+    const event=taskRecoveryEvent(activity,action);
+    if(event)onSupportRequest?.(event);
+  }
 
   return (
     <div
@@ -50,7 +60,9 @@ export default function StudentInlineSteps({
         </span>
       </div>
 
+      <p className="field-help">Mark steps as done to track your checklist. This does not confirm independent performance.</p>
       <ol className="step-list inline-step-list">
+        {/* Render the individualized sequence in saved order, using stable step identities. */}
         {activity.steps.map((step, index) => (
           <li key={step.id} className={`step-item ${step.completed ? "is-complete" : ""}`}>
             <div className="inline-step-row">
@@ -83,12 +95,13 @@ export default function StudentInlineSteps({
 
             {showPromptControls ? (
               <label className="prompt-select-label">
-                Support used
+                Support used (not a verified observation)
                 <select
                   value={step.promptLevel ?? ""}
                   onChange={(event) => onUpdateStepPrompt?.(activity.id, step.id, event.target.value)}
                 >
                   <option value="">Not recorded</option>
+                  {/* Preserve existing support level choices and stored values. */}
                   {promptOptions.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -101,7 +114,16 @@ export default function StudentInlineSteps({
         ))}
       </ol>
 
-      {showHelp?<p className="inline-steps-help">Finish all steps to close this card.</p>:null}
+      {onSupportRequest?<div className="support-choice-group af-task-recovery" role="group" aria-label="Task support choices">
+        <h4>Need something different?</h4>
+        <p className="field-help">Ask for help, try later or decline. Your checklist will stay as it is.</p>
+        <div className="row-actions">
+          <button type="button" className="secondary-button" onClick={()=>requestRecovery("help")}>I need help</button>
+          <button type="button" className="secondary-button" onClick={()=>requestRecovery("later")}>Try later</button>
+          <button type="button" className="secondary-button" onClick={()=>requestRecovery("decline")}>I do not want to do this task</button>
+        </div>
+      </div>:null}
+      {showHelp?<p className="inline-steps-help">You can finish the steps or close the card without finishing.</p>:null}
     </div>
   );
 }
