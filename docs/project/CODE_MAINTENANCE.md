@@ -69,3 +69,11 @@ The stable unitBedChecks.js facade re-exports validation, queues, roster and rep
 ### Conditional form audit (initial source review)
 
 conditionalForms.js validates bounded recursive schemas, projects visible questions, prunes inactive answers, validates submissions and compares historical schemas. ConditionalFormsPanel.jsx exposes labeled controls, validation descriptions, status announcements and draft-reset confirmation. Further draft workspace reducer inspection and traversal documentation remain pending. Source inspection is not assistive-technology testing.
+
+### Conditional form boundaries
+
+- conditionalForms.js is the stable public facade; conditionalFormSchema.js owns recursive validation and schema identity, conditionalFormAnswers.js owns visible branches and answer transformations, conditionalFormSubmissions.js owns explicit immutable snapshots and historical import diagnostics.
+- formWorkspace.js owns profile-local publication and draft reducers. Draft ID, exact template version, timestamp and revision guard stale submission/reset; no reducer persists data directly.
+- ConditionalFormsPanel.jsx coordinates selection, consent and saved receipts. ConditionalQuestionInput.jsx renders controlled fields and SubmittedForm.jsx renders read-only historical records with provenance disclosure.
+
+Source accessibility review: retain input labels, invalid-field descriptions, first-error focus, reset consent and focus restoration, status announcements, stopped-timer selection and original units. Browser execution and real assistive-device validation are separate. Overnight remaining traversal annotations and FormDesigner audit remain incremental.

@@ -21,3 +21,22 @@ test("invalid or absent context never becomes asserted account provenance",()=>{
  const context={userId:"u1",organizationId:"org1",role:"staff",provenance:"server-verified"};
  assert.equal(createSubmission(templateInput,raw,{id:"s3",recordedAt:100,sessionContext:context}).sessionContext.provenance,"client-recorded-session");
 });
+
+test("conditional public facade preserves module identities",async()=>{
+ const api=await import("../src/utils/conditionalForms.js");
+ const schema=await import("../src/utils/conditionalFormSchema.js");
+ const answers=await import("../src/utils/conditionalFormAnswers.js");
+ const submissions=await import("../src/utils/conditionalFormSubmissions.js");
+ assert.equal(api.validateTemplate,schema.validateTemplate);
+ assert.equal(api.updateAnswer,answers.updateAnswer);
+ assert.equal(api.inspectSubmissions,submissions.inspectSubmissions);
+});
+test("historical submission snapshot stays independent of later draft and schema edits",()=>{
+ const source=JSON.parse(JSON.stringify(templateInput)),raw={note:"Original"};
+ const saved=createSubmission(source,raw,{id:"snapshot",recordedAt:100});
+ source.questions[0].label="Changed";raw.note="Later";
+ assert.equal(saved.template.questions[0].label,"Note");
+ assert.equal(saved.answers.note,"Original");
+ assert.equal(saved.recordedAt,100);
+ assert.deepEqual(normalizeSubmissions([saved]),[saved]);
+});

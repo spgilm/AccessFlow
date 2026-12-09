@@ -299,5 +299,10 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 
 
 ## Overnight domain modularization
-- Parent 798ea4c: CI 48389603566 job 148609437521 unit and production build stages passed at initial inspection; complete logs pending. Last fully verified baseline 144 tests / 354 audits.
+- Parent 798ea4c: CI 48389603566 job 148609437521 completed successfully: 146/146 tests, zero failures/skips, 354 populated geometry audits, zero overflow violations.
 - Extract validation, queue, roster and report modules with stable public re-exports; explicit append remains in facade. Two new regressions authored for facade identity and roster historical preservation (target 148). No approved functionality changes or new resources. Further traversal documentation, conditional draft reducer audit and Render authorization pending.
+
+
+## Conditional form modularization
+- Parent 4e5ad395: CI 48390091122 job 148611213351 completed successfully with 148/148 tests, zero failures/skips and 354 populated geometry audits with zero overflow violations. Overnight domain extraction verified.
+- Extract schema, answer and submission modules behind unchanged conditionalForms.js public exports; extract controlled question input and read-only submitted form components. Document workspace reducer contracts and traversals. Two new regression cases authored for facade identity and immutable historical snapshots, target 150. Preserve existing assertions, timestamp and revision guards, client-only provenance and database-independent operation. New CI pending; comprehensive remaining annotations and physical accessibility audit pending. Render authorization pending. No new dependencies or features.
