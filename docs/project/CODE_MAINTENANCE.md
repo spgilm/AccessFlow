@@ -61,3 +61,11 @@ All files below reside in `src/components/staff/notes/`. Components remain modul
 | bedCheckLabels.js | Shared compact status labels |
 
 Source accessibility review retained existing labeled controls, status/alert regions, keyboard help, focus restoration, explicit action buttons and textual trend equivalents. No new capabilities were implemented. Browser and physical assistive-technology validation remain distinct; collection traversal annotations remain incremental.
+
+### Overnight domain boundaries
+
+The stable unitBedChecks.js facade re-exports validation, queues, roster and reports; appendBedCheck remains the explicit write transformation. bedCheckValidation.js owns timestamp and plan validation, normalization and append-order state lookup. bedCheckQueues.js derives actionable work and navigation. bedCheckRoster.js creates schedules and future preferences. bedCheckReports.js derives historical and handoff projections. Dependencies point toward validation, never toward the facade. No module persists records or requires a database.
+
+### Conditional form audit (initial source review)
+
+conditionalForms.js validates bounded recursive schemas, projects visible questions, prunes inactive answers, validates submissions and compares historical schemas. ConditionalFormsPanel.jsx exposes labeled controls, validation descriptions, status announcements and draft-reset confirmation. Further draft workspace reducer inspection and traversal documentation remain pending. Source inspection is not assistive-technology testing.

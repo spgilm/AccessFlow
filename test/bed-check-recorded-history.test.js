@@ -67,3 +67,26 @@ test("review filters exclude reported LOA coverage without counting it as a reco
  assert.equal(matchesBedCheckFilter(night,slots[1],"all",now),true);
  assert.equal(night.entries.length,1);
 });
+
+test("overnight facade preserves domain function identities",async()=>{
+ const api=await import("../src/utils/unitBedChecks.js");
+ const validation=await import("../src/utils/bedCheckValidation.js");
+ const queues=await import("../src/utils/bedCheckQueues.js");
+ const rosterApi=await import("../src/utils/bedCheckRoster.js");
+ const reports=await import("../src/utils/bedCheckReports.js");
+ assert.equal(api.currentCheck,validation.currentCheck);
+ assert.equal(api.matchesBedCheckFilter,queues.matchesBedCheckFilter);
+ assert.equal(api.saveUnitNight,rosterApi.saveUnitNight);
+ assert.equal(api.projectBedCheckProfiles,reports.projectBedCheckProfiles);
+});
+test("roster edits preserve saved historical charts and recorded observations",async()=>{
+ const {saveUnitRoster}=await import("../src/utils/unitBedChecks.js");
+ let p=saveUnitNight([{id:"a",name:"A"}],roster,date,unit,t);
+ const slot=nightSlots(p[0].bedCheckNights[0])[0];
+ p=appendBedCheck(p,"a",date,{id:"original",scheduledFor:slot,status:"asleep",staff:"AB"},slot+1000);
+ const original=JSON.stringify(p[0].bedCheckNights);
+ const changed=saveUnitRoster(p,roster,"Unit B");
+ assert.equal(changed[0].bedCheckPreference.unit,"Unit B");
+ assert.equal(JSON.stringify(changed[0].bedCheckNights),original);
+ assert.equal(JSON.stringify(p[0].bedCheckNights),original);
+});

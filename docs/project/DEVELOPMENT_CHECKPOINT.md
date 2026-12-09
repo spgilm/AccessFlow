@@ -296,3 +296,8 @@ Parent 741ea8d: Actions 48115297412 (job 147650951645) verified 71/71 tests, zer
 ## Overnight presentation modularization
 - Parent 14fc66e CI 48388333150 / job 148604870501: 144/144 tests, zero failures/skips, 354 populated geometry audits, zero overflow violations; all build and smoke stages passed.
 - Extract cell, roster, matrix, reporting and recording components and shared compact labels; preserve existing DOM, props, keys, callbacks, confirmation and timestamp semantics. Shared review filter delegates to actionable-slot predicate. Two new filter regressions authored (target 146); prior assertions retained. New CI pending. Remaining traversal annotations and broader residential audit pending. Render authorization pending; no new features, dependencies or paid resources.
+
+
+## Overnight domain modularization
+- Parent 798ea4c: CI 48389603566 job 148609437521 unit and production build stages passed at initial inspection; complete logs pending. Last fully verified baseline 144 tests / 354 audits.
+- Extract validation, queue, roster and report modules with stable public re-exports; explicit append remains in facade. Two new regressions authored for facade identity and roster historical preservation (target 148). No approved functionality changes or new resources. Further traversal documentation, conditional draft reducer audit and Render authorization pending.
