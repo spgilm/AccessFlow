@@ -77,6 +77,7 @@ export function appendBedCheck(profiles,memberId,date,input,now=Date.now()){
  if(night.entries.some(e=>e.id===input.id))return profiles;
  if(input.expectUnrecorded&&currentCheck(night,input.scheduledFor))throw Error("This check has already been recorded. Review the saved entry.");
  if(Object.hasOwn(input,"expectedEntryId")&&(currentCheck(night,input.scheduledFor)?.id??null)!==input.expectedEntryId)throw Error("This entry changed. Review the latest saved check before correcting it.");
+ if(input.expectCurrent&&!isCurrentBedCheck(night,input.scheduledFor,now))throw Error("This monitoring interval has ended. Open Earlier checks to document the scheduled observation.");
  if(input.expectedLoaRangeId){
   const carry=carriedCheck(night,input.scheduledFor);
   if(!["awake","asleep"].includes(input.status)||!carry?.loaRange||carry.entryId!==input.expectedLoaRangeId||!earlyLoaReturnOptions({members:[{memberId,name:p.name,night}]},now).some(m=>m.slots.includes(input.scheduledFor)))throw Error("Reported LOA coverage has changed. Review the current return options.");
@@ -266,6 +267,13 @@ export function earlyLoaReturnOptions(chart,now=Date.now()){
 
 // A member's current round is the latest scheduled check within its own
 // interval. A missed/older slot never becomes current just because it is pending.
+export function isCurrentBedCheck(night,slot,now=Date.now()){
+ return slot===nightSlots(night).filter(t=>t<=now).at(-1)&&now<slot+night.interval*60000;
+}
+export function initialRecordingQueue(chart,now=Date.now()){
+ const {active}=recordingQueues(chart,now);
+ return active||chart.rows.some(([t])=>t>now)?"current":"earlier";
+}
 export function recordingQueues(chart,now=Date.now()){
  const latest=new Map();
  for(const [slot,members] of chart.rows)if(slot<=now)for(const m of members)latest.set(m.memberId,slot);

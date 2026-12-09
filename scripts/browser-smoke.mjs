@@ -796,6 +796,42 @@ try {
   await resize(1440,900);
   await chooseScenario("bedchecks");
   await poll(()=>evaluate("document.querySelectorAll('.af-quick-check').length>0"),"focused recording landing");
+  // Move the browser clock across the final interval without changing the
+  // stored charts. Use the real window-focus refresh path; restore immediately.
+  await click(".af-night-task-nav button","Review chart");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"fixture chart before clock transition");
+  const lastSlot=await evaluate("Math.max(...[...document.querySelectorAll('.af-night-matrix-box')].map(e=>Number(e.dataset.slot)))");
+  const beforeExpiryRecorded=await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded]').length");
+  await evaluate(`(()=>{window.savedBedCheckNow=Date.now;Date.now=()=>${lastSlot+60000};window.dispatchEvent(new Event("focus"));})()`);
+  await click(".af-night-task-nav button","Perform checks");
+  await poll(()=>evaluate("document.querySelector('[data-queue=current]')?.getAttribute('aria-pressed')==='true'&&document.querySelectorAll('.af-quick-check').length===1"),"current final round is initially selected");
+  const expiryDue=await evaluate("Number(document.querySelector('.af-quick-progress strong').textContent)");
+  await evaluate(`(()=>{const e=document.querySelector(".af-night-dashboard input[placeholder='Required to record']");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,"Demo staff Casey");e.dispatchEvent(new Event("input",{bubbles:true}));})()`);
+  // Hold the old rendered card while advancing the actual recording clock.
+  await evaluate(`Date.now=()=>${lastSlot+30*60000}`);
+  await evaluate("document.querySelector('.af-quick-actions button[data-status=awake]').click()");
+  await poll(()=>evaluate("document.querySelector('.af-quick-check [role=alert]')?.textContent.includes('monitoring interval has ended')"),"stale current action rejected before refresh");
+  await evaluate("window.dispatchEvent(new Event('focus'))");
+  await poll(()=>evaluate("document.querySelector('[data-queue=current]')?.getAttribute('aria-pressed')==='true'&&document.querySelectorAll('.af-quick-check').length===0&&document.querySelector('.af-quick-empty')?.textContent.includes('Earlier checks still need documentation')"),"expired interval preserves current task and exposes earlier queue");
+  assert.equal(await evaluate("Number(document.querySelector('.af-quick-progress strong').textContent)"),expiryDue);
+  await auditExpanded("unit-expired-current",".af-night-dashboard",8);
+  await resize(1440,900);
+  await evaluate("document.querySelector('[data-queue=earlier]').click()");
+  await poll(()=>evaluate("document.querySelector('[data-queue=earlier]').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('.af-quick-check').length>0"),"earlier checks accessible after final interval");
+  const expiryTheme=await evaluate("document.documentElement.dataset.theme");
+  if(expiryTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark expired queue");}
+  await auditExpanded("unit-expired-earlier-dark",".af-night-dashboard",8);
+  await resize(1440,900);
+  if(expiryTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(expiryTheme)}`),"restore expiry theme");}
+  await evaluate("Date.now=window.savedBedCheckNow;delete window.savedBedCheckNow;window.dispatchEvent(new Event('focus'))");
+  await click(".af-night-task-nav button","Review chart");
+  await poll(()=>evaluate("document.querySelectorAll('.af-night-matrix-box').length===71"),"fixture chart after clock transition");
+  assert.equal(await evaluate("document.querySelectorAll('.af-night-matrix-box[data-entry-type=Recorded]').length"),beforeExpiryRecorded);
+  // Reset only the fictional scenario, not the sandbox, to preserve the
+  // preexisting test's exact initial staff and chart conditions.
+  await chooseScenario("bedchecks");
+  await poll(()=>evaluate("document.querySelectorAll('.af-quick-check').length>0&&[...document.querySelectorAll('.af-quick-actions button')].every(b=>b.disabled)"),"fresh focused recording landing");
+  console.log("PASS interval expiration preserves selected queue, rejects stale action and never records on navigation");
   assert.equal(await evaluate("document.querySelectorAll('.af-night-roster,.af-night-history,.af-night-cell,.af-night-filter').length"),0);
   assert.ok(await evaluate("[...document.querySelectorAll('.af-quick-actions button')].every(b=>b.disabled)"));
   const quickInput=async(value)=>evaluate(`(()=>{const e=document.querySelector(".af-night-dashboard input[placeholder='Required to record']");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event("input",{bubbles:true}));})()`);

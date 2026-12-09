@@ -706,3 +706,7 @@
 .af-shell .af-quick-receipt p {margin:0}
 .af-shell .af-quick-receipt-time {display:block;font-size:.875rem}
 .af-shell .af-quick-receipt :focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+.af-shell .af-quick-empty {padding:.75rem;border:1px solid var(--border);border-radius:var(--af-radius);background:var(--surface);overflow-wrap:anywhere}
+.af-shell .af-quick-queue-nav button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .af-quick-round-nav select {min-height:48px;max-width:100%}
