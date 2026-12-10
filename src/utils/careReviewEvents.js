@@ -47,7 +47,7 @@ function validateEvent(input,rows,history=[]){
   }
   if(input.type!=="disposition"||!Object.hasOwn(dispositionLabels,input.disposition))throw Error("Invalid review decision");
   const other=rows.get(input.otherId);
-  if(!other||original.id===other.id||original.kind==="bed-check"||original.kind!==other.kind||original.status!==other.status||Math.abs(original.occurredAt-other.occurredAt)>300000||input.recordedAt<other.recordedAt)throw Error("Choose two eligible original records");
+  if(!other||original.id===other.id||original.kind==="bed-check"||original.kind!==other.kind||original.status!==other.status||(original.kind==="task-assistance"&&original.task!==other.task)||Math.abs(original.occurredAt-other.occurredAt)>300000||input.recordedAt<other.recordedAt)throw Error("Choose two eligible original records");
   return {...event,otherId:other.id,disposition:input.disposition};
 }
 export function normalizeCareReviewEvents(profile){

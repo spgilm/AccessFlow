@@ -1339,6 +1339,20 @@ try {
   await click(".af-import-preview button","Replace current workspace");
   await poll(()=>evaluate("document.querySelector('.af-member-picker select').value==='import-fixture'"),"confirmed clean import replaces workspace");
   console.log("PASS blocked schema import, cancellation, clean preview and explicit restoration");
+  // Fresh fictional care scenario: explicit task source and retained plan reference.
+  await chooseScenario("care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-form'))"),"task assistance care form");
+  await click(".af-care-kind-grid button","Task assistance");
+  await setInput(".af-assistance-task","Laundry sorting");
+  await setInput(".af-assistance-plan","Demo support plan v1 / daily living");
+  await evaluate("(()=>{const s=document.querySelectorAll('.af-care-form select');s[0].value='observed';s[0].dispatchEvent(new Event('change',{bubbles:true}));s[1].value='verbal';s[1].dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await auditExpanded("care-task-assistance-entry",".af-care-form",7);
+  await resize(1440,900);
+  await click(".af-care-form button","Save observation");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-receipt')?.textContent.includes('Laundry sorting')&&document.querySelector('.af-care-receipt')?.textContent.includes('Demo support plan v1')&&document.querySelector('.af-care-receipt')?.textContent.includes('Staff directly observed'))"),"task assistance receipt");
+  await auditExpanded("care-task-assistance-receipt",".af-care-form",7);
+  await resize(1440,900);
+  console.log("PASS task assistance source and plan reference");
   await click(".af-presentation button","Return to sandbox");
   await poll(()=>evaluate("document.querySelector('.af-presentation button')?.textContent==='Start guided demo'"),"return to sandbox");
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");

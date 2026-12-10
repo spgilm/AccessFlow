@@ -83,3 +83,6 @@ voluntarySupport.js builds explicit member messages and gates automatic scanning
 
 ### Task support boundary
 taskRecovery.js builds contextual explicit messages without mutating an activity. StudentInlineSteps renders the existing ordered sequence and assistance controls; its recovery callback is passed through StudentActivityDetail and StudentView. Existing readiness summaries consume known message types without converting them into staff observations. Member checklist and support annotations remain distinct from verified observed performance. Remaining historical assistance provenance and traversal documentation pending.
+
+### Task assistance observation boundary
+careObservations.js validates explicit source, kind, status, task and optional plan reference before appending. CareObservationForm.jsx owns temporary input state and actual recording time; ResidentialCarePanel.jsx projects original task/reference in timeline, candidate review and historical snapshots. No checklist state is mutated. Repeated-entry grouping and disposition validation compare task text for the assistance category; matching text is not proof of duplicate identity. Further source-wide traversal documentation remains incremental.

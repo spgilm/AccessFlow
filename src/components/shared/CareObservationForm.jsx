@@ -5,10 +5,12 @@ import { convertMeasurement, volumeUnit } from "../../utils/measurement.js";
 import { createId } from "../../utils/formatters.js";
 
 const labels = {slept:"Slept",awake:"Awake",ate:"Ate",drank:"Drank",occurred:"Occurred",
+  independent:"Independent",verbal:"Verbal prompting",gesture:"Gesture prompting",model:"Modeling",physical:"Physical assistance",declined:"Declined",
   none:"Did not occur",unknown:"Not sure / unknown",completed:"Completed","not-completed":"Not completed"};
-const memberKinds = ["sleep","meal","drink","bowel"];
+const memberKinds = ["sleep","meal","drink","bowel","task-assistance"];
 const sources = {member:["member","assisted"],staff:["observed","reported","other","unspecified"]};
 
+/** Capture explicit member or staff reports; callbacks persist validated records, not checklist changes. */
 export default function CareObservationForm({channel,unitSystem,onRecord,memberName,savedRecords,visibleRecords}) {
   const [kind,setKind] = useState("sleep");
   const [source,setSource] = useState(channel==="member"?"member":"");
@@ -17,25 +19,29 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
   const [unit,setUnit] = useState(volumeUnit(unitSystem));
   const [when,setWhen] = useState("");
   const [notes,setNotes] = useState("");
+  const [task,setTask] = useState("");
+  const [planReference,setPlanReference] = useState("");
   const [feedback,setFeedback] = useState(null);
   const [receiptId,setReceiptId]=useState(null);
   const receipt=savedRecords?.find(r=>r.id===receiptId);
   const member = channel === "member";
   const quantitative = (kind==="sleep"&&status==="slept") || (kind==="meal"&&status==="ate") || (kind==="drink"&&status==="drank");
+  /** Capture actual recording time, validate the chosen source and submit only on an explicit action. */
   function submit(event) {
     event.preventDefault();
     try {
       const now = Date.now();
       const input = {id:createId("care"),kind,source,status,occurredAt:when?new Date(when).getTime():now,
-        recordedAt:now,notes,sleepMinutes:amount,mealPercent:amount,quantity:{value:amount,unit}};
+        recordedAt:now,notes,task,planReference,sleepMinutes:amount,mealPercent:amount,quantity:{value:amount,unit}};
       createCareObservation(input);
       onRecord(input);
-      setStatus("");setAmount("");setWhen("");setNotes("");
+      setStatus("");setAmount("");setWhen("");setNotes("");setTask("");setPlanReference("");
       if(!member)setSource("");
       setReceiptId(input.id);
       setFeedback(savedRecords?null:{text:member?"Your report was saved.":"Observation saved."});
     } catch(error) {setFeedback({error:true,text:error.message});}
   }
+  /** Convert the entered amount on an explicit unit change. */
   function changeUnit(next) {
     if(amount.trim()) {
       try {setAmount(String(convertMeasurement(amount,unit,next)));}
@@ -47,8 +53,13 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
     <p>{member?"Share what you want to report. Staff can see saved reports in this demo. You can choose not to answer.":"Choose the actual information source. A member's account is not direct staff observation."}</p>
     {!member&&memberName?<p className="field-help">Recording for <strong>{memberName}</strong>. The report date below does not change this observation's time.</p>:null}
     <fieldset className="af-care-choice"><legend>What are you reporting?</legend><div className="af-care-kind-grid">
-      {(member?memberKinds:Object.keys(careKinds)).map(k=><button type="button" key={k} aria-pressed={kind===k} data-care-kind={k} className="secondary-button" onClick={()=>{setKind(k);setStatus("");setAmount("");setFeedback(null);}}>{careKinds[k]}</button>)}
+      {(member?memberKinds:Object.keys(careKinds)).map(k=><button type="button" key={k} aria-pressed={kind===k} data-care-kind={k} className="secondary-button" onClick={()=>{setKind(k);setStatus("");setAmount("");setTask("");setPlanReference("");setFeedback(null);}}>{careKinds[k]}</button>)}
     </div></fieldset>
+    {kind==="task-assistance"?<div className="af-adaptive-fields af-task-assistance-fields">
+      <label>Task or skill <input className="af-assistance-task" required maxLength={200} value={task} onChange={e=>setTask(e.target.value)}/></label>
+      {!member?<label>Existing approved care-plan reference (optional) <input className="af-assistance-plan" maxLength={200} value={planReference} onChange={e=>setPlanReference(e.target.value)}/></label>:null}
+      <p className="field-help">Record what was reported or directly observed, not checklist completion. {member?"You can choose not to report.":"A reference identifies an existing plan; this demo does not verify approval or supply clinical instructions."}</p>
+    </div>:null}
     <label>Information source <select required value={source} onChange={e=>setSource(e.target.value)}>
       {!member?<option value="">Choose how you know</option>:null}
       {sources[channel].map(s=><option key={s} value={s}>{careSources[s]}</option>)}
@@ -60,8 +71,9 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
     {quantitative&&kind==="drink"?<label>Volume unit <select value={unit} onChange={e=>changeUnit(e.target.value)}><option value="us_fl_oz">US fl oz</option><option value="mL">mL</option></select></label>:null}
     <details className="af-care-extra"><summary>Optional time and notes{when||notes?" (entered)":""}</summary><label>When did it happen? (defaults to now) <input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></label>
     <label>Anything else? <textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label></details>
-    <button type="submit" className="primary-wide-button" disabled={!status||!source}>{member?"Save my report":"Save observation"}</button>
+    <button type="submit" className="primary-wide-button" disabled={!status||!source||(kind==="task-assistance"&&!task.trim())}>{member?"Save my report":"Save observation"}</button>
     {receipt&&!feedback?.error?<RecordingReceipt className="af-care-receipt" heading={(member?"Your report was saved":"Observation saved")+": "+careKinds[receipt.kind]+" — "+labels[receipt.status]+(memberName?" — "+memberName:"")} recordedAt={receipt.recordedAt}>
+      {receipt.task?<small>Task: {receipt.task}{receipt.planReference?" · Plan reference: "+receipt.planReference:""}</small>:null}
       <small>Occurred {new Date(receipt.occurredAt).toLocaleString()} · {careSources[receipt.source]}.</small>
       {visibleRecords?<small>{visibleRecords.some(r=>r.id===receipt.id)?"Included in the selected report.":"Outside the selected report filter."}</small>:null}
     </RecordingReceipt>:null}

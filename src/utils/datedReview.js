@@ -33,7 +33,7 @@ export function possibleCarePairs(rows,limit=30,sourceGroup="all",include=()=>tr
   const groups=new Map(),candidates=[];
   for(const row of rows){
     if(!Number.isFinite(row.occurredAt)||row.kind==="bed-check")continue;
-    const key=JSON.stringify([row.kind,row.status]);
+    const key=JSON.stringify([row.kind,row.status,row.kind==="task-assistance"?row.task:null]);
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(row);
   }

@@ -9,20 +9,23 @@ export const careSources = Object.freeze({
   unspecified: "Source unspecified"
 });
 export const careKinds = Object.freeze({
-  sleep: "Sleep", meal: "Food", drink: "Fluid intake", bowel: "Bowel movement", "bed-check": "Bed check"
+  sleep: "Sleep", meal: "Food", drink: "Fluid intake", bowel: "Bowel movement", "bed-check": "Bed check", "task-assistance": "Task assistance"
 });
 const memberSources = new Set(["member", "assisted"]);
 const statuses = {
   sleep: ["slept", "awake", "unknown"], meal: ["ate", "none", "unknown"],
   drink: ["drank", "none", "unknown"], bowel: ["occurred", "none", "unknown"],
-  "bed-check": ["completed", "not-completed", "unknown"]
+  "bed-check": ["completed", "not-completed", "unknown"],
+  "task-assistance": ["independent", "verbal", "gesture", "model", "physical", "declined", "unknown"]
 };
 const validId = v => typeof v === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(v);
 const validTime = v => Number.isSafeInteger(v) && v >= 0 && v <= 8640000000000000;
 const cleanText = v => typeof v === "string" ? v.trim().slice(0, 2000) : "";
 const present = v => v !== undefined && v !== null && String(v).trim() !== "";
 
+/** Return the allowed status vocabulary for a known care category. */
 export function careStatuses(kind) { return Object.hasOwn(statuses, kind) ? statuses[kind] : []; }
+/** Validate an explicit observation and return a new record; source and actual event/recording times remain distinct. */
 export function createCareObservation(input) {
   const { id, kind, source, status, occurredAt, recordedAt } = input;
   if (!validId(id) || !Object.hasOwn(careKinds, kind) || !Object.hasOwn(careSources, source) ||
@@ -30,6 +33,14 @@ export function createCareObservation(input) {
       occurredAt > recordedAt) throw Error("Choose a valid observation, source and event time");
   if (kind === "bed-check" && memberSources.has(source)) throw Error("Bed checks are staff responsibilities");
   const row = { id, kind, source, status, occurredAt, recordedAt, notes: cleanText(input.notes) };
+  if (kind === "task-assistance") {
+    const task = cleanText(input.task);
+    if (!task || task.length > 200) throw Error("Describe the task (maximum 200 characters)");
+    const planReference = cleanText(input.planReference);
+    if (planReference.length > 200) throw Error("Keep the care-plan reference within 200 characters");
+    row.task = task;
+    if (planReference) row.planReference = planReference;
+  }
   if (input.scheduledFor!==undefined) {
     if(kind!=="bed-check"||source!=="observed"||status!=="completed"||!validTime(input.scheduledFor)||input.scheduledFor>occurredAt)throw Error("Invalid scheduled bed-check link");
     row.scheduledFor=input.scheduledFor;
@@ -51,8 +62,10 @@ export function createCareObservation(input) {
   }
   return row;
 }
+/** Normalize accepted records in source order; duplicate IDs do not create extra observations. */
 export function normalizeCareObservations(items) {
   const rows = [], seen = new Set();
+  // Replay each imported row in order, keeping only the first valid occurrence of an ID.
   for (const item of Array.isArray(items) ? items : []) {
     try {
       if (!item || seen.has(item.id)) continue;
@@ -64,6 +77,7 @@ export function normalizeCareObservations(items) {
   }
   return rows;
 }
+/** Append one explicit report to the selected profile with channel-specific source validation. */
 export function appendCareObservation(profile, input, channel) {
   const row = createCareObservation(input);
   // This prototype has a UI boundary, not authenticated member authorization.
@@ -71,6 +85,7 @@ export function appendCareObservation(profile, input, channel) {
   if (channel === "staff" && memberSources.has(row.source)) throw Error("Choose a staff recording source");
   if (!["member","staff"].includes(channel)) throw Error("Invalid reporting channel");
   const records = profile.careObservations ?? [];
+  // Match stable record IDs or the existing scheduled-bed-check idempotency key.
   if (records.some(r => r.id === row.id || (row.scheduledFor!==undefined && r.kind==="bed-check" && r.status==="completed" && r.source==="observed" && r.scheduledFor===row.scheduledFor))) return profile;
   return {...profile, careObservations:[...records,row]};
 }
@@ -80,8 +95,10 @@ export function careSourceGroup(source) {
     source === "observed" ? "observed" : "other";
 }
 // Existing form records remain authoritative; timelines only project them.
+/** Project care and supported legacy forms without writing or changing their provenance. */
 export function careTimeline(profile) {
   const rows = normalizeCareObservations(profile?.careObservations), seen = new Set();
+  // Traverse retained form submissions once; only known version-one projections qualify.
   for (const form of profile?.formSubmissions ?? []) {
     if (!form || seen.has(form.id) || form.templateVersion !== 1 || !validTime(form.recordedAt)) continue;
     const a = form.answers ?? {};

@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {appendCareObservation,normalizeCareObservations,careSourceGroup,createCareObservation} from "../src/utils/careObservations.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {buildNormalizedWorkspaceExport} from "../src/utils/normalizedExport.js";
+import {careSnapshot} from "../src/utils/careReviewEvents.js";
+import {possibleCarePairs} from "../src/utils/datedReview.js";
+const input={id:"assist-a",kind:"task-assistance",status:"verbal",source:"member",task:"Laundry sorting",occurredAt:100,recordedAt:200};
+test("task assistance preserves distinct sources, actual timestamps and retained plan reference across backup and cutoff",()=>{
+ const p=normalizeImportedProfile({id:"p",name:"Demo",careSelfReportEnabled:true});
+ const a=appendCareObservation(p,input,"member");
+ const b=appendCareObservation(a,{...input,id:"assist-b",source:"observed",recordedAt:300,planReference:"Demo support plan v1"},"staff");
+ assert.equal(a.careObservations.length,1);
+ assert.equal(careSourceGroup(b.careObservations[0].source),"self-report");
+ assert.equal(careSourceGroup(b.careObservations[1].source),"observed");
+ assert.deepEqual(careSnapshot(b,250).original,[a.careObservations[0]]);
+ assert.deepEqual(normalizeImportedProfile(JSON.parse(JSON.stringify(b))).careObservations,b.careObservations);
+ assert.equal(buildNormalizedWorkspaceExport({profiles:[b]}).careObservations[1].planReference,"Demo support plan v1");
+ assert.equal(b.careObservations[1].occurredAt,100);
+ assert.equal(b.careObservations[1].recordedAt,300);
+});
+test("task assistance requires an explicit task and allowed source/status; distinct tasks are not candidate duplicates",()=>{
+ assert.throws(()=>createCareObservation({...input,task:" "}));
+ assert.throws(()=>createCareObservation({...input,status:"completed"}));
+ assert.throws(()=>createCareObservation({...input,occurredAt:201}));
+ assert.throws(()=>appendCareObservation({careSelfReportEnabled:true},{...input,source:"observed"},"member"));
+ assert.throws(()=>appendCareObservation({},input,"staff"));
+ const a=createCareObservation(input),b=createCareObservation({...input,id:"b",task:"Meal preparation"}),c=createCareObservation({...input,id:"c",source:"observed"});
+ assert.deepEqual(possibleCarePairs([a,b,c]),[{first:a,second:c}]);
+ assert.deepEqual(normalizeCareObservations([a,b,c]),[a,b,c]);
+});
