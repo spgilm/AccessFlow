@@ -36,3 +36,5 @@ Custom authors may configure an optional category as part of a new immutable pub
 
 ## Exact revision reporting and staff handoff
 Historical descriptive listings support exact snapshot identity and no-link filters, including retired or orphaned revisions. Printed snapshots label active filters and expand original answers without changing records. Staff handoff uses selected event day and explicit recording cutoff; groups exact sources, retains original answer labels/units, reference and exact revision identity, discloses missing links. Counts are descriptive submissions, not confirmed findings. No clinical automation or verified approval. Three tests and six browser audits authored, CI pending.
+
+Print hardening preserves screen disclosure state and active exact filters across empty historical cutoffs. Staff handoff labels the occurrence day/zone separately from UTC recording cutoff and preserves client-recorded session provenance without verification claims. Invalid cutoff timestamps cannot produce descriptive handoff text. Verified parent 183/450; two additional tests and expanded browser assertions authored.

@@ -112,3 +112,6 @@ Schema validator accepts only explicit supported custom category metadata; finge
 
 ### Descriptive reporting boundary
 formObservationContext.js keys exact saved plan tuples and retains historical option order. DescriptiveFormHistory owns independent filter state and static expanded print rendering; SubmittedForm shares the retained-answer projection with descriptiveReport.js. Handoff traverses cutoff-qualified rows by explicit source, retains schema labels and original units, discloses orphan links, and never changes clinical totals. Existing print isolation is retained. Comprehensive traversal documentation remains incremental.
+
+### Print and cutoff continuity
+DescriptiveFormHistory retains interactive disclosure nodes during print and separately renders static articles. ResidentialCarePanel keeps the listing mounted for valid zero-row cutoffs so active exact selection is not reset. descriptiveReport validates cutoff bounds, labels the resolved event-day zone and projects original client session attribution. Full traversal documentation remains incremental.

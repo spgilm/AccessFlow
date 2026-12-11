@@ -43,3 +43,19 @@ test("staff handoff uses event day and recording cutoff, separates explicit sour
  const handoff=buildHandoffReport({profile:p,activities:[],dailyNote:{date:"2026-12-11"},descriptiveAsOf:at+200});
  assert.ok(handoff.includes(lines));assert.match(handoff,/These counts are not verified clinical totals/);
 });
+
+test("descriptive handoff rejects invalid recording cutoffs and labels the occurrence zone",()=>{
+ const p={careSchedule:{zone:"UTC"},formSubmissions:[]};
+ for(const cutoff of [-1,0.5,NaN,Infinity,8640000000000001])assert.deepEqual(descriptiveHandoffLines(p,"2026-12-11",cutoff),[]);
+ const lines=descriptiveHandoffLines(p,"2026-12-11",at);
+ assert.ok(lines.includes("Occurrence day: 2026-12-11; event time zone: UTC"));
+ assert.ok(lines.includes("Recorded through: "+new Date(at).toISOString()+" UTC cutoff"));
+});
+test("exact saved revision filter remains empty at an earlier cutoff and recovers without retargeting",()=>{
+ const rows=[row("old","observed",another,at+100),row("target","reported",link,at+200)];
+ const key=descriptivePlanKey(link);
+ assert.deepEqual(filterDescriptiveForms(descriptiveFormObservations(rows,at+50),{plan:key}),[]);
+ assert.deepEqual(filterDescriptiveForms(descriptiveFormObservations(rows,at+150),{plan:key}),[]);
+ assert.deepEqual(filterDescriptiveForms(descriptiveFormObservations(rows,at+250),{plan:key}).map(r=>r.id),["target"]);
+ assert.notEqual(descriptivePlanKey(link),descriptivePlanKey(another));
+});

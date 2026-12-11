@@ -1540,6 +1540,23 @@ try {
   await evaluate("window.dispatchEvent(new Event('afterprint'))");
   await poll(()=>evaluate("document.querySelector('.af-descriptive-plan')?.value!==undefined"),"print filter restored");
   assert.equal(await evaluate("document.querySelector('.af-descriptive-plan').value"),exactRevision);
+  // Preserve the screen disclosure through print, including the open state.
+  await evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form').open=true");
+  await click(".af-care-snapshot button","Print historical care report");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-print-target .af-printed-form'))"),"expanded print repeat");
+  assert.equal(await evaluate("document.querySelector('.af-descriptive-screen-records').hidden"),true);
+  assert.equal(await evaluate("document.querySelector('.af-descriptive-screen-records .af-submitted-form').open"),true);
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  await poll(()=>evaluate("document.querySelector('.af-printed-form')===null"),"repeat print resets");
+  assert.equal(await evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form').open"),true);
+  const originalCutoff=await evaluate("document.querySelector('.af-care-snapshot-date').value");
+  await fillInput(".af-care-snapshot-date","2000-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-descriptive-visible-count')?.textContent.startsWith('Showing 0 of 0')"),"empty cutoff retains active descriptive filter");
+  assert.equal(await evaluate("document.querySelector('.af-descriptive-plan').value"),exactRevision);
+  await fillInput(".af-care-snapshot-date",originalCutoff);
+  await poll(()=>evaluate("document.querySelector('.af-descriptive-visible-count')?.textContent.startsWith('Showing 1 of')"),"restored cutoff retains exact filter");
+  assert.equal(await evaluate("document.querySelector('.af-descriptive-plan').value"),exactRevision);
+  console.log("PASS descriptive disclosure print continuity and empty-cutoff filter retention");
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"staff handoff after descriptive forms");
   const handoffDay=await evaluate("new Date().toLocaleDateString('en-CA')");

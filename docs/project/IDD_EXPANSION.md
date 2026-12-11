@@ -54,3 +54,6 @@ Verified parent 177 tests / 432 audits including actual sandbox reload. Optional
 
 ## Descriptive residential handoff and print
 Verified parent 180 tests / 444 audits. Exact revision and no-link historical filters, expanded filtered print records, and source-separated staff handoff by event day/cutoff preserve original schema answers and plan snapshots. Three unit tests and six geometry audits authored (183/450); CI pending. No clinical automation.
+
+## Descriptive report state hardening
+Verified 183 tests / 450 audits, including exact revision filters, expanded print and staff handoff. Preserve screen disclosure state across print, exact filter state across empty cutoff, and explicit day/zone and client session context in staff handoffs. Two unit tests and expanded browser assertions authored (185/450). No clinical automation.

@@ -11,7 +11,7 @@ export default function DescriptiveFormHistory({rows,published,planRevisions,pri
  const planLabel=plan==="all"?"All revisions":plan==="unlinked"?"No linked revision":selected?selected.link.reference+" · revision "+selected.link.revision+" · plan "+selected.link.planId+" · revision ID "+selected.link.id:"Selected revision outside this period/cutoff";
  const scoped=filterDescriptiveForms(rows,{kind,plan}),visible=filterDescriptiveForms(scoped,{source});
  const counts=descriptiveSourceCounts(scoped);
- return <section className="af-snapshot-descriptive" aria-label="Descriptive form observations">
+ return <section className="af-snapshot-descriptive" aria-label="Descriptive form observations" hidden={!rows.length&&kind==="all"&&source==="all"&&plan==="all"}>
   <h4>Descriptive form observations ({rows.length})</h4>
   <p className="field-help">Separate original form snapshots, not additional care counts or clinical totals. Filters apply only to this listing. Counts describe submitted forms, not confirmed events.</p>
   {printing?<p className="af-descriptive-print-filters">Descriptive filters: {kind==="all"?"All categories":planCategories[kind]} · {source==="all"?"All sources":formObservationSources[source]} · {planLabel}</p>:<div className="af-adaptive-fields">
@@ -21,6 +21,8 @@ export default function DescriptiveFormHistory({rows,published,planRevisions,pri
   </div>}
   <ul className="af-descriptive-source-counts">{/* Count within category and revision, before source filter. */}{Object.entries(formObservationSources).map(([key,label])=><li key={key}>{label}: {counts[key]} submitted forms</li>)}</ul>
   <p role="status" className="af-descriptive-visible-count">Showing {visible.length} of {rows.length} descriptive forms</p>
-  {visible.length?visible.map(row=><SubmittedForm key={row.id} submission={row} published={published} planRevisions={planRevisions} expandedForPrint={printing}/>):<p>No descriptive forms match these filters.</p>}
+  {/* Keep screen disclosures mounted during print; the static print copy cannot change their open state. */}
+  <div className="af-descriptive-screen-records" hidden={printing}>{visible.length?visible.map(row=><SubmittedForm key={row.id} submission={row} published={published} planRevisions={planRevisions}/>):<p>No descriptive forms match these filters.</p>}</div>
+  {printing?<div className="af-descriptive-print-records">{visible.length?visible.map(row=><SubmittedForm key={row.id} submission={row} published={published} planRevisions={planRevisions} expandedForPrint/>):<p>No descriptive forms match these filters.</p>}</div>:null}
  </section>;
 }
