@@ -64,6 +64,7 @@ import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
 import { buildWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
 import {appendCareScheduleRevision} from "./utils/careSchedule.js";
+import {appendCarePlanRevision} from "./utils/carePlanRegister.js";
 import {
   confirmMajorStudentAction as confirmStudentActionWithSettings,
   playStudentAudioFeedback as playStudentAudioFeedbackWithSettings,
@@ -815,6 +816,12 @@ const {
             const event={...input,sessionContext:reviewSessionContext(deploymentMode,session,workspaceMembership)};
             appendCareReviewEvent(selectedProfile,event);
             updateSelectedProfile(profile => appendCareReviewEvent(profile,event));
+            clearPortableStatuses();
+          }}
+          onSaveCarePlan={(input)=>{
+            const revision={...input,id:createId("care-plan-revision"),recordedAt:Date.now()};
+            appendCarePlanRevision(selectedProfile,revision);
+            updateSelectedProfile(profile=>appendCarePlanRevision(profile,revision));
             clearPortableStatuses();
           }}
           onSaveCareSchedule={(input) => {

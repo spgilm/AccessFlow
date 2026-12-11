@@ -10,6 +10,7 @@ import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
+import {normalizeCarePlanRevisions,matchesCarePlanLink} from "./carePlanRegister.js";
 import { normalizeCareSchedule,normalizeCareScheduleRevisions } from "./careSchedule.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { getDisplaySettings } from "../data/displaySettings.js";
@@ -57,6 +58,7 @@ export function normalizeImportedProfile(profile) {
     formWorkspace,
     careSelfReportEnabled: profile.careSelfReportEnabled === true,
     careObservations: normalizeCareObservations(profile.careObservations),
+    carePlanRevisions: normalizeCarePlanRevisions(profile.carePlanRevisions),
     careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions}),
     careSchedule: normalizeCareSchedule(profile.careSchedule),
     careScheduleRevisions: normalizeCareScheduleRevisions(profile.careScheduleRevisions),
@@ -165,6 +167,14 @@ export function inspectBackupImport(data){
   compare(member,"Unfinished form drafts",p.formWorkspace?.drafts,n.formWorkspace.drafts);
   if(p.formWorkspace?.designerDraft&&!n.formWorkspace.designerDraft)add(member,"Form designer draft",1,"Invalid draft");
   compare(member,"Care observations",p.careObservations,n.careObservations);
+  compare(member,"Care plan revisions",p.carePlanRevisions,n.carePlanRevisions);
+  // Keep orphaned snapshots visible; a conflicting retained identity must block replacement.
+  for(const row of n.careObservations){
+   if(!row.planLink)continue;
+   const linked=n.carePlanRevisions.find(r=>r.id===row.planLink.id);
+   if(!linked)notice(member,"Care plan links","Referenced revision absent; original link retained without retargeting.");
+   else if(!matchesCarePlanLink(linked,row.planLink)||linked.recordedAt>row.recordedAt||linked.effectiveAt>row.occurredAt||!linked.categories.includes(row.kind))add(member,"Care plan links",1,"Stored link conflicts with retained revision");
+  }
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);
   compare(member,"Night charts",p.bedCheckNights,n.bedCheckNights,{key:"date"});

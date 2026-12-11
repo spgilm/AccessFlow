@@ -16,3 +16,6 @@ A reviewed plan register should store stable plan ID, revision, external referen
 - Use fictional plans only until qualified review, privacy/security validation and real-world accessibility evaluation are complete. No new infrastructure or charges.
 
 This is a design and acceptance specification, not an implemented plan register or clinical authorization system.
+
+## Implemented fictional register increment
+Append-only profile-local revisions have stable plan identity and separate revision record ID, state, category scope, effective/recorded times, optional review due date and client-entered reviewer. Review copies a draft snapshot; retirement appends a revision. New staff observations optionally link an exact eligible reviewed revision, separate from original free-text reference. Historical links survive retirement; imported missing references are disclosed, conflicts block restore. Existing forms remain configurable descriptive workflows; plan-to-form version linkage and full clinical governance remain future work. No authenticated approval, clinical instructions, or new infrastructure. CI pending (166 tests / 414 audits target).

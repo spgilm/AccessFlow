@@ -8,6 +8,7 @@ import { trackingForProfile } from "./tracking.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
+import {normalizeCarePlanRevisions} from "./carePlanRegister.js";
 import { normalizeCareSchedule,normalizeCareScheduleRevisions } from "./careSchedule.js";
 
 export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] } = {}) {
@@ -22,6 +23,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     measurements: [],
     formSubmissions: [],
     careObservations: [],
+    carePlanRevisions: [],
     careReviewEvents: [],
     careSchedules: [],
     careScheduleRevisions: [],
@@ -86,6 +88,7 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     normalized.careScheduleRevisions.push(...normalizeCareScheduleRevisions(profile.careScheduleRevisions).map(r=>({...r,profileId:profile.id})));
     normalized.careReviewEvents.push(...normalizeCareReviewEvents(profile).map(row=>({...row,profileId:profile.id})));
     normalized.careObservations.push(...normalizeCareObservations(profile.careObservations).map(row=>({...row,profileId:profile.id})));
+    normalized.carePlanRevisions.push(...normalizeCarePlanRevisions(profile.carePlanRevisions).map(row=>({...row,profileId:profile.id})));
     const tracking = trackingForProfile(profile);
     for (const [key, rows] of [["measurements", tracking.measurements], ["eventTimers", tracking.timers], ["eventCounters", tracking.counters], ["measurementCorrections", tracking.measurementCorrections], ["containerPresets", tracking.containerPresets]]) {
       normalized[key].push(...rows.map(row => ({ ...row, profileId: profile.id })));

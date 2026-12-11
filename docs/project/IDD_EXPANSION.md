@@ -36,3 +36,6 @@ Verified parent: 158 tests and 384 geometry audits. Add contextual outing prepar
 
 ## Reconciled community context and health reference increment
 Verified parent: 160 tests, 396 populated audits. Preserve existing local fictional rehearsal and optional reflection skip. Add optional member-selected outing context, independent preferences and reflection, default boundary phrases and communication history coverage without replacing customized arrays. Extend staff-entered external care-plan reference to existing non-bed-check observation categories. See CARE_PLAN_GOVERNANCE.md for configurable descriptive forms and future versioned plan register safeguards; no verified clinical approval or automation. Three unit and six geometry tests authored (163/402 targets), execution pending.
+
+## Versioned external care-plan register
+Verified parent 163 tests / 402 geometry audits. Fictional register implements draft/review/retirement, effective and recorded times, optional review due, exact reviewed revision link and original reference preservation in the existing care engine. Configurable conditional forms remain separate descriptive workflows; explicit plan-to-form linkage and verified clinical governance pending. Three unit and twelve geometry audits authored. No clinical automation or new charges.

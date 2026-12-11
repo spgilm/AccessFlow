@@ -1,4 +1,5 @@
 import { createMeasurement, numericValue } from "./measurement.js";
+import {validateCarePlanLink,eligibleCarePlans,matchesCarePlanLink} from "./carePlanRegister.js";
 
 export const careSources = Object.freeze({
   member: "Member self-report",
@@ -44,6 +45,7 @@ export function createCareObservation(input) {
     const planReference=cleanText(input.planReference);
     if(planReference.length>200)throw Error("Keep the care-plan reference within 200 characters");
     if(planReference)row.planReference=planReference;
+    if(input.planLink!==undefined)row.planLink=validateCarePlanLink(input.planLink);
   }
   if (input.scheduledFor!==undefined) {
     if(kind!=="bed-check"||source!=="observed"||status!=="completed"||!validTime(input.scheduledFor)||input.scheduledFor>occurredAt)throw Error("Invalid scheduled bed-check link");
@@ -91,6 +93,10 @@ export function appendCareObservation(profile, input, channel) {
   const records = profile.careObservations ?? [];
   // Match stable record IDs or the existing scheduled-bed-check idempotency key.
   if (records.some(r => r.id === row.id || (row.scheduledFor!==undefined && r.kind==="bed-check" && r.status==="completed" && r.source==="observed" && r.scheduledFor===row.scheduledFor))) return profile;
+  if(row.planLink){
+    // New links must refer to an eligible exact revision in this profile. Historical imports retain their snapshots.
+    if(channel!=="staff"||!eligibleCarePlans(profile.carePlanRevisions,row.kind,row.occurredAt,row.recordedAt).some(plan=>matchesCarePlanLink(plan,row.planLink)))throw Error("Plan revision is no longer eligible; choose another or clear the link");
+  }
   return {...profile, careObservations:[...records,row]};
 }
 // Source is not a reliability score. Review must preserve the member's account.

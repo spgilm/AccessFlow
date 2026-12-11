@@ -92,3 +92,6 @@ communityParticipation.js contains pure fictional rehearsal lookup/feedback and 
 
 ### Contextual participation and external care-plan references
 communityParticipation.js resolves optional activity by explicit identity and builds immutable contextual message projections. CommunityAccessPanel owns local selection keyed by profile; existing practice component remains non-recording. CareObservationForm preserves external reference text for non-bed-check categories; careObservations.js validates length without inferring approval. Existing conditional form versioning is the basis of future configurable health workflows; CARE_PLAN_GOVERNANCE.md records unresolved governance requirements. Remaining comprehensive traversal and accessibility audit incomplete.
+
+### External plan register boundary
+carePlanRegister.js validates and projects immutable append-order revisions, exact reviewed link snapshots and cutoff eligibility. CarePlanRegisterPanel owns transient draft and reviewer input; App supplies recording time. CareObservationForm preserves optional reference and separate exact link; appendCareObservation validates profile-local eligibility. Backup comparison checks revision history and conflicting linked identity; export retains original link. Full traversal audit and physical accessibility remain incremental.
