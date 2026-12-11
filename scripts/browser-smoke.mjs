@@ -1427,7 +1427,7 @@ try {
   assert.equal(await evaluate("document.querySelector('.af-form-context-enabled').checked"),false);
   await setSelect(".af-form-template-select","bowel-observation:1");
   await poll(()=>evaluate("document.querySelector('.af-form-context-reference')?.value==='Original external reference'"),"version-specific context restored");
-  await click(".af-staff-nav button","Care");
+  await click(".af-staff-nav button","Residential care");
   await click(".af-staff-nav button","Forms & tracking");
   await setSelect(".af-form-template-select","bowel-observation:1");
   await poll(()=>evaluate("document.querySelector('.af-form-context-source')?.value==='reported'&&document.querySelector('.af-form-context-reference')?.value==='Original external reference'"),"context retained after navigation");
