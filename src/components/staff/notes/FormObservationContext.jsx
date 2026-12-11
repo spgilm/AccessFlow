@@ -1,11 +1,11 @@
-import {planCategories,eligibleCarePlans,carePlanLink} from "../../../utils/carePlanRegister.js";
+import {planCategories,eligibleCarePlans,carePlanLink,matchesCarePlanLink} from "../../../utils/carePlanRegister.js";
 import {fixedFormCategory,formObservationSources,emptyObservationContext} from "../../../utils/formObservationContext.js";
-import {matchesCarePlanLink} from "../../../utils/carePlanRegister.js";
 /** Controlled metadata editor; no saving occurs here. */
 export default function FormObservationContext({template,entry,onChange,revisions}){
  const fixed=fixedFormCategory(template),kind=fixed??entry.kind,now=Date.now();
  const eligible=eligibleCarePlans(revisions,kind,entry.occurredAt??now,now);
  const stale=Boolean(entry.planId&&!eligible.some(r=>matchesCarePlanLink(r,entry.planLink)));
+ // Merge one explicit field edit; the parent persists the exact-version draft.
  const set=patch=>onChange({...entry,...patch});
  // Keep the exact selected revision and occurrence instant; no label-based retargeting.
  const choices=eligible.filter(r=>r.id!==entry.planId||matchesCarePlanLink(r,entry.planLink));

@@ -27,3 +27,6 @@ Optional submission-level context stores explicit category, staff information so
 
 ## Persistent observation context drafts
 The existing profile-local exact-version draft stores incomplete context separately from answers, including the original selected occurrence instant and exact reviewed plan snapshot. Shared revision/time guards apply to edits, resets and submission. Explicit clear does not discard answers. Submission revalidates original eligibility and never retargets a stale plan. Backup preserves draft context; conflicts block restore and missing links are disclosed. Prior transient-only limitation superseded. Three unit and expanded browser assertions authored, CI pending. No clinical decisions.
+
+## Expanded descriptive scope
+Plan register and optional form context support six additional descriptive scopes: pain/discomfort, seizure event, swallowing/meal support, mobility/positioning, hygiene and skin. Editable fictional starter templates require explicit publication and explicit observation metadata selection. Unknown, declined and not-observed remain distinct; custom forms do not produce clinical totals or instructions. Existing bed-check and built-in forms unchanged. Actual reload regression targets persistent sandbox, not ephemeral guided mode. Three tests and six audits authored; CI pending.

@@ -103,3 +103,6 @@ formObservationContext.js validates optional portable metadata separately from q
 
 ### Persistent form context boundary
 formObservationContext.js owns incomplete draft validation and final context construction; formWorkspace.js retains context on answer edits and advances the shared revision on context edits. ConditionalFormsPanel derives context from the exact selected draft, not independent transient state. Draft import checks exact plan snapshot conflicts and discloses missing links. Context reset uses existing confirmation and revision guard. FormDesigner fresh identity annotation added; comprehensive traversal audit remains incremental.
+
+### Descriptive starter authoring boundary
+DescriptiveObservationStarters data module creates fresh question trees per scope; FormDesigner copies one under fresh identity and requires explicit publish. Existing schema and context validators handle exact version and plan link; no custom clinical projections. Context editor consolidates imports and documents explicit patch. Browser reload regression runs after existing guided isolation assertion in disposable sandbox. Comprehensive traversal audit remains incomplete.

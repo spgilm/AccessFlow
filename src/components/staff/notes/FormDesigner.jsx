@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createId } from "../../../utils/formatters.js";
 import { validateTemplate } from "../../../utils/conditionalForms.js";
 import { editQuestion, makeQuestion } from "../../../utils/formWorkspace.js";
+import {descriptiveObservationStarters,copyDescriptiveStarter} from "../../../data/descriptiveObservationStarters.js";
 
 /** Supported question types, rendered in declaration order. */
 const types=["choice","text","number","count","duration","quantity"];
@@ -56,6 +57,10 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
     <label>Revise or copy existing template <select value="" onChange={e=>{const t=templates.find(x=>x.id===e.target.value);if(t)setDraft(JSON.parse(JSON.stringify(t.custom?t:{...t,id:createId("template"),version:1,title:t.title+" (copy)"})));setMessage("");}}>
       <option value="">Choose template</option>{/* Render available templates in provided order. */}{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
     </select></label>
+    <label>Copy fictional descriptive observation starter <select className="af-descriptive-starter" value="" onChange={e=>{const candidate=copyDescriptiveStarter(e.target.value,createId("template"));if(candidate){setDraft(candidate);setMessage("Starter copied. Review and publish a custom version explicitly; select its observation category and source when documenting.");}}}>
+      <option value="">Choose a starter</option>{/* Fresh copies of each descriptive scope; no automatic publication. */}{descriptiveObservationStarters().map(item=><option key={item.kind} value={item.kind}>{item.title}</option>)}
+    </select></label>
+    <p className="field-help">These starters describe reported or observed information only. They are not clinical protocols, emergency monitoring, diagnosis or treatment instructions. Select descriptive care context when recording.</p>
     <label>Form title <input value={draft.title} onChange={e=>setDraft(prev=>({...prev,title:e.target.value}))}/></label>
     {/* Render root questions in declaration order. */}
     {draft.questions.map(q=><QuestionEditor key={q.id} question={q} change={change}/>)}

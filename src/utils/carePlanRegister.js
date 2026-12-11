@@ -1,5 +1,5 @@
 /** Fictional external plan register. Review is client-entered attribution, not clinical approval. */
-export const planCategories=Object.freeze({sleep:"Sleep",meal:"Food",drink:"Fluid intake",bowel:"Bowel movement","task-assistance":"Task assistance"});
+export const planCategories=Object.freeze({sleep:"Sleep",meal:"Food",drink:"Fluid intake",bowel:"Bowel movement","task-assistance":"Task assistance", "pain-discomfort":"Pain / discomfort", "seizure-event":"Seizure-event documentation", "swallowing-support":"Swallowing / meal support", "mobility-positioning":"Mobility / positioning", "hygiene":"Hygiene support", "skin-observation":"Skin observation"});
 const validId=v=>typeof v==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
 const validTime=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
 function text(v,max,label){if(typeof v!=="string"||!v.trim()||v.trim().length>max)throw Error("Enter "+label);return v.trim();}

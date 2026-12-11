@@ -45,3 +45,6 @@ Verified 168 tests / 414 geometry audits. Add optional source, actual occurrence
 
 ## Persistent descriptive context
 Verified parent 171 tests / 426 audits. Existing exact-version draft now retains optional observation context with shared ID/time/revision guards, explicit clear, original occurrence instant and exact reviewed link. Three additional unit tests and extended browser navigation/version/reset assertions authored. Further descriptive scopes and physical accessibility pending.
+
+## Descriptive health scope expansion
+Verified parent 174 tests / 426 audits. Six additional plan/context scopes and editable fictional starter copies support factual individualized documentation with distinct unknown/declined/not-observed responses. No clinical automation or new care kind. Three unit and six browser audits authored (177/432). Actual reload retention targeted in persistent sandbox; guided sessions remain intentionally ephemeral.

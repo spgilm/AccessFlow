@@ -1451,6 +1451,44 @@ try {
   await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('accessflow.public-demo.v1:')).sort())"),sandbox);
   console.log("PASS guided care, four layouts, reset and sandbox storage isolation");
+  // Real reload must exercise the persistent sandbox, not the intentionally ephemeral guided session.
+  await click(".af-staff-nav button","Residential care");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-plan-register'))"),"sandbox plan register");
+  await evaluate("document.querySelector('.af-care-plan-register').open=true");
+  await setInput(".af-plan-reference","Fictional reload discomfort reference");
+  await evaluate("document.querySelector('.af-care-plan-register input[value=pain-discomfort]').click()");
+  await click(".af-care-plan-register button","Save plan draft");
+  await setInput(".af-plan-reviewer","Reload test reviewer");
+  await click(".af-care-plan-register button","Record review");
+  await poll(()=>evaluate("document.querySelector('.af-care-plan-register [role=status]')?.textContent.includes('Review recorded')"),"sandbox reviewed reference");
+  await click(".af-staff-nav button","Forms & tracking");
+  await evaluate("document.querySelector('.af-form-designer').open=true");
+  await setSelect(".af-descriptive-starter","pain-discomfort");
+  await click(".af-form-designer button","Publish form version");
+  await poll(()=>evaluate("Array.from(document.querySelector('.af-form-template-select').options).some(o=>o.textContent.includes('Pain / discomfort observation'))"),"published fictional starter");
+  const reloadTemplate=await evaluate("Array.from(document.querySelector('.af-form-template-select').options).find(o=>o.textContent.includes('Pain / discomfort observation')).value");
+  await setSelect(".af-form-template-select",reloadTemplate);
+  await setSelect("#conditional-observation-status","unknown");
+  await evaluate("document.querySelector('.af-form-observation-context').open=true;document.querySelector('.af-form-context-enabled').click()");
+  await setSelect(".af-form-context-kind","pain-discomfort");
+  await setSelect(".af-form-context-source","reported");
+  await setInput(".af-form-context-reference","Fictional original reload text");
+  await poll(()=>evaluate("Array.from(document.querySelector('.af-form-context-plan').options).some(o=>o.textContent.includes('Fictional reload discomfort reference'))"),"eligible reload reference");
+  const reloadPlan=await evaluate("Array.from(document.querySelector('.af-form-context-plan').options).find(o=>o.textContent.includes('Fictional reload discomfort reference')).value");
+  await setSelect(".af-form-context-plan",reloadPlan);
+  await poll(()=>evaluate("Object.entries(localStorage).some(([k,v])=>k.startsWith('accessflow.public-demo.v1:')&&v.includes('Fictional original reload text')&&v.includes('observationDraft'))"),"persisted draft before reload");
+  await send("Page.reload",{ignoreCache:true});
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-nav'))"),"sandbox staff after actual reload");
+  await click(".af-staff-nav button","Forms & tracking");
+  await setSelect(".af-form-template-select",reloadTemplate);
+  await poll(()=>evaluate("document.querySelector('.af-form-context-reference')?.value==='Fictional original reload text'&&document.querySelector('.af-form-context-source')?.value==='reported'&&document.querySelector('#conditional-observation-status')?.value==='unknown'"),"actual reload retained draft");
+  assert.equal(await evaluate("document.querySelector('.af-form-context-plan').value"),reloadPlan);
+  await evaluate("document.querySelector('.af-form-observation-context').open=true");
+  await auditExpanded("descriptive-context-reload",".af-form-observation-context",5);
+  await resize(1440,900);
+  await click(".af-observation-form button","Submit observation");
+  await poll(()=>evaluate("document.querySelector('.af-form-receipt')?.textContent.includes('Linked reference: Fictional reload discomfort reference')"),"reloaded draft explicit submission");
+  console.log("PASS actual sandbox reload retains exact form and plan context");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {
