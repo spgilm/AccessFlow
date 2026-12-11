@@ -10,7 +10,7 @@ import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
-import {normalizeCarePlanRevisions,matchesCarePlanLink} from "./carePlanRegister.js";
+import {normalizeCarePlanRevisions,matchesCarePlanLink,eligibleCarePlans} from "./carePlanRegister.js";
 import { normalizeCareSchedule,normalizeCareScheduleRevisions } from "./careSchedule.js";
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { getDisplaySettings } from "../data/displaySettings.js";
@@ -172,8 +172,9 @@ export function inspectBackupImport(data){
   for(const row of n.careObservations){
    if(!row.planLink)continue;
    const linked=n.carePlanRevisions.find(r=>r.id===row.planLink.id);
-   if(!linked)notice(member,"Care plan links","Referenced revision absent; original link retained without retargeting.");
-   else if(!matchesCarePlanLink(linked,row.planLink)||linked.recordedAt>row.recordedAt||linked.effectiveAt>row.occurredAt||!linked.categories.includes(row.kind))add(member,"Care plan links",1,"Stored link conflicts with retained revision");
+   const sameRevision=n.carePlanRevisions.find(r=>r.planId===row.planLink.planId&&r.revision===row.planLink.revision);
+   if(!linked&&!sameRevision)notice(member,"Care plan links","Referenced revision absent; original link retained without retargeting.");
+   else if(!matchesCarePlanLink(linked,row.planLink)||!eligibleCarePlans(n.carePlanRevisions,row.kind,row.occurredAt,row.recordedAt).some(r=>matchesCarePlanLink(r,row.planLink)))add(member,"Care plan links",1,"Stored link conflicts with retained revision or its original eligibility");
   }
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);

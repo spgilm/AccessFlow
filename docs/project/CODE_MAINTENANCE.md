@@ -95,3 +95,5 @@ communityParticipation.js resolves optional activity by explicit identity and bu
 
 ### External plan register boundary
 carePlanRegister.js validates and projects immutable append-order revisions, exact reviewed link snapshots and cutoff eligibility. CarePlanRegisterPanel owns transient draft and reviewer input; App supplies recording time. CareObservationForm preserves optional reference and separate exact link; appendCareObservation validates profile-local eligibility. Backup comparison checks revision history and conflicting linked identity; export retains original link. Full traversal audit and physical accessibility remain incremental.
+
+Register transition hardening: retirement resolves the latest non-draft revision independently of the latest draft. Import checks both revision record ID and stable plan/revision tuple, and validates eligibility at the original observation timestamps. Append refuses noncanonical retained history instead of silently dropping it.

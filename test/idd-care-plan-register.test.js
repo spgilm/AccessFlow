@@ -12,7 +12,7 @@ const observed={id:"obs",kind:"meal",source:"observed",status:"ate",occurredAt:1
 function reviewed(){return appendCarePlanRevision(appendCarePlanRevision({id:"p",name:"Demo"},draft),review);}
 test("plan register preserves immutable draft and explicit review, cutoff and retirement",()=>{
  const p=reviewed(),prior=JSON.stringify(p.carePlanRevisions);
- assert.equal(eligibleCarePlans(p.carePlanRevisions,"meal",150,119).length,0);
+ assert.equal(eligibleCarePlans(p.carePlanRevisions,"meal",115,119).length,0);
  assert.equal(eligibleCarePlans(p.carePlanRevisions,"meal",150,200)[0].revision,2);
  assert.equal(eligibleCarePlans(p.carePlanRevisions,"sleep",150,200).length,0);
  assert.throws(()=>appendCarePlanRevision(p,{...retirement,expectedRevision:1}));
@@ -50,4 +50,23 @@ test("backup inspection blocks conflicting revision snapshots and discloses orph
  assert.deepEqual(result.imported.profiles[0].careObservations[0].planLink,saved.careObservations[0].planLink);
  const changed=JSON.parse(JSON.stringify(saved));changed.carePlanRevisions[1].reference="Wrong";
  assert.ok(backup(changed).issues.some(i=>i.category==="Care plan revisions"));
+});
+
+test("retirement can stop an existing reviewed plan while a new draft remains unreviewed",()=>{
+ const p=reviewed();
+ const pending=appendCarePlanRevision(p,{...draft,id:"draft-2",reference:"Fictional meal plan v2",recordedAt:250,effectiveAt:250,expectedRevision:2});
+ assert.equal(eligibleCarePlans(pending.carePlanRevisions,"meal",260,270)[0].id,"review-1");
+ const retired=appendCarePlanRevision(pending,{...retirement,expectedRevision:3});
+ assert.equal(retired.carePlanRevisions[3].reference,draft.reference);
+ assert.equal(retired.carePlanRevisions[2].state,"draft");
+ assert.equal(eligibleCarePlans(retired.carePlanRevisions,"meal",310,320).length,0);
+ assert.deepEqual(normalizeCarePlanRevisions(retired.carePlanRevisions),retired.carePlanRevisions);
+ const invalid={...pending,carePlanRevisions:[...pending.carePlanRevisions,{id:"bad"}]};
+ assert.throws(()=>appendCarePlanRevision(invalid,{...retirement,expectedRevision:3}),/history needs review/);
+});
+test("backup cannot silently replace a linked revision identity with another record ID",()=>{
+ const p=reviewed(),saved=appendCareObservation(p,{...observed,planLink:carePlanLink(p.carePlanRevisions[1])},"staff");
+ const changed=JSON.parse(JSON.stringify(saved));changed.carePlanRevisions[1].id="different-review";
+ const result=inspectBackupImport({profiles:[changed],templates:[]});
+ assert.ok(result.issues.some(i=>i.category==="Care plan links"));
 });

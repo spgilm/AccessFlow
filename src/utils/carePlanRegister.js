@@ -18,11 +18,14 @@ function buildRevision(rows,input){
   if(!validTime(input.effectiveAt)||input.reviewDueAt!==undefined&&(!validTime(input.reviewDueAt)||input.reviewDueAt<input.effectiveAt))throw Error("Choose valid effective and review dates");
   return {id,planId,revision,state,reference,categories:[...input.categories],effectiveAt:input.effectiveAt,recordedAt,...(input.reviewDueAt===undefined?{}:{reviewDueAt:input.reviewDueAt})};
  }
- if(!previous||state==="reviewed"&&previous.state!=="draft"||state==="retired"&&previous.state!=="reviewed")throw Error("Review a draft or retire a reviewed revision explicitly");
+ // A pending replacement draft must not prevent explicit retirement of an existing reviewed reference.
+ const priorReviewed=rows.findLast(r=>r.planId===planId&&r.state!=="draft");
+ if(!previous||state==="reviewed"&&previous.state!=="draft"||state==="retired"&&priorReviewed?.state!=="reviewed")throw Error("Review a draft or retire a reviewed revision explicitly");
+ const source=state==="retired"?priorReviewed:previous;
  const reviewer=text(input.reviewer,80,"reviewer attribution (maximum 80 characters)");
  // Copy the previous reference exactly; retirement is effective when recorded.
- const {reference,categories,reviewDueAt}=previous;
- return {id,planId,revision,state,reference,categories:[...categories],effectiveAt:state==="retired"?recordedAt:previous.effectiveAt,recordedAt,reviewer,...(reviewDueAt===undefined?{}:{reviewDueAt})};
+ const {reference,categories,reviewDueAt}=source;
+ return {id,planId,revision,state,reference,categories:[...categories],effectiveAt:state==="retired"?recordedAt:source.effectiveAt,recordedAt,reviewer,...(reviewDueAt===undefined?{}:{reviewDueAt})};
 }
 /** Normalize in append order. Invalid rows and conflicting identities cannot replace retained revisions. */
 export function normalizeCarePlanRevisions(items){
@@ -39,7 +42,10 @@ export function normalizeCarePlanRevisions(items){
 }
 /** Append a revision; optional expectedRevision prevents stale review/retirement actions. */
 export function appendCarePlanRevision(profile,input){
- const rows=normalizeCarePlanRevisions(profile.carePlanRevisions);
+ const original=profile.carePlanRevisions;
+ const rows=normalizeCarePlanRevisions(original);
+ // A write must never discard invalid or noncanonical historical records.
+ if(original!==undefined&&(!Array.isArray(original)||original.length!==rows.length||original.some((row,i)=>Object.keys(row).some(key=>JSON.stringify(row[key])!==JSON.stringify(rows[i][key])))))throw Error("Plan history needs review before adding a revision");
  const previous=rows.findLast(r=>r.planId===input.planId);
  if(input.expectedRevision!==undefined&&input.expectedRevision!==(previous?.revision??0))throw Error("Plan changed; review the latest revision");
  return {...profile,carePlanRevisions:[...rows,buildRevision(rows,input)]};
