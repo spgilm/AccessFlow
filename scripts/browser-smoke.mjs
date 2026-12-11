@@ -455,8 +455,10 @@ try {
   await evaluate("Array.from(document.querySelectorAll('.student-board-screen details')).forEach(e=>e.open=true)");
   await evaluate("(()=>{const s=document.querySelector('.af-social-practice select');s.value='space';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await poll(()=>evaluate("document.querySelectorAll('.af-social-practice [aria-label=\\\"Practice responses\\\"] button').length===3"),"fictional practice responses");
+  const beforeRehearsal=await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent");
   await click(".af-social-practice button","No, thank you");
   await poll(()=>evaluate("document.querySelector('.af-social-practice [role=status]')?.textContent==='You can say no to touch.'"),"non-graded rehearsal feedback");
+  assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeRehearsal);
   await auditExpanded("member-social-practice",".af-social-practice",5);
   await resize(1440,900);
   await click(".af-social-practice button","Stop practice");
@@ -465,6 +467,15 @@ try {
   await auditExpanded("member-community-cards",".community-access-panel",8);
   await resize(1440,900);
   console.log("PASS local social rehearsal and community cards");
+  await evaluate("(()=>{const s=document.querySelector('.af-community-participation select');s.value='m-library';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.af-community-participation')?.textContent.includes('Pack bag')"),"member selected outing context");
+  await auditExpanded("member-community-context",".af-community-participation",7);
+  await resize(1440,900);
+  await click(".af-community-participation button","I want to leave");
+  await poll(()=>evaluate("document.body.textContent.includes('Community preference: I want to leave — Library visit recorded.')"),"explicit community preference");
+  await click("[aria-labelledby=social-scripts-heading] button","Please ask me first");
+  await poll(()=>evaluate("document.body.textContent.includes('Social script: Please ask me first recorded.')"),"explicit boundary phrase");
+  console.log("PASS contextual community and explicit social messages");
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){

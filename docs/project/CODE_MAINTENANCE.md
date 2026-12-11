@@ -89,3 +89,6 @@ careObservations.js validates explicit source, kind, status, task and optional p
 
 ### Community and social support boundaries
 communityParticipation.js contains pure fictional rehearsal lookup/feedback and explicit contextual preparation message construction. StudentSocialScriptsPanel separates real messages from local-only rehearsal; StudentActivityReflectionPanel skip is local-only and keyed by member/activity. Community card customization remains authoritative. FormDesigner identity lookup and branch transformations documented further; full repository traversal audit and physical accessibility testing remain incomplete.
+
+### Contextual participation and external care-plan references
+communityParticipation.js resolves optional activity by explicit identity and builds immutable contextual message projections. CommunityAccessPanel owns local selection keyed by profile; existing practice component remains non-recording. CareObservationForm preserves external reference text for non-bed-check categories; careObservations.js validates length without inferring approval. Existing conditional form versioning is the basis of future configurable health workflows; CARE_PLAN_GOVERNANCE.md records unresolved governance requirements. Remaining comprehensive traversal and accessibility audit incomplete.

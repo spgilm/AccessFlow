@@ -29,3 +29,27 @@ export function outingPreparationEvent(activity,choice){
  if(!activity?.id||typeof activity.label!=="string"||typeof choice?.label!=="string"||!choice.label.trim())return null;
  return {type:"activity-prep",label:"Activity prep: "+choice.label+" for "+activity.label,activityId:activity.id,activityLabel:activity.label};
 }
+
+/** Independent participation responses, not attendance or consent records. */
+const participationChoices=Object.freeze([
+ Object.freeze({id:"prepare",label:"Show me the plan",emoji:"📋",icon:"eye",type:"activity-prep"}),
+ Object.freeze({id:"join",label:"I want to join",emoji:"✅",icon:"check",type:"community-access"}),
+ Object.freeze({id:"later",label:"Not now",emoji:"⏳",icon:"clock",type:"try-again-later"}),
+ Object.freeze({id:"leave",label:"I want to leave",emoji:"✋",icon:"stop",type:"community-access"}),
+ Object.freeze({id:"enjoyed",label:"I enjoyed it",emoji:"🙂",icon:"happy",type:"activity-reflection"}),
+ Object.freeze({id:"different",label:"Something different next time",emoji:"🔄",icon:"repeat",type:"activity-reflection"}),
+]);
+/** Copy each declared descriptor; callers cannot alter the shared options. */
+export function communityParticipationChoices(){return participationChoices.map(item=>({...item}));}
+/** Resolve only a member-selected activity identity, never infer an outing. */
+export function selectedCommunityActivity(activities,id){
+ return id&&Array.isArray(activities)?activities.find(item=>item?.id===id&&typeof item.label==="string")??null:null;
+}
+/** Construct one explicitly selected preference with optional activity context. */
+export function communityParticipationEvent(id,activity=null){
+ // Match the stable response ID, not arbitrary imported text.
+ const item=participationChoices.find(choice=>choice.id===id);
+ if(!item)return null;
+ const context=activity?.id&&typeof activity.label==="string"?activity:null;
+ return {type:item.type,label:"Community preference: "+item.label+(context?" — "+context.label:""),activityId:context?.id??null,activityLabel:context?.label??null};
+}

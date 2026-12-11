@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCareObservation,appendCareObservation,normalizeCareObservations} from "../src/utils/careObservations.js";
+import {careSnapshot} from "../src/utils/careReviewEvents.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {buildNormalizedWorkspaceExport} from "../src/utils/normalizedExport.js";
+test("existing health plan reference is retained without inferred approval or changes to original observation",()=>{
+ const input={id:"health-reference",kind:"meal",source:"observed",status:"ate",occurredAt:100,recordedAt:200,mealPercent:50,planReference:"Fictional meal plan / rev 2"};
+ const profile=appendCareObservation({id:"p",name:"Demo"},input,"staff");
+ const row=profile.careObservations[0];
+ assert.equal(row.planReference,input.planReference);
+ assert.equal(row.approved,undefined);
+ assert.equal(row.occurredAt,100);assert.equal(row.recordedAt,200);
+ assert.deepEqual(normalizeCareObservations([row]),[row]);
+ assert.deepEqual(normalizeImportedProfile(JSON.parse(JSON.stringify(profile))).careObservations,[row]);
+ assert.equal(buildNormalizedWorkspaceExport({profiles:[profile]}).careObservations[0].planReference,input.planReference);
+ assert.equal(careSnapshot(profile,199).original.length,0);
+ assert.deepEqual(careSnapshot(profile,200).original,[row]);
+ assert.throws(()=>createCareObservation({...input,planReference:"x".repeat(201)}));
+ assert.equal(createCareObservation({...input,kind:"bed-check",status:"completed"}).planReference,undefined);
+ assert.equal(createCareObservation({...input,planReference:""}).planReference,undefined);
+});

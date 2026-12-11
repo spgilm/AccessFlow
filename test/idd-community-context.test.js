@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {communityParticipationChoices,communityParticipationEvent,selectedCommunityActivity,socialPracticeScenario,socialPracticeFeedback} from "../src/utils/communityParticipation.js";
+import {getAacExpansionSettings} from "../src/data/aacExpansion.js";
+import {buildCommunicationHistorySummary} from "../src/utils/communicationHistory.js";
+import {buildActivityReadinessSummary} from "../src/utils/activityReadiness.js";
+test("optional community context is member selected and preferences never mutate task state",()=>{
+ const activity=Object.freeze({id:"library",label:"Library visit",completed:false});
+ const list=communityParticipationChoices();list[0].label="Changed";
+ assert.equal(communityParticipationChoices()[0].label,"Show me the plan");
+ assert.equal(selectedCommunityActivity([activity],""),null);
+ assert.equal(selectedCommunityActivity([activity],"missing"),null);
+ assert.equal(selectedCommunityActivity([activity],"library"),activity);
+ assert.deepEqual(communityParticipationEvent("leave",activity),{type:"community-access",label:"Community preference: I want to leave — Library visit",activityId:"library",activityLabel:"Library visit"});
+ assert.equal(communityParticipationEvent("join").activityId,null);
+ assert.equal(communityParticipationEvent("unknown",activity),null);
+ const events=["prepare","later","enjoyed"].map(id=>communityParticipationEvent(id,activity));
+ const [row]=buildActivityReadinessSummary({activities:[activity],supportEvents:events});
+ assert.equal(row.prepCount,1);assert.equal(row.tryLaterCount,1);assert.equal(row.reflectionCount,1);assert.equal(row.observationCount,0);
+ assert.equal(activity.completed,false);
+});
+test("explicit community and social messages appear in history but rehearsal is not a message",()=>{
+ const event={type:"aac-social-script",label:"Social script: Please ask me first"};
+ const summary=buildCommunicationHistorySummary([event,communityParticipationEvent("leave")]);
+ assert.equal(summary.total,2);
+ assert.deepEqual(summary.counts.map(x=>x.label),["Community preference","Social communication"]);
+ assert.equal(typeof socialPracticeFeedback("space","no"),"string");
+ assert.equal(socialPracticeScenario("space").type,undefined);
+ const custom=[{id:"mine",label:"My own words"}];
+ assert.equal(getAacExpansionSettings({aacExpansionSettings:{socialScripts:custom}}).socialScripts,custom);
+ assert.deepEqual(getAacExpansionSettings({aacExpansionSettings:{socialScripts:[]}}).socialScripts,[]);
+ assert.ok(getAacExpansionSettings({}).socialScripts.some(x=>x.id==="ask-first"));
+});

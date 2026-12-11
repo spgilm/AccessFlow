@@ -62,6 +62,9 @@ export const defaultSocialScripts = [
   { id: "stop-please", label: "Please stop", emoji: "✋", icon: "stop" },
   { id: "dont-understand", label: "I don’t understand", emoji: "❓", icon: "question" },
   { id: "goodbye", label: "Goodbye", emoji: "👋", icon: "hand" },
+  { id: "ask-first", label: "Please ask me first", emoji: "✋", icon: "hand" },
+  { id: "not-talk", label: "I do not want to talk now", emoji: "⏳", icon: "clock" },
+  { id: "respect-no", label: "Okay, I respect your choice", emoji: "👍", icon: "check" },
 ];
 
 export function getAacExpansionSettings(profile) {

@@ -563,6 +563,9 @@ useEffect(() => {
             >
               {displaySettings?.showCommunityAccessPanel !== false ? (
                 <StudentCommunityAccessPanel
+                  key={profile?.id}
+                  activities={activities}
+                  aboutMeProfile={aboutMeProfile}
                   lifeSkillsSettings={lifeSkillsSettings}
                   onSupportRequest={onSupportRequest}
                 />

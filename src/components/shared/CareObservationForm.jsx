@@ -57,8 +57,11 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
     </div></fieldset>
     {kind==="task-assistance"?<div className="af-adaptive-fields af-task-assistance-fields">
       <label>Task or skill <input className="af-assistance-task" required maxLength={200} value={task} onChange={e=>setTask(e.target.value)}/></label>
-      {!member?<label>Existing approved care-plan reference (optional) <input className="af-assistance-plan" maxLength={200} value={planReference} onChange={e=>setPlanReference(e.target.value)}/></label>:null}
       <p className="field-help">Record what was reported or directly observed, not checklist completion. {member?"You can choose not to report.":"A reference identifies an existing plan; this demo does not verify approval or supply clinical instructions."}</p>
+    </div>:null}
+    {!member&&kind!=="bed-check"?<div>
+      <label>Existing approved care-plan reference (optional) <input className="af-assistance-plan" maxLength={200} value={planReference} onChange={e=>setPlanReference(e.target.value)}/></label>
+      <p className="field-help">Enter the existing plan identifier and revision if known. This is an external reference, not verification of approval or clinical instructions.</p>
     </div>:null}
     <label>Information source <select required value={source} onChange={e=>setSource(e.target.value)}>
       {!member?<option value="">Choose how you know</option>:null}
@@ -73,7 +76,7 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
     <label>Anything else? <textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label></details>
     <button type="submit" className="primary-wide-button" disabled={!status||!source||(kind==="task-assistance"&&!task.trim())}>{member?"Save my report":"Save observation"}</button>
     {receipt&&!feedback?.error?<RecordingReceipt className="af-care-receipt" heading={(member?"Your report was saved":"Observation saved")+": "+careKinds[receipt.kind]+" — "+labels[receipt.status]+(memberName?" — "+memberName:"")} recordedAt={receipt.recordedAt}>
-      {receipt.task?<small>Task: {receipt.task}{receipt.planReference?" · Plan reference: "+receipt.planReference:""}</small>:null}
+      {receipt.task?<small>Task: {receipt.task}</small>:null}{receipt.planReference?<small>Plan reference: {receipt.planReference}</small>:null}
       <small>Occurred {new Date(receipt.occurredAt).toLocaleString()} · {careSources[receipt.source]}.</small>
       {visibleRecords?<small>{visibleRecords.some(r=>r.id===receipt.id)?"Included in the selected report.":"Outside the selected report filter."}</small>:null}
     </RecordingReceipt>:null}

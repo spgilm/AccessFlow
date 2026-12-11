@@ -20,9 +20,13 @@ const communicationTypeLabels = {
   "transition-support": "Transition",
   "board-select": "Board select",
   "board-message": "Board message",
+  "community-access": "Community preference",
+  "aac-social-script": "Social communication",
 };
 
 const priorityTypes = new Set([
+  "community-access",
+  "aac-social-script",
   "pain-body-message",
   "sensory-request",
   "regulation-pathway",

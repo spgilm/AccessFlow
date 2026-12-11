@@ -36,10 +36,14 @@ export function createCareObservation(input) {
   if (kind === "task-assistance") {
     const task = cleanText(input.task);
     if (!task || task.length > 200) throw Error("Describe the task (maximum 200 characters)");
-    const planReference = cleanText(input.planReference);
-    if (planReference.length > 200) throw Error("Keep the care-plan reference within 200 characters");
     row.task = task;
-    if (planReference) row.planReference = planReference;
+  }
+  // Preserve a staff-entered external reference as original text, not verified approval.
+  // Keep the dedicated overnight observation contract unchanged.
+  if(kind!=="bed-check"){
+    const planReference=cleanText(input.planReference);
+    if(planReference.length>200)throw Error("Keep the care-plan reference within 200 characters");
+    if(planReference)row.planReference=planReference;
   }
   if (input.scheduledFor!==undefined) {
     if(kind!=="bed-check"||source!=="observed"||status!=="completed"||!validTime(input.scheduledFor)||input.scheduledFor>occurredAt)throw Error("Invalid scheduled bed-check link");

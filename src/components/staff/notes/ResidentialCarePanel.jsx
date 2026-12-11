@@ -65,7 +65,7 @@ export default function ResidentialCarePanel({profile,onRecord,onSetSelfReport,o
       const rows=filtered.filter(r=>careSourceGroup(r.source)===g);
       return <section key={g}><h3>{label} — {rows.length}</h3>
         {rows.length?<ul>{rows.map(r=><li key={r.id}><strong>{careKinds[r.kind]} — {r.status}</strong> · {new Date(r.occurredAt).toLocaleString()} · {careSources[r.source]}
-          {r.task?<p>Task: {r.task}{r.planReference?" · Plan reference: "+r.planReference:""}</p>:null}
+          {r.task?<p>Task: {r.task}</p>:null}{r.planReference?<p>Plan reference: {r.planReference}</p>:null}
           {r.sleepMinutes!==undefined?" · "+r.sleepMinutes+" min":""}{r.mealPercent!==undefined?" · "+r.mealPercent+"%":""}
           {r.quantity?" · "+r.quantity.originalValue+" "+units[r.quantity.originalUnit].label:""}
           {r.notes?<p>{r.notes}</p>:null}<small>Recorded {new Date(r.recordedAt).toLocaleString()}{r.submissionId?" · Linked form":""}</small>
