@@ -1,5 +1,6 @@
 import { createMeasurement, numericValue } from "./measurement.js";
 import {validateCarePlanLink,eligibleCarePlans,matchesCarePlanLink} from "./carePlanRegister.js";
+import {validateFormObservation} from "./formObservationContext.js";
 
 export const careSources = Object.freeze({
   member: "Member self-report",
@@ -112,8 +113,10 @@ export function careTimeline(profile) {
   for (const form of profile?.formSubmissions ?? []) {
     if (!form || seen.has(form.id) || form.templateVersion !== 1 || !validTime(form.recordedAt)) continue;
     const a = form.answers ?? {};
-    const shared = {id:"form:"+form.id, source:"unspecified", occurredAt:form.recordedAt,
-      recordedAt:form.recordedAt, submissionId:form.id};
+    let context;
+    try{context=validateFormObservation(form.template??{id:form.templateId},form.observation,form.recordedAt);}catch{continue;}
+    const shared = {id:"form:"+form.id, source:context?.source??"unspecified", occurredAt:context?.occurredAt??form.recordedAt,
+      recordedAt:form.recordedAt, submissionId:form.id,...(context?.planReference?{planReference:context.planReference}:{}),...(context?.planLink?{planLink:context.planLink}:{})};
     if (form.templateId === "meal-observation" && ["yes","no"].includes(a.participated)) {
       rows.push({...shared,kind:"meal",status:a.participated==="yes"?"ate":"unknown",
         mealPercent:a.consumption,notes:cleanText(a.notes??a.reason)});

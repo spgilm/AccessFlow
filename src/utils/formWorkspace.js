@@ -1,6 +1,7 @@
 /** Profile-local pure workspace reducers. Callers persist returned state. */
 import { validateTemplate, pruneAnswers, createSubmission, updateAnswer, schemaFingerprint } from "./conditionalForms.js";
 import { conditionalFormTemplates } from "../data/conditionalFormTemplates.js";
+import {assertFormObservationEligibility} from "./formObservationContext.js";
 
 // Clone JSON-compatible schema data to isolate versions.
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -121,7 +122,7 @@ export function publishedTemplate(workspace,template){
  return saved;
 }
 // Append an explicit validated submission once, reject stale metadata and clear only its draft.
-export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision,sessionContext}) {
+export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision,sessionContext,observation}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
   // Idempotent replay is safe, including when the original template is no
   // longer selected. Reject altered schemas before using any draft answers.
@@ -134,7 +135,8 @@ export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedA
   if(draftRevision!==undefined&&draftRevision!==(draft?.revision??0))throw Error("Draft changed. Review the current answers before submitting.");
   if(draft&&recordedAt<draft.updatedAt)throw Error("Submission cannot precede its draft");
   const submissionId=id;
-  const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt,sessionContext});
+  const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt,sessionContext,observation});
+  assertFormObservationEligibility(profile,submission.observation,recordedAt);
   return {...profile,formWorkspace:clearDraft(workspace,saved),formSubmissions:[...(profile.formSubmissions??[]),submission]};
 }
 // Update by stable ID rather than array index; only the edited path is rebuilt.

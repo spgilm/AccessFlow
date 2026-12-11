@@ -39,3 +39,6 @@ Verified parent: 160 tests, 396 populated audits. Preserve existing local fictio
 
 ## Versioned external care-plan register
 Verified parent 163 tests / 402 geometry audits. Fictional register implements draft/review/retirement, effective and recorded times, optional review due, exact reviewed revision link and original reference preservation in the existing care engine. Configurable conditional forms remain separate descriptive workflows; explicit plan-to-form linkage and verified clinical governance pending. Three unit and twelve geometry audits authored. No clinical automation or new charges.
+
+## Plan-linked descriptive conditional forms
+Verified 168 tests / 414 geometry audits. Add optional source, actual occurrence time, category, original reference and exact reviewed revision to existing conditional form submission snapshots. Historical descriptive listings and backup retain schema and context; no auto clinical decisions or custom totals. Three unit and twelve browser audits authored (171/426), pending CI.

@@ -169,7 +169,9 @@ export function inspectBackupImport(data){
   compare(member,"Care observations",p.careObservations,n.careObservations);
   compare(member,"Care plan revisions",p.carePlanRevisions,n.carePlanRevisions);
   // Keep orphaned snapshots visible; a conflicting retained identity must block replacement.
-  for(const row of n.careObservations){
+  // Check care rows and explicit descriptive forms with the same historical eligibility rule.
+  const linkedRows=[...n.careObservations,...n.formSubmissions.filter(s=>s.observation).map(s=>({...s.observation,recordedAt:s.recordedAt}))];
+  for(const row of linkedRows){
    if(!row.planLink)continue;
    const linked=n.carePlanRevisions.find(r=>r.id===row.planLink.id);
    const sameRevision=n.carePlanRevisions.find(r=>r.planId===row.planLink.planId&&r.revision===row.planLink.revision);

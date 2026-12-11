@@ -2,15 +2,17 @@
 import {normalizeReviewSessionContext} from "./reviewSessionContext.js";
 import {validateTemplate,validId,own,schemaFingerprint,schemaKey,publishedSchemaStatus} from "./conditionalFormSchema.js";
 import {validateAnswers} from "./conditionalFormAnswers.js";
+import {validateFormObservation} from "./formObservationContext.js";
 const validTime = n => Number.isSafeInteger(n) && n>=0 && n<=8640000000000000;
 // Validate schema, answers and recording metadata; clone the schema and normalize optional attribution.
-export function createSubmission(template,rawAnswers,{id,recordedAt,sessionContext}) {
+export function createSubmission(template,rawAnswers,{id,recordedAt,sessionContext,observation}) {
   validateTemplate(template);
   if(!validId(id)||!validTime(recordedAt)) throw Error("Invalid submission metadata");
   const result=validateAnswers(template,rawAnswers);
   if(!result.valid)throw Error("Complete all applicable required fields");
   const context=normalizeReviewSessionContext(sessionContext);
-  return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers,...(context?{sessionContext:context}:{})};
+  const observationContext=validateFormObservation(template,observation,recordedAt);
+  return {id,recordedAt,templateId:template.id,templateVersion:template.version,template:JSON.parse(JSON.stringify(template)),answers:result.answers,...(context?{sessionContext:context}:{}),...(observationContext?{observation:observationContext}:{})};
 }
 // Preserve exact historical schemas; recompute quantities from original units.
 // Built-in identities cannot be impersonated. Published custom versions must

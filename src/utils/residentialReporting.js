@@ -1,4 +1,5 @@
 import { createMeasurement, totalMeasurements } from "./measurement.js";
+import {descriptiveFormObservations,validateFormObservation} from "./formObservationContext.js";
 import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
 import {amendedCareRows,careSnapshot} from "./careReviewEvents.js";
 import { normalizeTracking } from "./tracking.js";
@@ -19,10 +20,11 @@ export function residentialMeasurements(profile,tracking) {
       submission.answers?.participated!=="yes"||!value||typeof submission.id!=="string"||
       !Number.isSafeInteger(submission.recordedAt)||submission.recordedAt<0||seen.has(submission.id))continue;
     try {
+      const context=validateFormObservation(submission.template??{id:submission.templateId},submission.observation,submission.recordedAt);
       const m=createMeasurement(value.originalValue,value.originalUnit);
       if(m.dimension!=="volume")continue;
       seen.add(submission.id);
-      derived.push({id:"form:"+submission.id+":fluid",kind:"fluid-intake",occurredAt:submission.recordedAt,
+      derived.push({id:"form:"+submission.id+":fluid",kind:"fluid-intake",occurredAt:context?.occurredAt??submission.recordedAt,
         source:"form",submissionId:submission.id,questionId:"fluid",...m});
     } catch { /* Invalid imported answers must not affect a total. */ }
   }
@@ -63,5 +65,7 @@ export function timestampedCareReport(profile,date,period,unit,asOf){
  }
  const original=recordsInWindow(snapshot.original,date,period,"occurredAt",schedule),amended=recordsInWindow(snapshot.amended,date,period,"occurredAt",schedule);
  const ids=new Set(original.map(r=>r.id)),reviews=snapshot.reviews.filter(e=>ids.has(e.observationId)&&(e.type!=="disposition"||ids.has(e.otherId)));
- return {original,amended,reviews,manualOriginal,manualAmended,excludedLegacy,scheduleRevision,originalTotals:totals(original,manualOriginal),amendedTotals:totals(amended,manualAmended)};
+ // Descriptive forms are a separate read-only listing, not additional care totals.
+ const descriptiveForms=recordsInWindow(descriptiveFormObservations(profile?.formSubmissions,asOf),date,period,"occurredAt",schedule);
+ return {original,amended,reviews,manualOriginal,manualAmended,excludedLegacy,scheduleRevision,descriptiveForms,originalTotals:totals(original,manualOriginal),amendedTotals:totals(amended,manualAmended)};
 }
