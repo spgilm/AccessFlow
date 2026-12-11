@@ -1521,6 +1521,33 @@ try {
   await auditExpanded("descriptive-history-filter",".af-snapshot-descriptive",3);
   await resize(1440,900);
   console.log("PASS explicit published category and exact-source historical filters");
+  const exactRevision=await evaluate("Array.from(document.querySelector('.af-descriptive-plan').options).find(o=>o.textContent.includes('Fictional reload discomfort reference')).value");
+  await setSelect(".af-descriptive-plan","unlinked");
+  await poll(()=>evaluate("document.querySelector('.af-descriptive-visible-count')?.textContent.startsWith('Showing 0 ')"),"no unlinked matching forms");
+  await setSelect(".af-descriptive-plan",exactRevision);
+  await poll(()=>evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form summary')?.textContent.includes('(v2)')"),"exact historical revision filter");
+  await auditExpanded("descriptive-exact-revision-filter",".af-snapshot-descriptive",3);
+  await resize(1440,900);
+  await evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form').open=false;window.print=()=>{}");
+  await click(".af-care-snapshot button","Print historical care report");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-care-print-target .af-printed-form'))"),"static expanded print record");
+  assert.match(await evaluate("document.querySelector('.af-care-print-target .af-descriptive-print-filters').textContent"),/Fictional reload discomfort reference/);
+  assert.match(await evaluate("document.querySelector('.af-care-print-target .af-printed-form').textContent"),/Not observed during this period/);
+  assert.equal(await evaluate("document.querySelectorAll('.af-care-print-target .af-printed-form').length"),1);
+  await send("Emulation.setEmulatedMedia",{media:"print"});
+  assert.ok(await evaluate("document.querySelector('.af-care-print-target .af-printed-form dd').getBoundingClientRect().height>0"));
+  await send("Emulation.setEmulatedMedia",{media:"screen"});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  await poll(()=>evaluate("document.querySelector('.af-descriptive-plan')?.value!==undefined"),"print filter restored");
+  assert.equal(await evaluate("document.querySelector('.af-descriptive-plan').value"),exactRevision);
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"staff handoff after descriptive forms");
+  const handoffDay=await evaluate("new Date().toLocaleDateString('en-CA')");
+  await fillInput(".af-staff-content label:has(input[type=date]) input[type=date]",handoffDay);
+  await poll(()=>evaluate("document.querySelector('.handoff-report-panel pre')?.textContent.includes('Fictional reload discomfort reference')"),"source-separated descriptive handoff");
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Unknown \/ not established/);
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Not observed during this period/);
+  console.log("PASS exact revision filter, expanded print and descriptive staff handoff");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

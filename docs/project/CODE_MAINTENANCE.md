@@ -109,3 +109,6 @@ DescriptiveObservationStarters data module creates fresh question trees per scop
 
 ### Published category and descriptive history boundary
 Schema validator accepts only explicit supported custom category metadata; fingerprint already includes all fields. FormDesigner configures a draft only. Existing context validation resolves fixed category from retained schema, and backup compares exact published versions. DescriptiveFormHistory projects cutoff-qualified rows with exact category/source filters and submission counts; no clinical totals are changed. Added comments for new traversal/authoring paths; full source traversal and physical accessibility audit remain incomplete.
+
+### Descriptive reporting boundary
+formObservationContext.js keys exact saved plan tuples and retains historical option order. DescriptiveFormHistory owns independent filter state and static expanded print rendering; SubmittedForm shares the retained-answer projection with descriptiveReport.js. Handoff traverses cutoff-qualified rows by explicit source, retains schema labels and original units, discloses orphan links, and never changes clinical totals. Existing print isolation is retained. Comprehensive traversal documentation remains incremental.

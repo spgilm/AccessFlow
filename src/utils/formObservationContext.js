@@ -61,9 +61,9 @@ export function buildObservationContext(template,entry,revisions,recordedAt){
 }
 
 /** Filter already cutoff-qualified descriptive submissions without altering schemas, answers or provenance. */
-export function filterDescriptiveForms(rows,{kind="all",source="all"}={}){
+export function filterDescriptiveForms(rows,{kind="all",source="all",plan="all"}={}){
  // Retain original listing order. Source categories are exact, never inferred from account roles.
- return (rows??[]).filter(row=>(kind==="all"||row.observation?.kind===kind)&&(source==="all"||row.observation?.source===source));
+ return (rows??[]).filter(row=>(kind==="all"||row.observation?.kind===kind)&&(source==="all"||row.observation?.source===source)&&(plan==="all"||(plan==="unlinked"?!row.observation?.planLink:descriptivePlanKey(row.observation?.planLink)===plan)));
 }
 /** Count descriptive submissions by explicit source, not clinical events or findings. */
 export function descriptiveSourceCounts(rows){
@@ -71,4 +71,19 @@ export function descriptiveSourceCounts(rows){
  // Count one row per retained submission; uncertainty/decline remain original answers.
  for(const row of rows??[])if(Object.hasOwn(counts,row.observation?.source))counts[row.observation.source]++;
  return counts;
+}
+
+/** Exact saved plan snapshot key; no lookup by label or current eligibility. */
+export function descriptivePlanKey(link){
+ return link?"revision:"+JSON.stringify([link.id,link.planId,link.revision,link.reference]):null;
+}
+/** Collect exact revision choices from historical rows, including orphaned links. */
+export function descriptivePlanOptions(rows){
+ const options=new Map();
+ // Traverse retained submissions in order; identical snapshot identities share one option.
+ for(const row of rows??[]){
+  const link=row.observation?.planLink,key=descriptivePlanKey(link);
+  if(key&&!options.has(key))options.set(key,{key,link});
+ }
+ return [...options.values()];
 }

@@ -51,3 +51,6 @@ Verified parent 174 tests / 426 audits. Six additional plan/context scopes and e
 
 ## Version-specific descriptive categories and historical filters
 Verified parent 177 tests / 432 audits including actual sandbox reload. Optional published category configuration constrains submitted context without retroactive migration. Historical descriptive listing supports exact source/category filters and separate submission counts. Three tests and twelve geometry audits authored (180/444). No clinical automation.
+
+## Descriptive residential handoff and print
+Verified parent 180 tests / 444 audits. Exact revision and no-link historical filters, expanded filtered print records, and source-separated staff handoff by event day/cutoff preserve original schema answers and plan snapshots. Three unit tests and six geometry audits authored (183/450); CI pending. No clinical automation.

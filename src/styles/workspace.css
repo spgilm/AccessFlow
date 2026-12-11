@@ -656,7 +656,10 @@
  body:has(.af-care-print-target) :has(.af-care-print-target) {display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;background:white!important;color:black!important}
  body:has(.af-care-print-target) .af-care-print-target {display:block!important;background:white;color:black;font:11pt sans-serif;overflow-wrap:anywhere}
  .af-care-print-target li {break-inside:avoid}
- .af-care-print-target :is(h1,h2,h3,h4) {break-after:avoid}
+ .af-care-print-target :is(h1,h2,h3,h4,h5) {break-after:avoid}
+ .af-care-print-target .af-printed-form {border-top:1px solid #555;padding-block:6pt;overflow-wrap:anywhere;color:black;background:white}
+ .af-care-print-target .af-printed-form dl > div {break-inside:avoid}
+ .af-care-print-target .af-printed-form dd {white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
 .af-shell :is(.af-night-outstanding,.af-night-history,.af-night-view) :is(button,select,input[type=date]) {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}

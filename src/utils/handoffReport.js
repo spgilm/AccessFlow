@@ -8,7 +8,9 @@ import {careScheduleAt} from "./careSchedule.js";
 import {careTimeline} from "./careObservations.js";
 import {careReviewCounts} from "./datedReview.js";
 import {dailyNoteState,reviewCounts} from "./workspaceReview.js";
+import {descriptiveHandoffLines} from "./descriptiveReport.js";
 
+/** Build the staff handoff text for the selected event day; descriptive records have an explicit recording cutoff. */
 export function buildHandoffReport({
   profile,
   activities,
@@ -18,6 +20,7 @@ export function buildHandoffReport({
   progressGoals,
   checkIns,
   regulationPlan,
+  descriptiveAsOf=Date.now(),
 }) {
   const stats = getCompletionStats(activities);
   const name = profile?.name ?? "Selected profile";
@@ -57,6 +60,8 @@ export function buildHandoffReport({
     "Staff care addenda recorded on this date: "+careReviews.addenda,
     "Staff quantitative amendments recorded on this date: "+quantitativeAmendmentCount(profile,dailyNote?.date),
     "Review activity does not change original source counts.",
+    "",
+    ...descriptiveHandoffLines(profile,dailyNote?.date,descriptiveAsOf),
     ...(morning?["Morning handoff — prior night starting "+priorNight.date+" ("+priorNight.unit+"):",
       "Scheduled: "+morning.scheduled+"; directly observed: "+morning.observed+"; LOA entries: "+morning.loa+"; due LOA range: "+morningRange.loaRangeDue+"; not observed: "+morning.unobserved+"; due without entry or range: "+morningRange.actionableDue+"; upcoming: "+morning.upcoming+"."]:[]),
     ...(bedChecks?["Unit bed checks (night starting "+night.date+"; separate from calendar-day care records): "+night.unit,
