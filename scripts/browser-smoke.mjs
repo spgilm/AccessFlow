@@ -1421,6 +1421,22 @@ try {
   await setInput(".af-form-context-reference","Original external reference");
   await poll(()=>evaluate("document.querySelector('.af-form-context-plan')?.options.length===2"),"exact reviewed form reference");
   await evaluate("(()=>{const s=document.querySelector('.af-form-context-plan');s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  // Version switching and staff navigation retain the context, without copying it to another form.
+  const chosenPlan=await evaluate("document.querySelector('.af-form-context-plan').value");
+  await setSelect(".af-form-template-select","meal-observation:1");
+  assert.equal(await evaluate("document.querySelector('.af-form-context-enabled').checked"),false);
+  await setSelect(".af-form-template-select","bowel-observation:1");
+  await poll(()=>evaluate("document.querySelector('.af-form-context-reference')?.value==='Original external reference'"),"version-specific context restored");
+  await click(".af-staff-nav button","Care");
+  await click(".af-staff-nav button","Forms & tracking");
+  await setSelect(".af-form-template-select","bowel-observation:1");
+  await poll(()=>evaluate("document.querySelector('.af-form-context-source')?.value==='reported'&&document.querySelector('.af-form-context-reference')?.value==='Original external reference'"),"context retained after navigation");
+  assert.equal(await evaluate("document.querySelector('.af-form-context-plan').value"),chosenPlan);
+  await evaluate("document.querySelector('.af-form-observation-context').open=true");
+  await click(".af-observation-form button","Reset form");
+  await poll(()=>evaluate("document.querySelector('.af-form-reset-confirm')?.textContent.includes('observation context')"),"context reset confirmation");
+  await click(".af-form-reset-confirm button","Keep draft");
+  assert.equal(await evaluate("document.querySelector('.af-form-context-plan').value"),chosenPlan);
   await auditExpanded("descriptive-form-context",".af-form-observation-context",5);
   await resize(1440,900);
   await click(".af-observation-form button","Submit observation");

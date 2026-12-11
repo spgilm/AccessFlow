@@ -37,3 +37,25 @@ export function descriptiveFormObservations(submissions,asOf){
  }
  return rows;
 }
+
+/** Empty editor state; explicit clearing retains an empty context on the draft. */
+export const emptyObservationContext=()=>({enabled:false,kind:"",source:"",when:"",reference:"",planId:""});
+/** Validate incomplete draft inputs without inferring occurrence, source or link eligibility. */
+export function normalizeObservationDraft(template,entry){
+ if(!entry||typeof entry!=="object"||Array.isArray(entry)||typeof entry.enabled!=="boolean")throw Error("Invalid observation draft");
+ if(!entry.enabled)return emptyObservationContext();
+ const {kind,source,when,reference,planId,occurredAt,planLink}=entry;
+ if(typeof kind!=="string"||kind!==""&&!Object.hasOwn(planCategories,kind)||fixedFormCategory(template)&&kind!==""&&kind!==fixedFormCategory(template)||typeof source!=="string"||source!==""&&!Object.hasOwn(formObservationSources,source)||typeof when!=="string"||when!==""&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/.test(when)||typeof reference!=="string"||reference.length>200||typeof planId!=="string")throw Error("Invalid observation draft fields");
+ if(when? !validTime(occurredAt):occurredAt!==undefined)throw Error("Invalid saved occurrence instant");
+ const link=planLink===undefined?undefined:validateCarePlanLink(planLink);
+ if(planId?(link?.id!==planId):link!==undefined)throw Error("Invalid saved plan selection");
+ return {enabled:true,kind,source,when,reference,planId,...(when?{occurredAt}:{}),...(link?{planLink:link}:{})};
+}
+/** Finalize saved context at actual recording time; never reparse the saved local time or retarget a link. */
+export function buildObservationContext(template,entry,revisions,recordedAt){
+ const draft=normalizeObservationDraft(template,entry);
+ if(!draft.enabled)return undefined;
+ const context=validateFormObservation(template,{kind:fixedFormCategory(template)??draft.kind,source:draft.source,occurredAt:draft.occurredAt??recordedAt,planReference:draft.reference,...(draft.planLink?{planLink:draft.planLink}:{})},recordedAt);
+ assertFormObservationEligibility({carePlanRevisions:revisions},context,recordedAt);
+ return context;
+}

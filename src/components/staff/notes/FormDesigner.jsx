@@ -39,6 +39,7 @@ function QuestionEditor({question:q,change,depth=0}) {
 }
 /** Own local authoring state; callbacks persist drafts or publish immutable versions. */
 export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft,onDiscardDraft}) {
+  // Create a fresh authoring identity, never reuse a published version as a new form.
   const fresh=()=>({id:createId("template"),version:1,title:"New documentation form",questions:[]});
   const [draft,setDraft]=useState(()=>savedDraft??fresh());
   const [message,setMessage]=useState("");

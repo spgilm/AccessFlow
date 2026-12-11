@@ -178,6 +178,14 @@ export function inspectBackupImport(data){
    if(!linked&&!sameRevision)notice(member,"Care plan links","Referenced revision absent; original link retained without retargeting.");
    else if(!matchesCarePlanLink(linked,row.planLink)||!eligibleCarePlans(n.carePlanRevisions,row.kind,row.occurredAt,row.recordedAt).some(r=>matchesCarePlanLink(r,row.planLink)))add(member,"Care plan links",1,"Stored link conflicts with retained revision or its original eligibility");
   }
+  // Draft links may be stale, but a conflicting retained revision must not silently replace a selected snapshot.
+  for(const draft of n.formWorkspace.drafts){
+   const link=draft.observationDraft?.planLink;
+   if(!link)continue;
+   const retained=n.carePlanRevisions.find(r=>r.id===link.id||r.planId===link.planId&&r.revision===link.revision);
+   if(!retained)notice(member,"Draft care plan links","Selected revision absent; retained draft link requires review before submission.");
+   else if(!matchesCarePlanLink(retained,link))add(member,"Draft care plan links",1,"Draft selection conflicts with retained revision");
+  }
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);
   compare(member,"Night charts",p.bedCheckNights,n.bedCheckNights,{key:"date"});

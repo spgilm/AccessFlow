@@ -100,3 +100,6 @@ Register transition hardening: retirement resolves the latest non-draft revision
 
 ### Descriptive form observation context
 formObservationContext.js validates optional portable metadata separately from question schemas and checks exact eligible links on submission. FormObservationContext.jsx owns controlled transient fields; ConditionalFormsPanel retains existing draft guards, resets context on template selection and successful submission. SubmittedForm displays historical context, residential reporting lists explicit forms separately at cutoff. Backup validates both care and form links; normalized export retains submissions unchanged. Broader traversal audit remains incomplete.
+
+### Persistent form context boundary
+formObservationContext.js owns incomplete draft validation and final context construction; formWorkspace.js retains context on answer edits and advances the shared revision on context edits. ConditionalFormsPanel derives context from the exact selected draft, not independent transient state. Draft import checks exact plan snapshot conflicts and discloses missing links. Context reset uses existing confirmation and revision guard. FormDesigner fresh identity annotation added; comprehensive traversal audit remains incremental.

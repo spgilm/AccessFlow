@@ -42,3 +42,6 @@ Verified parent 163 tests / 402 geometry audits. Fictional register implements d
 
 ## Plan-linked descriptive conditional forms
 Verified 168 tests / 414 geometry audits. Add optional source, actual occurrence time, category, original reference and exact reviewed revision to existing conditional form submission snapshots. Historical descriptive listings and backup retain schema and context; no auto clinical decisions or custom totals. Three unit and twelve browser audits authored (171/426), pending CI.
+
+## Persistent descriptive context
+Verified parent 171 tests / 426 audits. Existing exact-version draft now retains optional observation context with shared ID/time/revision guards, explicit clear, original occurrence instant and exact reviewed link. Three additional unit tests and extended browser navigation/version/reset assertions authored. Further descriptive scopes and physical accessibility pending.

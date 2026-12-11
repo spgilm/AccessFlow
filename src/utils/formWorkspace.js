@@ -1,7 +1,7 @@
 /** Profile-local pure workspace reducers. Callers persist returned state. */
 import { validateTemplate, pruneAnswers, createSubmission, updateAnswer, schemaFingerprint } from "./conditionalForms.js";
 import { conditionalFormTemplates } from "../data/conditionalFormTemplates.js";
-import {assertFormObservationEligibility} from "./formObservationContext.js";
+import {assertFormObservationEligibility,normalizeObservationDraft,buildObservationContext} from "./formObservationContext.js";
 
 // Clone JSON-compatible schema data to isolate versions.
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -52,7 +52,10 @@ export function normalizeFormWorkspace(raw) {
       typeof v === "string" || (typeof v === "number" && Number.isFinite(v)) ||
       (v && typeof v === "object" && typeof v.unit === "string" &&
         (typeof v.value === "string" || (typeof v.value === "number" && Number.isFinite(v.value))))));
-    result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,...(Number.isSafeInteger(draft.revision)&&draft.revision>0?{revision:draft.revision}:{}),answers:pruneAnswers(template,rawAnswers)});
+    // Invalid optional metadata blocks retaining that draft; import preview reports the excluded record.
+    let observationDraft;
+    try{if(draft.observationDraft!==undefined)observationDraft=normalizeObservationDraft(template,draft.observationDraft);}catch{continue;}
+    result.drafts.push({id:draft.id,templateKey:draft.templateKey,updatedAt:draft.updatedAt,...(Number.isSafeInteger(draft.revision)&&draft.revision>0?{revision:draft.revision}:{}),answers:pruneAnswers(template,rawAnswers),...(observationDraft?{observationDraft}:{})});
     draftKeys.add(draft.templateKey);
   }
   if(raw?.designerDraft) {
@@ -101,9 +104,18 @@ export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
   const saved=publishedTemplate(workspace,template),existing=findDraft(workspace,saved);
   if(!Number.isSafeInteger(now)||now<0||!validId(existing?.id??id))throw Error("Invalid draft metadata");
   const draft={id:existing?.id??id,templateKey:keyFor(saved),updatedAt:Math.max(now,existing?.updatedAt??0),revision:(existing?.revision??0)+1,
-    answers:updateAnswer(saved,existing?.answers??{},questionId,value)};
+    answers:updateAnswer(saved,existing?.answers??{},questionId,value),...(existing?.observationDraft?{observationDraft:existing.observationDraft}:{})};
   // Replace only the target version draft while preserving others.
   return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
+}
+/** Edit or explicitly clear observation context on the exact version draft; preserve answers and advance the shared revision. */
+export function setDraftObservation(workspace,template,{id,entry,now,expected}){
+ const saved=publishedTemplate(workspace,template),existing=findDraft(workspace,saved);
+ if(expected&&(expected.id!==(existing?.id??null)||expected.updatedAt!==(existing?.updatedAt??null)||expected.revision!==(existing?.revision??0)))throw Error("Draft changed. Review the current context before editing.");
+ if(!Number.isSafeInteger(now)||now<0||!validId(existing?.id??id))throw Error("Invalid draft metadata");
+ const draft={id:existing?.id??id,templateKey:keyFor(saved),updatedAt:Math.max(now,existing?.updatedAt??0),revision:(existing?.revision??0)+1,answers:existing?.answers??{},observationDraft:normalizeObservationDraft(saved,entry)};
+ // Replace only this exact version; context-only drafts are valid unfinished records.
+ return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
 }
 // Clear the target draft only if expected metadata still matches.
 export function clearDraft(workspace,template,expected) {
@@ -134,6 +146,13 @@ export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedA
   if(draftUpdatedAt!==undefined&&draftUpdatedAt!==(draft?.updatedAt??null))throw Error("Draft changed. Review the current answers before submitting.");
   if(draftRevision!==undefined&&draftRevision!==(draft?.revision??0))throw Error("Draft changed. Review the current answers before submitting.");
   if(draft&&recordedAt<draft.updatedAt)throw Error("Submission cannot precede its draft");
+  // Persisted context is authoritative, including explicit clearing. Legacy callers without context retain compatibility.
+  if(draft?.observationDraft!==undefined){
+    if(draftUpdatedAt===undefined||draftRevision===undefined)throw Error("Review the current observation draft before submitting.");
+    const retained=buildObservationContext(saved,draft.observationDraft,profile.carePlanRevisions,recordedAt);
+    if(observation!==undefined&&JSON.stringify(observation)!==JSON.stringify(retained))throw Error("Observation context changed. Review the current draft.");
+    observation=retained;
+  }
   const submissionId=id;
   const submission=createSubmission(saved,draft?.answers??{},{id:submissionId,recordedAt,sessionContext,observation});
   assertFormObservationEligibility(profile,submission.observation,recordedAt);
