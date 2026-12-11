@@ -1489,6 +1489,38 @@ try {
   await click(".af-observation-form button","Submit observation");
   await poll(()=>evaluate("document.querySelector('.af-form-receipt')?.textContent.includes('Linked reference: Fictional reload discomfort reference')"),"reloaded draft explicit submission");
   console.log("PASS actual sandbox reload retains exact form and plan context");
+  // Explicitly configure a newer version of the same template; preserve original unconfigured history.
+  await evaluate("document.querySelector('.af-form-designer').open=true");
+  await setSelect(".af-form-designer select",reloadTemplate.split(":")[0]);
+  await setSelect(".af-designer-category","pain-discomfort");
+  await click(".af-form-designer button","Publish form version");
+  const configuredTemplate=reloadTemplate.split(":")[0]+":2";
+  await poll(()=>evaluate("Array.from(document.querySelector('.af-form-template-select').options).some(o=>o.value.endsWith(':2')&&o.textContent.includes('Pain / discomfort observation'))"),"configured version published");
+  await setSelect(".af-form-template-select",configuredTemplate);
+  await setSelect("#conditional-observation-status","not-observed");
+  await evaluate("document.querySelector('.af-form-observation-context').open=true;document.querySelector('.af-form-context-enabled').click()");
+  await poll(()=>evaluate("document.querySelector('.af-form-context-fixed')?.textContent.includes('Pain / discomfort')"),"fixed published category");
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-form-context-kind'))"),false);
+  await setSelect(".af-form-context-source","observed");
+  await setSelect(".af-form-context-plan",reloadPlan);
+  await auditExpanded("configured-observation-context",".af-form-observation-context",5);
+  await resize(1440,900);
+  await click(".af-observation-form button","Submit observation");
+  await poll(()=>evaluate("document.querySelector('.af-form-receipt')?.textContent.includes('(v2)')&&document.querySelector('.af-form-receipt')?.textContent.includes('Linked reference: Fictional reload discomfort reference')"),"configured version receipt");
+  await click(".af-staff-nav button","Residential care");
+  await evaluate("document.querySelector('.af-care-snapshot').open=true");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-snapshot-descriptive'))"),"historical descriptive report");
+  await setSelect(".af-descriptive-kind","pain-discomfort");
+  await setSelect(".af-descriptive-source","reported");
+  await poll(()=>evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form summary')?.textContent.includes('(v1)')"),"reported original version");
+  assert.equal(await evaluate("document.querySelectorAll('.af-snapshot-descriptive .af-submitted-form').length"),1);
+  await setSelect(".af-descriptive-source","observed");
+  await poll(()=>evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form summary')?.textContent.includes('(v2)')"),"observed configured version");
+  assert.equal(await evaluate("document.querySelectorAll('.af-snapshot-descriptive .af-submitted-form').length"),1);
+  await evaluate("document.querySelector('.af-snapshot-descriptive .af-submitted-form').open=true");
+  await auditExpanded("descriptive-history-filter",".af-snapshot-descriptive",3);
+  await resize(1440,900);
+  console.log("PASS explicit published category and exact-source historical filters");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

@@ -2,16 +2,16 @@
 import {planCategories,validateCarePlanLink,eligibleCarePlans,matchesCarePlanLink} from "./carePlanRegister.js";
 export const formObservationSources=Object.freeze({observed:"Staff directly observed",reported:"Staff recorded member report",other:"Staff recorded other source",unspecified:"Source unspecified"});
 const validTime=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
-/** Built-in meal/bowel forms have a fixed descriptive category; other forms require explicit selection. */
+/** Resolve built-in or explicitly published category; unconfigured legacy versions remain selectable. */
 export function fixedFormCategory(template){
- return template?.id==="meal-observation"?"meal":template?.id==="bowel-observation"?"bowel":null;
+ return template?.id==="meal-observation"?"meal":template?.id==="bowel-observation"?"bowel":Object.hasOwn(planCategories,template?.observationCategory)?template.observationCategory:null;
 }
 /** Validate portable metadata without resolving historical links or inventing provenance. */
 export function validateFormObservation(template,input,recordedAt){
  if(input===undefined)return undefined;
  if(!input||!Object.hasOwn(planCategories,input.kind)||!Object.hasOwn(formObservationSources,input.source)||!validTime(input.occurredAt)||!validTime(recordedAt)||input.occurredAt>recordedAt)throw Error("Choose a valid observation category, source and occurrence time");
  const fixed=fixedFormCategory(template);
- if(fixed&&fixed!==input.kind)throw Error("Observation category must match this built-in form");
+ if(fixed&&fixed!==input.kind)throw Error("Observation category must match this published form version");
  const row={kind:input.kind,source:input.source,occurredAt:input.occurredAt};
  if(input.planReference!==undefined){
   if(typeof input.planReference!=="string"||input.planReference.length>200)throw Error("Keep the external reference within 200 characters");
@@ -58,4 +58,17 @@ export function buildObservationContext(template,entry,revisions,recordedAt){
  const context=validateFormObservation(template,{kind:fixedFormCategory(template)??draft.kind,source:draft.source,occurredAt:draft.occurredAt??recordedAt,planReference:draft.reference,...(draft.planLink?{planLink:draft.planLink}:{})},recordedAt);
  assertFormObservationEligibility({carePlanRevisions:revisions},context,recordedAt);
  return context;
+}
+
+/** Filter already cutoff-qualified descriptive submissions without altering schemas, answers or provenance. */
+export function filterDescriptiveForms(rows,{kind="all",source="all"}={}){
+ // Retain original listing order. Source categories are exact, never inferred from account roles.
+ return (rows??[]).filter(row=>(kind==="all"||row.observation?.kind===kind)&&(source==="all"||row.observation?.source===source));
+}
+/** Count descriptive submissions by explicit source, not clinical events or findings. */
+export function descriptiveSourceCounts(rows){
+ const counts=Object.fromEntries(Object.keys(formObservationSources).map(key=>[key,0]));
+ // Count one row per retained submission; uncertainty/decline remain original answers.
+ for(const row of rows??[])if(Object.hasOwn(counts,row.observation?.source))counts[row.observation.source]++;
+ return counts;
 }

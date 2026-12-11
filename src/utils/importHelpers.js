@@ -164,6 +164,11 @@ export function inspectBackupImport(data){
   // Advance the accepted cursor only for submissions not rejected by validation.
   for(const [index,row] of (Array.isArray(p.formSubmissions)?p.formSubmissions:[]).entries())if(!rejectedForms.has(index))compareFields(member,"Submitted forms",row,forms.submissions[acceptedIndex++],index+1);
   compare(member,"Published form versions",p.formWorkspace?.templates,n.formWorkspace.templates,{fields:false});
+  // Match each exact version, never merely the template ID. Preserve category and all historical schema fields.
+  for(const [index,row] of (Array.isArray(p.formWorkspace?.templates)?p.formWorkspace.templates:[]).entries()){
+   const retained=n.formWorkspace.templates.find(t=>t.id===row?.id&&t.version===row?.version);
+   if(retained)compareFields(member,"Published form versions",row,retained,index+1);
+  }
   compare(member,"Unfinished form drafts",p.formWorkspace?.drafts,n.formWorkspace.drafts);
   if(p.formWorkspace?.designerDraft&&!n.formWorkspace.designerDraft)add(member,"Form designer draft",1,"Invalid draft");
   compare(member,"Care observations",p.careObservations,n.careObservations);

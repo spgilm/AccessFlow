@@ -1,6 +1,7 @@
 /** Schema validation and structural identity. No storage or source mutation. */
 import {createMeasurement} from "./measurement.js";
 import {conditionalFormTemplates} from "../data/conditionalFormTemplates.js";
+import {planCategories} from "./carePlanRegister.js";
 // Branches belong to choice options. Unique IDs and a bounded recursive walk
 // prevent ambiguous answers and excessive nesting in imported templates.
 const types = new Set(["choice","text","number","count","duration","quantity"]);
@@ -10,6 +11,8 @@ export const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,100}$/.te
 export function validateTemplate(template, {allowBlankLabels=false}={}) {
   if (!validId(template?.id) || !Number.isSafeInteger(template.version) || template.version<1 ||
       typeof template.title!=="string" || (!allowBlankLabels && !template.title.trim()) || !Array.isArray(template.questions)) throw Error("Invalid form template");
+  // Optional category is immutable schema metadata, not an inferred finding or a source default.
+  if(template.observationCategory!==undefined&&(!Object.hasOwn(planCategories,template.observationCategory)||conditionalFormTemplates.some(t=>t.id===template.id)))throw Error("Invalid configurable observation category");
   const ids=new Set(); let count=0;
   // Recursively validate all branches using one shared ID set and bounded depth/count.
   function walk(questions,depth) {

@@ -106,3 +106,6 @@ formObservationContext.js owns incomplete draft validation and final context con
 
 ### Descriptive starter authoring boundary
 DescriptiveObservationStarters data module creates fresh question trees per scope; FormDesigner copies one under fresh identity and requires explicit publish. Existing schema and context validators handle exact version and plan link; no custom clinical projections. Context editor consolidates imports and documents explicit patch. Browser reload regression runs after existing guided isolation assertion in disposable sandbox. Comprehensive traversal audit remains incomplete.
+
+### Published category and descriptive history boundary
+Schema validator accepts only explicit supported custom category metadata; fingerprint already includes all fields. FormDesigner configures a draft only. Existing context validation resolves fixed category from retained schema, and backup compares exact published versions. DescriptiveFormHistory projects cutoff-qualified rows with exact category/source filters and submission counts; no clinical totals are changed. Added comments for new traversal/authoring paths; full source traversal and physical accessibility audit remain incomplete.

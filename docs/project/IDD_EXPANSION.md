@@ -48,3 +48,6 @@ Verified parent 171 tests / 426 audits. Existing exact-version draft now retains
 
 ## Descriptive health scope expansion
 Verified parent 174 tests / 426 audits. Six additional plan/context scopes and editable fictional starter copies support factual individualized documentation with distinct unknown/declined/not-observed responses. No clinical automation or new care kind. Three unit and six browser audits authored (177/432). Actual reload retention targeted in persistent sandbox; guided sessions remain intentionally ephemeral.
+
+## Version-specific descriptive categories and historical filters
+Verified parent 177 tests / 432 audits including actual sandbox reload. Optional published category configuration constrains submitted context without retroactive migration. Historical descriptive listing supports exact source/category filters and separate submission counts. Three tests and twelve geometry audits authored (180/444). No clinical automation.

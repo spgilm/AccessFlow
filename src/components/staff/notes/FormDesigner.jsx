@@ -3,6 +3,7 @@ import { createId } from "../../../utils/formatters.js";
 import { validateTemplate } from "../../../utils/conditionalForms.js";
 import { editQuestion, makeQuestion } from "../../../utils/formWorkspace.js";
 import {descriptiveObservationStarters,copyDescriptiveStarter} from "../../../data/descriptiveObservationStarters.js";
+import {planCategories} from "../../../utils/carePlanRegister.js";
 
 /** Supported question types, rendered in declaration order. */
 const types=["choice","text","number","count","duration","quantity"];
@@ -46,6 +47,14 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
   const [message,setMessage]=useState("");
   /** Apply an identity-based question edit without changing published history. */
   function change(id,edit){setDraft(prev=>({...prev,questions:editQuestion(prev.questions,id,edit)}));setMessage("");}
+  /** Configure the candidate only; removing category does not revise an older publication. */
+  function configureCategory(value){
+    setDraft(prev=>{
+      const {observationCategory,...rest}=prev;
+      return value?{...rest,observationCategory:value}:rest;
+    });
+    setMessage("");
+  }
   /** Validate the complete candidate before requesting explicit publication. */
   function publish(){
     try {validateTemplate(draft);if(!draft.questions.length)throw Error("Add at least one question");onPublish(draft);setMessage("Custom template version published for this profile.");}
@@ -62,6 +71,10 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
     </select></label>
     <p className="field-help">These starters describe reported or observed information only. They are not clinical protocols, emergency monitoring, diagnosis or treatment instructions. Select descriptive care context when recording.</p>
     <label>Form title <input value={draft.title} onChange={e=>setDraft(prev=>({...prev,title:e.target.value}))}/></label>
+    <label>Observation category for this version (optional) <select className="af-designer-category" value={draft.observationCategory??""} onChange={e=>configureCategory(e.target.value)}>
+      <option value="">Unconfigured — select when recording</option>{/* Explicit category choices; no default is inferred from a title or starter. */}{Object.entries(planCategories).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+    </select></label>
+    <p className="field-help">A configured category constrains optional observation context for this published version only. Source, occurrence and plan reference still require separate entry. Older versions are unchanged.</p>
     {/* Render root questions in declaration order. */}
     {draft.questions.map(q=><QuestionEditor key={q.id} question={q} change={change}/>)}
     <div className="row-actions">

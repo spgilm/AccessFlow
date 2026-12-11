@@ -10,6 +10,7 @@ export function SubmittedForm({submission:s,published,planRevisions=[]}){
  return <details className="af-submitted-form" data-submission-id={s.id}><summary>{s.template?.title} (v{s.templateVersion}) — {new Date(s.recordedAt).toLocaleString()}</summary>
   <p className="af-form-history-schema">{status==="published"?"Matches the retained published version.":status==="historical"?"Historical schema retained; matching publication unavailable.":"Schema conflicts with the retained published version. Review the original backup."} Submitted answers are read-only.</p>
   {normalizeReviewSessionContext(s.sessionContext)?<p className="af-form-submission-provenance">{s.sessionContext.role} account {s.sessionContext.userId} · client-recorded session context; not server-verified</p>:null}
+  {s.template.observationCategory?<p>Published category: {planCategories[s.template.observationCategory]} (v{s.templateVersion})</p>:null}
   {s.observation?<div className="af-form-retained-context">
    <p>{planCategories[s.observation.kind]} · {formObservationSources[s.observation.source]} · Occurred {new Date(s.observation.occurredAt).toLocaleString()} · Recorded {new Date(s.recordedAt).toLocaleString()}</p>
    {s.observation.planReference?<p>Original external reference: {s.observation.planReference}</p>:null}

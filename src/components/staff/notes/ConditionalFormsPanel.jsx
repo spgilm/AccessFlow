@@ -64,7 +64,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
     {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setResetTarget(null);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
     <p className="field-help">Recording for <strong>{profile.name}</strong>. New submissions use the actual submission time.</p>
-    <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.</p>
+    <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.{template.observationCategory?" · Configured observation category":""}</p>
     {reviewContext?<p className="field-help">Admitted account context will be recorded with the submission; client-recorded metadata is not server-verified audit evidence.</p>:null}
     <form className="af-observation-form" noValidate onSubmit={submit}>
       {/* Render applicable questions in schema order with depth and error associations. */}
