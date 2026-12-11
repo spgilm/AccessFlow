@@ -5,10 +5,12 @@ import IconSymbol from "../../shared/IconSymbol.jsx";
  *
  * Student-facing community access / safety communication cards.
  */
+/** Display individualized public-setting communication and saved preparation steps. */
 export default function StudentCommunityAccessPanel({ lifeSkillsSettings, onSupportRequest }) {
   const cards = lifeSkillsSettings?.communityCards ?? [];
   const safetySteps = lifeSkillsSettings?.communitySafetySteps ?? [];
 
+  /** Emit only an explicitly selected community message; never track location. */
   function recordCard(item) {
     onSupportRequest?.({
       type: "community-access",
@@ -27,6 +29,7 @@ export default function StudentCommunityAccessPanel({ lifeSkillsSettings, onSupp
       </div>
 
       <div className="support-choice-grid">
+        {/* Preserve the member’s configured card order and identities. */}
         {cards.map((item) => (
           <button key={item.id} type="button" className="support-choice-button" onClick={() => recordCard(item)}>
             <IconSymbol item={item} />

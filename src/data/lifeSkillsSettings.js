@@ -13,6 +13,9 @@ export const defaultCommunityCards = [
   { id: "call-support", label: "Call support person", emoji: "📞", icon: "phone" },
   { id: "stop", label: "Please stop", emoji: "✋", icon: "stop" },
   { id: "space", label: "I need space", emoji: "🫧", icon: "pause" },
+  { id: "leave", label: "I want to leave", emoji: "🚪", icon: "arrow-right" },
+  { id: "no-thanks", label: "No, thank you", emoji: "✋", icon: "stop" },
+  { id: "more-time", label: "I need more time", emoji: "⏳", icon: "clock" },
 ];
 
 export const defaultCommunitySafetySteps = [

@@ -7,6 +7,7 @@ import { editQuestion, makeQuestion } from "../../../utils/formWorkspace.js";
 const types=["choice","text","number","count","duration","quantity"];
 /** Render one authoring question and its nested choices. Edits use stable IDs; no publication occurs here. */
 function QuestionEditor({question:q,change,depth=0}) {
+  // Merge a patch only into the selected question identity; recursive traversal belongs to editQuestion.
   const set=patch=>change(q.id,current=>({...current,...patch}));
   return <fieldset className="af-question-editor">
     <legend>{q.label}</legend>
@@ -22,6 +23,7 @@ function QuestionEditor({question:q,change,depth=0}) {
     {q.type==="choice"?<>
       {/* Traverse option branches in schema order; nested editors retain question IDs. */}
       {q.options.map(o=><div key={o.value} className="af-answer-branch">
+        {/* Update or remove only the matching option identity; preserve sibling branches and their order. */}
         <label>Answer label <input value={o.label} onChange={e=>set({options:q.options.map(x=>x.value===o.value?{...x,label:e.target.value}:x)})}/></label>
         {/* Recursively render only this option’s children in their saved order. */}
         {(o.questions??[]).map(child=><QuestionEditor key={child.id} question={child} change={change} depth={depth+1}/>)}
@@ -49,8 +51,9 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
   }
   return <details className="panel af-form-designer"><summary>Design a custom conditional form</summary>
     <p className="field-help">Custom forms are profile-local. Publishing a revision preserves prior submissions and drafts. Use Save designer draft to keep unfinished editing work with this profile. Publishing clears the saved designer draft.</p>
+    {/* Resolve the selected template by identity and copy its schema before editing; do not mutate published versions. */}
     <label>Revise or copy existing template <select value="" onChange={e=>{const t=templates.find(x=>x.id===e.target.value);if(t)setDraft(JSON.parse(JSON.stringify(t.custom?t:{...t,id:createId("template"),version:1,title:t.title+" (copy)"})));setMessage("");}}>
-      <option value="">Choose template</option>{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
+      <option value="">Choose template</option>{/* Render available templates in provided order. */}{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
     </select></label>
     <label>Form title <input value={draft.title} onChange={e=>setDraft(prev=>({...prev,title:e.target.value}))}/></label>
     {/* Render root questions in declaration order. */}

@@ -311,6 +311,7 @@ useEffect(() => {
 
               {displaySettings?.showActivityReflectionPanel !== false ? (
                 <StudentActivityReflectionPanel
+                  key={JSON.stringify([profile?.id,currentActivity?.id])}
                   currentActivity={currentActivity}
                   onSupportRequest={onSupportRequest}
                 />
@@ -546,6 +547,7 @@ useEffect(() => {
 
               {displaySettings?.showSocialScriptsPanel !== false ? (
                 <StudentSocialScriptsPanel
+                  key={profile?.id}
                   aacExpansionSettings={aacExpansionSettings}
                   onSupportRequest={onSupportRequest}
                 />

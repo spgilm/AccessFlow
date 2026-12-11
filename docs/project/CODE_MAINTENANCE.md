@@ -86,3 +86,6 @@ taskRecovery.js builds contextual explicit messages without mutating an activity
 
 ### Task assistance observation boundary
 careObservations.js validates explicit source, kind, status, task and optional plan reference before appending. CareObservationForm.jsx owns temporary input state and actual recording time; ResidentialCarePanel.jsx projects original task/reference in timeline, candidate review and historical snapshots. No checklist state is mutated. Repeated-entry grouping and disposition validation compare task text for the assistance category; matching text is not proof of duplicate identity. Further source-wide traversal documentation remains incremental.
+
+### Community and social support boundaries
+communityParticipation.js contains pure fictional rehearsal lookup/feedback and explicit contextual preparation message construction. StudentSocialScriptsPanel separates real messages from local-only rehearsal; StudentActivityReflectionPanel skip is local-only and keyed by member/activity. Community card customization remains authoritative. FormDesigner identity lookup and branch transformations documented further; full repository traversal audit and physical accessibility testing remain incomplete.

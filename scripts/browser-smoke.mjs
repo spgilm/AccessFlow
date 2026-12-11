@@ -448,6 +448,23 @@ try {
   assert.equal(await evaluate("Boolean(document.querySelector('.sensory-panel > button'))"),true);
   await auditExpanded("member-voluntary-regulation",".regulation-pathway-panel",3);
   console.log("PASS member autonomy and voluntary regulation controls");
+  // Exercise real community cards and local-only social rehearsal on the member's Talk route.
+  await resize(1440,900);
+  await click(".workflow-tabs button","Talk");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-social-practice')&&document.querySelector('.community-access-panel'))"),"community and social panels");
+  await evaluate("Array.from(document.querySelectorAll('.student-board-screen details')).forEach(e=>e.open=true)");
+  await evaluate("(()=>{const s=document.querySelector('.af-social-practice select');s.value='space';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelectorAll('.af-social-practice [aria-label=\\\"Practice responses\\\"] button').length===3"),"fictional practice responses");
+  await click(".af-social-practice button","No, thank you");
+  await poll(()=>evaluate("document.querySelector('.af-social-practice [role=status]')?.textContent==='You can say no to touch.'"),"non-graded rehearsal feedback");
+  await auditExpanded("member-social-practice",".af-social-practice",5);
+  await resize(1440,900);
+  await click(".af-social-practice button","Stop practice");
+  assert.equal(await evaluate("document.querySelector('.af-social-practice select').value"),"");
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-social-practice [role=status]'))"),false);
+  await auditExpanded("member-community-cards",".community-access-panel",8);
+  await resize(1440,900);
+  console.log("PASS local social rehearsal and community cards");
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){

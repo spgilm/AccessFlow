@@ -1,13 +1,20 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import {useState} from "react";
+import {socialPracticeScenario,socialPracticeFeedback} from "../../../utils/communityParticipation.js";
 
 /**
  * StudentSocialScriptsPanel
  *
  * Student-facing social scripts board.
  */
+/** Separate real communication from optional, local fictional rehearsal. */
 export default function StudentSocialScriptsPanel({ aacExpansionSettings, onSupportRequest }) {
   const items = aacExpansionSettings?.socialScripts ?? [];
+  const [scenarioId,setScenarioId]=useState("");
+  const [feedback,setFeedback]=useState("");
+  const scenario=socialPracticeScenario(scenarioId);
 
+  /** Send a real message only through this explicit communication action. */
   function recordItem(item) {
     onSupportRequest?.({
       type: "aac-social-script",
@@ -25,6 +32,7 @@ export default function StudentSocialScriptsPanel({ aacExpansionSettings, onSupp
       </div>
 
       <div className="support-choice-grid aac-grid">
+        {/* Render the individualized real-message vocabulary in saved order. */}
         {items.map((item) => (
           <button key={item.id} type="button" className="support-choice-button aac-choice-button" aria-label={item.label} onClick={() => recordItem(item)}>
             <IconSymbol item={item} />
@@ -32,6 +40,22 @@ export default function StudentSocialScriptsPanel({ aacExpansionSettings, onSupp
           </button>
         ))}
       </div>
+      <details className="student-tool-group compact-details af-social-practice">
+        <summary>Practice a conversation (optional)</summary>
+        <p className="field-help">These are fictional examples, not real messages. Practice is not recorded or scored.</p>
+        <label>Choose a situation <select value={scenarioId} onChange={e=>{setScenarioId(e.target.value);setFeedback("");}}>
+          <option value="">Choose if you want</option><option value="space">Personal space</option><option value="join">Joining a group</option><option value="understand">Understanding someone</option>
+        </select></label>
+        {scenario?<div>
+          <p>{scenario.prompt}</p>
+          <div className="row-actions" role="group" aria-label="Practice responses">
+            {/* Every response is a valid expression of a preference, not a graded answer. */}
+            {scenario.responses.map(response=><button type="button" className="secondary-button" key={response.id} onClick={()=>setFeedback(socialPracticeFeedback(scenario.id,response.id)??"")}>{response.label}</button>)}
+          </div>
+          {feedback?<p role="status">{feedback}</p>:null}
+        </div>:null}
+        <button type="button" className="secondary-button" onClick={()=>{setScenarioId("");setFeedback("");}}>Stop practice</button>
+      </details>
     </section>
   );
 }

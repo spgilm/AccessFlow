@@ -1,4 +1,5 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import {outingPreparationEvent} from "../../../utils/communityParticipation.js";
 
 /**
  * StudentActivityPrepPanel
@@ -12,8 +13,13 @@ const prepChoices = [
   { id: "more-time", label: "More time", emoji: "🕒", icon: "clock" },
   { id: "show-first", label: "Show first step", emoji: "1️⃣", icon: "eye" },
   { id: "quiet", label: "Quiet first", emoji: "🤫", icon: "quiet" },
+  { id: "where", label: "Where are we going?", emoji: "🧭", icon: "location" },
+  { id: "who", label: "Who will be there?", emoji: "👥", icon: "help" },
+  { id: "leave", label: "Can we plan a way to leave?", emoji: "🚪", icon: "arrow-right" },
+  { id: "decline", label: "I do not want to go", emoji: "✋", icon: "stop" },
 ];
 
+/** Preview the saved activity and individualized support tips; emit only explicit member preferences. */
 export default function StudentActivityPrepPanel({ currentActivity, aboutMeProfile, onSupportRequest }) {
   if (!currentActivity) {
     return null;
@@ -21,13 +27,10 @@ export default function StudentActivityPrepPanel({ currentActivity, aboutMeProfi
 
   const firstStep = currentActivity.steps?.[0]?.label ?? "Look at the activity card.";
 
+  /** Request preparation or decline without altering the activity or checklist. */
   function recordChoice(choice) {
-    onSupportRequest?.({
-      type: "activity-prep",
-      label: `Activity prep: ${choice.label} for ${currentActivity.label}`,
-      activityId: currentActivity.id,
-      activityLabel: currentActivity.label,
-    });
+    const event=outingPreparationEvent(currentActivity,choice);
+    if(event)onSupportRequest?.(event);
   }
 
   return (
@@ -36,6 +39,7 @@ export default function StudentActivityPrepPanel({ currentActivity, aboutMeProfi
         <p className="eyebrow">Get ready</p>
         <h3 id="activity-prep-heading">Prepare for {currentActivity.label}</h3>
         <p className="field-help">First step: {firstStep}</p>
+        <p className="field-help">You can ask about a trip or activity, request a change, or choose not to participate.</p>
       </div>
 
       <div className="readiness-tip-card">
@@ -44,6 +48,7 @@ export default function StudentActivityPrepPanel({ currentActivity, aboutMeProfi
       </div>
 
       <div className="support-choice-grid">
+        {/* Render preparation and boundary choices in their declared order. */}
         {prepChoices.map((choice) => (
           <button key={choice.id} type="button" className="support-choice-button" aria-label={choice.label} onClick={() => recordChoice(choice)}>
             <IconSymbol item={choice} />
