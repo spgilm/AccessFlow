@@ -24,16 +24,17 @@ function storedReview(profileId,input){
  const captured=captureHandoffReview({...input,recordedAt:input.reviewedAt});
  const row={id:input.id,...captured,reviewedAt:input.reviewedAt,recordedAt:input.recordedAt};
  if(input.sessionContext!==undefined&&!row.sessionContext)throw Error("Invalid client session attribution");
+ if(!validId(profileId))throw Error("Invalid historical member identity");
  return row;
 }
-/** Retain first valid original row per identity; backup inspection reports rejected or altered records. */
+/** Retain first valid original row per identity in nondecreasing save-time order; backup inspection reports exclusions. */
 export function normalizeHandoffReviews(profile){
  const rows=[],seen=new Set();
  // Traverse original append order; never combine same-date reviews or substitute their text.
  for(const raw of Array.isArray(profile?.handoffReviews)?profile.handoffReviews:[]){
   try{
    const row=storedReview(profile.id,raw);
-   if(seen.has(row.id))continue;
+   if(seen.has(row.id)||rows.length&&row.recordedAt<rows.at(-1).recordedAt)continue;
    rows.push(row);seen.add(row.id);
   }catch{/* Invalid rows are reported by backup inspection. */}
  }

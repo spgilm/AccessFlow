@@ -121,3 +121,6 @@ handoffReview.js captures and compares exact report/member/date/client session a
 
 ### Historical handoff review boundary
 handoffReview.js validates portable snapshots, normalizes original append order, rejects conflicting identities and guards against dropping invalid retained history. App checks exact current report and supplies actual save time. HandoffReviewHistory projects selected event day and UTC recording cutoff without changing source rows; historical downloads use saved text. HandoffReportPanel retains local review separately. New traversals documented; broader FormDesigner and comprehensive source audit remain incremental.
+
+### Historical review chronology and authoring traversal
+normalizeHandoffReviews visits original order and rejects backwards recording instants rather than sorting; append refuses invalid retained history, and backup preview detects exclusions. History panel discloses invalid retained rows when present. Browser checks actual reload, original snapshot and exact Blob text at the download boundary and profile isolation. FormDesigner annotates matching option append/filter and patch scope. Broader traversal review remains incomplete.

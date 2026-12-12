@@ -63,3 +63,6 @@ Explicit local exact-text handoff review and reviewed-copy download, unfinished 
 
 ## Persistent historical staff review
 Verified parent 188 tests / 456 audits. Explicitly save immutable profile-local handoff review snapshots with separate preparation/save times, exact attribution, date/cutoff history, original downloads and backup/export integrity. Three tests and six geometry audits authored (191/462), CI pending. No clinical automation.
+
+## Historical review chronology and reload continuity
+Verified parent 191/462. Align normalization and append chronology, preserve equal-time original order, reject conflicting/cross-profile identities and add actual persistent sandbox reload, exact download Blob comparison and profile isolation regressions. Three unit and six browser audits authored (194/468), CI pending. No clinical automation.

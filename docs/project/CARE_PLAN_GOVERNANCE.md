@@ -43,3 +43,5 @@ Staff handoff may prepare an explicitly attributed local review copy of the exac
 
 ## Explicit historical handoff review save
 Preparing an attributed local review remains transient. Explicit save retains immutable report text, stable profile-local review identity, original reviewer/session context, preparation instant and separate actual save instant. Date/UTC recording-cutoff history exports the saved snapshot rather than the current report. Backup conflicts block restore; original observations remain unchanged. No authenticated sign-off, clinical approval or completion. 191/462 authored target; CI pending.
+
+Historical handoff import now applies the same nondecreasing save-time rule as append; backwards rows are excluded and backup preview blocks restore rather than sorting into apparent validity. Equal timestamps preserve append order. Review identity is profile-scoped; download uses original exact snapshot. Reload/download/profile isolation regression authored, CI pending (194/468).

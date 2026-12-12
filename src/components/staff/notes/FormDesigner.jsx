@@ -10,6 +10,7 @@ const types=["choice","text","number","count","duration","quantity"];
 /** Render one authoring question and its nested choices. Edits use stable IDs; no publication occurs here. */
 function QuestionEditor({question:q,change,depth=0}) {
   // Merge a patch only into the selected question identity; recursive traversal belongs to editQuestion.
+  /** Merge a local field patch through the parent identity-based editor; published schemas stay unchanged. */
   const set=patch=>change(q.id,current=>({...current,...patch}));
   return <fieldset className="af-question-editor">
     <legend>{q.label}</legend>
@@ -30,7 +31,9 @@ function QuestionEditor({question:q,change,depth=0}) {
         {/* Recursively render only this option’s children in their saved order. */}
         {(o.questions??[]).map(child=><QuestionEditor key={child.id} question={child} change={change} depth={depth+1}/>)}
         <div className="row-actions">
+          {/* Append only to the matching option branch, retaining existing child IDs and limiting recursion depth. */}
           <button type="button" className="secondary-button" disabled={depth>=19} onClick={()=>set({options:q.options.map(x=>x.value===o.value?{...x,questions:[...(x.questions??[]),makeQuestion(createId("question"))]}:x)})}>Add follow-up question</button>
+          {/* Filter only the selected branch; retain at least one option and preserve sibling order. */}
           <button type="button" className="secondary-button" disabled={q.options.length<=1} onClick={()=>set({options:q.options.filter(x=>x.value!==o.value)})}>Remove answer branch</button>
         </div>
       </div>)}

@@ -43,3 +43,34 @@ test("backup and normalized export preserve exact review snapshots and reject du
  }
  assert.deepEqual(normalizeHandoffReviews(profile),[]);
 });
+
+test("imported handoff history cannot normalize backwards save times or sort them into apparent validity",()=>{
+ const later={...row,id:"later",recordedAt:300},backwards={...row,id:"backwards",recordedAt:250};
+ const original={...profile,handoffReviews:[row,later,backwards]},before=JSON.stringify(original);
+ assert.deepEqual(normalizeHandoffReviews(original).map(r=>r.id),["review-1","later"]);
+ assert.deepEqual(historicalHandoffReviews(original,row.date,299).map(r=>r.id),["review-1"]);
+ assert.ok(inspectBackupImport({profiles:[original],templates:[]}).issues.some(i=>i.category==="Historical handoff reviews"));
+ assert.throws(()=>appendHandoffReview(original,{...row,id:"next",recordedAt:400}),/Review historical/);
+ assert.equal(JSON.stringify(original),before);
+});
+test("equal save times retain explicit append order and same-date snapshots never merge",()=>{
+ const next={...row,id:"equal",report:"Different original report",reviewedAt:150};
+ const p=appendHandoffReview(appendHandoffReview(profile,row),next);
+ assert.deepEqual(normalizeHandoffReviews(p).map(r=>r.id),["review-1","equal"]);
+ assert.deepEqual(historicalHandoffReviews(p,row.date,200).map(r=>r.report),[row.report,next.report]);
+ assert.equal(appendHandoffReview(p,next),p);
+ assert.throws(()=>appendHandoffReview(p,{...next,reviewer:"Changed"}),/Conflicting/);
+ assert.equal(inspectBackupImport({profiles:[p],templates:[]}).excluded,0);
+});
+test("same review ID in distinct member histories remains scoped; exact export ignores current report changes",()=>{
+ const a=appendHandoffReview(profile,row),other={id:"other",name:"Other fictional member"};
+ const b=appendHandoffReview(other,{...row,profileId:other.id,report:"Other member report"});
+ const restored=JSON.parse(JSON.stringify([a,b])).map(normalizeImportedProfile);
+ assert.equal(inspectBackupImport({profiles:restored,templates:[]}).excluded,0);
+ assert.equal(historicalHandoffReviews(restored[0],row.date,200)[0].report,row.report);
+ assert.equal(historicalHandoffReviews(restored[1],row.date,200)[0].report,"Other member report");
+ const exported=buildNormalizedWorkspaceExport({profiles:restored}).handoffReviews;
+ assert.deepEqual(exported.map(r=>[r.profileId,r.id]),[[profile.id,row.id],[other.id,row.id]]);
+ assert.equal(historicalHandoffText(historicalHandoffReviews({...restored[0],notes:"Later notes"},row.date,200)[0]),historicalHandoffText(a.handoffReviews[0]));
+ assert.throws(()=>appendHandoffReview(other,row));
+});

@@ -1600,6 +1600,55 @@ try {
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"saved history survives navigation");
   console.log("PASS persistent historical handoff review, cutoff and navigation");
+  // Preserve exact historical text across a real reload in the persistent sandbox.
+  await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
+  const savedHistoryText=await evaluate("document.querySelector('.af-handoff-history-row pre').textContent");
+  const reviewedMember=await evaluate("document.querySelector('.af-member-picker select').value");
+  await poll(()=>evaluate("Object.entries(localStorage).some(([k,v])=>k.startsWith('accessflow.public-demo.v1:')&&v.includes('handoffReviews')&&v.includes('Historical fictional reviewer'))"),"saved review reaches browser storage");
+  await evaluate("window.__handoffReloadMarker=true");
+  await send("Page.reload",{ignoreCache:true});
+  await poll(()=>evaluate("!window.__handoffReloadMarker&&Boolean(document.querySelector('.af-staff-nav'))"),"actual historical review page reload");
+  assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),reviewedMember);
+  await click(".af-staff-nav button","Reports");
+  await fillInput(".af-staff-content label:has(input[type=date]) input[type=date]",handoffDay);
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"saved review after actual reload");
+  await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
+  assert.equal(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),savedHistoryText);
+  // Intercept the browser download boundary and inspect the actual Blob bytes, without writing personal files.
+  const downloadText=await evaluate(`(async()=>{
+    const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;
+    let captured,filename;
+    try{
+      URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob)};
+      HTMLAnchorElement.prototype.click=function(){filename=this.download};
+      document.querySelector('.af-handoff-history-row button').click();
+      return {text:await captured.text(),filename};
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=anchorClick}
+  })()`);
+  assert.equal(downloadText.text,savedHistoryText);
+  assert.match(downloadText.filename,/historical-handoff\.txt$/);
+  await auditExpanded("historical-handoff-reloaded",".af-handoff-history",2);
+  await resize(1440,900);
+  // The prior import fixture may leave one profile. Create a fictional second member through the UI if needed.
+  let otherMember=await evaluate("Array.from(document.querySelector('.af-member-picker select').options).find(o=>o.value&&o.value!=="+JSON.stringify(reviewedMember)+")?.value");
+  if(!otherMember){
+   await click(".af-staff-nav button","Members");
+   await evaluate("document.querySelectorAll('.staff-tool-group').forEach(e=>e.open=true)");
+   await setInput(".profile-panel .compact-form input","Fictional handoff isolation member");
+   await click(".profile-panel .compact-form button","Add");
+   await poll(()=>evaluate("document.querySelector('.af-member-picker select').value!=="+JSON.stringify(reviewedMember)),"new fictional member selected");
+   otherMember=await evaluate("document.querySelector('.af-member-picker select').value");
+  }else await setSelect(".af-member-picker select",otherMember);
+  assert.notEqual(otherMember,reviewedMember);
+  await click(".af-staff-nav button","Reports");
+  await fillInput(".af-staff-content label:has(input[type=date]) input[type=date]",handoffDay);
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(0)')"),"isolated member has no saved review");
+  assert.equal(await evaluate("document.querySelector('.af-handoff-history')?.textContent.includes('Historical fictional reviewer')"),false);
+  await setSelect(".af-member-picker select",reviewedMember);
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"original member review restored");
+  await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
+  assert.equal(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),savedHistoryText);
+  console.log("PASS actual saved handoff reload, exact download bytes and profile isolation");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {
