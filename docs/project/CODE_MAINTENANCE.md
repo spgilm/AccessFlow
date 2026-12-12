@@ -115,3 +115,6 @@ formObservationContext.js keys exact saved plan tuples and retains historical op
 
 ### Print and cutoff continuity
 DescriptiveFormHistory retains interactive disclosure nodes during print and separately renders static articles. ResidentialCarePanel keeps the listing mounted for valid zero-row cutoffs so active exact selection is not reset. descriptiveReport validates cutoff bounds, labels the resolved event-day zone and projects original client session attribution. Full traversal documentation remains incremental.
+
+### Local review boundary
+handoffReview.js captures and compares exact report/member/date/client session and actual explicit review time; reviewedHandoffText exports the original snapshot with disclaimers. HandoffReportPanel holds transient state keyed by profile, never writes source observations. workspaceReview.js counts original drafts separately by enabled context and entered answers; ConditionalFormsPanel displays version-specific details. Comprehensive traversal audit remains incremental.

@@ -4,6 +4,7 @@ import {createSubmission} from "../src/utils/conditionalForms.js";
 import {descriptiveFormObservations,filterDescriptiveForms,descriptivePlanOptions,descriptivePlanKey} from "../src/utils/formObservationContext.js";
 import {retainedFormAnswers,descriptiveHandoffLines} from "../src/utils/descriptiveReport.js";
 import {buildHandoffReport} from "../src/utils/handoffReport.js";
+import {defaultCareSchedule} from "../src/utils/careSchedule.js";
 import {appendCarePlanRevision,carePlanLink} from "../src/utils/carePlanRegister.js";
 const t={id:"fictional-handoff",version:1,title:"Fictional support",questions:[{id:"status",label:"Information available",type:"choice",required:true,options:[{value:"unknown",label:"Unknown / not established"},{value:"declined",label:"Member declined to share"}]},{id:"note",label:"Original detail",type:"text"}]};
 const link={id:"r1",planId:"p1",revision:2,reference:"Same label"};
@@ -45,7 +46,7 @@ test("staff handoff uses event day and recording cutoff, separates explicit sour
 });
 
 test("descriptive handoff rejects invalid recording cutoffs and labels the occurrence zone",()=>{
- const p={careSchedule:{zone:"UTC"},formSubmissions:[]};
+ const p={careSchedule:{...defaultCareSchedule(),zone:"UTC"},formSubmissions:[]};
  for(const cutoff of [-1,0.5,NaN,Infinity,8640000000000001])assert.deepEqual(descriptiveHandoffLines(p,"2026-12-11",cutoff),[]);
  const lines=descriptiveHandoffLines(p,"2026-12-11",at);
  assert.ok(lines.includes("Occurrence day: 2026-12-11; event time zone: UTC"));

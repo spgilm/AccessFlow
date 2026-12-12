@@ -19,3 +19,18 @@ export function reviewCounts(profile, activities, note) {
     designerDraft: Boolean(profile?.formWorkspace?.designerDraft)
   };
 }
+
+/** Describe normalized unfinished response drafts without interpreting missing answers as findings. */
+export function unfinishedDraftSummary(workspace){
+ const drafts=Array.isArray(workspace?.drafts)?workspace.drafts:[];
+ const summary={total:drafts.length,withAnswers:0,withContext:0,contextOnly:0,empty:0};
+ // Count original draft records once; enabled context may be incomplete.
+ for(const draft of drafts){
+  const answers=Object.keys(draft.answers??{}).length>0,context=draft.observationDraft?.enabled===true;
+  if(answers)summary.withAnswers++;
+  if(context)summary.withContext++;
+  if(context&&!answers)summary.contextOnly++;
+  if(!context&&!answers)summary.empty++;
+ }
+ return summary;
+}

@@ -1,7 +1,26 @@
 /**
  * Staff handoff report panel.
  */
-export default function HandoffReportPanel({ handoffReport, onDownloadHandoffReport }) {
+import {useState} from "react";
+import {captureHandoffReview,handoffReviewMatches,reviewedHandoffText} from "../../../utils/handoffReview.js";
+import {unfinishedDraftSummary} from "../../../utils/workspaceReview.js";
+import {buildSafeFilename,downloadTextFile} from "../../../utils/exportHelpers.js";
+/** Review a local exact report copy; do not write sign-off or modify source records. */
+export default function HandoffReportPanel({ handoffReport, onDownloadHandoffReport,profile,date,reviewContext,onOpenForms }) {
+  const [reviewer,setReviewer]=useState(""),[review,setReview]=useState(null),[message,setMessage]=useState("");
+  const current={profileId:profile?.id,date,report:handoffReport,sessionContext:reviewContext};
+  const matches=handoffReviewMatches(review,current);
+  const drafts=unfinishedDraftSummary(profile?.formWorkspace);
+  /** Capture the actual review time only on explicit activation. */
+  function recordReview(){
+    try{setReview(captureHandoffReview({...current,reviewer,recordedAt:Date.now()}));setMessage("Local review copy prepared. Source records are unchanged.");}
+    catch(error){setMessage(error.message);}
+  }
+  /** Download the exact reviewed snapshot only while its context still matches. */
+  function downloadReview(){
+    if(!matches)return;
+    downloadTextFile(buildSafeFilename(date+"-"+(profile?.name??"profile")+"-reviewed-handoff")+".txt",reviewedHandoffText(review),"text/plain");
+  }
   return (
     <section className="panel handoff-report-panel" aria-labelledby="handoff-report-heading">
       <div className="section-heading-row">
@@ -17,6 +36,21 @@ export default function HandoffReportPanel({ handoffReport, onDownloadHandoffRep
         </button>
       </div>
 
+      <section className="af-handoff-review" aria-label="Unfinished documentation and local handoff review">
+        <h3>Review before handoff</h3>
+        <p>{drafts.total} unfinished response drafts (all dates) · {drafts.contextOnly} context-only drafts · {drafts.withAnswers} with answers.</p>
+        <p className="field-help">Drafts are not submitted observations. No draft count establishes completion or adequacy.</p>
+        <button type="button" className="secondary-button" onClick={onOpenForms}>Review unfinished forms</button>
+        <label>Reviewer attribution <input className="af-handoff-reviewer" maxLength={80} value={reviewer} onChange={e=>{setReviewer(e.target.value);setReview(null);setMessage("");}}/></label>
+        <p className="field-help">Record a local review of this exact report text. This is not clinical approval or authenticated sign-off. Review state is not saved to the workspace; download explicitly to retain a copy.</p>
+        <div className="row-actions">
+          <button type="button" className="secondary-button" disabled={!profile||!reviewer.trim()} onClick={recordReview}>Prepare attributed review copy</button>
+          <button type="button" className="secondary-button" disabled={!matches} onClick={downloadReview}>Download reviewed copy</button>
+          <button type="button" className="secondary-button" disabled={!review} onClick={()=>{setReview(null);setMessage("Local review cleared.");}}>Clear local review</button>
+        </div>
+        {review?<p className="af-handoff-review-status" role="status">{matches?"Review copy: "+review.reviewer+" · "+new Date(review.recordedAt).toLocaleString():"Report or member/date changed. Prepare a new review copy."}</p>:null}
+        {message?<p role="status">{message}</p>:null}
+      </section>
       <details className="weekly-report-details" open>
         <summary>Handoff report</summary>
         <pre>{handoffReport}</pre>

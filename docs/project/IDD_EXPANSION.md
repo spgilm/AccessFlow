@@ -57,3 +57,6 @@ Verified parent 180 tests / 444 audits. Exact revision and no-link historical fi
 
 ## Descriptive report state hardening
 Verified 183 tests / 450 audits, including exact revision filters, expanded print and staff handoff. Preserve screen disclosure state across print, exact filter state across empty cutoff, and explicit day/zone and client session context in staff handoffs. Two unit tests and expanded browser assertions authored (185/450). No clinical automation.
+
+## Residential review usability
+Explicit local exact-text handoff review and reviewed-copy download, unfinished draft counts and direct forms navigation. No clinical approval, completion inference or persisted review history. Three additional tests and six geometry audits authored (188/456), prior failed UTC fixture repaired without weakening assertions.

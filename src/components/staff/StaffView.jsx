@@ -652,6 +652,11 @@ export default function StaffView({
     >
       <label>Handoff date<input type="date" value={documentationDate} onChange={e=>{if(e.target.value)onDocumentationDateChange(e.target.value);}}/></label>
       <HandoffReportPanel
+        key={selectedProfileId}
+        profile={selectedProfile}
+        date={documentationDate}
+        reviewContext={reviewContext}
+        onOpenForms={()=>setActiveStaffTab("forms")}
         handoffReport={handoffReport}
         onDownloadHandoffReport={onDownloadHandoffReport}
       />

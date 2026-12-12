@@ -7,6 +7,7 @@ import FormDesigner from "./FormDesigner.jsx";
 import {createSubmission,validateAnswers,visibleQuestions} from "../../../utils/conditionalForms.js";
 import {createId} from "../../../utils/formatters.js";
 import {trackingForProfile} from "../../../utils/tracking.js";
+import {unfinishedDraftSummary} from "../../../utils/workspaceReview.js";
 import {QuestionInput} from "./ConditionalQuestionInput.jsx";
 import {SubmittedForm} from "./SubmittedForm.jsx";
 import FormObservationContext from "./FormObservationContext.jsx";
@@ -17,6 +18,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
   const [version,setVersion]=useState(null);
   const workspace=normalizeFormWorkspace(profile?.formWorkspace);
   const templates=availableTemplates(workspace);
+  const unfinished=unfinishedDraftSummary(workspace);
   // Include latest versions and older versions only when an unfinished draft exists.
   const choices=[...templates,...workspace.templates.filter(t=>!templates.some(latest=>latest.id===t.id&&latest.version===t.version)&&findDraft(workspace,t))];
   const [attempted,setAttempted]=useState(false);
@@ -61,7 +63,7 @@ export default function ConditionalFormsPanel({profile,onSaveSubmission,onUpdate
       {choices.map(t=><option key={t.id+":"+t.version} value={t.id+":"+t.version}>{t.title} (v{t.version}){findDraft(workspace,t)?" — draft":""}</option>)}
     </select></label>
     {/* Render unfinished drafts by stable version key. */}
-    {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setResetTarget(null);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
+    {workspace.drafts.length?<details className="af-form-draft-index"><summary>Unfinished drafts ({workspace.drafts.length})</summary><p className="field-help">{unfinished.contextOnly} context-only · {unfinished.withAnswers} with answers · {unfinished.empty} empty drafts. All dates; not submitted observations.</p>{workspace.drafts.map(d=>{const t=choices.find(x=>x.id+":"+x.version===d.templateKey);return t?<div key={d.id} className="row-actions"><span>{t.title} (v{t.version}) · {new Date(d.updatedAt).toLocaleString()} · {Object.keys(d.answers).length} entered answers{d.observationDraft?.enabled?" · Context entered":""}</span><button type="button" className="secondary-button" onClick={()=>{setTemplateId(t.id);setVersion(t.version);setAttempted(false);setResetTarget(null);setMessage("");}}>Resume {t.title} v{t.version}</button></div>:null;})}</details>:null}
     {draft?<p role="status">Draft stored in this profile. Last updated {new Date(draft.updatedAt).toLocaleString()}. Unfinished answers are not submitted observations.</p>:null}
     <p className="field-help">Recording for <strong>{profile.name}</strong>. New submissions use the actual submission time.</p>
     <p className="af-form-version-note">Published version {template.version} · Submission retains this exact schema.{template.observationCategory?" · Configured observation category":""}</p>

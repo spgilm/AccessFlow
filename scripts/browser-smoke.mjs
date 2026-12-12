@@ -1565,6 +1565,19 @@ try {
   assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Unknown \/ not established/);
   assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Not observed during this period/);
   console.log("PASS exact revision filter, expanded print and descriptive staff handoff");
+  await setInput(".af-handoff-reviewer","Fictional staff reviewer");
+  await click(".af-handoff-review button","Prepare attributed review copy");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-review-status')?.textContent.includes('Fictional staff reviewer')"),"explicit handoff review");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-handoff-review button')).find(b=>b.textContent==='Download reviewed copy').disabled"),false);
+  await auditExpanded("staff-handoff-review",".af-handoff-review",5);
+  await resize(1440,900);
+  await fillInput(".af-staff-content label:has(input[type=date]) input[type=date]","2001-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-review-status')?.textContent.includes('Prepare a new review copy')"),"changed date invalidates review");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-handoff-review button')).find(b=>b.textContent==='Download reviewed copy').disabled"),true);
+  await click(".af-handoff-review button","Clear local review");
+  await click(".af-handoff-review button","Review unfinished forms");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-conditional-forms'))"),"unfinished forms navigation");
+  console.log("PASS explicit local handoff review and unfinished documentation navigation");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {
