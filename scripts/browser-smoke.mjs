@@ -1578,6 +1578,28 @@ try {
   await click(".af-handoff-review button","Review unfinished forms");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-conditional-forms'))"),"unfinished forms navigation");
   console.log("PASS explicit local handoff review and unfinished documentation navigation");
+  await click(".af-staff-nav button","Reports");
+  await fillInput(".af-staff-content label:has(input[type=date]) input[type=date]",handoffDay);
+  await poll(()=>evaluate("document.querySelector('.handoff-report-panel pre')?.textContent.includes('Fictional reload discomfort reference')"),"current handoff before saving history");
+  await setInput(".af-handoff-reviewer","Historical fictional reviewer");
+  await click(".af-handoff-review button","Prepare attributed review copy");
+  await click(".af-handoff-review button","Save historical review");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"saved handoff history");
+  await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
+  assert.match(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),/Historical fictional reviewer/);
+  assert.match(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),/Unknown \/ not established/);
+  assert.match(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),/not authenticated sign-off, clinical approval or completion/);
+  await auditExpanded("historical-handoff-review",".af-handoff-history",2);
+  await resize(1440,900);
+  const historyCutoff=await evaluate("document.querySelector('.af-handoff-history-cutoff').value");
+  await fillInput(".af-handoff-history-cutoff","2001-01-01");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history-count')?.textContent.startsWith('0 saved reviews')"),"historical save cutoff excludes later review");
+  await fillInput(".af-handoff-history-cutoff",historyCutoff);
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history-count')?.textContent.startsWith('1 saved reviews')"),"restored history cutoff");
+  await click(".af-staff-nav button","Forms & tracking");
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"saved history survives navigation");
+  console.log("PASS persistent historical handoff review, cutoff and navigation");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

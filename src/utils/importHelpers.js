@@ -8,6 +8,7 @@ import { inspectHistoricalFields, fieldLabels } from "./backupFieldIntegrity.js"
 import { normalizeSubmissions, inspectSubmissions } from "./conditionalForms.js";
 import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
+import {normalizeHandoffReviews} from "./handoffReview.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import {normalizeCarePlanRevisions,matchesCarePlanLink,eligibleCarePlans} from "./carePlanRegister.js";
@@ -60,6 +61,7 @@ export function normalizeImportedProfile(profile) {
     careObservations: normalizeCareObservations(profile.careObservations),
     carePlanRevisions: normalizeCarePlanRevisions(profile.carePlanRevisions),
     careReviewEvents: normalizeCareReviewEvents({...profile,formSubmissions}),
+    handoffReviews: normalizeHandoffReviews(profile),
     careSchedule: normalizeCareSchedule(profile.careSchedule),
     careScheduleRevisions: normalizeCareScheduleRevisions(profile.careScheduleRevisions),
     bedCheckNights: normalizeBedCheckNights(profile.bedCheckNights),
@@ -192,6 +194,7 @@ export function inspectBackupImport(data){
    else if(!matchesCarePlanLink(retained,link))add(member,"Draft care plan links",1,"Draft selection conflicts with retained revision");
   }
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
+  compare(member,"Historical handoff reviews",p.handoffReviews,n.handoffReviews);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);
   compare(member,"Night charts",p.bedCheckNights,n.bedCheckNights,{key:"date"});
   if(p.careSchedule!=null)compareFields(member,"Care schedule",p.careSchedule,n.careSchedule,1);

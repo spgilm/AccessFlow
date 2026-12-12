@@ -7,6 +7,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
 import { trackingForProfile } from "./utils/tracking.js";
 import { appendCareReviewEvent } from "./utils/careReviewEvents.js";
+import {appendHandoffReview,handoffReviewMatches} from "./utils/handoffReview.js";
 import {reviewSessionContext} from "./utils/reviewSessionContext.js";
 import {saveUnitNight,appendBedCheck,saveUnitRoster} from "./utils/unitBedChecks.js";
 import { appendCareObservation } from "./utils/careObservations.js";
@@ -810,6 +811,14 @@ const {
           onRecordUnitCheck={(memberId,date,input) => {
             const now=Date.now();appendBedCheck(profiles,memberId,date,input,now);
             setProfiles(current=>appendBedCheck(current,memberId,date,input,now));
+            clearPortableStatuses();
+          }}
+          onSaveHandoffReview={(review)=>{
+            const sessionContext=reviewSessionContext(deploymentMode,session,workspaceMembership);
+            if(!handoffReviewMatches(review,{profileId:selectedProfile?.id,date:documentationDate,report:handoffReport,sessionContext}))throw Error("Report changed. Prepare a new review copy.");
+            const row={...review,reviewedAt:review.recordedAt,recordedAt:Date.now()};
+            appendHandoffReview(selectedProfile,row);
+            updateSelectedProfile(profile=>appendHandoffReview(profile,row));
             clearPortableStatuses();
           }}
           onRecordCareReview={(input) => {

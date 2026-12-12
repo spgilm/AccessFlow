@@ -758,3 +758,9 @@
  .af-care-print-target .af-descriptive-screen-records {display:none!important}
  .af-care-print-target .af-descriptive-print-records {display:block!important;overflow-wrap:anywhere}
 }
+
+/* Historical handoff snapshots must remain readable at narrow viewports. */
+.af-shell :is(.af-handoff-history,.af-handoff-history-row) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-handoff-history summary {min-height:44px;cursor:pointer}
+.af-shell .af-handoff-history summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .af-handoff-history pre {white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%}

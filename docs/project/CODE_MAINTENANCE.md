@@ -118,3 +118,6 @@ DescriptiveFormHistory retains interactive disclosure nodes during print and sep
 
 ### Local review boundary
 handoffReview.js captures and compares exact report/member/date/client session and actual explicit review time; reviewedHandoffText exports the original snapshot with disclaimers. HandoffReportPanel holds transient state keyed by profile, never writes source observations. workspaceReview.js counts original drafts separately by enabled context and entered answers; ConditionalFormsPanel displays version-specific details. Comprehensive traversal audit remains incremental.
+
+### Historical handoff review boundary
+handoffReview.js validates portable snapshots, normalizes original append order, rejects conflicting identities and guards against dropping invalid retained history. App checks exact current report and supplies actual save time. HandoffReviewHistory projects selected event day and UTC recording cutoff without changing source rows; historical downloads use saved text. HandoffReportPanel retains local review separately. New traversals documented; broader FormDesigner and comprehensive source audit remain incremental.

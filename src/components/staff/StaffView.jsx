@@ -181,6 +181,7 @@ export default function StaffView({
   onSaveCareSchedule,
   onSaveCarePlan,
   onRecordCareReview,
+  onSaveHandoffReview,
   reviewContext,
   onSaveUnitNight,
   onSaveUnitRoster,
@@ -657,6 +658,7 @@ export default function StaffView({
         date={documentationDate}
         reviewContext={reviewContext}
         onOpenForms={()=>setActiveStaffTab("forms")}
+        onSaveReview={onSaveHandoffReview}
         handoffReport={handoffReport}
         onDownloadHandoffReport={onDownloadHandoffReport}
       />

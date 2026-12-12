@@ -60,3 +60,6 @@ Verified 183 tests / 450 audits, including exact revision filters, expanded prin
 
 ## Residential review usability
 Explicit local exact-text handoff review and reviewed-copy download, unfinished draft counts and direct forms navigation. No clinical approval, completion inference or persisted review history. Three additional tests and six geometry audits authored (188/456), prior failed UTC fixture repaired without weakening assertions.
+
+## Persistent historical staff review
+Verified parent 188 tests / 456 audits. Explicitly save immutable profile-local handoff review snapshots with separate preparation/save times, exact attribution, date/cutoff history, original downloads and backup/export integrity. Three tests and six geometry audits authored (191/462), CI pending. No clinical automation.
