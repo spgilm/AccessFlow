@@ -3,8 +3,8 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
-import {useState} from "react";
-import {stepViewIndex,moveStepView} from "../../../utils/memberStepView.js";
+import {useState,useEffect,useRef} from "react";
+import {stepViewIndex,moveStepView,memberStepPreferences,stepSpeechText} from "../../../utils/memberStepView.js";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
@@ -34,9 +34,29 @@ export default function StudentInlineSteps({
   showHelp = true,
 }) {
   const [view,setView]=useState(null);
-  const single=Boolean(activity&&view?.activityId===activity.id);
-  const index=stepViewIndex(activity?.steps, single?view.stepId:null);
-  function move(delta){setView({activityId:activity.id,stepId:moveStepView(activity.steps,index,delta)});}
+  const preferences=memberStepPreferences(displaySettings);
+  const activeView=view?.activityId===activity?.id?view:null;
+  const single=Boolean(activity&&(activeView?.single??preferences.single));
+  const index=stepViewIndex(activity?.steps,single?activeView?.stepId:null);
+  const [speechStatus,setSpeechStatus]=useState("");
+  const ownedSpeech=useRef(null);
+  function stopSpeech(){
+    if(ownedSpeech.current){ownedSpeech.current=null;globalThis.speechSynthesis?.cancel();}
+  }
+  useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech]);
+  function speakStep(){
+    const text=stepSpeechText(activity?.steps?.[index]);
+    if(!text||!globalThis.speechSynthesis||typeof globalThis.SpeechSynthesisUtterance!=="function"){setSpeechStatus("Spoken instructions are unavailable. You can read the step or ask for help.");return;}
+    stopSpeech();
+    try{
+      const utterance=new globalThis.SpeechSynthesisUtterance(text);
+      ownedSpeech.current=utterance;
+      utterance.onend=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Finished reading.");}};
+      utterance.onerror=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Could not read this step. You can try again or ask for help.");}};
+      setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);
+    }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
+  }
+  function move(delta){setView({activityId:activity.id,single:true,stepId:moveStepView(activity.steps,index,delta)});}
   if (!activity) {
     return null;
   }
@@ -68,8 +88,13 @@ export default function StudentInlineSteps({
 
       <p className="field-help">Mark steps as done to track your checklist. This does not confirm independent performance.</p>
       {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
-        <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView(single?null:{activityId:activity.id,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
+        <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
+      </div>:null}
+      {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
+        <button type="button" className="secondary-button" onClick={speakStep}>Read step / repeat</button>
+        <button type="button" className="secondary-button" onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
+        <p role="status">{speechStatus}</p>
       </div>:null}
       <ol className="step-list inline-step-list">
         {/* Render the individualized sequence in saved order, using stable step identities. */}

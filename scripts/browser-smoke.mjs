@@ -522,13 +522,19 @@ try {
   // Exercise an actual populated, expanded task, including the timer and prompt.
   await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
   await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");
-  const beforeStepView=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state')].map(e=>e.textContent))");
+  const beforeStepView=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))");
   await click(".af-step-view-controls button","One step at a time");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"one visible task step");
   await auditExpanded("member-single-step",".af-step-view-controls",3);
-  await click(".af-step-view-controls button","Next step");
-  await poll(()=>evaluate("document.querySelector('.af-step-view-controls [aria-live]').textContent.includes('Step 2 of 3')"),"next step without completion");
-  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state')].map(e=>e.textContent))"),beforeStepView);
+  await auditExpanded("member-single-step-panel",".inline-steps-panel",4);
+  const startStep=await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)");
+  const expectedStart=await evaluate("(()=>{const rows=[...document.querySelectorAll('.inline-step-list > li')];const i=rows.findIndex(e=>!e.classList.contains('is-complete'));return i<0?0:i})()");
+  assert.equal(startStep,expectedStart);
+  const direction=startStep===2?-1:1;
+  await click(".af-step-view-controls button",direction===1?"Next step":"Previous step");
+  await poll(()=>evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)==="+(startStep+direction)),"next step without completion");
+  assert.equal(await evaluate("document.querySelector('.af-step-view-controls [aria-live]').textContent"),"Step "+(startStep+direction+1)+" of 3");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
   await click(".af-step-view-controls button","Show all steps");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
   // Explicit member requests must not toggle checklist completion or change assistance selections.

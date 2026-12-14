@@ -508,6 +508,8 @@ function getStudentPreviewSummary() {
     ["showGuidedScheduleBuilder", "Show guided schedule builder"],
     ["showAboutMePanel", "Show About Me profile"],
     ["showStepNumbers", "Show step numbers"],
+    ["singleStepByDefault", "Prefer one step at a time"],
+    ["showSpokenStepInstructions", "Offer spoken step instructions (member starts playback)"],
     ["showPromptControls", "Show support-level controls"],
     ["showTimers", "Show timers"],
   ].map(([settingName, label]) => (

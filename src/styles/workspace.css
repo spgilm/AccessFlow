@@ -798,3 +798,7 @@
 .af-shell .student-flow .af-step-view-controls {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-width:0}
 .af-shell .student-flow .af-step-view-controls button {min-height:max(60px,var(--student-tap-target,44px));white-space:normal;min-width:0}
 .af-shell .student-flow .inline-step-list > li[hidden] {display:none!important}
+
+.af-shell .student-flow .af-step-speech {display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}
+.af-shell .student-flow .af-step-speech button {min-height:max(60px,var(--student-tap-target,44px));white-space:normal;min-width:0}
+.af-shell .student-flow .af-step-speech p {flex-basis:100%;margin:0;overflow-wrap:anywhere}

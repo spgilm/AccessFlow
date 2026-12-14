@@ -26,6 +26,8 @@ export const defaultDisplaySettings = {
   showWords: true,
   showProgress: true,
   showStepNumbers: true,
+  singleStepByDefault: false,
+  showSpokenStepInstructions: false,
   showPromptControls: true,
   showTimers: true,
   showScheduleDate: true,
