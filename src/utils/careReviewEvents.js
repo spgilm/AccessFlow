@@ -1,3 +1,4 @@
+/** Append-only advisory review events and amendments. Original source rows remain authoritative; amended reporting is separate. */
 import {careTimeline} from "./careObservations.js";
 import {normalizeReviewSessionContext} from "./reviewSessionContext.js";
 import {createMeasurement,numericValue} from "./measurement.js";
@@ -57,12 +58,14 @@ export function normalizeCareReviewEvents(profile){
   }
   return out;
 }
+/** Validate new event against profile history before appending. */
 export function appendCareReviewEvent(profile,input){
   const events=normalizeCareReviewEvents(profile);
   if(events.some(x=>x.id===input?.id))return profile;
   const event=validateEvent(input,new Map(careTimeline(profile).map(row=>[row.id,row])),events);
   return {...profile,careReviewEvents:[...events,event]};
 }
+/** Select review history for observation or pair. */
 export function reviewHistory(events,observationId,otherId){
   return events.filter(e=>otherId===undefined?e.type==="addendum"&&e.observationId===observationId:e.type==="disposition"&&pairKey(e.observationId,e.otherId)===pairKey(observationId,otherId)).sort((a,b)=>a.recordedAt-b.recordedAt);
 }
@@ -80,6 +83,7 @@ export function careReviewActivityCounts(profile,date){
 export function amendmentHistory(events,observationId){
   return events.filter(e=>e.type==="quantitative-amendment"&&e.observationId===observationId);
 }
+/** Project amended values at cutoff without rewriting originals. */
 export function amendedCareRows(profile,asOf=Infinity){
   const latest=new Map();
   for(const e of normalizeCareReviewEvents(profile))if(e.type==="quantitative-amendment"&&e.recordedAt<=asOf)latest.set(e.observationId,e);
@@ -109,6 +113,7 @@ export function reviewerLabel(e){
 }
 
 // Explicit recorded-time snapshot of timestamped care records and review events.
+/** Build care-history projection at supplied recording cutoff. */
 export function careSnapshot(profile,asOf){
  if(!Number.isSafeInteger(asOf)||asOf<0||asOf>8640000000000000)throw Error("Choose a valid recording cutoff");
  const original=careTimeline(profile).filter(r=>r.recordedAt<=asOf);

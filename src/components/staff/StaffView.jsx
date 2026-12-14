@@ -1,4 +1,5 @@
 /** Staff workspace composition root. Receives shared records and mutation callbacks from App. Owns route, fictional assignment/training state and quick-action preferences. Local roles are presentation choices, not server authorization. */
+import StaffReportsScreen from "./reports/StaffReportsScreen.jsx";
 import { useMemo,useState } from "react";
 import {emptyTraining,normalizeTraining,sampleModule} from "../../utils/training.js";
 import StaffNavigation from "./StaffNavigation.jsx";
@@ -639,75 +640,26 @@ export default function StaffView({
     </ToolGroup>
   </section>
 ) : null}
-{activeStaffTab === "reports" ? (
-  <section className="staff-tab-screen" aria-labelledby="staff-reports-heading">
-    <div className="focus-header compact-focus-header">
-      <p className="eyebrow">Reports</p>
-      <h2 id="staff-reports-heading">Patterns and handoffs</h2>
-      <p>Review weekly progress, support patterns, readiness, communication history, and handoff summaries.</p>
-    </div>
-
-    <ToolGroup staff
-      title="Progress and handoff reports"
-      description="Start with the selected member's dated handoff, then review weekly progress and caregiver summaries"
-      defaultOpen
-    >
-      <label>Handoff date<input type="date" value={documentationDate} onChange={e=>{if(e.target.value)onDocumentationDateChange(e.target.value);}}/></label>
-      <HandoffReportPanel
-        key={selectedProfileId}
-        profile={selectedProfile}
-        date={documentationDate}
-        reviewContext={reviewContext}
-        onOpenForms={()=>setActiveStaffTab("forms")}
-        onSaveReview={onSaveHandoffReview}
-        handoffReport={handoffReport}
-        onDownloadHandoffReport={onDownloadHandoffReport}
-      />
-
-      <WeeklyProgressPanel
-        summary={weeklyProgressSummary}
-        report={weeklyProgressReport}
-        onDownloadWeeklyReport={onDownloadWeeklyReport}
-      />
-
-      <CaregiverHandoffPanel
-        selectedProfile={selectedProfile}
-        lifeSkillsSettings={lifeSkillsSettings}
-      />
-
-      <AboutMeExportPanel
-        selectedProfile={selectedProfile}
-        aboutMeProfile={aboutMeProfile}
-      />
-    </ToolGroup>
-
-    <ToolGroup staff
-      title="Communication and support patterns"
-      description="Communication history, activity support patterns, readiness, and recommendations"
-    >
-      <CommunicationHistoryPanel supportEvents={supportEvents} />
-
-      <ActivitySupportPatternPanel
-        activities={activities}
-        supportEvents={supportEvents}
-        supportObservations={supportObservations}
-      />
-
-      <ActivityReadinessReviewPanel
-        activities={activities}
-        supportEvents={supportEvents}
-        supportObservations={supportObservations}
-      />
-
-      <TryAgainLaterQueuePanel supportEvents={supportEvents} />
-
-      <GoalSupportRecommendationsPanel
-        supportEvents={supportEvents}
-        progressGoals={progressGoals}
-      />
-    </ToolGroup>
-  </section>
-) : null}
+{activeStaffTab === "reports" ? <StaffReportsScreen
+ documentationDate={documentationDate}
+ onDocumentationDateChange={onDocumentationDateChange}
+ selectedProfileId={selectedProfileId}
+ selectedProfile={selectedProfile}
+ reviewContext={reviewContext}
+ onSaveHandoffReview={onSaveHandoffReview}
+ handoffReport={handoffReport}
+ onDownloadHandoffReport={onDownloadHandoffReport}
+ weeklyProgressSummary={weeklyProgressSummary}
+ weeklyProgressReport={weeklyProgressReport}
+ onDownloadWeeklyReport={onDownloadWeeklyReport}
+ lifeSkillsSettings={lifeSkillsSettings}
+ aboutMeProfile={aboutMeProfile}
+ supportEvents={supportEvents}
+ activities={activities}
+ supportObservations={supportObservations}
+ progressGoals={progressGoals}
+ onOpenForms={()=>setActiveStaffTab("forms")}
+/> : null}
 
 {activeStaffTab === "save" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-save-heading">

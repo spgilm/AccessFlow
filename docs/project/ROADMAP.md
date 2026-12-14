@@ -296,3 +296,8 @@ Parent a10f8a4 CI 49383033704 job 151986540298 fully green 277 tests / 708 audit
 ## Maintenance pass 2
 
 Completed maintenance pass 1 verified 286/726, zero failures. Pass 2 prioritizes pure presentation projections, documented coordinator/action and historical validation contracts, ordered CSS ownership, and measured build comparisons. Remaining legacy comment gaps remain open.
+
+
+## Maintenance pass 3
+
+Pass 2 fully green 290/726. Extract four coordinator view sections, document 20 existing modules, enforce inventory coverage, and measure synthetic projection workload. Keep actual participant testing, remaining comments and browser profiling open. New target 291/726 pending completed CI.

@@ -13,3 +13,9 @@ test("source inventory detects declarations, relative imports and header comment
 test("every current documentation file is indexed and current entry-point links resolve",()=>{
  const result=audit();assert.deepEqual(result.unindexed,[]);assert.deepEqual(result.broken,[]);assert.ok(result.modules>200);assert.ok(result.docs>35);
 });
+
+test("repository inventory covers current source and support paths without stale entries",()=>{
+ const result=audit().repositoryInventory;
+ assert.equal(result.expected,result.indexed);
+ assert.deepEqual(result.missing,[]);assert.deepEqual(result.stale,[]);
+});

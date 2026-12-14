@@ -1,6 +1,6 @@
 # Repository inventory
 
-Complete tracked source, test, script, public asset, workflow and database paths at maintenance pass 2. Run `npm run docs:inventory` for current detected declarations/imports, and `npm run docs:audit` for comment-header gaps. A file inventory is not a semantic code review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
+Complete source and supporting paths at maintenance pass 3. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -27,6 +27,7 @@ Complete tracked source, test, script, public asset, workflow and database paths
 
 ### `scripts`
 
+- [`scripts/benchmark-projection.mjs`](../../scripts/benchmark-projection.mjs)
 - [`scripts/browser-smoke.mjs`](../../scripts/browser-smoke.mjs)
 - [`scripts/docs-audit.mjs`](../../scripts/docs-audit.mjs)
 
@@ -72,6 +73,10 @@ Complete tracked source, test, script, public asset, workflow and database paths
 ### `src/components/app/WorkspaceAdmission.jsx`
 
 - [`src/components/app/WorkspaceAdmission.jsx`](../../src/components/app/WorkspaceAdmission.jsx)
+
+### `src/components/app/WorkspaceHeader.jsx`
+
+- [`src/components/app/WorkspaceHeader.jsx`](../../src/components/app/WorkspaceHeader.jsx)
 
 ### `src/components/shared/ActivityCard.jsx`
 
@@ -200,6 +205,7 @@ Complete tracked source, test, script, public asset, workflow and database paths
 - [`src/components/staff/reports/GoalSupportRecommendationsPanel.jsx`](../../src/components/staff/reports/GoalSupportRecommendationsPanel.jsx)
 - [`src/components/staff/reports/HandoffReportPanel.jsx`](../../src/components/staff/reports/HandoffReportPanel.jsx)
 - [`src/components/staff/reports/HandoffReviewHistory.jsx`](../../src/components/staff/reports/HandoffReviewHistory.jsx)
+- [`src/components/staff/reports/StaffReportsScreen.jsx`](../../src/components/staff/reports/StaffReportsScreen.jsx)
 - [`src/components/staff/reports/TryAgainLaterQueuePanel.jsx`](../../src/components/staff/reports/TryAgainLaterQueuePanel.jsx)
 - [`src/components/staff/reports/WeeklyProgressPanel.jsx`](../../src/components/staff/reports/WeeklyProgressPanel.jsx)
 
@@ -230,6 +236,7 @@ Complete tracked source, test, script, public asset, workflow and database paths
 ### `src/components/staff/setup`
 
 - [`src/components/staff/setup/FeaturePresetPanel.jsx`](../../src/components/staff/setup/FeaturePresetPanel.jsx)
+- [`src/components/staff/setup/MemberDisplaySettings.jsx`](../../src/components/staff/setup/MemberDisplaySettings.jsx)
 - [`src/components/staff/setup/ProfileManager.jsx`](../../src/components/staff/setup/ProfileManager.jsx)
 - [`src/components/staff/setup/ProfileRecommendationsPanel.jsx`](../../src/components/staff/setup/ProfileRecommendationsPanel.jsx)
 - [`src/components/staff/setup/StaffSetupWizard.jsx`](../../src/components/staff/setup/StaffSetupWizard.jsx)
@@ -312,6 +319,7 @@ Complete tracked source, test, script, public asset, workflow and database paths
 ### `src/components/student/profile`
 
 - [`src/components/student/profile/MemberGoalsPanel.jsx`](../../src/components/student/profile/MemberGoalsPanel.jsx)
+- [`src/components/student/profile/MemberPersonalSpace.jsx`](../../src/components/student/profile/MemberPersonalSpace.jsx)
 - [`src/components/student/profile/StudentAboutMePanel.jsx`](../../src/components/student/profile/StudentAboutMePanel.jsx)
 - [`src/components/student/profile/StudentCheckInPanel.jsx`](../../src/components/student/profile/StudentCheckInPanel.jsx)
 - [`src/components/student/profile/StudentRewardPanel.jsx`](../../src/components/student/profile/StudentRewardPanel.jsx)

@@ -630,3 +630,8 @@ Use this checklist before adding more features.
 ## Maintenance pass 2
 
 New last fully green baseline: 94e89a4, 286/726. Pass 2 adds four projection tests (290 authored) and preserves all browser assertions. Verify exact dated schedule selection, AAC normalization, disabled tools and independent layout cues. Compare clean-demo bundle sizes only.
+
+
+## Maintenance pass 3
+
+Last green 290/726 (CI 49388175123). New inventory coverage test brings authored count to 291. Verify reports date/review context, personal space, profile display settings, member/staff header, and backup cancellation. Benchmark timings are informational; no timing assertion. Preserve all existing browser checks.

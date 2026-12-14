@@ -1,8 +1,4 @@
-/**
- * Backup/export/download helpers for JSON, CSV, and text outputs.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Portable backup and export formatting. Produce fictional JSON, CSV and text; validation alone does not authorize restore. */
 import {
   buildActivityBreakdown,
   buildDailyProgressNote,
@@ -11,6 +7,7 @@ import {
 
 export const ACCESSFLOW_BACKUP_VERSION = "accessflow-backup-v1";
 
+/** Create versioned payload from supplied workspace data. */
 export function buildBackupPayload({
   profiles,
   templates,
@@ -36,6 +33,7 @@ export function buildBackupPayload({
   };
 }
 
+/** Check supported outer structure before deeper review. */
 export function validateBackupPayload(payload) {
   if (!payload || typeof payload !== "object") {
     return "Backup file is not valid JSON data.";
@@ -64,6 +62,7 @@ export function validateBackupPayload(payload) {
   return "";
 }
 
+/** Create user-triggered browser download from supplied MIME and content. */
 export function downloadTextFile(filename, content, mimeType = "text/plain") {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -78,6 +77,7 @@ export function downloadTextFile(filename, content, mimeType = "text/plain") {
   URL.revokeObjectURL(url);
 }
 
+/** Normalize filename fragment. */
 export function buildSafeFilename(value) {
   return String(value || "accessflow")
     .trim()
@@ -87,11 +87,13 @@ export function buildSafeFilename(value) {
     .slice(0, 80) || "accessflow";
 }
 
+/** Escape CSV field according to existing quoting rules. */
 function csvEscape(value) {
   const text = String(value ?? "");
   return `"${text.replaceAll('"', '""')}"`;
 }
 
+/** Build CSV from supplied profile, activities and note. */
 export function buildActivityCsv(profile, activities, dailyNote) {
   const rows = [
     [
@@ -128,6 +130,7 @@ export function buildActivityCsv(profile, activities, dailyNote) {
   return rows.map((row) => row.map(csvEscape).join(",")).join("\n");
 }
 
+/** Build textual summary from supplied records. */
 export function buildExportSummary(profile, activities, dailyNote) {
   const stats = getCompletionStats(activities);
 

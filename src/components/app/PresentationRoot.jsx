@@ -1,3 +1,4 @@
+/** Fictional presentation launcher. Each guided session owns a separate in-memory store; resetting and exiting are explicit. */
 import {useState} from "react";
 import App from "../../App.jsx";
 import {PresentationStorage} from "../../hooks/presentationStorage.js";

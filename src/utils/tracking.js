@@ -1,3 +1,4 @@
+/** Profile-local structured tracking. Caller supplies clock values and IDs; explicit measurements, timer stops and counter adjustments are not inferred clinical outcomes. */
 import { createMeasurement } from "./measurement.js";
 import { normalizeCounterHistory, appendCounterAdjustment, normalizeContainerPresets, normalizeMeasurementCorrections } from "./trackingHistory.js";
 // Structured prototype records are profile-scoped. Time is supplied by callers,
@@ -9,7 +10,11 @@ const validTime = value => typeof value === "number" && Number.isSafeInteger(val
 const validText = value => typeof value === "string" && value.trim().length > 0;
 const validId = value => validText(value) && value.length <= 200;
 const validCount = value => Number.isSafeInteger(value) && value >= 0;
+
+/** Create independent empty tracking collections. */
 export function emptyTracking() { return { version:trackingVersion, unitSystem:"us", measurements:[], timers:[], counters:[], containerPresets:[], measurementCorrections:[] }; }
+
+/** Normalize supported tracking versions. */
 export function normalizeTracking(value) {
   const next = emptyTracking();
   if (!value || typeof value !== "object") return next;
@@ -43,6 +48,8 @@ export function normalizeTracking(value) {
   next.measurementCorrections=normalizeMeasurementCorrections(value.measurementCorrections,next.measurements);
   return next;
 }
+
+/** Append validated measurement with separate occurrence and recording time. */
 export function recordMeasurement(state, {id,kind,value,unit,occurredAt,recordedAt}) {
   const measurement = createMeasurement(value,unit);
   if (!validId(id) || !validTime(occurredAt) || !measurementKinds.has(kind) || measurement.dimension !== kindDimension[kind]) throw new RangeError("Invalid measurement record");
@@ -50,11 +57,15 @@ export function recordMeasurement(state, {id,kind,value,unit,occurredAt,recorded
   if (state.measurements.some(x=>x.id===id)) return state;
   return {...state,measurements:[...state.measurements,{id,kind,occurredAt,...(recordedAt===undefined?{}:{recordedAt}),...measurement}]};
 }
+
+/** Create a timer at supplied time. */
 export function startEventTimer(state,{id,label,now}) {
   if (!validId(id)||!validText(label)||!validTime(now)) throw new RangeError("Invalid timer");
   if (state.timers.some(x=>x.id===id)) return state;
   return {...state,timers:[...state.timers,{id,label:label.trim(),startedAt:now,endedAt:null}]};
 }
+
+/** Explicitly stop identified timer. */
 export function stopEventTimer(state,id,now) {
   if (!validTime(now)) throw new RangeError("Invalid end time");
   const timer=state.timers.find(x=>x.id===id);
@@ -62,18 +73,26 @@ export function stopEventTimer(state,id,now) {
   if (now<timer.startedAt) throw new RangeError("End time is before start time");
   return {...state,timers:state.timers.map(x=>x.id===id?{...x,endedAt:now}:x)};
 }
+
+/** Derive elapsed time using supplied clock value. */
 export function elapsedMilliseconds(timer,now) {
   return Math.max(0,(timer.endedAt ?? now)-timer.startedAt);
 }
+
+/** Render elapsed duration for display. */
 export function formatDuration(ms) {
   const seconds=Math.floor(Math.max(0,ms)/1000);
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,"0")).join(":");
 }
+
+/** Create identified counter. */
 export function addCounter(state,{id,label,now}) {
   if (!validId(id)||!validText(label)||!validTime(now)) throw new RangeError("Invalid counter");
   if (state.counters.some(x=>x.id===id)) return state;
   return {...state,counters:[...state.counters,{id,label:label.trim(),count:0,updatedAt:now,baselineCount:0,adjustments:[]}]};
 }
+
+/** Append a delta through the retained history chain. */
 export function adjustCounter(state,id,delta,now,metadata={}) {
   if (![1,-1].includes(delta)||!validTime(now)) throw new RangeError("Invalid counter adjustment");
   const counter=state.counters.find(x=>x.id===id);
@@ -83,6 +102,8 @@ export function adjustCounter(state,id,delta,now,metadata={}) {
   const next=appendCounterAdjustment(counter,{id:adjustmentId,delta,now,reason:metadata.reason??(delta<0?"Counter correction":"")});
   return next===counter?state:{...state,counters:state.counters.map(x=>x.id===id?next:x)};
 }
+
+/** Resolve normalized tracking for one profile. */
 export function trackingForProfile(profile) {
   return normalizeTracking(profile?.tracking);
 }

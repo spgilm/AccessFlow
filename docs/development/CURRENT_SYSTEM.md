@@ -56,3 +56,8 @@ The prior green commit and evidence are in the [checkpoint](../project/DEVELOPME
 ## Extending the system
 
 Add pure state transitions first, a small view second, and tests third. Keep play state local and optional. Add a profile visibility setting for significant member tools. Document user workflow, data and access boundaries, failure recovery, test coverage and limitations. Review the [maintenance guide](MAINTENANCE_GUIDE.md) and [inventory](REPOSITORY_INVENTORY.md) for concrete entry points.
+
+
+## Coordinator decomposition — maintenance pass 3
+
+App delegates its shared heading to `components/app/WorkspaceHeader.jsx`; Member Mode delegates personal space to `student/profile/MemberPersonalSpace.jsx`; Staff Mode delegates the reports route to `staff/reports/StaffReportsScreen.jsx`; ProfileManager delegates display configuration to `staff/setup/MemberDisplaySettings.jsx`. Each receives explicit props and callbacks. Existing DOM, route conditions, profile identities and mutation boundaries remain intact. The profile fieldset preserves preset merging and all individualized switches. The report screen preserves review context, date selection and navigation to forms.

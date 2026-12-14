@@ -1,12 +1,9 @@
-/**
- * Task-analysis generator. Converts typed/dictated task names into activities and smaller steps.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Local task-analysis generator. Authored templates or fallback steps and visuals are suggestions, not clinical instructions. */
 import { activityTemplates, fallbackEmojiRules } from "../data/activityTemplates.js";
 import { createEmojiVisual } from "./imageProvider.js";
 import { createId, normalizeTaskText, toDisplayLabel } from "../utils/formatters.js";
 
+/** Find matching authored task template. */
 function resolveTemplate(taskText) {
   const normalized = normalizeTaskText(taskText);
   const directMatch = activityTemplates[normalized];
@@ -22,6 +19,7 @@ function resolveTemplate(taskText) {
   return directMatch;
 }
 
+/** Derive fallback visual from normalized task text. */
 function guessEmoji(normalizedTaskText) {
   const tokens = normalizedTaskText.split(" ");
 
@@ -32,6 +30,7 @@ function guessEmoji(normalizedTaskText) {
   return match?.emoji ?? "⭐";
 }
 
+/** Construct fallback steps for unmatched task. */
 function createFallbackSteps(taskText, emoji) {
   return [
     { label: `Get ready for ${taskText}`, emoji: "👀" },
@@ -47,6 +46,8 @@ function createFallbackSteps(taskText, emoji) {
  * This is shaped like an async AI call on purpose, so it can later be replaced
  * with a real backend AI endpoint without changing the React components.
  */
+
+/** Return generated activity; caller decides whether to add it. */
 export async function generateActivityFromTask(taskText, options = {}) {
   const normalized = normalizeTaskText(taskText);
 

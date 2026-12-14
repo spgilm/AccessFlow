@@ -1,10 +1,7 @@
-/**
- * Clone helpers that safely copy activities between profile schedules, templates, and choice banks.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Clone activities between templates, choice banks and schedules. Preserve existing identity and completion reset rules; no source mutation. */
 import { createId } from "./formatters.js";
 
+/** Clone activities for profile schedule. */
 export function cloneActivitiesForProfile(activities) {
   return activities.map((activity) => ({
     ...activity,
@@ -19,6 +16,7 @@ export function cloneActivitiesForProfile(activities) {
   }));
 }
 
+/** Create template copies. */
 export function cloneActivitiesForTemplate(activities) {
   return activities.map((activity) => ({
     ...activity,
@@ -32,6 +30,7 @@ export function cloneActivitiesForTemplate(activities) {
   }));
 }
 
+/** Create approved-choice representation. */
 export function cloneActivityForChoiceBank(activity) {
   return {
     ...activity,
@@ -46,6 +45,7 @@ export function cloneActivityForChoiceBank(activity) {
   };
 }
 
+/** Create a newly scheduled activity from a choice. */
 export function cloneBankChoiceForSchedule(choice) {
   return {
     ...choice,

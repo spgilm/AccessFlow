@@ -1,10 +1,7 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Local image file reader with MIME and size precheck, not a malware scanner or content-authenticity check. */
 const MAX_IMAGE_BYTES = 900_000;
 
+/** Return error message or empty string for image MIME and 900 KB bound. */
 export function validateImageFile(file) {
   if (!file) {
     return "Choose an image file first.";
@@ -21,6 +18,7 @@ export function validateImageFile(file) {
   return "";
 }
 
+/** Read validated file asynchronously; reject on invalid input or FileReader error. */
 export function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const validationError = validateImageFile(file);

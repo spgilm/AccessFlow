@@ -1,3 +1,4 @@
+/** Read-only backup category drill-down. Local selection cannot alter restore eligibility. */
 import {useState} from "react";
 import {backupDiagnosticGroups} from "../../../utils/backupReviewSummary.js";
 /** Inspect one category without changing global restore admission or exposing source payloads. */

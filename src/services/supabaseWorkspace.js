@@ -1,8 +1,4 @@
-/**
- * Supabase service wrapper for auth, OAuth, and cloud workspace snapshots.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Supabase integration boundary. Demo configuration is disabled upstream; workspace snapshot operations recheck membership and depend on backend RLS. This wrapper does not authorize real records. */
 import { createClient } from "@supabase/supabase-js";
 
 import { backendConfig } from "../utils/deploymentMode.js";
@@ -13,14 +9,17 @@ const workspaceLabel = import.meta.env.VITE_ACCESSFLOW_WORKSPACE_LABEL || "proto
 
 let client = null;
 
+/** Return whether both client config values exist. */
 export function isSupabaseConfigured() {
   return Boolean(supabaseUrl && supabaseAnonKey);
 }
 
+/** Return configured workspace label. */
 export function getWorkspaceLabel() {
   return workspaceLabel;
 }
 
+/** Return config flags without exposing key. */
 export function getSupabaseStatus() {
   return {
     configured: isSupabaseConfigured(),
@@ -30,6 +29,7 @@ export function getSupabaseStatus() {
   };
 }
 
+/** Lazily construct client or throw if unavailable. */
 export function getSupabaseClient() {
   if (!isSupabaseConfigured()) {
     throw new Error("Supabase is not configured.");
@@ -42,6 +42,7 @@ export function getSupabaseClient() {
   return client;
 }
 
+/** Resolve session or null when unconfigured. */
 export async function getCurrentSession() {
   if (!isSupabaseConfigured()) {
     return null;
@@ -57,6 +58,7 @@ export async function getCurrentSession() {
   return data.session ?? null;
 }
 
+/** Forward session changes and return unsubscribe callback. */
 export function subscribeToAuthChanges(callback) {
   if (!isSupabaseConfigured()) {
     return () => {};
@@ -72,6 +74,7 @@ export function subscribeToAuthChanges(callback) {
   };
 }
 
+/** Request email/password registration. */
 export async function signUpWithEmail(email, password) {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signUp({
@@ -86,6 +89,7 @@ export async function signUpWithEmail(email, password) {
   return data;
 }
 
+/** Request email/password authentication and propagate errors. */
 export async function signInWithEmail(email, password) {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -100,7 +104,7 @@ export async function signInWithEmail(email, password) {
   return data;
 }
 
-
+/** Request OAuth with return URL from current origin/path. */
 export async function signInWithGoogle() {
   const supabase = getSupabaseClient();
   const redirectTo =
@@ -122,6 +126,7 @@ export async function signInWithGoogle() {
   return data;
 }
 
+/** End current Auth session. */
 export async function signOut() {
   const supabase = getSupabaseClient();
   const { error } = await supabase.auth.signOut();
@@ -131,6 +136,7 @@ export async function signOut() {
   }
 }
 
+/** Verify Auth identity then organization and staff membership under RLS. */
 export async function getStaffMembership(expectedUserId) {
   if(!expectedUserId||!isSupabaseConfigured())return null;
   const supabase=getSupabaseClient();
@@ -146,12 +152,14 @@ export async function getStaffMembership(expectedUserId) {
   return validStaffMembership(expectedUserId,organization,membership);
 }
 
+/** Recheck expected user, organization and label before snapshot operation. */
 async function requireStaffMembership(expected){
   const current=await getStaffMembership(expected?.userId);
   if(!current||current.organizationId!==expected?.organizationId||current.workspaceLabel!==expected?.workspaceLabel)throw Error("Verified staff membership is required for this workspace.");
   return current;
 }
 
+/** Insert supplied snapshot for verified membership. */
 export async function saveWorkspaceSnapshot(payload,expectedMembership) {
   const supabase = getSupabaseClient();
   const membership=await requireStaffMembership(expectedMembership);
@@ -173,6 +181,7 @@ export async function saveWorkspaceSnapshot(payload,expectedMembership) {
   return data;
 }
 
+/** Read latest snapshot for verified workspace. */
 export async function loadLatestWorkspaceSnapshot(expectedMembership) {
   const supabase = getSupabaseClient();
   const membership=await requireStaffMembership(expectedMembership);

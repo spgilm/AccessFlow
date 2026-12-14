@@ -1,4 +1,5 @@
 /** Member Mode composition root (historical student naming retained). Props supply profile, schedule, preferences and domain callbacks. Owns route, activity disclosure and focus, not persistent records. Members may refuse, defer or leave tools. */
+import MemberPersonalSpace from "./profile/MemberPersonalSpace.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
@@ -222,39 +223,7 @@ useEffect(() => {
 
       {activeStudentTab === "faq" ? <HelpCenter audience="member" availableRoutes={[...studentTabs.map(t=>t.id),...(profile?.careSelfReportEnabled?["care"]:[])]} onNavigate={setActiveStudentTab} onBack={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}/> : null}
       {activeStudentTab === "care" && profile?.careSelfReportEnabled ? <section className="student-tab-screen" aria-labelledby="member-care-heading"><div className="af-page-heading"><div><h2 id="member-care-heading">My daily reports</h2><p>Choose what you want to share with staff.</p></div><button type="button" className="secondary-button" onClick={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}>Back to my day</button></div><CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/></section>:null}
-      {activeStudentTab === "profile" ? (
-        <section className="student-tab-screen student-profile-screen" aria-labelledby="student-profile-heading">
-          <div className="focus-header compact-focus-header">
-            <h2 id="student-profile-heading">My space</h2>
-            <p>Things that matter to me and support I can choose.</p>
-          </div>
-
-          {displaySettings?.showAboutMePanel !== false ? (
-            <StudentAboutMePanel
-              profile={profile}
-              aboutMeProfile={aboutMeProfile}
-              displaySettings={displaySettings}
-            />
-          ) : null}
-
-          {displaySettings?.showCheckIn !== false ? (
-            <StudentCheckInPanel onRecordCheckIn={onRecordCheckIn} displaySettings={displaySettings}/>
-          ) : null}
-
-          {displaySettings?.showRewardBoard !== false ? (
-            <StudentRewardPanel
-              displaySettings={displaySettings}
-              reinforcementSettings={reinforcementSettings}
-              onRequestReward={onRequestReward}
-            />
-          ) : null}
-
-          {displaySettings?.showProgress !== false ? <MemberGoalsPanel profile={profile} displaySettings={displaySettings}/>:null}
-          {displaySettings?.showProgress !== false ? (
-            <ProgressSummary activities={activities} />
-          ) : null}
-        </section>
-      ) : null}
+      {activeStudentTab === "profile" ? <MemberPersonalSpace profile={profile} aboutMeProfile={aboutMeProfile} displaySettings={displaySettings} onRecordCheckIn={onRecordCheckIn} reinforcementSettings={reinforcementSettings} onRequestReward={onRequestReward} activities={activities}/> : null}
 
       {activeStudentTab === "schedule" ? (
         <section className="student-tab-screen student-schedule-screen" aria-labelledby="student-schedule-screen-heading">

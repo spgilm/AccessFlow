@@ -1,3 +1,4 @@
+/** Read-only residential reports. Distinguish original/amended values, source groups and reporting windows; no diagnostic interpretation. */
 import { createMeasurement, totalMeasurements } from "./measurement.js";
 import {descriptiveFormObservations,validateFormObservation} from "./formObservationContext.js";
 import { normalizeCareObservations, careSourceGroup } from "./careObservations.js";
@@ -11,6 +12,8 @@ export const reportPeriods = reportPeriodsForSchedule();
 // A meal-form quantity is a view of a submitted answer, never another stored
 // measurement. IDs are deduplicated by submission; unrelated custom fields
 // are intentionally excluded until a configurable provenance mapping exists.
+
+/** Project relevant measurements from supplied profile and tracking. */
 export function residentialMeasurements(profile,tracking) {
   const manual=effectiveMeasurements(tracking).map(row=>({...row,source:"manual"}));
   const derived=[],seen=new Set();
@@ -32,6 +35,8 @@ export function residentialMeasurements(profile,tracking) {
 }
 
 // Legacy entries lack explicit provenance; never assume direct staff observation.
+
+/** Aggregate requested period and unit separately by source; optional amended/as-of projection. */
 export function fluidTotalsBySource(profile,tracking,date,period,unit,{amended=false,asOf=Infinity}={}) {
   const schedule=careScheduleAt(profile,date).schedule;
   const legacy=residentialMeasurements(profile,tracking).filter(r=>r.kind==="fluid-intake")
@@ -46,6 +51,8 @@ export function fluidTotalsBySource(profile,tracking,date,period,unit,{amended=f
 
 // Include only manual measurements with known recording times; preserve their
 // original quantities and apply eligible corrections separately.
+
+/** Build time-bounded report from supplied history. */
 export function timestampedCareReport(profile,date,period,unit,asOf){
  const {schedule,revision:scheduleRevision}=careScheduleAt(profile,date,asOf);
  const snapshot=careSnapshot(profile,asOf),forms=residentialMeasurements({...profile,formSubmissions:(profile?.formSubmissions??[]).filter(s=>s.recordedAt<=asOf)},{measurements:[],measurementCorrections:[]});

@@ -1,3 +1,4 @@
+/** Authentication and staff membership gate. Mount only for matching verified identity and membership; stale requests cannot admit a changed user. */
 import {useEffect,useState} from "react";
 import AuthPanel from "../staff/settings/AuthPanel.jsx";
 import {getCurrentSession,getStaffMembership,isSupabaseConfigured,subscribeToAuthChanges,signInWithEmail,signUpWithEmail,signInWithGoogle,signOut} from "../../services/supabaseWorkspace.js";

@@ -1,11 +1,14 @@
+/** Read-only dated projections and advisory possible-pair selection. Never substitute the editable schedule for recorded history or merge observations. */
 import {localDateKey,reportingWindow} from "./careSchedule.js";
 import {careSourceGroup} from "./careObservations.js";
 // Report only records with an explicit calendar association. The editor's
 // legacy activity fallback is intentionally not used for historical reports.
+/** Return recorded flag and that date's activities; missing history is not today's schedule. */
 export function recordedSchedule(profile,date){
   const activities=profile?.schedulesByDate?.[date]?.activities;
   return {recorded:Array.isArray(activities),activities:Array.isArray(activities)?activities:[]};
 }
+/** Select by explicit date first, otherwise derive local calendar date from creation time. */
 export function recordsForDay(records,date){
   if(!date)return [];
   return (Array.isArray(records)?records:[]).filter(row=>{
@@ -15,6 +18,7 @@ export function recordsForDay(records,date){
     return Number.isFinite(t)&&localDateKey(t)===date;
   });
 }
+/** Count source groups within a configured reporting window. */
 export function careReviewCounts(rows,date,schedule){
   const counts={observed:0,"self-report":0,other:0};
   let window;
@@ -28,6 +32,7 @@ export function careReviewCounts(rows,date,schedule){
 }
 // A candidate is a prompt to review two original records, not a duplicate
 // verdict. Never collapse source categories or alter the recorded totals.
+/** Return bounded possible pairs within five minutes; preserve original accounts and totals. */
 export function possibleCarePairs(rows,limit=30,sourceGroup="all",include=()=>true){
   if(!Number.isSafeInteger(limit)||limit<1)return [];
   const groups=new Map(),candidates=[];

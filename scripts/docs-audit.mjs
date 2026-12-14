@@ -32,6 +32,15 @@ export function describeSource(source){
  return {exports:[...new Set(exports)],imports:[...new Set(imports)],header,generic};
 }
 
+/** Compare the committed inventory with source and support paths in a clean checkout. */
+export function repositoryInventoryStatus(root=repositoryRoot){
+ const folders=["src","test","tests","scripts","database","public",".github"];
+ const expected=new Set(folders.flatMap(folder=>listFiles(root,folder)));
+ const path="docs/development/REPOSITORY_INVENTORY.md";
+ const actual=new Set(localLinks(readFileSync(resolve(root,path),"utf8")).map(target=>relative(root,resolve(root,dirname(path),target)).split(sep).join("/")).filter(p=>folders.some(folder=>p.startsWith(folder+"/"))));
+ return {expected:expected.size,indexed:actual.size,missing:[...expected].filter(p=>!actual.has(p)).sort(),stale:[...actual].filter(p=>!expected.has(p)).sort()};
+}
+
 /** Verify the documentation directory is indexed; current guides have valid local targets. */
 export function audit(root=repositoryRoot){
  const docs=listFiles(root,"docs").filter(p=>/\.(md|json)$/.test(p)&&p!=="docs/README.md");
@@ -48,7 +57,7 @@ export function audit(root=repositoryRoot){
  }
  const source=listFiles(root,"src").filter(p=>/\.(js|jsx|css)$/.test(p));
  const modules=source.map(path=>({path,...describeSource(readFileSync(resolve(root,path),"utf8"))}));
- return {docs:docs.length,indexed:docs.length-unindexed.length,unindexed,broken,modules:modules.length,withoutHeader:modules.filter(m=>!m.header).map(m=>m.path),genericHeaders:modules.filter(m=>m.generic).map(m=>m.path)};
+ return {docs:docs.length,indexed:docs.length-unindexed.length,unindexed,broken,repositoryInventory:repositoryInventoryStatus(root),modules:modules.length,withoutHeader:modules.filter(m=>!m.header).map(m=>m.path),genericHeaders:modules.filter(m=>m.generic).map(m=>m.path)};
 }
 
 /** Generate a fresh per-module reference on demand; no stale generated symbols are committed. */
@@ -66,6 +75,6 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  else{
   const result=audit();
   console.log(JSON.stringify(result,null,2));
-  if(result.unindexed.length||result.broken.length)process.exitCode=1;
+  if(result.unindexed.length||result.broken.length||result.repositoryInventory.missing.length||result.repositoryInventory.stale.length)process.exitCode=1;
  }
 }

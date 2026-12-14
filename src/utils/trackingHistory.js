@@ -1,3 +1,4 @@
+/** Counter and measurement history. Preserve original baseline and append-only corrections; cutoff projections do not rewrite source records. */
 import { createMeasurement } from "./measurement.js";
 
 const validTime = n => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000;
@@ -8,6 +9,8 @@ const volumeUnits = new Set(["mL","L","us_fl_oz","us_cup","imperial_fl_oz"]);
 
 // A migrated counter keeps its known total as a baseline, not invented events.
 // History order is append order; device clock changes never rewrite older events.
+
+/** Validate retained adjustment chain. */
 export function normalizeCounterHistory(counter) {
   const fallback = {...counter,baselineCount:counter.count,adjustments:[]};
   if (!validCount(counter.baselineCount) || !Array.isArray(counter.adjustments)) return fallback;
@@ -22,6 +25,8 @@ export function normalizeCounterHistory(counter) {
   if(count!==counter.count)return fallback;
   return {...counter,baselineCount:counter.baselineCount,adjustments};
 }
+
+/** Add explicit delta with supplied identity, time and reason. */
 export function appendCounterAdjustment(counter,{id,delta,now,reason=""}) {
   if(!validId(id)||![1,-1].includes(delta)||!validTime(now))throw Error("Invalid counter adjustment");
   if(delta===-1&&!reasonText(reason))throw Error("Enter a correction reason");
@@ -30,12 +35,16 @@ export function appendCounterAdjustment(counter,{id,delta,now,reason=""}) {
     adjustments:[...counter.adjustments,{id,delta,occurredAt:now,reason:reasonText(reason)}]};
 }
 
+/** Validate identified volume preset. */
+
 export function makeContainerPreset({id,label,capacity,unit}) {
   if(!validId(id)||!reasonText(label)||!volumeUnits.has(unit))throw Error("Enter a container name and volume unit");
   const measurement=createMeasurement(capacity,unit);
   if(measurement.normalizedValue<=0)throw Error("Container capacity must be positive");
   return {id,label:reasonText(label),capacity:measurement.originalValue,unit};
 }
+
+/** Project valid presets. */
 export function normalizeContainerPresets(items) {
   const result=[],seen=new Set();
   for(const item of Array.isArray(items)?items:[]) {
@@ -44,11 +53,15 @@ export function normalizeContainerPresets(items) {
   }
   return result;
 }
+
+/** Add validated preset to tracking. */
 export function addContainerPreset(state,input) {
   const preset=makeContainerPreset(input);
   if(state.containerPresets.some(p=>p.id===preset.id))return state;
   return {...state,containerPresets:[...state.containerPresets,preset]};
 }
+
+/** Derive quantity from preset and selected fraction. */
 export function containerQuantity(preset,fraction) {
   if(![0.25,0.5,0.75,1].includes(fraction))throw Error("Choose a supported serving fraction");
   const p=makeContainerPreset(preset);
@@ -57,12 +70,16 @@ export function containerQuantity(preset,fraction) {
 
 // Corrections append revisions against original manual observations. The
 // original row remains immutable and reports use only the latest revision.
+
+/** Construct correction linked to original measurement. */
 export function makeMeasurementCorrection(original,{id,value,unit,now,reason}) {
   if(!original||!validId(id)||!validTime(now)||!reasonText(reason)||(validTime(original.recordedAt)&&now<original.recordedAt))throw Error("Select an observation and enter a correction reason");
   const replacement=createMeasurement(value,unit);
   if(replacement.dimension!==original.dimension)throw Error("Correction must preserve measurement dimension");
   return {id,measurementId:original.id,recordedAt:now,reason:reasonText(reason),...replacement};
 }
+
+/** Validate corrections against original identities. */
 export function normalizeMeasurementCorrections(items,measurements) {
   const originals=new Map(measurements.map(m=>[m.id,m])),seen=new Set(),result=[],latest=new Map();
   for(const item of Array.isArray(items)?items:[]) {
@@ -76,6 +93,8 @@ export function normalizeMeasurementCorrections(items,measurements) {
   }
   return result;
 }
+
+/** Append correction rather than overwrite original. */
 export function correctMeasurement(state,measurementId,input) {
   if(state.measurementCorrections.some(c=>c.id===input.id))return state;
   const prior=state.measurementCorrections.filter(c=>c.measurementId===measurementId).at(-1);
@@ -84,6 +103,8 @@ export function correctMeasurement(state,measurementId,input) {
   const correction=makeMeasurementCorrection(state.measurements.find(m=>m.id===measurementId),input);
   return {...state,measurementCorrections:[...state.measurementCorrections,correction]};
 }
+
+/** Project original or corrected values at supplied cutoff. */
 export function effectiveMeasurements(state,{asOf=Infinity,originalOnly=false}={}) {
   const latest=new Map(originalOnly?[]:state.measurementCorrections.filter(c=>c.recordedAt<=asOf).map(c=>[c.measurementId,c]));
   return state.measurements.map(original=>{
@@ -96,6 +117,8 @@ export function effectiveMeasurements(state,{asOf=Infinity,originalOnly=false}={
 
 // A receipt is tied to a saved original ID, never the report date or an
 // optimistic form value. Latest correction follows the same append order.
+
+/** Resolve saved record and correction context by ID. */
 export function savedMeasurementReceipt(state,id){
  const original=state.measurements.find(m=>m.id===id);
  if(!original)return null;

@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Backup preview and explicit confirmation controls. Parent owns candidate and authorization; cancellation returns focus to native file chooser. */
 import { useLayoutEffect, useRef, useState } from "react";
 import {flushSync} from "react-dom";
 import {redactedBackupReviewText} from "../../../utils/redactedBackupReview.js";
@@ -28,6 +24,8 @@ export default function DataManagementPanel({
   const acknowledged=allOmitted+edited===0||acknowledgedReview===importPreview?.reviewId;
   const previewHeading=useRef(null),hadPreview=useRef(false);
   const hasPreview=Boolean(importPreview);
+
+  /** Open native disclosure ancestors to make focus target reachable. */
   function openReviewAncestors(target){
     for(let parent=target?.parentElement;parent;parent=parent.parentElement){
       if(parent.tagName==="DETAILS"&&!parent.open)parent.open=true;
@@ -47,9 +45,13 @@ export default function DataManagementPanel({
     hadPreview.current=hasPreview;
     return ()=>{if(frame!==undefined)cancelAnimationFrame(frame);};
   },[hasPreview]);
+
+  /** Cancel without restoring; return focus after review disappears. */
   function cancelReview(){
     // Explicit user action keeps the native import selector as the return target.
     flushSync(()=>onCancelImport());
+
+    /** Restore focus to connected native file input. */
     function restoreNativeChooser(){
       const input=fileInputRef.current??document.querySelector(".data-management-panel input[type=file]");
       if(!input?.isConnected)return;
@@ -61,9 +63,13 @@ export default function DataManagementPanel({
     // Only retry a lost focus, not another deliberately selected control.
     requestAnimationFrame(()=>{if(document.activeElement===document.body)restoreNativeChooser();});
   }
+
+  /** Export redacted diagnostic review rather than source backup. */
   function downloadReview(){
     downloadTextFile("accessflow-redacted-integrity-review.json",redactedBackupReviewText(importPreview),"application/json");
   }
+
+/** Pass selected file to parent's preview flow. */
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];

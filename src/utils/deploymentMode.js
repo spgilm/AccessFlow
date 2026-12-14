@@ -1,5 +1,7 @@
+/** Build-time deployment and storage boundary. Demo disables backend configuration; workspace admission is distinct from UI mode. */
 import {staffAdmissionMatches} from "./workspaceAdmission.js";
 // Deployment mode is a build-time setting, not a URL or local storage flag.
+/** Read explicit build flag; unknown values select workspace. */
 export function getDeploymentMode(env = {}) {
   return env.VITE_ACCESSFLOW_DEMO === "true" ? "demo" : "workspace";
 }
@@ -12,6 +14,7 @@ export function scopedStorageKey(key, mode) {
   return mode === "demo" ? `accessflow.public-demo.v1:${key}` : key;
 }
 // Authenticated records stay memory-only until durable scoped storage is validated.
+/** Resolve the permitted persistent storage key for the deployment mode. */
 export function activeStorageKey(key,mode){
   return mode==="demo"?scopedStorageKey(key,mode):null;
 }

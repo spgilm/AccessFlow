@@ -1,3 +1,4 @@
+/** Descriptive care observation validation and profile-local append operations. Preserve source, occurrence and recording time, and exact plan links. */
 import { createMeasurement, numericValue } from "./measurement.js";
 import {validateCarePlanLink,eligibleCarePlans,matchesCarePlanLink} from "./carePlanRegister.js";
 import {validateFormObservation} from "./formObservationContext.js";
@@ -26,8 +27,10 @@ const cleanText = v => typeof v === "string" ? v.trim().slice(0, 2000) : "";
 const present = v => v !== undefined && v !== null && String(v).trim() !== "";
 
 /** Return the allowed status vocabulary for a known care category. */
+/** Return allowed statuses for a known kind. */
 export function careStatuses(kind) { return Object.hasOwn(statuses, kind) ? statuses[kind] : []; }
 /** Validate an explicit observation and return a new record; source and actual event/recording times remain distinct. */
+/** Validate metadata and kind-specific values before constructing a record. */
 export function createCareObservation(input) {
   const { id, kind, source, status, occurredAt, recordedAt } = input;
   if (!validId(id) || !Object.hasOwn(careKinds, kind) || !Object.hasOwn(careSources, source) ||
@@ -70,6 +73,7 @@ export function createCareObservation(input) {
   return row;
 }
 /** Normalize accepted records in source order; duplicate IDs do not create extra observations. */
+/** Normalize imported rows using existing validity rules. */
 export function normalizeCareObservations(items) {
   const rows = [], seen = new Set();
   // Replay each imported row in order, keeping only the first valid occurrence of an ID.
@@ -85,6 +89,7 @@ export function normalizeCareObservations(items) {
   return rows;
 }
 /** Append one explicit report to the selected profile with channel-specific source validation. */
+/** Validate and append an explicit observation for the supplied channel. */
 export function appendCareObservation(profile, input, channel) {
   const row = createCareObservation(input);
   // This prototype has a UI boundary, not authenticated member authorization.
@@ -101,12 +106,14 @@ export function appendCareObservation(profile, input, channel) {
   return {...profile, careObservations:[...records,row]};
 }
 // Source is not a reliability score. Review must preserve the member's account.
+/** Group original sources for reporting without rewriting records. */
 export function careSourceGroup(source) {
   return ["member","assisted","reported"].includes(source) ? "self-report" :
     source === "observed" ? "observed" : "other";
 }
 // Existing form records remain authoritative; timelines only project them.
 /** Project care and supported legacy forms without writing or changing their provenance. */
+/** Project observation history for review. */
 export function careTimeline(profile) {
   const rows = normalizeCareObservations(profile?.careObservations), seen = new Set();
   // Traverse retained form submissions once; only known version-one projections qualify.

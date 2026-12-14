@@ -1,8 +1,6 @@
-/**
- * Documentation summary helpers for completion stats, step data, support events, and daily notes.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Daily note and activity completion projections. Dates default to local calendar; generated summaries are not independent-performance assessments. */
+
+/** Return local calendar date as YYYY-MM-DD. */
 export function getTodayDateKey() {
   const now = new Date();
   const year = now.getFullYear();
@@ -12,6 +10,7 @@ export function getTodayDateKey() {
   return `${year}-${month}-${day}`;
 }
 
+/** Create empty note for requested date. */
 export function createBlankDailyNote(date = getTodayDateKey()) {
   return {
     date,
@@ -24,12 +23,14 @@ export function createBlankDailyNote(date = getTodayDateKey()) {
   };
 }
 
+/** Resolve selected date's note or blank default. */
 export function getDailyNote(profile, date) {
   return (
     profile?.documentationByDate?.[date] ?? createBlankDailyNote(date)
   );
 }
 
+/** Derive completion counts from supplied activities. */
 export function getCompletionStats(activities) {
   const totalActivities = activities.length;
   const completedActivities = activities.filter((activity) => activity.completed).length;
@@ -54,6 +55,7 @@ export function getCompletionStats(activities) {
   };
 }
 
+/** Produce display/report breakdown from supplied states. */
 export function buildActivityBreakdown(activities) {
   if (activities.length === 0) {
     return "No scheduled activities were recorded.";
@@ -76,6 +78,7 @@ export function buildActivityBreakdown(activities) {
     .join("\n");
 }
 
+/** Generate narrative from supplied notes, activities and support events. */
 export function buildDailyProgressNote(profile, activities, dailyNote, supportEvents = []) {
   const stats = getCompletionStats(activities);
   const profileName = profile?.name ?? "Selected profile";

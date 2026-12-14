@@ -1,14 +1,13 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Pure activity-list operations. Stable IDs identify affected rows; caller owns persistence and authorization. */
+
+/** Apply supplied updater to matching activity. */
 export function updateActivityById(activities, activityId, updater) {
   return activities.map((activity) =>
     activity.id === activityId ? updater(activity) : activity
   );
 }
 
+/** Reorder identified item within list bounds. */
 export function moveItemById(items, itemId, direction) {
   const currentIndex = items.findIndex((item) => item.id === itemId);
 
@@ -29,10 +28,12 @@ export function moveItemById(items, itemId, direction) {
   return nextItems;
 }
 
+/** Derive completion using existing step rule. */
 export function areAllStepsComplete(activity) {
   return activity.steps.length > 0 && activity.steps.every((step) => step.completed);
 }
 
+/** Select First/Then projection. */
 export function getFirstThenActivities(activities) {
   const firstIndex = activities.findIndex((activity) => !activity.completed);
 
