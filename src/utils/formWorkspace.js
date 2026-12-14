@@ -10,11 +10,13 @@ const keyFor = template => template.id + ":" + template.version;
 // Check accepted draft identifier syntax.
 const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id);
 // Create independent empty collections.
+/** Create independent version/draft collections for one profile. */
 export function emptyFormWorkspace() { return { templates: [], drafts: [], designerDraft:null }; }
 
 // Custom templates are immutable published versions; a revision never changes
 // historical submissions or the schema associated with an unfinished draft.
 // Return latest version per ID in first-seen identity order.
+/** Return built-in and custom published templates for this profile. */
 export function availableTemplates(workspace) {
   const latest = new Map();
   // Visit all built-in and custom versions and retain highest version.
@@ -24,6 +26,7 @@ export function availableTemplates(workspace) {
   return [...latest.values()];
 }
 // Return a normalized copy; invalid imports do not become executable.
+/** Normalize persisted custom versions and drafts; preserve valid revision metadata, reject reserved identities and invalid schema/draft data. */
 export function normalizeFormWorkspace(raw) {
   const result = emptyFormWorkspace(), keys = new Set();
   // Index reserved built-in identities.
@@ -71,14 +74,17 @@ function validatedDesignerDraft(candidate) {
   return clone(candidate);
 }
 // Return workspace copy with validated designer draft.
+/** Validate and retain an editable designer draft without publishing a version. */
 export function saveDesignerDraft(workspace,candidate) {
   return {...workspace,designerDraft:validatedDesignerDraft(candidate)};
 }
 // Return workspace copy with designer draft cleared.
+/** Explicitly discard the unpublished designer draft. */
 export function clearDesignerDraft(workspace) {
   return {...workspace,designerDraft:null};
 }
 // Append an immutable version above saved and historical versions.
+/** Validate a custom candidate, advance beyond saved and historical versions, and append a cloned schema; never reuse an old version. */
 export function publishTemplate(workspace, candidate, historical=[]) {
   validateTemplate(candidate);
   if (!candidate.questions.length) throw Error("Add at least one question");
@@ -94,11 +100,13 @@ export function publishTemplate(workspace, candidate, historical=[]) {
   return {...workspace,templates:[...workspace.templates,next],designerDraft:null};
 }
 // Find the draft for exact schema identity.
+/** Find the existing draft for the exact template ID/version. */
 export function findDraft(workspace,template) {
   // Locate by stable version key.
   return workspace.drafts.find(d=>d.templateKey===keyFor(template));
 }
 // Validate published identity and advance draft revision and nondecreasing timestamp.
+/** Apply one visible answer edit to the published version; prune hidden descendants and advance draft metadata. */
 export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
   // Search built-ins and custom templates by stable key.
   const saved=publishedTemplate(workspace,template),existing=findDraft(workspace,saved);
@@ -109,6 +117,7 @@ export function setDraftAnswer(workspace,template,{id,questionId,value,now}) {
   return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
 }
 /** Edit or explicitly clear observation context on the exact version draft; preserve answers and advance the shared revision. */
+/** Set or clear observation context on the exact version using expected draft identity/revision guards. */
 export function setDraftObservation(workspace,template,{id,entry,now,expected}){
  const saved=publishedTemplate(workspace,template),existing=findDraft(workspace,saved);
  if(expected&&(expected.id!==(existing?.id??null)||expected.updatedAt!==(existing?.updatedAt??null)||expected.revision!==(existing?.revision??0)))throw Error("Draft changed. Review the current context before editing.");
@@ -118,6 +127,7 @@ export function setDraftObservation(workspace,template,{id,entry,now,expected}){
  return {...workspace,drafts:[...workspace.drafts.filter(d=>d.templateKey!==draft.templateKey),draft]};
 }
 // Clear the target draft only if expected metadata still matches.
+/** Remove a specific version draft subject to the supplied expected-state guard. */
 export function clearDraft(workspace,template,expected) {
   const draft=findDraft(workspace,template);
   if(expected&&(!draft||draft.id!==expected.id||draft.updatedAt!==expected.updatedAt||(draft.revision??0)!==(expected.revision??0)))return workspace;
@@ -127,6 +137,7 @@ export function clearDraft(workspace,template,expected) {
 // Resolve the authoritative published schema by ID and version. Compare
 // structural values without depending on JSON property insertion order.
 // Resolve exact published schema or throw on structural mismatch.
+/** Require the exact published schema rather than trusting a caller-provided version. */
 export function publishedTemplate(workspace,template){
  // Search built-ins and custom templates by stable key.
  const saved=[...conditionalFormTemplates,...workspace.templates].find(t=>keyFor(t)===keyFor(template));
@@ -134,6 +145,7 @@ export function publishedTemplate(workspace,template){
  return saved;
 }
 // Append an explicit validated submission once, reject stale metadata and clear only its draft.
+/** Create an immutable submitted record from the current profile draft. Require matching revision/time and observation context where applicable; duplicate submission IDs are idempotent. */
 export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedAt,draftRevision,sessionContext,observation}) {
   const workspace=normalizeFormWorkspace(profile.formWorkspace);
   // Idempotent replay is safe, including when the original template is no
@@ -160,6 +172,7 @@ export function submitProfileDraft(profile,template,{id,recordedAt,draftUpdatedA
 }
 // Update by stable ID rather than array index; only the edited path is rebuilt.
 // Recursively transform the identified question, returning a new tree.
+/** Recursively edit the matching authored question while preserving other question identities. */
 export function editQuestion(questions,id,edit) {
   // Traverse question order and preserve unaffected non-choice nodes.
   return questions.flatMap(q=>{
@@ -170,6 +183,7 @@ export function editQuestion(questions,id,edit) {
   });
 }
 // Construct a fresh type-specific question default.
+/** Create a question of the supported type with its supplied stable ID. */
 export function makeQuestion(id,type="text") {
   const q={id,label:"New question",type,required:false};
   if(type==="choice")q.options=[{value:"yes",label:"Yes"},{value:"no",label:"No"}];

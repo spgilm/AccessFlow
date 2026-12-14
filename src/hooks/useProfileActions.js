@@ -1,8 +1,4 @@
-/**
- * useProfileActions
- *
- * Groups profile create/select/update/delete/reset handlers outside App.jsx.
- */
+/** Profile action factory. Receives the current selection and state setters; commands create, select, patch or delete profiles and reset the fictional demo. App remains the owner of records. */
 import { createBlankProfile, starterProfiles } from "../data/starterProfiles.js";
 import { starterTemplates } from "../data/starterTemplates.js";
 import { getTodayDateKey } from "../utils/documentationHelpers.js";
@@ -18,7 +14,9 @@ export function useProfileActions({
   clearPortableStatuses,
   setAnnouncement,
 }) {
-  function handleSelectProfile(profileId) {
+
+  /** Switch selected ID and activity context; clear stale portable messages. */
+function handleSelectProfile(profileId) {
     const nextProfile = profiles.find((profile) => profile.id === profileId);
     setSelectedProfileId(profileId);
     setSelectedActivityId(nextProfile?.activities?.[0]?.id ?? null);
@@ -26,7 +24,8 @@ export function useProfileActions({
     setAnnouncement(`${nextProfile?.name ?? "Profile"} selected.`);
   }
 
-  function handleAddProfile(name) {
+  /** Create a new fictional profile from the supplied name. */
+function handleAddProfile(name) {
     const profile = createBlankProfile(name);
 
     setProfiles((currentProfiles) => [...currentProfiles, profile]);
@@ -36,7 +35,8 @@ export function useProfileActions({
     setAnnouncement(`${profile.name} profile added.`);
   }
 
-  function handleUpdateProfile(profileId, patch) {
+  /** Patch the targeted stable profile ID rather than the currently visible row. */
+function handleUpdateProfile(profileId, patch) {
     setProfiles((currentProfiles) =>
       currentProfiles.map((profile) =>
         profile.id === profileId ? { ...profile, ...patch } : profile
@@ -44,7 +44,8 @@ export function useProfileActions({
     );
   }
 
-  function handleDeleteProfile(profileId) {
+  /** Remove the requested profile using the existing selection and reset rules. */
+function handleDeleteProfile(profileId) {
     setProfiles((currentProfiles) => {
       if (currentProfiles.length <= 1) {
         return currentProfiles;
@@ -64,7 +65,8 @@ export function useProfileActions({
     setAnnouncement("Profile deleted.");
   }
 
-  function handleResetDemo() {
+  /** Restore fictional starter data through the existing reset workflow. */
+function handleResetDemo() {
     setProfiles(starterProfiles);
     setTemplates(starterTemplates);
     setSelectedProfileId(starterProfiles[0]?.id ?? null);

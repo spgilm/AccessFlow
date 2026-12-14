@@ -1,8 +1,4 @@
-/**
- * useCloudSnapshotActions
- *
- * Groups backup import/export and Supabase snapshot actions outside App.jsx.
- */
+/** Backup and snapshot orchestration. Read and validate a candidate, retain a review until explicit confirmation, and apply only through the workspace setters. Cloud access depends on configured authenticated integration; demo must remain isolated. */
 import { getTodayDateKey } from "../utils/documentationHelpers.js";
 import {
   downloadTextFile,
@@ -49,7 +45,9 @@ export function useCloudSnapshotActions({
   const currentWorkspace=useRef({scope,fingerprint:workspaceDataFingerprint});
   currentWorkspace.current={scope,fingerprint:workspaceDataFingerprint};
   // Apply only the reviewed normalized payload; callers own validation and consent.
-  function applyImportedWorkspace(imported) {
+
+  /** Apply an already accepted portable payload via state setters. Validation occurs before this boundary. */
+function applyImportedWorkspace(imported) {
     setProfiles(imported.profiles);
     setTemplates(imported.templates);
     setSelectedProfileId(imported.selectedProfileId);
@@ -66,7 +64,9 @@ export function useCloudSnapshotActions({
   }
 
   // Serialize the current workspace into a portable local JSON download.
-  function handleExportBackup() {
+
+  /** Serialize the current portable workspace for a user-requested download. */
+function handleExportBackup() {
     const payload = buildCurrentWorkspacePayload(workspaceData);
 
     const filename = `${getTodayDateKey()}-accessflow-backup.json`;
@@ -76,7 +76,9 @@ export function useCloudSnapshotActions({
   }
 
   // Read asynchronously; a newer file selection or cancellation invalidates the request token.
-  function handleImportBackup(file) {
+
+  /** Read the selected file and prepare review; selecting a file alone does not authorize replacement. */
+function handleImportBackup(file) {
     const token=++request.current;
     setPendingImport(null);
     setImportStatus("Reading backup for review…");
@@ -112,7 +114,9 @@ export function useCloudSnapshotActions({
   }
 
   // Discard only the candidate and its consent, never current documentation.
-  function cancelImport(){
+
+  /** Discard the pending review without applying its candidate. */
+function cancelImport(){
     request.current++;
     setPendingImport(null);
     setImportStatus("Import cancelled. Current workspace unchanged.");
@@ -123,7 +127,9 @@ export function useCloudSnapshotActions({
     if(importStale&&!pendingImport?.stale)setPendingImport(p=>p?{...p,stale:true}:p);
   },[importStale,pendingImport?.stale]);
   // Refuse missing, lossy, or stale previews before applying any data.
-  function confirmImport(acknowledgedOmissions=false){
+
+  /** Confirm the pending review, including acknowledgement of omissions where required. */
+function confirmImport(acknowledgedOmissions=false){
     if(!pendingImport||!canRestoreBackup({...pendingImport,stale:importStale},acknowledgedOmissions))return;
     applyImportedWorkspace(pendingImport.imported);
     request.current++;
@@ -135,7 +141,9 @@ export function useCloudSnapshotActions({
     markWorkspaceDirty("Imported backup is only in this browser until you save a new cloud snapshot.");
   }
   // Existing cloud loads use the same blocking historical integrity inspection.
-  function restoreWorkspaceFromPayload(payload, sourceLabel = "backup", options = {}) {
+
+  /** Inspect a supplied payload and compare retained history before applying any accepted replacement. */
+function restoreWorkspaceFromPayload(payload, sourceLabel = "backup", options = {}) {
     const validationError = validateBackupPayload(payload);
 
     if (validationError) {
@@ -165,7 +173,9 @@ export function useCloudSnapshotActions({
   }
 
   // Save the captured workspace and mark only that fingerprint clean.
-  async function handleSaveCloudSnapshot() {
+
+  /** Use the authenticated snapshot service and report success or failure through status state. */
+async function handleSaveCloudSnapshot() {
     setIsSyncing(true);
     setSyncStatus("");
 
@@ -189,7 +199,9 @@ export function useCloudSnapshotActions({
   }
 
   // Require confirmation before requesting the latest shared snapshot.
-  async function handleLoadCloudSnapshot() {
+
+  /** Request the latest snapshot; route loaded data through the backup review boundary. */
+async function handleLoadCloudSnapshot() {
     const shouldLoad = window.confirm(
       "Load the latest shared staff workspace? This will replace the current browser workspace with the latest shared student list for this workspace label."
     );

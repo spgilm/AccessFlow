@@ -57,6 +57,7 @@ function schemaIndex(p){
 /** Return category counts and generic diagnostics, never answer text or record identifiers.
  * The caller supplies its existing profile normalizer to avoid a cyclic import.
  */
+/** Compare current raw profiles with normalized incoming profiles using the provided normalizer. Count retained, omitted, added and conflicting records by category. Stable identity and append order are checked independently; do not mutate or merge input. */
 export function inspectHistoricalReplacement(currentProfiles,incomingProfiles,normalizeProfile){
  const summary={...empty(),omittedMembers:0,collections:[],editableDailyNotes:{retained:0,omitted:0,added:0,changed:0}},issues=[],byCategory=new Map();
  const incoming=new Map(incomingProfiles.map(p=>[p.id,p])),current=new Set(currentProfiles.map(p=>p.id));

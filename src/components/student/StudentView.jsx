@@ -1,8 +1,4 @@
-/**
- * Student-facing workflow screen. v53 keeps advanced tools available but defaults to a lower-clutter Schedule, Talk, Help, and Calm layout.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member Mode composition root (historical student naming retained). Props supply profile, schedule, preferences and domain callbacks. Owns route, activity disclosure and focus, not persistent records. Members may refuse, defer or leave tools. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
@@ -58,11 +54,13 @@ import MemberPracticePanel from "./games/MemberPracticePanel.jsx";
 import MemberPlayLab from "./games/MemberPlayLab.jsx";
 import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
-import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
-import { getVisualPreferenceClass, getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
+import { resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
+import { getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
 import {memberReadingPreferences} from "../../utils/memberReadingPreferences.js";
+import {memberPresentation} from "../../utils/memberPresentation.js";
 
 
+/** Describe effective preferences without requiring a settings change. */
 function StudentAccessibilitySummary({ displaySettings }) {
   return (
     <section className="student-accessibility-summary" aria-label="Student display settings">
@@ -129,6 +127,7 @@ export default function StudentView({
   const {current:currentActivity,next:nextActivity}=memberDailyFocus(activities);
   const memberRoot=useRef(null);
   const requestedActivity=useRef(null);
+/** Mark explicit shortcut navigation; restore focus only after destination renders. */
   const requestedRoute=useRef(null);
   useEffect(()=>{
     if(requestedRoute.current!==activeStudentTab)return;
@@ -139,6 +138,7 @@ export default function StudentView({
     else {const heading=root?.querySelector(".student-tab-screen h2");if(heading){heading.tabIndex=-1;heading.focus();}else top?.focus();}
     window.scrollTo({top:0,behavior:"instant"});
   },[activeStudentTab]);
+/** Request navigation and restore focus after React commits. */
   function navigateFromShortcut(route){requestedRoute.current=route;setActiveStudentTab(route);}
 
   // An explicit Now action opens the existing schedule detail and focuses its control.
@@ -157,58 +157,9 @@ export default function StudentView({
   const canRemove = independenceSettings.studentCanRemoveActivities;
   const canClear = independenceSettings.studentCanClearSchedule;
   const canEditSchedule = canReorder || canRemove || canClear;
-const isSimpleMode = displaySettings?.interfaceLevel === "simple";
-const isFirstThenOnly = displaySettings?.studentModeLayout === "firstThenOnly";
-const studentFlowClasses = [
-  "student-flow",
-  "v13-student-flow",
-  `af-member-reading-${memberReadingPreferences(displaySettings).textSize}`,
-  `af-member-density-${memberReadingPreferences(displaySettings).density}`,
-  `student-level-${displaySettings?.interfaceLevel ?? "standard"}`,
-  `student-layout-${displaySettings?.studentModeLayout ?? "tabs"}`,
-  `student-touch-${displaySettings?.touchSize ?? "standard"}`,
-  `student-text-${effectiveTextDisplay(displaySettings)}`,
-  getVisualPreferenceClass(displaySettings),
-  `student-panel-layout-${displaySettings?.studentPanelLayout ?? "grouped"}`,
-  displaySettings?.reduceMotion ? "student-reduce-motion" : "",
-  displaySettings?.reducedChoiceMode ? "student-reduced-choice-mode" : "",
-  displaySettings?.eyeGazeFriendly ? "student-eye-gaze-friendly" : "",
-]
-  .filter(Boolean)
-  .join(" ");
-const studentPanelLayout = displaySettings?.studentPanelLayout ?? "grouped";
-const hasSupportTools =
-  displaySettings?.showSupportButtons !== false ||
-  displaySettings?.showBreakPlan !== false ||
-  displaySettings?.showTransitionSupports !== false;
-const hasCommunicationTools =
-  displaySettings?.showPainBodyPanel !== false ||
-  displaySettings?.showSensoryPanel !== false ||
-  displaySettings?.showRegulationPathway !== false ||
-  displaySettings?.showWaitingSupport !== false;
-const hasSelfAdvocacyTools =
-  displaySettings?.showYesNoPanel !== false ||
-  displaySettings?.showHelpRequestBuilder !== false ||
-  displaySettings?.showDecisionSupport !== false ||
-  displaySettings?.showStuckPathway !== false ||
-  displaySettings?.showScheduleChangeRequest !== false;
-const hasHelpTools = hasSupportTools || hasSelfAdvocacyTools;
-const hasLifeSkillsTools =
-  displaySettings?.showCommunityAccessPanel !== false ||
-  displaySettings?.showVocationalTaskPanel !== false;
-const hasActivityReadinessTools =
-  displaySettings?.showActivityPrepPanel !== false ||
-  displaySettings?.showActivityReflectionPanel !== false ||
-  displaySettings?.showTryAgainLaterPanel !== false;
-const hasAlternativeAccessTools =
-  displaySettings?.showCommunicationRepairPanel !== false ||
-  displaySettings?.showSwitchScannerPanel !== false;
-const hasAacExpansionTools =
-  displaySettings?.showCoreWordsPanel !== false ||
-  displaySettings?.showQuickPhrasesPanel !== false ||
-  displaySettings?.showFeelingsIntensityPanel !== false ||
-  displaySettings?.showSocialScriptsPanel !== false;
+  const {isSimpleMode,isFirstThenOnly,studentFlowClasses,studentPanelLayout,hasSupportTools,hasCommunicationTools,hasSelfAdvocacyTools,hasHelpTools,hasLifeSkillsTools,hasActivityReadinessTools,hasAlternativeAccessTools,hasAacExpansionTools}=useMemo(()=>memberPresentation(displaySettings),[displaySettings]);
 
+/** Reconcile a route removed by profile configuration, including self-report gate. */
 useEffect(() => {
   const route=resolveMemberRoute(activeStudentTab,studentTabs,profile?.careSelfReportEnabled);
   if(route!==activeStudentTab)setActiveStudentTab(route);
@@ -219,6 +170,7 @@ useEffect(() => {
 }, [activeStudentTab, isFirstThenOnly, studentTabs, profile?.careSelfReportEnabled]);
 
 
+/** Open current task; when already open, focus rather than toggle closed. */
   function openCurrentActivity(activityId){
     requestedActivity.current=activityId;
     setTodayView("schedule");
@@ -228,6 +180,7 @@ useEffect(() => {
     }else onSelectActivity(activityId);
   }
 
+/** Toggle only the selected activity disclosure. */
   function handleScheduleCardSelect(activityId) {
     if (activityId === selectedActivityId) {
       onCloseDetail();

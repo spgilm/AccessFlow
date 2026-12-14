@@ -47,14 +47,14 @@ Browser smoke tests use Chromium and the build output. Follow the [QA guide](doc
 | Data, rules and reducers | `src/data/`, `src/utils/` |
 | Domain actions and effects | `src/hooks/` |
 | External integration | `src/services/`, `database/` |
-| CSS cascade | `src/styles.css`, `src/styles/workspace.css`, `src/styles/member-experience.css`, `src/styles/play-worlds.css` |
+| CSS cascade | `src/styles.css`, `src/styles/legacy-workflow.css`, `src/styles/legacy-access.css`, `src/styles/workspace.css`, `src/styles/member-experience.css`, `src/styles/play-worlds.css` |
 | Automated tests | `test/`, `tests/`, `scripts/browser-smoke.mjs` |
 
 Read the [current system guide](docs/development/CURRENT_SYSTEM.md), [play-world developer guide](docs/development/PLAY_WORLDS.md), [maintenance guide](docs/development/MAINTENANCE_GUIDE.md) and [full repository inventory](docs/development/REPOSITORY_INVENTORY.md).
 
 ## Verified baseline
 
-Commit `9398cd80dca7bc505b9b03bb880f55dcb0a7d756`: [CI 49384713266](https://github.com/spgilm/AccessFlow/actions/runs/49384713266), 283 passing unit tests, 726 populated geometry audits, zero failures, skips or overflow. New maintenance changes need their own CI evidence; the current checkpoint distinguishes them.
+Commit `94e89a4687575151289a14e198c4ee982481b653`: [CI 49386781223](https://github.com/spgilm/AccessFlow/actions/runs/49386781223), 286 passing unit tests, 726 populated geometry audits, zero failures/skips/overflow. The next maintenance revision has 290 authored tests; its completed CI is required before superseding this baseline.
 
 Main-only development, guarded fast-forward commits, no additional paid resources. The existing Render service automatically deploys main commits; check the actual deployed revision and CI independently.
 

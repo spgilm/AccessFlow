@@ -1,8 +1,4 @@
-/**
- * Staff-facing workflow screen. Groups staff tools into Dashboard, Setup, Students, Choices, Schedule, Notes, Reports, and Settings tabs.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff workspace composition root. Receives shared records and mutation callbacks from App. Owns route, fictional assignment/training state and quick-action preferences. Local roles are presentation choices, not server authorization. */
 import { useMemo,useState } from "react";
 import {emptyTraining,normalizeTraining,sampleModule} from "../../utils/training.js";
 import StaffNavigation from "./StaffNavigation.jsx";
@@ -82,6 +78,7 @@ import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 
 
 
+/** Render the chosen workflow; shared records are edited through callbacks. */
 export default function StaffView({
   demoSeed,
   profiles,
@@ -222,14 +219,18 @@ export default function StaffView({
   onResetDemo,
   onClearSchedule,
 }) {
+/** Storage adapter enforces isolation; training and assignments are fictional. */
   const [rawTraining,setRawTraining]=useLocalStorage("training-v1",demoSeed?.training??emptyTraining());
   const trainingState=useMemo(()=>normalizeTraining(rawTraining),[rawTraining]);
   const [rawAssignments,setRawAssignments]=useLocalStorage("staff-assignments-v1",demoSeed?.assignments??[]);
-  const assignmentRows=deploymentMode==="demo"?normalizeAssignments(rawAssignments):[];
+  // Normalize immutable inputs once per change; authenticated planning is unavailable.
+  const assignmentRows=useMemo(()=>deploymentMode==="demo"?normalizeAssignments(rawAssignments):[],[rawAssignments]);
   const [quickPreferences,setQuickPreferences]=useLocalStorage("staff-quick-actions-v1",{});
+/** Quick-action preferences are navigation customization, not authorization. */
   const quickRole=rolePermissions?.activeRole??"admin";
   const quickActions=resolveQuickActions(quickPreferences,quickRole);
   const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
+/** Only fictional scenarios select a landing page; authenticated starts on dashboard. */
   const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?(demoSeed?.scenario.staffPage??resolveStaffLanding(landingPreferences,rolePermissions?.activeRole)):"dashboard");
 
   return (

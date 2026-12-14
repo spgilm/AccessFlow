@@ -7,6 +7,9 @@ import WorkspaceAdmission from "./components/app/WorkspaceAdmission.jsx";
 import {deploymentMode} from "./utils/deploymentMode.js";
 import { registerServiceWorker } from "./utils/registerServiceWorker.js";
 import "./styles.css";
+// Contiguous legacy sections precede workspace/member/play overrides.
+import "./styles/legacy-workflow.css";
+import "./styles/legacy-access.css";
 // Cascade order is intentional: base rules, workspace layout, illustrated UI, then play-specific overrides.
 import "./styles/workspace.css";
 import "./styles/member-experience.css";

@@ -29,3 +29,10 @@ Use Node 22, `npm ci`, `npm test`, both workspace and demo builds, and Chromium 
 ## Remaining maintenance backlog
 
 Large `src/styles.css`, App.jsx, StudentView.jsx, StaffView.jsx, ProfileManager.jsx and domain-specific documentation engines still require careful incremental review. The repository-wide inventory is complete for the tracked source paths, but the initial maintenance pass does not certify that every legacy function is fully explained. Continue module-by-module comments and targeted refactoring, guided by regression evidence.
+
+
+## Maintenance pass 2
+
+The App profile projection and Member Mode presentation flags are now separate pure modules with four regression tests. App reuses the projection until profile identity or editable date changes; StaffView reuses normalized assignments until their input changes. These reduce repeated derivation by design, but no browser latency or memory improvement has yet been measured. The base stylesheet is split at the existing v20 and v43 section boundaries; concatenation matches the previous 154,961-character source exactly. The full six-file CSS cascade remains order-sensitive. Do not reorder it. Comments in the record engines and 49 action handlers explain their contracts; existing validation logic is retained. No dependency or database changes.
+
+Measured prior clean-demo bundle from completed CI 49386781223: entry JavaScript 647.25 kB (190.03 kB gzip), main CSS 232.39 kB (33.19 kB gzip), StudentView 162.28 kB, StaffView 334.38 kB, CareObservationForm 167.07 kB. Compare against the clean-demo build in the new CI, not workspace or fixture builds. Size is not a latency benchmark.

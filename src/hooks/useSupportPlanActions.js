@@ -1,8 +1,4 @@
-/**
- * useSupportPlanActions
- *
- * Groups check-in, reinforcement, regulation, reward, and session-note actions.
- */
+/** Support and preference commands. Receive the selected-profile updater and documentation date; append explicit check-ins, support observations and session notes without making them clinical conclusions. */
 import { getTodayDateKey } from "../utils/documentationHelpers.js";
 import { createId } from "../utils/formatters.js";
 
@@ -13,7 +9,9 @@ export function useSupportPlanActions({
   clearPortableStatuses,
   setAnnouncement,
 }) {
-  function handleRecordCheckIn(partialCheckIn) {
+
+  /** Append the explicitly supplied check-in with recording context. */
+function handleRecordCheckIn(partialCheckIn) {
     const nextCheckIn = {
       id: createId("checkin"),
       date: getTodayDateKey(),
@@ -39,7 +37,8 @@ export function useSupportPlanActions({
     setAnnouncement("Check-in recorded.");
   }
 
-  function handleUpdateReinforcementSettings(nextSettings) {
+  /** Replace configured reinforcement preferences; do not automatically award a reward. */
+function handleUpdateReinforcementSettings(nextSettings) {
     updateSelectedProfile((profile) => ({
       ...profile,
       reinforcementSettings: nextSettings,
@@ -49,7 +48,8 @@ export function useSupportPlanActions({
     setAnnouncement("Reinforcement settings updated.");
   }
 
-  function handleRequestReward(reward) {
+  /** Record the explicit member reward request. */
+function handleRequestReward(reward) {
     recordSupportEvent({
       type: "reward-request",
       label: `Requested reward: ${reward}`,
@@ -60,7 +60,8 @@ export function useSupportPlanActions({
     setAnnouncement(`${reward} requested.`);
   }
 
-  function handleUpdateRegulationPlan(nextPlan) {
+  /** Apply the chosen regulation preference configuration. */
+function handleUpdateRegulationPlan(nextPlan) {
     updateSelectedProfile((profile) => ({
       ...profile,
       regulationPlan: nextPlan,
@@ -70,7 +71,8 @@ export function useSupportPlanActions({
     setAnnouncement("Regulation plan updated.");
   }
 
-  function handleUpdateCommunicationSupportSettings(nextSettings) {
+  /** Update individualized communication tools. */
+function handleUpdateCommunicationSupportSettings(nextSettings) {
     updateSelectedProfile((profile) => ({
       ...profile,
       communicationSupportSettings: nextSettings,
@@ -80,7 +82,8 @@ export function useSupportPlanActions({
     setAnnouncement("Communication support settings updated.");
   }
 
-  function handleUpdateSelfAdvocacySupportSettings(nextSettings) {
+  /** Update self-advocacy supports without implying consent. */
+function handleUpdateSelfAdvocacySupportSettings(nextSettings) {
     updateSelectedProfile((profile) => ({
       ...profile,
       selfAdvocacySupportSettings: nextSettings,
@@ -90,7 +93,8 @@ export function useSupportPlanActions({
     setAnnouncement("Self-advocacy support settings updated.");
   }
 
-  function handleUpdateLifeSkillsSettings(nextSettings) {
+  /** Update individualized life-skills settings. */
+function handleUpdateLifeSkillsSettings(nextSettings) {
     updateSelectedProfile((profile) => ({
       ...profile,
       lifeSkillsSettings: nextSettings,
@@ -100,7 +104,8 @@ export function useSupportPlanActions({
     setAnnouncement("Life skills settings updated.");
   }
 
-  function handleUpdateAacExpansionSettings(nextSettings) {
+  /** Update available AAC expansion settings. */
+function handleUpdateAacExpansionSettings(nextSettings) {
     updateSelectedProfile((profile) => ({
       ...profile,
       aacExpansionSettings: nextSettings,
@@ -110,7 +115,8 @@ export function useSupportPlanActions({
     setAnnouncement("AAC expansion settings updated.");
   }
 
-  function handleUpdateAboutMeProfile(nextProfile) {
+  /** Apply the selected profile's About Me preferences. */
+function handleUpdateAboutMeProfile(nextProfile) {
     updateSelectedProfile((profile) => ({
       ...profile,
       aboutMeProfile: nextProfile,
@@ -120,7 +126,8 @@ export function useSupportPlanActions({
     setAnnouncement("About Me profile updated.");
   }
 
-  function handleAddSupportObservation(observation) {
+  /** Append a supplied observation; preserve its original source/context. */
+function handleAddSupportObservation(observation) {
     const nextObservation = {
       id: createId("support-observation"),
       date: documentationDate,
@@ -144,7 +151,8 @@ export function useSupportPlanActions({
     setAnnouncement("Support observation saved.");
   }
 
-  function handleAddSessionNote(note) {
+  /** Append the explicitly supplied session note in the documentation context. */
+function handleAddSessionNote(note) {
     const nextNote = {
       id: createId("session-note"),
       date: documentationDate,

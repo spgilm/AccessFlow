@@ -625,3 +625,8 @@ Use this checklist before adding more features.
 
 - Schedule card visual slot/trigger/label spacing at 320x568, 390x844, 844x390, 768x1024, 1080x1872 and 1440x900; verify actual emoji, Font Awesome SVG and loaded image with contain fit.
 - Open the icon dialog once, resize/rotate across the same six viewports, verify 40 cells >=44px each dimension and no horizontal overflow; verify Escape, focus restoration and selection.
+
+
+## Maintenance pass 2
+
+New last fully green baseline: 94e89a4, 286/726. Pass 2 adds four projection tests (290 authored) and preserves all browser assertions. Verify exact dated schedule selection, AAC normalization, disabled tools and independent layout cues. Compare clean-demo bundle sizes only.

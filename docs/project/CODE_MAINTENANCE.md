@@ -149,3 +149,8 @@ redactedBackupReview.js builds new count-only objects using fixed collection lab
 
 ### Member daily entry
 memberDailyFocus.js is a pure read-only projection of incomplete activities and configured routes. MemberDailyFocus presents current and next items and explicit support navigation, with existing schedule detail callback and focus return. StudentView places optional schedule tools below tasks and separates primary help from additional tools. WorkflowTabs preserves native buttons and labels, with optional decorative symbols; StudentChoiceBoard uses effective text preferences and explicit nonempty messages. No saved activity mutation on navigation. Full traversal and real member accessibility testing remain pending.
+
+
+## Maintenance pass 2
+
+Pass 2 extracts profile and member presentation projections, memoizes immutable inputs, documents coordinator and 49 action-handler contracts, and preserves historical validation. Base CSS split is byte-equivalent before bundling. No unmeasured runtime speed claim.

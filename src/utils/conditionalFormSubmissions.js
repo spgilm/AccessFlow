@@ -5,6 +5,7 @@ import {validateAnswers} from "./conditionalFormAnswers.js";
 import {validateFormObservation} from "./formObservationContext.js";
 const validTime = n => Number.isSafeInteger(n) && n>=0 && n<=8640000000000000;
 // Validate schema, answers and recording metadata; clone the schema and normalize optional attribution.
+/** Validate schema, applicable answers and metadata, clone the exact schema and attach optional normalized provenance. Throw on invalid input; no persistence. */
 export function createSubmission(template,rawAnswers,{id,recordedAt,sessionContext,observation}) {
   validateTemplate(template);
   if(!validId(id)||!validTime(recordedAt)) throw Error("Invalid submission metadata");
@@ -18,6 +19,7 @@ export function createSubmission(template,rawAnswers,{id,recordedAt,sessionConte
 // Built-in identities cannot be impersonated. Published custom versions must
 // match; conflicting orphan historical versions have no authoritative winner.
 // Return accepted snapshots and indexed rejection reasons without changing the source.
+/** Return normalized snapshots and indexed diagnostic reasons. Revalidate original measurements, reserve built-in identities, reject ambiguous historical schemas and duplicate submission IDs; preserve source order. */
 export function inspectSubmissions(items,published=[]) {
   const candidates=[],historical=new Map(),ambiguous=new Set(),issues=[];
   // Collect diagnostics by original source index, without answer values.
@@ -50,4 +52,5 @@ export function inspectSubmissions(items,published=[]) {
   return {submissions,issues:issues.sort((a,b)=>a.index-b.index)};
 }
 // Return accepted snapshots only; inspection provides rejection reasons.
+/** Return accepted historical snapshots only; callers requiring review should use inspectSubmissions. */
 export function normalizeSubmissions(items,published=[]){return inspectSubmissions(items,published).submissions;}

@@ -1,7 +1,9 @@
-/**
- * Backup import normalization helpers that preserve profile data while filling missing defaults.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
+/** Backup import normalization and read-only integrity review.
+ * Input is untrusted, fictional backup data. Normalization fills supported legacy
+ * defaults; it does NOT authorize a restore. inspectBackupImport compares source
+ * rows against normalized rows and current history before explicit confirmation.
+ * Diagnostics distinguish blocking changes from compatibility notices.
+ * No file I/O, persistence or replacement happens in this module.
  */
 import { normalizeTracking } from "./tracking.js";
 import { inspectHistoricalFields, fieldLabels } from "./backupFieldIntegrity.js";
@@ -32,6 +34,7 @@ import { getAboutMeProfile } from "../data/aboutMeProfile.js";
 import { getAacExpansionSettings } from "../data/aacExpansion.js";
 
 /** Fill supported profile defaults while normalizing each domain independently. */
+/** Normalize a single profile; keep stable IDs and independently validate each history domain. Returns a new profile, with retained source collections where applicable. */
 export function normalizeImportedProfile(profile) {
   const formWorkspace=normalizeFormWorkspace(profile.formWorkspace);
   const formSubmissions=normalizeSubmissions(profile.formSubmissions,formWorkspace.templates);
@@ -84,6 +87,7 @@ export function normalizeImportedProfile(profile) {
 }
 
 /** Normalize an activity template without inventing activities. */
+/** Build a supported activity template from its source ID/name/activities. Does not generate missing activities. */
 export function normalizeImportedTemplate(template) {
   return {
     id: template.id,
@@ -94,6 +98,7 @@ export function normalizeImportedTemplate(template) {
 }
 
 /** Construct a normalized workspace payload; does not authorize restoration. */
+/** Construct the portable workspace shape; caller must validate identities, review issues and confirm replacement. */
 export function normalizeImportedBackupData(data) {
   const validStudentModes = ["schedule", "firstThen", "builder"];
 
@@ -109,14 +114,11 @@ export function normalizeImportedBackupData(data) {
       : "schedule",
   };
 }
-
- // Preview only; no source mutation, no replacement until the caller explicitly
-// confirms a clean preview. Report counts for other normalized history and
-// exact rejection reasons for submitted forms without echoing answer content.
 /**
  * Review normalized data against its source before any workspace replacement.
  * Return the candidate, blocking issues, compatibility notices and issue count.
  */
+/** Accept parsed backup and optional current profile array. Return normalized candidate plus blocking and informational diagnostics; reject ambiguous identities before matching. Never commit the candidate. */
 export function inspectBackupImport(data,{currentProfiles=[]}={}){
  const ids=new Set();
  // Reject ambiguous member identities before matching any historical records.

@@ -291,3 +291,8 @@ Parent 4759553, CI 49382320901 unit/build passed, browser still running at autho
 
 ## Immersive play scenes
 Parent a10f8a4 CI 49383033704 job 151986540298 fully green 277 tests / 708 audits, zero failures/skips/overflow. Independently inspected 14 actual 390x844 screenshots from artifact 16805468075: dark-theme captures showed play areas dominated by button grids, with many scenes below first viewport. Add actual SVG pizza with selected toppings, reactive customizable cat, distinct community scenes for bus/town, room backdrop with color choice and placed furnishings, real coloring picture filled by six named native controls, scene-like shelf/garden/tray styling and bounded original music note concurrency. Visuals remain optional, native controls and text names retained, no timing/penalties/saved records. Six tests and 18 audits authored (283/726); add scene-state assertions and focused capture. CI and live rendered inspection pending; no paid resources or real participant claims.
+
+
+## Maintenance pass 2
+
+Completed maintenance pass 1 verified 286/726, zero failures. Pass 2 prioritizes pure presentation projections, documented coordinator/action and historical validation contracts, ordered CSS ownership, and measured build comparisons. Remaining legacy comment gaps remain open.

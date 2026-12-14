@@ -8,7 +8,8 @@ This guide supersedes older version-specific architecture descriptions. The app 
 2. Demo uses a dedicated `accessflow.public-demo.v1:` browser namespace. Guided scenarios use a separate in-memory Map and a React remount key; resetting or exiting a scenario discards its temporary edits, not the ordinary sandbox.
 3. Workspace admission checks the current auth session and staff membership before mounting App. Stale membership responses are ignored and sign-out removes admission. Server row-level security governs actual requests.
 4. `App.jsx` coordinates selected profile, mode, dates, schedule, libraries and documentation, and delegates domain actions to hooks. Components do not own a second persistent copy of the same record.
-5. `StudentView.jsx` resolves allowed member routes from profile display settings; `StaffView.jsx` renders configured staff workflows. The historic folder and component name `student` means Member Mode, not a restriction on age or setting.
+5. `profileProjection.js` derives the selected profile's schedule, AAC rows and normalized preferences without writes; App memoizes that projection by immutable profile identity and editable date. `memberPresentation.js` derives CSS classes and visibility flags without side effects. Staff assignment normalization is memoized by its source array.
+6. `StudentView.jsx` resolves allowed member routes from profile display settings; `StaffView.jsx` renders configured staff workflows. The historic folder and component name `student` means Member Mode, not a restriction on age or setting.
 
 ## Member-facing workflows
 
@@ -46,7 +47,7 @@ Demo never uses Supabase configuration. Authenticated active storage is memory-o
 
 Use native buttons, labels, inputs and disclosures. Give controls meaningful accessible names, keep focus visible, restore focus on cancellation and return navigation, and never use a decorative SVG as the only input. Images and symbols are optional; preserve personalized photographs and selected symbols. Text-only, larger text, spacious layout, reduced choices, reduced motion and larger touch settings remain independent profile preferences.
 
-CSS loads in this exact order: base `styles.css`, workspace geometry, illustrated member/staff appearance, then play-specific rules. The maintenance split preserves the original rule order; it is a source-organization change, not a measured runtime speedup.
+CSS loads in this exact order: base `styles.css`, `legacy-workflow.css`, `legacy-access.css`, `workspace.css`, `member-experience.css`, and `play-worlds.css`. The maintenance split preserves the original rule order; it is a source-organization change, not a measured runtime speedup.
 
 ## Verification and evidence
 

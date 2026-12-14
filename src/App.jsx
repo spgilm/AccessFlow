@@ -1,10 +1,7 @@
-/**
- * Main application coordinator. Owns global state, selected profile, selected date, auth session, cloud sync, and all handlers passed into student/staff screens.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Application composition root. Owns selected member, dates, shared workspace records and UI mode. Domain hooks own commands; pure helpers derive reports. Admission precedes authenticated mount; storage authorization belongs to useLocalStorage. Preserve immutable profile transitions shared by both workspaces. */
 import { lazy, Suspense, useMemo, useState } from "react";
 import ModeToggle from "./components/app/ModeToggle.jsx";
+import {projectProfile} from "./utils/profileProjection.js";
 import { trackingForProfile } from "./utils/tracking.js";
 import { appendCareReviewEvent } from "./utils/careReviewEvents.js";
 import {appendHandoffReview,handoffReviewMatches} from "./utils/handoffReview.js";
@@ -17,19 +14,8 @@ import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
 import { starterProfiles } from "./data/starterProfiles.js";
 import { getIndependenceSettings } from "./data/independenceSettings.js";
 import { getDisplaySettings } from "./data/displaySettings.js";
-import { getChoiceBoardItems } from "./data/choiceBoardItems.js";
-import { getVisualLibraryItems } from "./data/visualLibrary.js";
-import { getProgressGoals } from "./data/progressGoals.js";
-import { getTransitionSettings } from "./data/transitionSettings.js";
 import { getStaffSecurity } from "./data/securitySettings.js";
 import { getRolePermissions } from "./data/rolePermissions.js";
-import { getReinforcementSettings } from "./data/reinforcementSettings.js";
-import { getRegulationPlan } from "./data/regulationPlan.js";
-import { getCommunicationSupportSettings } from "./data/communicationSupport.js";
-import { getSelfAdvocacySupportSettings } from "./data/selfAdvocacySupport.js";
-import { getLifeSkillsSettings } from "./data/lifeSkillsSettings.js";
-import { getAboutMeProfile } from "./data/aboutMeProfile.js";
-import { getAacExpansionSettings } from "./data/aacExpansion.js";
 import { buildHandoffReport } from "./utils/handoffReport.js";
 import { analyzeWorkspaceData } from "./utils/dataHealth.js";
 import { starterTemplates } from "./data/starterTemplates.js";
@@ -56,11 +42,8 @@ import { useTemplateActions } from "./hooks/useTemplateActions.js";
 import { useStaffSettingsActions } from "./hooks/useStaffSettingsActions.js";
 import { useFirstThenActions } from "./hooks/useFirstThenActions.js";
 
-
-
-
 import { getDailyNote, getTodayDateKey } from "./utils/documentationHelpers.js";
-import { getScheduleForDate, updateProfileScheduleForDate } from "./utils/scheduleDateHelpers.js";
+import { updateProfileScheduleForDate } from "./utils/scheduleDateHelpers.js";
 import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
 import { buildWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
@@ -90,6 +73,7 @@ const ROLE_PERMISSIONS_STORAGE_KEY = "accessflow.rolePermissions.v20";
 const StaffView = lazy(() => import("./components/staff/StaffView.jsx"));
 const StudentView = lazy(() => import("./components/student/StudentView.jsx"));
 
+/** Mount with admitted session/membership or isolated guided-demo seed. */
 export default function App({initialSession=null,workspaceMembership=null,demoSeed=null,presentationControl=null,onResetPresentation}={}) {
   const initialProfiles=demoSeed?.profiles??starterProfiles;
   const [profiles, setProfiles] = useLocalStorage(PROFILES_STORAGE_KEY, initialProfiles);
@@ -134,30 +118,34 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
   const [rolePermissions, setRolePermissions] = useLocalStorage(ROLE_PERMISSIONS_STORAGE_KEY, getRolePermissions());
   const [staffUnlocked, setStaffUnlocked] = useState(false);
 
+/** Saved selection may fall back to the first profile without rewriting its records. */
   const selectedProfile = useMemo(() => {
     return profiles.find((profile) => profile.id === selectedProfileId) ?? profiles[0] ?? null;
   }, [profiles, selectedProfileId]);
 
-  const activities = getScheduleForDate(selectedProfile, scheduleDate);
-  const activityBank = selectedProfile?.activityBank ?? [];
-  const choiceBoardItems = getChoiceBoardItems(selectedProfile);
-  const visualLibrary = getVisualLibraryItems(selectedProfile);
-  const progressGoals = getProgressGoals(selectedProfile);
-  const supportEvents = selectedProfile?.supportEvents ?? [];
-  const firstThenBoard = selectedProfile?.firstThenBoard ?? { firstChoiceId: "", thenChoiceId: "" };
-  const displaySettings = getDisplaySettings(selectedProfile);
-  const transitionSettings = getTransitionSettings(selectedProfile);
-  const accessibilityReview = selectedProfile?.accessibilityReview ?? {};
-  const reinforcementSettings = getReinforcementSettings(selectedProfile);
-  const regulationPlan = getRegulationPlan(selectedProfile);
-  const communicationSupportSettings = getCommunicationSupportSettings(selectedProfile);
-  const selfAdvocacySupportSettings = getSelfAdvocacySupportSettings(selectedProfile);
-  const lifeSkillsSettings = getLifeSkillsSettings(selectedProfile);
-  const aboutMeProfile = getAboutMeProfile(selectedProfile);
-  const aacExpansionSettings = getAacExpansionSettings(selectedProfile);
-  const supportObservations = selectedProfile?.supportObservations ?? [];
-  const checkIns = selectedProfile?.checkIns ?? [];
-  const sessionNotes = selectedProfile?.sessionNotes ?? [];
+  // Recompute normalized preferences and AAC rows only when their immutable source changes.
+  const {
+    activities,
+    activityBank,
+    choiceBoardItems,
+    visualLibrary,
+    progressGoals,
+    supportEvents,
+    firstThenBoard,
+    displaySettings,
+    transitionSettings,
+    accessibilityReview,
+    reinforcementSettings,
+    regulationPlan,
+    communicationSupportSettings,
+    selfAdvocacySupportSettings,
+    lifeSkillsSettings,
+    aboutMeProfile,
+    aacExpansionSettings,
+    supportObservations,
+    checkIns,
+    sessionNotes
+  } = useMemo(() => projectProfile(selectedProfile,scheduleDate), [selectedProfile,scheduleDate]);
   const safeStaffSecurity = getStaffSecurity(staffSecurity);
   const safeRolePermissions = getRolePermissions(rolePermissions);
 
@@ -181,6 +169,7 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     [selectedProfile, documentationDate, progressGoals]
   );
 
+/** Historical reports use the recorded day, not today's editable schedule. */
   const datedSchedule=useMemo(()=>recordedSchedule(selectedProfile,documentationDate),[selectedProfile,documentationDate]);
   const datedEvents=useMemo(()=>recordsForDay(supportEvents,documentationDate),[supportEvents,documentationDate]);
   const datedCheckIns=useMemo(()=>recordsForDay(checkIns,documentationDate),[checkIns,documentationDate]);
@@ -199,6 +188,7 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     [selectedProfile, datedSchedule, dailyNote, datedEvents, progressGoals, datedCheckIns, regulationPlan]
   );
 
+/** Portable projection excludes ephemeral messages and credentials. */
   const workspaceData = useMemo(
     () => ({
       profiles,
@@ -217,6 +207,7 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     [profiles, templates]
   );
 
+/** JSON equality marker for dirty-state detection; not a cryptographic signature. */
   const workspaceDataFingerprint = useMemo(
     () => JSON.stringify(workspaceData),
     [workspaceData]
@@ -242,18 +233,22 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
   });
 
 
+/** Resolve current preferences for explicit commands. */
 function getStudentDisplaySettings() {
   return getDisplaySettings(selectedProfile);
 }
 
+/** Request confirmation according to configured action policy. */
 function confirmMajorStudentAction(message) {
   return confirmStudentActionWithSettings(getStudentDisplaySettings(), message);
 }
 
+/** Optional feedback controlled by member settings. */
 function playStudentAudioFeedback(message) {
   playStudentAudioFeedbackWithSettings(getStudentDisplaySettings(), message);
 }
 
+/** Apply an immutable transition by selected ID using latest queued state. */
   function updateSelectedProfile(updater) {
     if (!selectedProfile) {
       return;
@@ -266,12 +261,12 @@ function playStudentAudioFeedback(message) {
     );
   }
 
+/** Edit the selected schedule date only. */
   function updateSelectedProfileActivities(updater) {
     updateSelectedProfile((profile) => updateProfileScheduleForDate(profile, scheduleDate, updater));
   }
 
-
-
+/** Clear stale import/export/sync notices after local mutation. */
   function clearPortableStatuses() {
     setCopyStatus("");
     setExportStatus("");
@@ -487,8 +482,7 @@ function playStudentAudioFeedback(message) {
     setAnnouncement,
   });
 
-  
-  
+/** Append an explicit support action with fresh ID and recording timestamp. */
   function recordSupportEvent(event) {
     if (!selectedProfile) {
       return;
@@ -588,15 +582,6 @@ const {
   setAnnouncement,
 });
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
   const modeControls=(<ModeToggle
           mode={mode}
           onModeChange={handleModeChange}

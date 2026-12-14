@@ -1,6 +1,6 @@
 # Repository inventory
 
-This is the complete tracked source, test, script, public asset, workflow and database file list at the maintenance pass, not a claim that every legacy function has been semantically reviewed. For live declaration/import lists and comment-gap reports run `npm run docs:inventory` and `npm run docs:audit`. For module responsibilities and workflows read [current system](CURRENT_SYSTEM.md) and [play worlds](PLAY_WORLDS.md).
+Complete tracked source, test, script, public asset, workflow and database paths at maintenance pass 2. Run `npm run docs:inventory` for current detected declarations/imports, and `npm run docs:audit` for comment-header gaps. A file inventory is not a semantic code review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -408,6 +408,8 @@ This is the complete tracked source, test, script, public asset, workflow and da
 
 ### `src/styles`
 
+- [`src/styles/legacy-access.css`](../../src/styles/legacy-access.css)
+- [`src/styles/legacy-workflow.css`](../../src/styles/legacy-workflow.css)
 - [`src/styles/member-experience.css`](../../src/styles/member-experience.css)
 - [`src/styles/play-worlds.css`](../../src/styles/play-worlds.css)
 - [`src/styles/workspace.css`](../../src/styles/workspace.css)
@@ -462,12 +464,14 @@ This is the complete tracked source, test, script, public asset, workflow and da
 - [`src/utils/memberNavigationLayout.js`](../../src/utils/memberNavigationLayout.js)
 - [`src/utils/memberPlayLab.js`](../../src/utils/memberPlayLab.js)
 - [`src/utils/memberPractice.js`](../../src/utils/memberPractice.js)
+- [`src/utils/memberPresentation.js`](../../src/utils/memberPresentation.js)
 - [`src/utils/memberReadingPreferences.js`](../../src/utils/memberReadingPreferences.js)
 - [`src/utils/memberScene.js`](../../src/utils/memberScene.js)
 - [`src/utils/memberStepView.js`](../../src/utils/memberStepView.js)
 - [`src/utils/normalizationReadiness.js`](../../src/utils/normalizationReadiness.js)
 - [`src/utils/normalizedExport.js`](../../src/utils/normalizedExport.js)
 - [`src/utils/playScene.js`](../../src/utils/playScene.js)
+- [`src/utils/profileProjection.js`](../../src/utils/profileProjection.js)
 - [`src/utils/progressDashboard.js`](../../src/utils/progressDashboard.js)
 - [`src/utils/readAloudHelpers.js`](../../src/utils/readAloudHelpers.js)
 - [`src/utils/redactedBackupReview.js`](../../src/utils/redactedBackupReview.js)
@@ -544,6 +548,7 @@ This is the complete tracked source, test, script, public asset, workflow and da
 - [`test/idd-member-step-view.test.js`](../../test/idd-member-step-view.test.js)
 - [`test/idd-observation-drafts.test.js`](../../test/idd-observation-drafts.test.js)
 - [`test/idd-play-scenes.test.js`](../../test/idd-play-scenes.test.js)
+- [`test/idd-presentation-projection.test.js`](../../test/idd-presentation-projection.test.js)
 - [`test/idd-published-observation-category.test.js`](../../test/idd-published-observation-category.test.js)
 - [`test/idd-redacted-backup-review.test.js`](../../test/idd-redacted-backup-review.test.js)
 - [`test/idd-sitewide-illustrations.test.js`](../../test/idd-sitewide-illustrations.test.js)

@@ -1,8 +1,4 @@
-/**
- * useScheduleActivityActions
- *
- * Groups current-schedule and activity/step editing handlers outside App.jsx.
- */
+/** Schedule command factory. Receives current profile/schedule and action callbacks. Member-specific commands must check independence settings, preserve explicit completion and use immutable updates for the dated schedule. */
 import { getIndependenceSettings } from "../data/independenceSettings.js";
 import { generateActivityFromTask } from "../services/taskGenerator.js";
 import { cloneBankChoiceForSchedule } from "../utils/templateHelpers.js";
@@ -25,7 +21,9 @@ export function useScheduleActivityActions({
   confirmMajorStudentAction,
   playStudentAudioFeedback,
 }) {
-  function ensureSelectedActivityExists(nextActivities) {
+
+  /** Reconcile selected activity after a schedule mutation. */
+function ensureSelectedActivityExists(nextActivities) {
     if (!selectedActivityId) {
       return;
     }
@@ -37,7 +35,8 @@ export function useScheduleActivityActions({
     }
   }
 
-  async function handleAddActivity(taskText) {
+  /** Create an activity from the supplied task using the existing task generator. */
+async function handleAddActivity(taskText) {
     if (!selectedProfile) {
       return;
     }
@@ -50,6 +49,7 @@ export function useScheduleActivityActions({
     setAnnouncement(`${activity.label} added to today’s schedule.`);
   }
 
+  /** Apply the member-specific add flow, honoring configured independence rules. */
 async function handleStudentAddActivity(request) {
   if (!selectedProfile) {
     return;
@@ -93,6 +93,7 @@ async function handleStudentAddActivity(request) {
   setAnnouncement(`${activity.label} added to the schedule.`);
 }
 
+  /** Apply the supplied template using the current schedule context. */
 async function handleApplyDailyTemplate(template) {
   if (!selectedProfile || !template?.tasks?.length) {
     setAnnouncement("Choose a daily template before applying it.");
@@ -111,11 +112,13 @@ async function handleApplyDailyTemplate(template) {
   setAnnouncement(`${template.label} applied to ${scheduleDate}.`);
 }
 
-  function handleSelectActivity(activityId) {
+  /** Set the current activity selection; do not record completion. */
+function handleSelectActivity(activityId) {
     setSelectedActivityId(activityId);
   }
 
-  function handleToggleActivityComplete(activityId) {
+  /** Toggle the explicitly selected activity's completion state. */
+function handleToggleActivityComplete(activityId) {
     const currentActivity = activities.find((activity) => activity.id === activityId);
 
     if (
@@ -159,7 +162,8 @@ async function handleApplyDailyTemplate(template) {
     }
   }
 
-  function handleToggleStep(activityId, stepId) {
+  /** Toggle an identified step and derive activity completion using the established rule. */
+function handleToggleStep(activityId, stepId) {
     const currentActivity = activities.find((activity) => activity.id === activityId);
     const updatedStepsForSelectedActivity = currentActivity?.steps.map((step) =>
       step.id === stepId ? { ...step, completed: !step.completed } : step
@@ -202,13 +206,15 @@ async function handleApplyDailyTemplate(template) {
     }
   }
 
-  function handleMoveActivity(activityId, direction) {
+  /** Move one activity within the dated schedule. */
+function handleMoveActivity(activityId, direction) {
     updateSelectedProfileActivities((currentActivities) =>
       moveItemById(currentActivities, activityId, direction)
     );
   }
 
-  function handleStudentMoveActivity(activityId, direction) {
+  /** Member move command; verify the configured independence allowance. */
+function handleStudentMoveActivity(activityId, direction) {
     const settings = getIndependenceSettings(selectedProfile);
 
     if (!settings.studentCanReorderSchedule) {
@@ -221,7 +227,8 @@ async function handleApplyDailyTemplate(template) {
     setAnnouncement("Schedule order changed.");
   }
 
-  function handleStudentRemoveActivity(activityId) {
+  /** Member removal command; respect existing permission and confirmation settings. */
+function handleStudentRemoveActivity(activityId) {
     const settings = getIndependenceSettings(selectedProfile);
 
     if (!settings.studentCanRemoveActivities) {
@@ -243,7 +250,8 @@ async function handleApplyDailyTemplate(template) {
     setAnnouncement("Activity removed from the schedule.");
   }
 
-  function handleUpdateActivity(activityId, patch) {
+  /** Patch the specified activity while retaining identity. */
+function handleUpdateActivity(activityId, patch) {
     updateSelectedProfileActivities((currentActivities) =>
       updateActivityById(currentActivities, activityId, (activity) => ({
         ...activity,
@@ -253,7 +261,8 @@ async function handleApplyDailyTemplate(template) {
     );
   }
 
-  function handleUpdateStep(activityId, stepId, patch) {
+  /** Patch the specified step in its containing activity. */
+function handleUpdateStep(activityId, stepId, patch) {
     updateSelectedProfileActivities((currentActivities) =>
       updateActivityById(currentActivities, activityId, (activity) => ({
         ...activity,
@@ -270,17 +279,20 @@ async function handleApplyDailyTemplate(template) {
     );
   }
 
-  function handleUpdateStepPrompt(activityId, stepId, promptLevel) {
+  /** Record the selected prompt level through the existing step update path. */
+function handleUpdateStepPrompt(activityId, stepId, promptLevel) {
     handleUpdateStep(activityId, stepId, { promptLevel });
     setAnnouncement("Support level recorded.");
   }
 
-  function handleDismissReview(activityId) {
+  /** Clear the identified activity review marker. */
+function handleDismissReview(activityId) {
     handleUpdateActivity(activityId, { pendingReview: false });
     setAnnouncement("Review dismissed.");
   }
 
-  function handleAddStep(activityId, step) {
+  /** Append a step to its identified activity. */
+function handleAddStep(activityId, step) {
     updateSelectedProfileActivities((currentActivities) =>
       updateActivityById(currentActivities, activityId, (activity) => ({
         ...activity,
@@ -290,7 +302,8 @@ async function handleApplyDailyTemplate(template) {
     );
   }
 
-  function handleDeleteStep(activityId, stepId) {
+  /** Delete the identified step through the existing schedule reducer. */
+function handleDeleteStep(activityId, stepId) {
     updateSelectedProfileActivities((currentActivities) =>
       updateActivityById(currentActivities, activityId, (activity) => {
         const updatedSteps = activity.steps.filter((step) => step.id !== stepId);
@@ -308,7 +321,8 @@ async function handleApplyDailyTemplate(template) {
     clearPortableStatuses();
   }
 
-  function handleMoveStep(activityId, stepId, direction) {
+  /** Move a step within its own activity. */
+function handleMoveStep(activityId, stepId, direction) {
     updateSelectedProfileActivities((currentActivities) =>
       updateActivityById(currentActivities, activityId, (activity) => ({
         ...activity,
@@ -317,7 +331,8 @@ async function handleApplyDailyTemplate(template) {
     );
   }
 
-  function handleDeleteActivity(activityId) {
+  /** Remove an activity and reconcile selection. */
+function handleDeleteActivity(activityId) {
     updateSelectedProfileActivities((currentActivities) => {
       const updatedActivities = currentActivities.filter((activity) => activity.id !== activityId);
       ensureSelectedActivityExists(updatedActivities);
@@ -328,14 +343,16 @@ async function handleApplyDailyTemplate(template) {
     setAnnouncement("Activity deleted.");
   }
 
-  function handleClearSchedule() {
+  /** Clear the current editable schedule through the existing command. */
+function handleClearSchedule() {
     updateSelectedProfileActivities(() => []);
     setSelectedActivityId(null);
     clearPortableStatuses();
     setAnnouncement("Selected profile schedule cleared.");
   }
 
-  function handleStudentClearSchedule() {
+  /** Apply the member-specific clear workflow with its configured safeguards. */
+function handleStudentClearSchedule() {
     if (!selectedProfile) {
       return;
     }

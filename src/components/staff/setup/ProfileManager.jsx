@@ -1,14 +1,11 @@
-/**
- * Staff-facing student/client profile manager, independence settings, and display settings editor.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff profile configuration editor. Owns an unsaved name field only; settings changes are explicit profile patches by ID. Display presets are conveniences, not assessments or limitations on member rights. */
 import { useState } from "react";
 import {deploymentMode} from "../../../utils/deploymentMode.js";
 import { getIndependenceSettings } from "../../../data/independenceSettings.js";
 import { getDisplaySettings, studentNavigationPresets } from "../../../data/displaySettings.js";
 import { getVisualPreferenceLabel, visualPreferenceOptions } from "../../../utils/visualPreferences.js";
 
+/** Caller owns shared profiles and applies patches by ID. */
 export default function ProfileManager({
   profiles,
   selectedProfile,
@@ -22,6 +19,7 @@ export default function ProfileManager({
   const independenceSettings = getIndependenceSettings(selectedProfile);
   const displaySettings = getDisplaySettings(selectedProfile);
 
+/** Trim unsaved input; empty names do not create a profile. */
   function handleAddProfile(event) {
     event.preventDefault();
 
@@ -34,6 +32,7 @@ export default function ProfileManager({
     setNewProfileName("");
   }
 
+/** Preserve unrelated independence choices. */
   function updateIndependenceSetting(settingName, value) {
     if (!selectedProfile) {
       return;
@@ -47,6 +46,7 @@ export default function ProfileManager({
     });
   }
 
+/** Preserve unrelated access preferences. */
   function updateDisplaySetting(settingName, value) {
     if (!selectedProfile) {
       return;
@@ -60,6 +60,7 @@ export default function ProfileManager({
     });
   }
 
+/** Describe the configured layout, not ability. */
 function getStudentPreviewSummary() {
   if (displaySettings.studentModeLayout === "boardOnly") {
     return "Student Mode will open as Talk only.";

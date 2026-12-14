@@ -8,6 +8,7 @@ const types = new Set(["choice","text","number","count","duration","quantity"]);
 export const own = (obj,key) => Object.hasOwn(obj ?? {},key);
 export const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
 // Validate all declared questions and return the original template or throw.
+/** Validate a schema before use. Accept optional blank labels for authoring only; shared identity set, depth 20, count 500 and option bounds apply. Return the original template or throw; never mutate. */
 export function validateTemplate(template, {allowBlankLabels=false}={}) {
   if (!validId(template?.id) || !Number.isSafeInteger(template.version) || template.version<1 ||
       typeof template.title!=="string" || (!allowBlankLabels && !template.title.trim()) || !Array.isArray(template.questions)) throw Error("Invalid form template");
@@ -58,6 +59,7 @@ function stableSchema(value){
 export const schemaFingerprint=template=>JSON.stringify(stableSchema(template));
 export const schemaKey=template=>template.id+":"+template.version;
 // Resolve exact publication, reserved identity conflict or orphan historical schema.
+/** Resolve exact published identity, built-in conflict or an orphan historical version. Fingerprints compare structural JSON, not a signature. */
 export function publishedSchemaStatus(template,published=[]){
  // Check built-in identities before custom versions.
  const reserved=conditionalFormTemplates.some(t=>t.id===template?.id);
