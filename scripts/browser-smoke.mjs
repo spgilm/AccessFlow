@@ -141,6 +141,31 @@ try {
     }
   }
   await click(".workflow-tabs button","Play");
+  await auditExpanded("play-world-picker",".af-world-picker",3);
+  await click(".af-world-picker button","My shop");
+  await click(".af-shop-items button","Apple $2");
+  await click(".af-shop-items button","Bread $3");
+  assert.ok(await evaluate("document.querySelector('.af-world-balance').textContent.includes('$5')"));
+  await auditExpanded("play-world-shop",".af-shop",8);
+  await click(".af-world-actions button","Pay");
+  await poll(()=>evaluate("document.querySelector('.af-world-result').textContent.includes('Change: $5')"),"pretend shop change");
+  await click(".af-world-back","Back");
+  await click(".af-world-picker button","My garden");
+  await click(".af-garden-tools button","Plant Sunflower");
+  await click(".af-garden-tools button","Water");
+  await click(".af-garden-tools button","Water");
+  await poll(()=>evaluate("document.querySelector('.af-garden .af-world-result')?.textContent.includes('Your flower grew')"),"pretend flower grows");
+  await auditExpanded("play-world-garden",".af-garden",6);
+  await click(".af-world-back","Back");
+  await click(".af-world-picker button","Make a picture");
+  await click(".af-mosaic-palette button","Heart");
+  await evaluate("document.querySelector('.af-mosaic-board button').click()");
+  assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"heart");
+  await auditExpanded("play-world-mosaic",".af-mosaic",14);
+  await click(".af-mosaic-palette button","Erase");
+  await evaluate("document.querySelector('.af-mosaic-board button').click()");
+  assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"empty");
+  await click(".af-world-back","Back");
   await evaluate("document.querySelector('.af-member-practice').open=true");
   await auditExpanded("member-practice-topics",".af-practice-topics",8);
   await click(".af-practice-topics button","Money");

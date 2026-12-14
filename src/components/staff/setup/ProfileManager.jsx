@@ -513,6 +513,7 @@ function getStudentPreviewSummary() {
     ["showPromptControls", "Show support-level controls"],
     ["showTimers", "Show timers"],
     ["showMemberPractice", "Offer everyday practice activities in Play"],
+    ["showMemberPlayLab", "Offer interactive play worlds"],
     ["compactMemberNavigation", "Keep extra Member Mode tools under More things to do"],
     ["memberLargeText", "Use larger Member Mode text"],
     ["memberSpaciousLayout", "Give Member Mode controls more space"],

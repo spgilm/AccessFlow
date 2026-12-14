@@ -14,5 +14,16 @@ export const sitewideArt={
  snake:<><path d="M19 72h43q16 0 16-16t-16-16H32q-13 0-13-12t13-12h22" fill="none" stroke="#67BD84" strokeWidth="17"/><circle cx="60" cy="16" r="12" fill="#67BD84"/><circle cx="63" cy="13" r="2.5" fill="#203958"/></>,
  dino:<><path d="M9 60q18 4 25-13l8-20q6-15 23-15h16v26H66v16q0 18-18 18v13H36V68Q17 77 9 60Z" fill="#81D3A0"/><circle cx="71" cy="22" r="3" fill="#203958"/><path d="M60 39h18"/></>,
  memory:<><rect x="10" y="20" width="43" height="59" rx="8" fill="#A8CEF6"/><rect x="43" y="15" width="43" height="59" rx="8" fill="#F4D0ED"/><path d="m64 28 6 10 12 2-9 8 2 12-11-6-11 6 2-12-9-8 12-2Z" fill="#F7D978" strokeWidth="2"/></>,
+ bread:<><path d="M21 75V37Q8 12 35 10H61Q88 12 75 37V75Z" fill="#C6884A"/><path d="M29 68V35Q21 18 38 18H58Q75 18 67 35V68Z" fill="#F8D9A4"/></>,
+ milk:<><path d="M27 24 39 10h30v14l10 15v47H20V39z" fill="#F7FBFF"/><path d="M27 24h42M20 39h59M39 10v14M60 39v47" strokeWidth="3"/><path d="M21 56h39v23H21z" fill="#80C7EF" stroke="none"/></>,
+ pot:<><path d="M20 47h56l-9 36H29z" fill="#D99B74"/><rect x="16" y="39" width="64" height="11" rx="4" fill="#E4B38B"/><ellipse cx="48" cy="40" rx="27" ry="5" fill="#836044"/></>,
+ seed:<><path d="M20 48h56l-9 35H29z" fill="#D99B74"/><ellipse cx="48" cy="47" rx="27" ry="7" fill="#836044"/><ellipse cx="48" cy="39" rx="8" ry="12" transform="rotate(28 48 39)" fill="#EACD80"/></>,
+ sprout:<><path d="M20 56h56l-9 27H29z" fill="#D99B74"/><ellipse cx="48" cy="55" rx="27" ry="6" fill="#836044"/><path d="M48 55V25M48 43Q23 45 23 23Q47 22 48 43M48 35Q75 36 76 15Q50 15 48 35" fill="#7AC692" stroke="#377D56"/></>,
+ sunflower:<><path d="M48 44v39M48 66Q26 67 25 49Q44 47 48 66M48 59Q70 62 74 43Q54 42 48 59" fill="#7AC692" stroke="#377D56"/>{[0,45,90,135,180,225,270,315].map(a=><ellipse key={a} cx="48" cy="14" rx="9" ry="15" transform={"rotate("+a+" 48 34)"} fill="#F8D56C" strokeWidth="2"/>)}<circle cx="48" cy="34" r="15" fill="#996A43"/></>,
+ tulip:<><path d="M48 42v41M48 69Q27 70 22 48Q44 50 48 69M48 61Q70 63 76 44Q54 44 48 61" fill="#82CC9A" stroke="#377D56"/><path d="M21 15q12 2 16 13L48 11l11 17q4-11 16-13v14q0 23-27 23T21 29Z" fill="#F2A2B5"/></>,
+ watering:<><path d="M31 36h41v42H31z" fill="#95C9F1"/><path d="M72 45q20-4 17 16-2 10-17 10M32 45 12 26 5 33l26 32" fill="none" strokeWidth="7"/><path d="M41 36V24h21v12" strokeWidth="6"/><path d="M12 55q-9 11 0 15 9-4 0-15" fill="#73B9EF"/></>,
+ heart:<path d="M48 82 14 49Q-1 26 22 17 38 11 48 30 58 11 74 17 97 26 82 49Z" fill="#F2A2B5"/>,
+ circle:<circle cx="48" cy="48" r="35" fill="#91D2AB"/>,
+ mosaic:<><rect x="10" y="10" width="76" height="76" rx="12" fill="#EEF2FE"/><rect x="17" y="17" width="27" height="27" rx="6" fill="#FAD66E"/><circle cx="65" cy="31" r="14" fill="#92D6B0"/><rect x="17" y="52" width="27" height="27" rx="6" fill="#9FCBF5"/><path d="M65 78 52 64q-7-13 3-13 8-2 10 6 4-8 11-6 10 0 3 13Z" fill="#F2A2B5" strokeWidth="2"/></>,
  bird:<><path d="M19 57q-4-28 23-34 30-4 34 26 8 19-17 25-29 7-40-17Z" fill="#90C9F6"/><path d="M74 43 90 50 74 57" fill="#F8D06B"/><path d="M31 47q18-10 26 13-21 14-26-13Z" fill="#5FA8E8"/><circle cx="65" cy="38" r="4" fill="#203958"/></>
 };

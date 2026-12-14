@@ -55,6 +55,7 @@ import StudentInlineSteps from "./schedule/StudentInlineSteps.jsx";
 import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
 import MemberPracticePanel from "./games/MemberPracticePanel.jsx";
+import MemberPlayLab from "./games/MemberPlayLab.jsx";
 import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
@@ -781,6 +782,7 @@ useEffect(() => {
             <p>Choose something you enjoy. You can stop whenever you want.</p>
           </div>
 
+          {displaySettings?.showMemberPlayLab!==false?<MemberPlayLab key={profile?.id} displaySettings={displaySettings}/>:null}
           {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
           <StudentGamesPanel key={profile?.id} displaySettings={displaySettings}/>
         </section>

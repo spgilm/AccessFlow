@@ -31,6 +31,7 @@ export const defaultDisplaySettings = {
   showPromptControls: true,
   showTimers: true,
   showMemberPractice: true,
+  showMemberPlayLab: true,
   compactMemberNavigation: false,
   memberLargeText: false,
   memberSpaciousLayout: false,

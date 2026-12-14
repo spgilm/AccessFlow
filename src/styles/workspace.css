@@ -1150,3 +1150,40 @@
 :root:not([data-theme=dark]) .af-shell .af-staff-content .dashboard-card:nth-child(4n) {background:#F0E9FC}
 .af-shell .af-staff-content .dashboard-action-grid button {display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:15px}
 @media print{.af-shell.af-mode-staff .app-header,.af-shell .af-staff-content :is(.panel,.staff-tool-group,.dashboard-card,.af-task-section){background:white!important;box-shadow:none!important}}
+
+/* Voluntary, untimed interactive play worlds — large native controls and visual feedback. */
+.af-shell .student-flow .af-play-lab {display:grid;gap:.75rem;min-width:0;padding:clamp(.65rem,2vw,1rem);border:1px solid var(--border);border-radius:24px;background:var(--surface);box-shadow:var(--af-elevation)}
+.af-shell .student-flow .af-play-lab :is(h3,h4,p){margin:0;overflow-wrap:anywhere}
+.af-shell .student-flow .af-world-picker,.af-shell .student-flow .af-world-tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.55rem;min-width:0}
+.af-shell .student-flow .af-world-picker button,.af-shell .student-flow .af-world-tiles button,.af-shell .student-flow .af-world-actions button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-width:0;min-height:max(94px,var(--tap-target));border-radius:20px;padding:.5rem .3rem;white-space:normal;overflow-wrap:anywhere;font-weight:750}
+.af-shell .student-flow .af-world-picker button .af-member-illustration {width:clamp(3.5rem,16vw,5.2rem);height:clamp(3.5rem,16vw,5.2rem)}
+.af-shell .student-flow .af-world-tiles button .af-member-illustration {width:3.4rem;height:3.4rem}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-world-picker button:nth-child(1) {background:#FFF0C9;color:#203958;border-color:#DDBD7D}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-world-picker button:nth-child(2) {background:#DDF4E3;color:#203958;border-color:#9FC8AE}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-world-picker button:nth-child(3) {background:#E8DFFC;color:#203958;border-color:#C2B1E0}
+.af-shell .student-flow .af-world-header {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.af-shell .student-flow .af-world-header h3 {font-size:1.45rem}
+.af-shell .student-flow .af-world-back {min-height:max(48px,var(--tap-target));border-radius:16px}
+.af-shell .student-flow .af-world-caption {color:var(--muted);font-size:.9rem}
+.af-shell .student-flow .af-world-game {display:grid;gap:.65rem;min-width:0}
+.af-shell .student-flow .af-world-balance {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.af-shell .student-flow .af-world-balance > span {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.55rem;border:1px solid var(--border);border-radius:18px;background:var(--primary-soft)}
+.af-shell .student-flow .af-world-balance strong {font-size:1.7rem}
+.af-shell .student-flow .af-world-balance .af-member-illustration {width:2.5rem;height:2.5rem}
+.af-shell .student-flow .af-shop-basket {display:grid;gap:.5rem;border:1px solid var(--border);border-radius:18px;padding:.65rem}
+.af-shell .student-flow .af-world-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+.af-shell .student-flow .af-world-actions button {flex:1 1 6rem;min-height:max(64px,var(--tap-target))}
+.af-shell .student-flow .af-world-actions .af-member-illustration {width:2.5rem;height:2.5rem}
+.af-shell .student-flow .af-world-result {display:grid;justify-items:center;gap:.5rem;padding:.8rem;background:var(--primary-soft);border-radius:20px;text-align:center}
+.af-shell .student-flow .af-world-result button {min-height:max(54px,var(--tap-target))}
+.af-shell .student-flow .af-world-tiles button[aria-pressed=true] {outline:3px solid var(--primary);outline-offset:-4px}
+.af-shell .student-flow .af-mosaic-board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:min(100%,25rem);margin-inline:auto}
+.af-shell .student-flow .af-mosaic-board button {aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:max(54px,var(--tap-target));border-radius:16px;font-weight:750;padding:.25rem;overflow-wrap:anywhere}
+.af-shell .student-flow .af-mosaic-board .af-member-illustration {width:75%;height:auto;aspect-ratio:1}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-mosaic-board button[data-shape=star] {background:#FFF0C9;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-mosaic-board button[data-shape=heart] {background:#FBE2E9;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-mosaic-board button[data-shape=circle] {background:#DDF4E3;color:#203958}
+.af-shell .student-flow .af-play-lab button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .student-flow.af-member-density-spacious :is(.af-world-picker,.af-world-tiles,.af-mosaic-board){gap:.85rem}
+.af-shell .student-flow.af-member-reading-large .af-play-lab button {font-size:1.15rem;line-height:1.35}
+@media(max-width:400px){.af-shell .student-flow .af-world-picker,.af-shell .student-flow .af-world-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}}
