@@ -9,6 +9,7 @@ import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
+import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 
 const promptOptions = [
   "Independent",
@@ -100,6 +101,7 @@ export default function StudentInlineSteps({
         {/* Render the individualized sequence in saved order, using stable step identities. */}
         {activity.steps.map((step, stepIndex) => (
           <li key={step.id} hidden={single&&stepIndex!==index} className={`step-item ${step.completed ? "is-complete" : ""}`}>
+            {single&&shouldShowVisuals(displaySettings)?<div className="af-step-picture"><MemberVisual visual={step.visual??step.emoji} className="af-step-picture-art"/></div>:null}
             <div className="inline-step-row">
               {showStepNumbers ? <span className="step-number">{stepIndex + 1}</span> : null}
               {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
@@ -120,7 +122,7 @@ export default function StudentInlineSteps({
                 }
               >
                 <span className="step-label">{step.label}</span>
-                <span className="step-state">{step.completed ? "Done" : "Mark done"}</span>
+                <span className="step-state">{single&&shouldShowVisuals(displaySettings)?<MemberIllustration name={step.completed?"undo":"yes"}/>:null}<span>{step.completed ? "Done" : "Mark done"}</span></span>
               </button>
             </div>
 

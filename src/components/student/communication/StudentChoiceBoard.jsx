@@ -5,7 +5,7 @@
  * whole message, clear it, or delete the last selected word/phrase.
  */
 import { useEffect, useMemo, useState } from "react";
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
@@ -76,6 +76,7 @@ export default function StudentChoiceBoard({
       id: `${choice.id}-${Date.now()}`,
       label: choice.label,
       phraseText: choice.phraseText || choice.label,
+      visual:choice.visual??choice.emoji,
     };
 
     setMessageParts((current) => [...current, nextPart]);
@@ -120,12 +121,12 @@ export default function StudentChoiceBoard({
 
       <div className="aac-sentence-strip" aria-label="Message being built">
         <div className="aac-message-display" aria-live="polite">
-          {sentenceText || "Tap buttons to make a message"}
+          {messageParts.length?<div className="af-message-parts">{messageParts.map((part,i)=><span className="af-message-part" key={i}>{showVisuals&&part.visual?<MemberVisual visual={part.visual}/>:null}<span>{part.label}</span></span>)}</div>:<span>Choose words</span>}
         </div>
 
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" onClick={sayMessage} disabled={!sentenceText}>
-            Say message
+            {showVisuals?<MemberIllustration name="say"/>:null}<span>Say message</span>
           </button>
           <button
             type="button"
@@ -133,7 +134,7 @@ export default function StudentChoiceBoard({
             onClick={() => setMessageParts((current) => current.slice(0, -1))}
             disabled={messageParts.length === 0}
           >
-            Remove last word
+            {showVisuals?<MemberIllustration name="undo"/>:null}<span>Remove last word</span>
           </button>
           <button
             type="button"
@@ -141,7 +142,7 @@ export default function StudentChoiceBoard({
             onClick={() => setMessageParts([])}
             disabled={messageParts.length === 0}
           >
-            Clear
+            {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
           </button>
         </div>
       </div>
@@ -201,11 +202,11 @@ export default function StudentChoiceBoard({
             <button
               key={choice.id}
               type="button"
-              className="choice-board-button"
+              className="choice-board-button af-picture-word"
               onClick={() => addMessagePart(choice)}
               aria-label={`Add ${choice.phraseText || choice.label} to message`}
             >
-              {showVisuals ? <VisualSupport visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
+              {showVisuals ? <MemberVisual visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
               {showWords ? <span className="af-choice-label">{choice.label}</span> : null}
             </button>
           ))}
@@ -229,7 +230,7 @@ export default function StudentChoiceBoard({
                 aria-label={`Add ${item.label} to schedule`}
                 onClick={() => onAddActivity({ type: "bank", choiceId: item.id })}
               >
-                {showVisuals ? <VisualSupport visual={item.visual ?? item.emoji} className="choice-board-visual" /> : null}
+                {showVisuals ? <MemberVisual visual={item.visual ?? item.emoji} className="choice-board-visual" /> : null}
                 {showWords ? <span className="af-choice-label">{item.label}</span> : null}
               </button>
             ))}

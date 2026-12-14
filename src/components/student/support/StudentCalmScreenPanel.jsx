@@ -1,4 +1,5 @@
-import IconSymbol from "../../shared/IconSymbol.jsx";
+import {MemberVisual} from "../MemberIllustration.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 
 /**
  * StudentCalmScreenPanel
@@ -16,7 +17,7 @@ const calmActions = [
   { id: "safe-person", label: "Safe person", emoji: "🛟", type: "calm-safe-person", icon: "safety" },
 ];
 
-export default function StudentCalmScreenPanel({ aboutMeProfile, onSupportRequest }) {
+export default function StudentCalmScreenPanel({ aboutMeProfile, onSupportRequest,displaySettings }) {
   function recordAction(action) {
     onSupportRequest?.({
       type: "calm-screen",
@@ -37,7 +38,7 @@ export default function StudentCalmScreenPanel({ aboutMeProfile, onSupportReques
       <div className="calm-action-grid">
         {calmActions.map((action) => (
           <button key={action.id} type="button" className="calm-action-button" aria-label={action.label} onClick={() => recordAction(action)}>
-            <IconSymbol item={action} />
+            {shouldShowVisuals(displaySettings)?<MemberVisual visual={action.emoji}/>:null}
             <strong>{action.label}</strong>
           </button>
         ))}

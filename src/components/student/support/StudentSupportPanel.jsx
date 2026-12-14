@@ -4,6 +4,7 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
+import {MemberVisual} from "../MemberIllustration.jsx";
 const supportButtons = [
   { type: "help", label: "Help", phrase: "I need help", emoji: "🙋" },
   { type: "break", label: "Break", phrase: "I need a break", emoji: "🧘" },
@@ -37,7 +38,7 @@ export default function StudentSupportPanel({ currentActivity, onSupportRequest,
               })
             }
           >
-            {shouldShowVisuals(displaySettings)?<span aria-hidden="true">{item.emoji}</span>:null}
+            {shouldShowVisuals(displaySettings)?<MemberVisual visual={item.emoji}/>:null}
             <strong>{item.label}</strong>
           </button>
         ))}

@@ -104,6 +104,7 @@ try {
   } else {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
   assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('.af-member-demo-settings')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"member workspace precedes demonstration settings");
+  assert.ok(await evaluate("document.querySelectorAll('.af-member-primary-routes button .af-member-illustration svg').length>=4"));
   await auditExpanded("member-primary-navigation",".af-member-primary-routes",4);
   await auditExpanded("member-secondary-navigation",".af-member-extra-routes",2);
   await auditExpanded("member-demo-settings",".af-member-demo-settings",2);
@@ -534,12 +535,13 @@ try {
   await poll(()=>evaluate("document.activeElement.classList.contains('activity-main-button')"),"Now opens activity and focuses steps control");
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.activity-card')].map(e=>e.classList.contains('is-complete')))"),beforeDailyFocus);
   await evaluate("document.querySelector('.activity-main-button[aria-pressed=true]')?.click()");
-  await click(".af-member-focus-actions button","🙋 I need help");
+  await click(".af-member-focus-actions button","Help");
   await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='help'&&Boolean(document.querySelector('.support-panel')?.getClientRects().length)"),"direct help navigation");
   await poll(()=>evaluate("document.activeElement?.dataset.memberRoute==='help'"),"shortcut focus returns to active member navigation");
   await click(".workflow-tabs button","Talk");
   await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
   await auditExpanded("member-aac-composer",".aac-sentence-strip",3);
+  await auditExpanded("member-illustrated-aac",".aac-board-screen",4);
   await click(".workflow-tabs button","Schedule");
   console.log("PASS member daily focus, explicit help navigation and empty AAC guard");
   // Exercise an actual populated, expanded task, including the timer and prompt.
@@ -550,6 +552,8 @@ try {
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"one visible task step");
   await auditExpanded("member-single-step",".af-step-view-controls",3);
   await auditExpanded("member-single-step-panel",".inline-steps-panel",4);
+  assert.ok(await evaluate("Boolean(document.querySelector('.af-step-picture-art'))"));
+  await auditExpanded("member-illustrated-step",".inline-steps-panel",4);
   const startStep=await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)");
   const expectedStart=await evaluate("(()=>{const rows=[...document.querySelectorAll('.inline-step-list > li')];const i=rows.findIndex(e=>!e.classList.contains('is-complete'));return i<0?0:i})()");
   assert.equal(startStep,expectedStart);
@@ -641,6 +645,7 @@ try {
   await click(".workflow-tabs button","Schedule");
   await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"accessible populated schedule");
   assert.ok(await evaluate("Boolean(document.querySelector('.student-flow.af-member-reading-large.af-member-density-spacious'))"));
+  assert.equal(await evaluate("document.querySelectorAll('.af-member-illustration').length"),0,"labels-only member retains no decorative illustrations");
   assert.ok(await evaluate("parseFloat(getComputedStyle(document.querySelector('.af-member-now-copy span')).fontSize)>=19"));
   await auditExpanded("member-personalized-reading",".af-member-daily-focus",3);
   await auditExpanded("member-personalized-navigation",".af-member-primary-routes",4);

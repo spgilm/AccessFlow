@@ -1,4 +1,4 @@
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {memberDailyFocus,memberFocusRoutes} from "../../../utils/memberDailyFocus.js";
 /** A predictable starting point: no automatic completion, request, navigation or report. */
@@ -8,14 +8,14 @@ export default function MemberDailyFocus({activities,tabs,displaySettings,onOpen
  return <section className="af-member-daily-focus" aria-labelledby="af-member-now-heading">
   <h2 id="af-member-now-heading">{status==="ready"?"Now":status==="done"?"All done for now":"No activities planned"}</h2>
   {current?<button type="button" className="af-member-now-action" onClick={()=>onOpenActivity(current.id)} aria-label={"Open activity: "+current.label}>
-   {visuals?<VisualSupport visual={current.visual??current.emoji} className="af-member-now-visual"/>:null}
+   {visuals?<MemberVisual visual={current.visual??current.emoji} className="af-member-now-visual"/>:null}
    <span className="af-member-now-copy"><strong>{current.label}</strong><span>Open activity</span></span><span className="af-member-now-arrow" aria-hidden="true">→</span>
   </button>:<p>{status==="done"?"You can look at your schedule below.":"You can ask for help or look at your schedule below."}</p>}
-  {next?<div className="af-member-next"><strong>Next</strong>{visuals?<VisualSupport visual={next.visual??next.emoji} className="af-member-next-visual"/>:null}<span>{next.label}</span></div>:null}
+  {next?<div className="af-member-next"><strong>Next</strong>{visuals?<MemberVisual visual={next.visual??next.emoji} className="af-member-next-visual"/>:null}<span>{next.label}</span></div>:null}
   {routes.help||routes.talk||routes.calm?<div className="af-member-focus-actions" role="group" aria-label="Get support">
-   {routes.help?<button type="button" className="secondary-button" onClick={()=>onNavigate("help")}>{visuals?<span aria-hidden="true">🙋 </span>:null}I need help</button>:null}
-   {routes.talk?<button type="button" className="secondary-button" onClick={()=>onNavigate("board")}>{visuals?<span aria-hidden="true">💬 </span>:null}I want to talk</button>:null}
-   {routes.calm?<button type="button" className="secondary-button" onClick={()=>onNavigate("relax")}>{visuals?<span aria-hidden="true">🌿 </span>:null}Calm tools</button>:null}
+   {routes.help?<button type="button" className="secondary-button" data-art-tone="help" aria-label="I need help" onClick={()=>onNavigate("help")}>{visuals?<MemberIllustration name="help"/>:null}Help</button>:null}
+   {routes.talk?<button type="button" className="secondary-button" data-art-tone="board" aria-label="I want to talk" onClick={()=>onNavigate("board")}>{visuals?<MemberIllustration name="talk"/>:null}Talk</button>:null}
+   {routes.calm?<button type="button" className="secondary-button" data-art-tone="relax" aria-label="Calm tools" onClick={()=>onNavigate("relax")}>{visuals?<MemberIllustration name="calm"/>:null}Calm</button>:null}
   </div>:null}
  </section>;
 }

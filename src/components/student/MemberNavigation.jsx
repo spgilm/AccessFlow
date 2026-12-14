@@ -1,11 +1,13 @@
 import {useState} from "react";
+import MemberIllustration from "./MemberIllustration.jsx";
+import {memberRouteArt} from "../../utils/memberIllustration.js";
 import {memberNavigationGroups,memberMoreOpen} from "../../utils/memberNavigationLayout.js";
 export default function MemberNavigation({tabs,activeTab,onChange,compact=false,symbols={}}){
  const {primary,secondary}=memberNavigationGroups(tabs);
  const [expanded,setExpanded]=useState(false);
  const open=memberMoreOpen(compact,expanded,secondary,activeTab);
  function routeButton(tab){
-  return <button key={tab.id} type="button" data-member-route={tab.id} className={activeTab===tab.id?"is-active":""} aria-pressed={activeTab===tab.id} aria-label={tab.label} data-route-symbol={symbols[tab.id]||undefined} onClick={()=>onChange(tab.id)}>{tab.label}</button>;
+  return <button key={tab.id} type="button" data-member-route={tab.id} className={activeTab===tab.id?"is-active":""} aria-pressed={activeTab===tab.id} aria-label={tab.label} data-route-symbol={symbols[tab.id]||undefined} onClick={()=>onChange(tab.id)}>{symbols[tab.id]?<MemberIllustration name={memberRouteArt(tab.id)}/>:null}<span className="af-route-label">{tab.label}</span></button>;
  }
  return <nav className="workflow-tabs af-member-navigation" aria-label="My tools">
   <div className="af-member-primary-routes" role="group" aria-label="Main tools">{primary.map(routeButton)}</div>

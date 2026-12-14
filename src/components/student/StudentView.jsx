@@ -257,6 +257,8 @@ useEffect(() => {
         </details>
       ) : null}
 
+      {activeStudentTab==="schedule"&&!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={navigateFromShortcut}/>:null}
+
       {studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -281,6 +283,7 @@ useEffect(() => {
             <StudentAboutMePanel
               profile={profile}
               aboutMeProfile={aboutMeProfile}
+              displaySettings={displaySettings}
             />
           ) : null}
 
@@ -306,10 +309,9 @@ useEffect(() => {
         <section className="student-tab-screen student-schedule-screen" aria-labelledby="student-schedule-screen-heading">
           <div className="focus-header compact-focus-header">
             <h2 id="student-schedule-screen-heading">My day</h2>
-            <p>Choose what to do next.</p>
           </div>
 
-          {!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={navigateFromShortcut}/>:null}
+          
 
           {displaySettings?.showScheduleDate !== false ? (
             <ScheduleDatePicker
@@ -539,8 +541,7 @@ useEffect(() => {
         <section className="student-tab-screen student-board-screen" aria-labelledby="student-board-heading">
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Talk</p>
-            <h2 id="student-board-heading">I want to talk</h2>
-            <p>Choose words or pictures to say what you want.</p>
+            <h2 id="student-board-heading">Talk</h2>
           </div>
 
           <StudentChoiceBoard
@@ -709,7 +710,7 @@ useEffect(() => {
           </div>
 
           {displaySettings?.showCalmScreenPanel !== false ? (
-            <StudentCalmScreenPanel aboutMeProfile={aboutMeProfile} onSupportRequest={onSupportRequest}/>
+            <StudentCalmScreenPanel aboutMeProfile={aboutMeProfile} onSupportRequest={onSupportRequest} displaySettings={displaySettings}/>
           ) : null}
 
           {hasCommunicationTools ? (

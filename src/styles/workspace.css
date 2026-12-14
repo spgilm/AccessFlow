@@ -893,3 +893,67 @@
  .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes button[data-member-route] {min-height:max(66px,var(--student-tap-target,44px));font-size:.95rem;padding:.4rem .2rem}
  .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes button[data-route-symbol]::before {font-size:1.35rem}
 }
+
+/* Illustrated Member Mode: local artwork and a gentle, colorful, predictable visual language. */
+.af-shell.af-mode-student {--af-radius:22px;--af-picture-ink:#203958}
+.af-shell.af-mode-student .app-header {border-radius:24px;padding:clamp(.65rem,2vw,1.25rem);margin-bottom:.65rem}
+:root:not([data-theme=dark]) .af-shell.af-mode-student .app-header {background:linear-gradient(135deg,#D6EDFF 0%,#EEF6FF 65%,#DDF2E4 100%)}
+:root:not([data-theme=dark]) .af-shell.af-mode-student {background:linear-gradient(180deg,#EAF4FF 0,#F5F1FC 32rem,#F7F9FC 100%)}
+.af-shell .student-flow .af-member-illustration {display:grid;place-items:center;flex:none;inline-size:3.2rem;block-size:3.2rem;max-inline-size:100%;font-size:inherit}
+.af-shell .student-flow .af-member-illustration svg {width:100%;height:100%;display:block;max-width:100%;max-height:100%}
+.af-shell .student-flow .af-member-navigation button[data-route-symbol]::before {content:none}
+.af-shell .student-flow .af-member-navigation button[data-member-route] {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5rem;min-height:max(100px,var(--tap-target));border-radius:20px;font-size:1rem;box-shadow:0 2px 5px #20395816}
+.af-shell .student-flow .af-member-navigation button[data-member-route] .af-member-illustration {width:3.4rem;height:3.4rem}
+.af-shell .student-flow .af-member-navigation button.is-active {outline:2px solid var(--primary);outline-offset:-4px}
+:root:not([data-theme=dark]) .af-shell .student-flow :is([data-member-route],[data-art-tone]) {color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow :is([data-member-route=schedule],[data-art-tone=board],[data-member-route=board]) {background:#D8EDFF;border-color:#80ADD4}
+:root:not([data-theme=dark]) .af-shell .student-flow :is([data-member-route=help],[data-art-tone=help]) {background:#FFF0C9;border-color:#CAA35B}
+:root:not([data-theme=dark]) .af-shell .student-flow :is([data-member-route=relax],[data-art-tone=relax]) {background:#DDF5E4;border-color:#83B99A}
+:root:not([data-theme=dark]) .af-shell .student-flow [data-member-route=games] {background:#E9DFFC;border-color:#B7A2D8}
+:root:not([data-theme=dark]) .af-shell .student-flow [data-member-route=profile] {background:#FBE2E9;border-color:#CD9EAC}
+:root:not([data-theme=dark]) .af-shell .student-flow :is([data-member-route=choose],[data-member-route=make]) {background:#E8F2FC;border-color:#91B2CC}
+.af-shell .student-flow .af-member-daily-focus {border-radius:24px;gap:.7rem;padding:clamp(.65rem,2vw,1.1rem)}
+.af-shell .student-flow .af-member-daily-focus h2 {width:fit-content;border-radius:12px;padding:.28rem .7rem;background:var(--primary);color:var(--on-primary);font-size:1.3rem;margin:0}
+.af-shell .student-flow .af-member-now-action {border-radius:20px;min-height:max(106px,var(--tap-target));padding:.65rem;gap:.8rem}
+.af-shell .student-flow .af-member-now-visual {width:clamp(4rem,16vw,8rem);height:clamp(4rem,16vw,8rem);font-size:clamp(3rem,12vw,6rem)}
+.af-shell .student-flow .af-member-now-copy strong {font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.2}
+.af-shell .student-flow .af-member-next {border-bottom:0;padding:.5rem .75rem;border-radius:14px;background:var(--surface-strong)}
+.af-shell .student-flow .af-member-next-visual {width:2.5rem;height:2.5rem}
+.af-shell .student-flow .af-member-focus-actions {grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.af-shell .student-flow .af-member-focus-actions button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:max(78px,var(--tap-target));padding:.35rem;line-height:1.2;font-weight:750}
+.af-shell .student-flow .af-member-focus-actions .af-member-illustration {width:2.7rem;height:2.7rem}
+.af-shell .student-flow .af-message-parts {display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.af-shell .student-flow .af-message-part {display:flex;flex-direction:column;align-items:center;gap:.2rem;max-width:100%;padding:.25rem .4rem;border-radius:10px;background:var(--surface);overflow-wrap:anywhere}
+.af-shell .student-flow .af-message-part .af-member-illustration {width:2.2rem;height:2.2rem}
+.af-shell .student-flow .aac-message-actions button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem}
+.af-shell .student-flow .aac-message-actions .af-member-illustration {width:2.5rem;height:2.5rem}
+.af-shell .student-flow .choice-board-button {border-radius:20px;gap:.65rem;min-width:0}
+.af-shell .student-flow .choice-board-button .af-member-illustration {width:clamp(3rem,12vw,5rem);height:clamp(3rem,12vw,5rem)}
+:root:not([data-theme=dark]) .af-shell .student-flow .choice-board-button:nth-child(4n+1) {background:#D8EDFF;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .choice-board-button:nth-child(4n+2) {background:#FFF0C9;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .choice-board-button:nth-child(4n+3) {background:#DDF5E4;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .choice-board-button:nth-child(4n) {background:#E9DFFC;color:#203958}
+.af-shell .student-flow .af-step-picture {display:grid;place-items:center;background:var(--primary-soft);border-radius:18px;padding:.75rem;min-width:0}
+.af-shell .student-flow .af-step-picture .af-step-picture-art {width:clamp(5rem,22vw,10rem);height:clamp(5rem,22vw,10rem);font-size:clamp(4rem,18vw,8rem)}
+.af-shell .student-flow .af-step-picture-art img {width:100%;height:100%;object-fit:contain}
+.af-shell .student-flow .af-single-step-active .step-button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5rem}
+.af-shell .student-flow .af-single-step-active .step-state {display:flex;align-items:center;gap:.35rem}
+.af-shell .student-flow .af-single-step-active .step-state .af-member-illustration {width:2rem;height:2rem}
+.af-shell .student-flow :is(.support-button,.calm-action-button) {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem}
+.af-shell .student-flow .af-profile-picture-card {border:1px solid var(--border);border-radius:18px;padding:.7rem;background:var(--surface);min-width:0}
+.af-shell .student-flow .af-profile-picture-card summary {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;text-align:center;min-height:max(80px,var(--tap-target))}
+.af-shell .student-flow .af-profile-picture-card summary::after {content:"+";font-size:1.15rem;line-height:1}
+.af-shell .student-flow .af-profile-picture-card[open] summary::after {content:"−"}
+.af-shell .student-flow .about-me-card-grid {gap:.65rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-profile-picture-card:nth-child(2n+1) {background:#E9E2FA;color:#203958}
+:root:not([data-theme=dark]) .af-shell .student-flow .af-profile-picture-card:nth-child(2n) {background:#DDF2E6;color:#203958}
+.af-shell .student-flow.student-text-wordsOnly .af-member-illustration {display:none!important}
+.af-shell .student-flow.student-text-wordsOnly .af-member-navigation button[data-member-route] {min-height:max(64px,var(--tap-target))}
+@media(min-width:375px) and (max-width:600px){
+ .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes button[data-member-route] {min-height:92px}
+}
+@media(max-width:360px){.af-shell .student-flow .af-member-focus-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,5.2rem),1fr))}.af-shell .student-flow .about-me-card-grid {grid-template-columns:minmax(0,1fr)}}
+.af-shell .student-flow.af-member-density-spacious .af-member-focus-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.9rem}
+.af-shell .student-flow.af-member-reading-large .af-member-navigation button[data-member-route] {font-size:1.15rem}
+.af-shell .student-flow :is(.af-member-navigation button,.af-member-focus-actions button,.af-profile-picture-card summary,.choice-board-button):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
