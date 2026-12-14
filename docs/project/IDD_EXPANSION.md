@@ -69,3 +69,6 @@ Verified parent 191/462. Align normalization and append chronology, preserve equ
 
 ## Retained handoff replacement integrity
 Parent 194 tests passed; browser failed truncated filename after reload and exact Blob text assertions. Repair filename construction without weakening assertions. Add exact current-versus-incoming handoff identity/field/order conflict protection, omission counts and explicit local acknowledgement; cloud load refuses omissions. Three tests and six audits authored (197/474), pending CI.
+
+## Extended residential backup replacement protection
+Verified parent 197/474. Protect retained plan, form, care review, observation and overnight records across replacement, preserve legacy equivalence and original append history. Add category counts, omission consent, and conflict regressions. Three tests and six audits authored (200/480), CI pending.

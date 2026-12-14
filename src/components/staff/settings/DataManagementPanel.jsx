@@ -17,7 +17,9 @@ export default function DataManagementPanel({
   // Acknowledgement belongs to one preview token; changing files cannot reuse consent.
   const [acknowledgedReview,setAcknowledgedReview]=useState(null);
   const omitted=importPreview?.replacement?.omitted??0;
-  const acknowledged=omitted===0||acknowledgedReview===importPreview?.reviewId;
+  const historical=importPreview?.historicalReplacement;
+  const allOmitted=omitted+(historical?.omitted??0);
+  const acknowledged=allOmitted===0||acknowledgedReview===importPreview?.reviewId;
   const previewHeading=useRef(null),hadPreview=useRef(false);
   const hasPreview=Boolean(importPreview);
   useEffect(()=>{
@@ -84,8 +86,15 @@ export default function DataManagementPanel({
           <h4>Saved handoff review replacement consequences</h4>
           <p>{importPreview.replacement.retained} exact retained · {omitted} omitted · {importPreview.replacement.added} incoming new · {importPreview.replacement.conflicts} conflicts.</p>
           {omitted?<><p role="alert">Replacing this workspace would remove {omitted} saved handoff reviews across {importPreview.replacement.omittedMembers} current members from this browser workspace. Export current data first. No merge is performed.</p>
-          <label className="checkbox-row"><input className="af-handoff-omission-ack" type="checkbox" checked={acknowledged} disabled={importPreview.excluded>0||importPreview.stale} onChange={e=>setAcknowledgedReview(e.target.checked?importPreview.reviewId:null)}/> I understand the omitted saved reviews will not be retained in this replacement.</label></>:null}
+          </>:null}
         </section>:null}
+        {historical?.collections?.length?<section className="af-historical-replacement" aria-label="Residential historical replacement consequences">
+          <h4>Residential historical replacement consequences</h4>
+          <p>{historical.retained} exact retained · {historical.omitted} omitted · {historical.added} incoming new · {historical.conflicts} conflicts.</p>
+          <ul>{/* Show counts per collection, not original report content or private answers. */}{historical.collections.map(c=><li key={c.category}>{c.category}: {c.retained} retained, {c.omitted} omitted, {c.added} new, {c.conflicts} conflicts.</li>)}</ul>
+          {historical.omitted?<p role="alert">Replacement would remove historical records from {historical.omittedMembers} current members. Night charts and their entries are counted separately. No merge is performed.</p>:null}
+        </section>:null}
+        {allOmitted?<label className="checkbox-row"><input className="af-handoff-omission-ack" type="checkbox" checked={acknowledged} disabled={importPreview.excluded>0||importPreview.stale} onChange={e=>setAcknowledgedReview(e.target.checked?importPreview.reviewId:null)}/> I understand the {allOmitted} omitted historical records (including any saved handoff reviews) will not be retained in this replacement. Export current data first.</label>:null}
         {importPreview.compatibility?.length?<details className="af-import-compatibility"><summary>Compatible legacy representations ({importPreview.compatibility.length})</summary><p>These specific differences do not change saved observations, answers, or correction history.</p><ul>{importPreview.compatibility.map((item,i)=><li key={i}><strong>{item.member} — {item.category}</strong><span>{item.reason}</span></li>)}</ul></details>:null}
         {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
         <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale||!acknowledged} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>

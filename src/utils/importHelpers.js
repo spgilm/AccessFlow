@@ -10,6 +10,7 @@ import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import {normalizeHandoffReviews} from "./handoffReview.js";
 import {inspectHandoffReplacement} from "./handoffReplacement.js";
+import {inspectHistoricalReplacement} from "./historicalReplacement.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import {normalizeCarePlanRevisions,matchesCarePlanLink,eligibleCarePlans} from "./carePlanRegister.js";
@@ -210,6 +211,7 @@ export function inspectBackupImport(data,{currentProfiles=[]}={}){
   add(member,"Counter adjustments",countAdjustments(p.tracking?.counters)-countAdjustments(n.tracking.counters),"Adjustments excluded during validation");
  }
  const replacement=inspectHandoffReplacement(currentProfiles,imported.profiles);
- issues.push(...replacement.issues);
- return {imported,issues,compatibility,replacement:replacement.summary,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
+ const historical=inspectHistoricalReplacement(currentProfiles,imported.profiles,normalizeImportedProfile);
+ issues.push(...replacement.issues,...historical.issues);
+ return {imported,issues,compatibility,replacement:replacement.summary,historicalReplacement:historical.summary,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
 }

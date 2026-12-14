@@ -123,7 +123,7 @@ export function useCloudSnapshotActions({
   },[importStale,pendingImport?.stale]);
   // Refuse missing, lossy, or stale previews before applying any data.
   function confirmImport(acknowledgedOmissions=false){
-    if(!pendingImport||pendingImport.excluded||importStale||pendingImport.replacement.omitted>0&&acknowledgedOmissions!==true)return;
+    if(!pendingImport||pendingImport.excluded||importStale||(pendingImport.replacement.omitted+pendingImport.historicalReplacement.omitted)>0&&acknowledgedOmissions!==true)return;
     applyImportedWorkspace(pendingImport.imported);
     request.current++;
     setPendingImport(null);
@@ -143,7 +143,8 @@ export function useCloudSnapshotActions({
 
     const preview=inspectBackupImport(payload.data,{currentProfiles:workspaceData.profiles});
     if(preview.excluded)throw Error("Snapshot restore blocked: "+preview.excluded+" historical record exclusions or conflicts detected. Current workspace unchanged.");
-    if(preview.replacement.omitted)throw Error("Snapshot restore blocked: "+preview.replacement.omitted+" saved handoff reviews would be omitted. Export current data and review a local backup replacement instead.");
+    const omitted=preview.replacement.omitted+preview.historicalReplacement.omitted;
+    if(omitted)throw Error("Snapshot restore blocked: "+omitted+" saved historical records would be omitted. Export current data and review a local backup replacement instead.");
     const imported=preview.imported;
     request.current++;
     setPendingImport(null);
@@ -225,7 +226,7 @@ export function useCloudSnapshotActions({
   return {
     handleExportBackup,
     handleImportBackup,
-    importPreview:pendingImport?{reviewId:pendingImport.reviewId,replacement:pendingImport.replacement,fileName:pendingImport.fileName,profiles:pendingImport.imported.profiles.length,templates:pendingImport.imported.templates.length,issues:pendingImport.issues,compatibility:pendingImport.compatibility,excluded:pendingImport.excluded,stale:importStale}:null,
+    importPreview:pendingImport?{reviewId:pendingImport.reviewId,replacement:pendingImport.replacement,historicalReplacement:pendingImport.historicalReplacement,fileName:pendingImport.fileName,profiles:pendingImport.imported.profiles.length,templates:pendingImport.imported.templates.length,issues:pendingImport.issues,compatibility:pendingImport.compatibility,excluded:pendingImport.excluded,stale:importStale}:null,
     cancelImport,
     confirmImport,
     handleSaveCloudSnapshot,

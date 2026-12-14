@@ -127,3 +127,6 @@ normalizeHandoffReviews visits original order and rejects backwards recording in
 
 ### Retained handoff replacement boundary
 handoffReplacement.js compares member-scoped history identities and exact source fields bidirectionally, retains shared append order, counts omissions/additions and reports generic conflict reasons. Import inspection integrates the pure comparison; useCloudSnapshotActions preserves fingerprint/scope guards and explicit omission consent; DataManagementPanel binds acknowledgement to preview token. Download sanitizes prefix independently of suffix. FormDesigner candidate/draft distinction documented. Full traversal and physical accessibility audit pending.
+
+### Historical replacement traversal
+historicalReplacement.js compares member-scoped canonical collections, exact identity/alternate plan tuple, shared append order and cross-collection historical schema fingerprints. Night metadata and entries are compared separately so valid correction append remains possible. Current raw rows are checked against the existing normalization/legacy policy. Counts and generic diagnostics only; no merges or writes. Import/restore integrates separate historical summary with existing handoff summary and preview token. FormDesigner version-allocation boundary annotated; broader traversal review pending.

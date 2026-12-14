@@ -1354,6 +1354,11 @@ try {
   await selectBackup(importFixture);
   await poll(()=>evaluate("document.querySelector('.af-import-compatibility')?.textContent.includes('Legacy backup has no separate schedule date')"),"legacy schedule fallback disclosed");
   assert.ok(await evaluate("document.activeElement===document.querySelector('.af-import-preview h3')"));
+  // Legacy representations remain compatible; replacement omissions require separate consent.
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-historical-replacement'))"),"legacy replacement consequences");
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-import-preview button[disabled]'))"),true);
+  await evaluate("document.querySelector('.af-handoff-omission-ack').click()");
+  await poll(()=>evaluate("!document.querySelector('.af-import-preview button[disabled]')"),"acknowledged compatible legacy replacement");
   assert.equal(await evaluate("Boolean(document.querySelector('.af-import-preview button[disabled]'))"),false);
   await evaluate("document.querySelector('.af-import-compatibility').open=true");
   await auditExpanded("backup-compatible-legacy",".data-management-panel",4);
@@ -1364,6 +1369,9 @@ try {
   await selectBackup(importFixture);
   await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('No exclusions detected')"),"clean import preview");
   assert.equal(await evaluate("document.querySelector('.af-member-picker select').value"),beforeImportMember);
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-import-preview button[disabled]'))"),true);
+  await evaluate("document.querySelector('.af-handoff-omission-ack').click()");
+  await poll(()=>evaluate("!document.querySelector('.af-import-preview button[disabled]')"),"explicit consent for clean replacement omissions");
   await click(".af-import-preview button","Replace current workspace");
   await poll(()=>evaluate("document.querySelector('.af-member-picker select').value==='import-fixture'"),"confirmed clean import replaces workspace");
   console.log("PASS blocked schema import, cancellation, clean preview and explicit restoration");
@@ -1674,6 +1682,18 @@ try {
   await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
   assert.equal(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),savedHistoryText);
   console.log("PASS retained handoff conflict blocks restore and omission acknowledgement is preview-scoped");
+  const residentialProfile=await evaluate("JSON.parse(localStorage.getItem('accessflow.public-demo.v1:accessflow.profiles.v5')).find(p=>p.id==="+JSON.stringify(reviewedMember)+")");
+  await click(".af-staff-nav button","Settings & data");
+  const alteredProfile=JSON.parse(JSON.stringify(residentialProfile));
+  alteredProfile.formSubmissions[0].answers["observation-status"]="declined";
+  const historicalCandidate={...candidate,data:{...candidate.data,profiles:[alteredProfile]}};
+  await selectBackup(historicalCandidate);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Submitted forms replacement')"),"retained submitted form conflict");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await auditExpanded("residential-history-conflict",".data-management-panel",4);
+  await resize(1440,900);
+  await click(".af-import-preview button","Cancel restore");
+  console.log("PASS retained residential form conflict blocks replacement");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {
