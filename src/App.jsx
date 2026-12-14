@@ -630,7 +630,7 @@ const {
           <p>No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information.</p>
         </aside>
       ) : null}
-      {deploymentMode==="demo"?presentationControl:null}
+      {deploymentMode==="demo"&&mode!=="student"?presentationControl:null}
       <div className="sr-only" aria-live="polite">
         {announcement}
       </div>
@@ -895,6 +895,7 @@ const {
       )}
       </Suspense>
       </div>
+      {deploymentMode==="demo"&&mode==="student"?<div className="af-member-demo-settings">{presentationControl}</div>:null}
     </main>
   );
 }

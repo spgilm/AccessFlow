@@ -32,6 +32,8 @@ export const defaultDisplaySettings = {
   showTimers: true,
   showMemberPractice: true,
   compactMemberNavigation: false,
+  memberLargeText: false,
+  memberSpaciousLayout: false,
   showScheduleDate: true,
   showCheckIn: true,
   showRewardBoard: true,

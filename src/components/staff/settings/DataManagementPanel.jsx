@@ -28,10 +28,18 @@ export default function DataManagementPanel({
   const acknowledged=allOmitted+edited===0||acknowledgedReview===importPreview?.reviewId;
   const previewHeading=useRef(null),hadPreview=useRef(false);
   const hasPreview=Boolean(importPreview);
+  function openReviewAncestors(target){
+    for(let parent=target?.parentElement;parent;parent=parent.parentElement){
+      if(parent.tagName==="DETAILS"&&!parent.open)parent.open=true;
+    }
+  }
   // Restore focus during the DOM commit; repeat after layout only if focus was lost to the body.
   useLayoutEffect(()=>{
     let frame;
-    if(hasPreview&&!hadPreview.current)previewHeading.current?.focus();
+    if(hasPreview&&!hadPreview.current){
+      openReviewAncestors(previewHeading.current);
+      previewHeading.current?.focus();
+    }
     if(!hasPreview&&hadPreview.current){
       fileInputRef.current?.focus({preventScroll:true});
       frame=requestAnimationFrame(()=>{if(document.activeElement===document.body)fileInputRef.current?.focus({preventScroll:true});});
@@ -46,9 +54,7 @@ export default function DataManagementPanel({
       const input=fileInputRef.current??document.querySelector(".data-management-panel input[type=file]");
       if(!input?.isConnected)return;
       // A native disclosure may still have layout rectangles while its descendants cannot receive focus.
-      for(let parent=input.parentElement;parent;parent=parent.parentElement){
-        if(parent.tagName==="DETAILS"&&!parent.open)parent.open=true;
-      }
+      openReviewAncestors(input);
       input.focus({preventScroll:true});
     }
     restoreNativeChooser();

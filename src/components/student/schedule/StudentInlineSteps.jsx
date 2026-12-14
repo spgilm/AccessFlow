@@ -73,7 +73,7 @@ export default function StudentInlineSteps({
 
   return (
     <div
-      className="inline-steps-panel"
+      className={`inline-steps-panel${single?" af-single-step-active":""}`}
       aria-label={`${activity.label} smaller steps`}
     >
       <div className="inline-steps-header">
@@ -86,7 +86,7 @@ export default function StudentInlineSteps({
         </span>
       </div>
 
-      <p className="field-help">Mark steps as done to track your checklist. This does not confirm independent performance.</p>
+      <p className="field-help">Choose Done when you finish a step. You can undo it. Checklist marks do not confirm independent performance.</p>
       {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
         <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
@@ -120,7 +120,7 @@ export default function StudentInlineSteps({
                 }
               >
                 <span className="step-label">{step.label}</span>
-                <span className="step-state">{step.completed ? "Done" : "Tap"}</span>
+                <span className="step-state">{step.completed ? "Done" : "Mark done"}</span>
               </button>
             </div>
 

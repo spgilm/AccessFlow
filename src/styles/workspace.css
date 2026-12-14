@@ -862,3 +862,17 @@
 .af-shell .student-flow .af-game-description {margin:0;color:var(--muted);line-height:1.45}
 .af-shell .student-flow :is(.af-aac-view,.aac-message-actions,.support-button-grid,.calm-action-grid,.game-picker-grid) button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 @media(max-width:600px){.af-shell .student-flow .game-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Screenshot-led refresh: member content before demo setup, clearer action hierarchy. */
+.af-shell.af-mode-student .af-member-demo-settings {margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+.af-shell.af-mode-student .app-header .app-kicker {font-weight:650;letter-spacing:.07em}
+.af-shell.af-mode-student .prototype-warning {margin-bottom:.75rem}
+.af-shell .student-flow .inline-steps-panel {background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--af-radius);padding:var(--af-member-pad);box-shadow:none}
+.af-shell .student-flow .inline-steps-panel .step-item {border-radius:var(--af-radius);padding:.65rem;gap:.5rem}
+.af-shell .student-flow .inline-steps-panel .step-state {white-space:normal;line-height:1.25}
+.af-shell .student-flow .inline-steps-panel.af-single-step-active .step-button {min-height:max(90px,var(--student-tap-target,44px));font-size:1.2rem}
+.af-shell .student-flow.af-member-reading-large :is(.field-help,.focus-header p,.af-member-now-copy span,.step-label,.af-choice-label,.support-button strong,.calm-action-button strong,.af-practice-question p) {font-size:1.2rem;line-height:1.5}
+.af-shell .student-flow.af-member-reading-large :is(.workflow-tabs button,.step-button,.af-member-focus-actions button,.af-practice-choices button,.aac-message-actions button) {font-size:1.15rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow.af-member-density-spacious {--af-member-gap:1.25rem;--af-member-pad:1.35rem;gap:1.25rem}
+.af-shell .student-flow.af-member-density-spacious :is(.af-member-primary-routes,.af-member-extra-routes,.af-member-focus-actions,.choice-board-grid,.support-button-grid,.calm-action-grid,.af-practice-choices,.game-picker-grid) {gap:.9rem}
+@media(max-width:540px){.af-shell.af-mode-student .app-header .combined-toggle button {flex:0 1 auto}.af-shell.af-mode-student .app-header .combined-toggle {justify-content:flex-start;gap:.25rem}.af-shell .student-flow .af-member-header {padding:.65rem .85rem}.af-shell .student-flow .af-member-shortcuts {width:auto}.af-shell .student-flow .af-member-shortcuts button {flex:0 1 auto}.af-shell .student-flow.af-member-density-spacious {--af-member-pad:1rem}}

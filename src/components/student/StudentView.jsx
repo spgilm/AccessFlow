@@ -56,6 +56,7 @@ import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
 import { getVisualPreferenceClass, getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
+import {memberReadingPreferences} from "../../utils/memberReadingPreferences.js";
 
 
 function StudentAccessibilitySummary({ displaySettings }) {
@@ -65,6 +66,8 @@ function StudentAccessibilitySummary({ displaySettings }) {
       <span>{displaySettings?.touchSize ?? "standard"} touch</span>
       <span>{displaySettings?.textDisplay ?? "iconsAndWords"}</span>
       <span>{getVisualPreferenceLabel(displaySettings)} visual preference</span>
+      <span>{memberReadingPreferences(displaySettings).textSize==="large"?"Larger text":"Standard text"}</span>
+      <span>{memberReadingPreferences(displaySettings).density==="spacious"?"More space":"Standard spacing"}</span>
     </section>
   );
 }
@@ -151,6 +154,8 @@ const isFirstThenOnly = displaySettings?.studentModeLayout === "firstThenOnly";
 const studentFlowClasses = [
   "student-flow",
   "v13-student-flow",
+  `af-member-reading-${memberReadingPreferences(displaySettings).textSize}`,
+  `af-member-density-${memberReadingPreferences(displaySettings).density}`,
   `student-level-${displaySettings?.interfaceLevel ?? "standard"}`,
   `student-layout-${displaySettings?.studentModeLayout ?? "tabs"}`,
   `student-touch-${displaySettings?.touchSize ?? "standard"}`,

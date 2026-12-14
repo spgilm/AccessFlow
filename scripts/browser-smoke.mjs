@@ -103,8 +103,10 @@ try {
     console.log("PASS non-demo admission denies unconfigured access and preserves existing storage");
   } else {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
+  assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('.af-member-demo-settings')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"member workspace precedes demonstration settings");
   await auditExpanded("member-primary-navigation",".af-member-primary-routes",4);
   await auditExpanded("member-secondary-navigation",".af-member-extra-routes",2);
+  await auditExpanded("member-demo-settings",".af-member-demo-settings",2);
   assert.equal(await evaluate("document.querySelectorAll('.af-member-navigation button[data-member-route][aria-pressed=true]').length"),1);
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
@@ -1807,8 +1809,11 @@ try {
   await auditExpanded("redacted-integrity-review",".data-management-panel",5);
   await resize(1440,900);
   await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore').focus()");
+  console.log("KEYBOARD CANCEL BEFORE",JSON.stringify(await evaluate(`(()=>{const b=[...document.querySelectorAll(".af-import-preview button")].find(b=>b.textContent==="Cancel restore");return {focused:document.activeElement===b,activeTag:document.activeElement?.tagName,disclosure:b?.closest("details")?.open}})()`)));
+  assert.equal(await evaluate("document.activeElement===Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore')"),true,"cancel button can receive keyboard focus");
   await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
   await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  console.log("KEYBOARD CANCEL AFTER",JSON.stringify(await evaluate(`(()=>({preview:!!document.querySelector(".af-import-preview"),activeTag:document.activeElement?.tagName,activeType:document.activeElement?.type,disclosure:document.querySelector(".data-management-panel")?.closest("details")?.open}))()`)));
   await poll(()=>evaluate("!document.querySelector('.af-import-preview')&&document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"keyboard cancel restores native import focus");
   assert.equal(await evaluate("document.querySelector('.file-input-button').matches(':focus-within')"),true);
   console.log("PASS redacted all-category integrity review Blob and keyboard cancellation");
