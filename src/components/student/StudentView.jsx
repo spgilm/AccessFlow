@@ -38,6 +38,7 @@ import StudentScheduleChangeRequest from "./communication/StudentScheduleChangeR
 import StudentCommunityAccessPanel from "./communication/StudentCommunityAccessPanel.jsx";
 import StudentVocationalTaskPanel from "./communication/StudentVocationalTaskPanel.jsx";
 import StudentAboutMePanel from "./profile/StudentAboutMePanel.jsx";
+import MemberGoalsPanel from "./profile/MemberGoalsPanel.jsx";
 import StudentActivityPrepPanel from "./support/StudentActivityPrepPanel.jsx";
 import StudentActivityReflectionPanel from "./support/StudentActivityReflectionPanel.jsx";
 import StudentTryAgainLaterPanel from "./support/StudentTryAgainLaterPanel.jsx";
@@ -272,9 +273,8 @@ useEffect(() => {
       {activeStudentTab === "profile" ? (
         <section className="student-tab-screen student-profile-screen" aria-labelledby="student-profile-heading">
           <div className="focus-header compact-focus-header">
-            <p className="eyebrow">Me</p>
-            <h2 id="student-profile-heading">About me</h2>
-            <p>My preferences, check-ins, rewards, and progress in one place.</p>
+            <h2 id="student-profile-heading">My space</h2>
+            <p>Things that matter to me and support I can choose.</p>
           </div>
 
           {displaySettings?.showAboutMePanel !== false ? (
@@ -295,6 +295,7 @@ useEffect(() => {
             />
           ) : null}
 
+          {displaySettings?.showProgress !== false ? <MemberGoalsPanel profile={profile}/>:null}
           {displaySettings?.showProgress !== false ? (
             <ProgressSummary activities={activities} />
           ) : null}

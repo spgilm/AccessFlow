@@ -627,7 +627,7 @@ const {
       {deploymentMode === "demo" ? (
         <aside className="prototype-warning" role="note">
           <strong>Public demonstration — fictional data only</strong>
-          <p>No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information.</p>
+          <p>{mode==="student"?"No account or cloud sync. Browser-only changes. Never enter real member or staff information.":"No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information."}</p>
         </aside>
       ) : null}
       {deploymentMode==="demo"&&mode!=="student"?presentationControl:null}

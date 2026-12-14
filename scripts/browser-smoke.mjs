@@ -629,6 +629,9 @@ try {
   await setPreference("Text and visual display","iconsOnly");
   await setPreference("Visual preference","labelsOnly");
   await setPreference("Touch size","extraLarge");
+  for(const label of ["Use larger Member Mode text","Give Member Mode controls more space"]){
+    await poll(()=>evaluate(`(()=>{const input=[...document.querySelectorAll(".af-staff-content label")].find(e=>e.textContent.trim()===${JSON.stringify(label)})?.querySelector("input[type=checkbox]");if(!input||!input.getClientRects().length)return false;if(!input.checked)input.click();return true})()`),"enable "+label);
+  }
   await poll(()=>evaluate(`(()=>{
     const input=[...document.querySelectorAll('.af-staff-content label')].find(e=>e.textContent.trim()==='Show timers')?.querySelector('input[type=checkbox]');
     if(!input||!input.getClientRects().length)return false;if(input.checked)input.click();return true;
@@ -637,6 +640,10 @@ try {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow.student-text-wordsOnly.student-touch-extraLarge'))"),"resolved member accessibility");
   await click(".workflow-tabs button","Schedule");
   await poll(()=>evaluate("document.querySelectorAll('.activity-card').length>=3"),"accessible populated schedule");
+  assert.ok(await evaluate("Boolean(document.querySelector('.student-flow.af-member-reading-large.af-member-density-spacious'))"));
+  assert.ok(await evaluate("parseFloat(getComputedStyle(document.querySelector('.af-member-now-copy span')).fontSize)>=19"));
+  await auditExpanded("member-personalized-reading",".af-member-daily-focus",3);
+  await auditExpanded("member-personalized-navigation",".af-member-primary-routes",4);
   for(const [width,height] of sizes){
     await resize(width,height);
     const g=await evaluate(`(()=>{
@@ -1811,11 +1818,18 @@ try {
   await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore').focus()");
   console.log("KEYBOARD CANCEL BEFORE",JSON.stringify(await evaluate(`(()=>{const b=[...document.querySelectorAll(".af-import-preview button")].find(b=>b.textContent==="Cancel restore");return {focused:document.activeElement===b,activeTag:document.activeElement?.tagName,disclosure:b?.closest("details")?.open}})()`)));
   assert.equal(await evaluate("document.activeElement===Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore')"),true,"cancel button can receive keyboard focus");
-  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",text:"\r",unmodifiedText:"\r",windowsVirtualKeyCode:13});
   await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
   console.log("KEYBOARD CANCEL AFTER",JSON.stringify(await evaluate(`(()=>({preview:!!document.querySelector(".af-import-preview"),activeTag:document.activeElement?.tagName,activeType:document.activeElement?.type,disclosure:document.querySelector(".data-management-panel")?.closest("details")?.open}))()`)));
   await poll(()=>evaluate("!document.querySelector('.af-import-preview')&&document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"keyboard cancel restores native import focus");
   assert.equal(await evaluate("document.querySelector('.file-input-button').matches(':focus-within')"),true);
+  await selectBackup(diagnosticCandidate);
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-import-preview'))"),"reopen for Space cancellation");
+  await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore').focus()");
+  assert.equal(await evaluate("document.activeElement.textContent"),"Cancel restore");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:" ",code:"Space",text:" ",windowsVirtualKeyCode:32});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:" ",code:"Space",windowsVirtualKeyCode:32});
+  await poll(()=>evaluate("!document.querySelector('.af-import-preview')&&document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"Space cancel restores native import focus");
   console.log("PASS redacted all-category integrity review Blob and keyboard cancellation");
   console.log("PASS member/staff help and compact navigation");
   }

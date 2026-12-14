@@ -876,3 +876,20 @@
 .af-shell .student-flow.af-member-density-spacious {--af-member-gap:1.25rem;--af-member-pad:1.35rem;gap:1.25rem}
 .af-shell .student-flow.af-member-density-spacious :is(.af-member-primary-routes,.af-member-extra-routes,.af-member-focus-actions,.choice-board-grid,.support-button-grid,.calm-action-grid,.af-practice-choices,.game-picker-grid) {gap:.9rem}
 @media(max-width:540px){.af-shell.af-mode-student .app-header .combined-toggle button {flex:0 1 auto}.af-shell.af-mode-student .app-header .combined-toggle {justify-content:flex-start;gap:.25rem}.af-shell .student-flow .af-member-header {padding:.65rem .85rem}.af-shell .student-flow .af-member-shortcuts {width:auto}.af-shell .student-flow .af-member-shortcuts button {flex:0 1 auto}.af-shell .student-flow.af-member-density-spacious {--af-member-pad:1rem}}
+
+/* Screenshot-led mobile refinement. Preserve large-access layouts and visible warnings. */
+.af-shell.af-mode-student .app-header {gap:.5rem;padding-bottom:.55rem}
+.af-shell.af-mode-student .prototype-warning {padding:.55rem .75rem;line-height:1.35}
+.af-shell .student-flow :is(.about-me-panel,.af-member-goals) {border:1px solid var(--border-strong);border-radius:var(--af-radius);background:var(--surface);padding:var(--af-member-pad);min-width:0}
+.af-shell .student-flow .about-me-card-grid {gap:0;grid-template-columns:minmax(0,1fr)}
+.af-shell .student-flow .about-me-card {border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:.8rem 0;box-shadow:none;min-width:0;overflow-wrap:anywhere}
+.af-shell .student-flow .about-me-card:last-child {border-bottom:0}
+.af-shell .student-flow .af-member-goals {display:grid;gap:.6rem;overflow-wrap:anywhere}
+.af-shell .student-flow .af-member-goals :is(h3,p,ul){margin:0}
+.af-shell .student-flow .af-member-goals li {padding:.45rem 0;line-height:1.5}
+@media(min-width:760px){.af-shell .student-flow .about-me-card-grid {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}}
+@media(min-width:375px) and (max-width:600px){
+ .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes {grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:.35rem}
+ .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes button[data-member-route] {min-height:max(66px,var(--student-tap-target,44px));font-size:.95rem;padding:.4rem .2rem}
+ .af-shell .student-flow.student-touch-standard:not(.af-member-reading-large):not(.af-member-density-spacious) .af-member-primary-routes button[data-route-symbol]::before {font-size:1.35rem}
+}

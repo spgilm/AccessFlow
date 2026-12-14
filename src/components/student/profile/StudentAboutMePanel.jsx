@@ -18,16 +18,15 @@ export default function StudentAboutMePanel({ profile, aboutMeProfile }) {
   return (
     <section className="student-communication-panel about-me-panel" aria-labelledby="about-me-heading">
       <div>
-        <p className="eyebrow">My profile</p>
-        <h3 id="about-me-heading">About me</h3>
-        <p className="field-help">This tells people how to support {profile?.name ?? "me"}.</p>
+        <h3 id="about-me-heading">What helps me</h3>
+        <p className="field-help">My support preferences. I can ask to change them.</p>
       </div>
 
       <div className="about-me-card-grid">
         {sections.map(([label, key]) => (
           <article key={key} className="about-me-card">
             <h4>{label}</h4>
-            <p>{aboutMeProfile?.[key] || "Not set yet."}</p>
+            <p>{aboutMeProfile?.[key] || "I can choose this with support."}</p>
           </article>
         ))}
       </div>
