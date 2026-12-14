@@ -11,6 +11,7 @@ import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import {normalizeHandoffReviews} from "./handoffReview.js";
 import {inspectHandoffReplacement} from "./handoffReplacement.js";
 import {inspectHistoricalReplacement} from "./historicalReplacement.js";
+import {savedDocumentationCollections,validSavedDocumentation,validDailyDocumentation} from "./documentationReplacement.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import {normalizeCarePlanRevisions,matchesCarePlanLink,eligibleCarePlans} from "./carePlanRegister.js";
@@ -195,6 +196,9 @@ export function inspectBackupImport(data,{currentProfiles=[]}={}){
    if(!retained)notice(member,"Draft care plan links","Selected revision absent; retained draft link requires review before submission.");
    else if(!matchesCarePlanLink(retained,link))add(member,"Draft care plan links",1,"Draft selection conflicts with retained revision");
   }
+  // Legacy support payloads are preserved verbatim; only ambiguous identities block restore.
+  for(const [category,key] of savedDocumentationCollections)if(!validSavedDocumentation(p[key]))add(member,category,1,"Saved documentation has ambiguous or missing record identities");
+  if(!validDailyDocumentation(p.documentationByDate))add(member,"Daily documentation",1,"Invalid date-keyed editable documentation");
   compare(member,"Care review history",p.careReviewEvents,n.careReviewEvents);
   compare(member,"Historical handoff reviews",p.handoffReviews,n.handoffReviews);
   compare(member,"Care schedule revisions",p.careScheduleRevisions,n.careScheduleRevisions);

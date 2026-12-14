@@ -1694,6 +1694,25 @@ try {
   await resize(1440,900);
   await click(".af-import-preview button","Cancel restore");
   console.log("PASS retained residential form conflict blocks replacement");
+  // Create a real persistent manual measurement before inspecting a rewritten backup.
+  await click(".af-staff-nav button","Forms & tracking");
+  await click(".af-structured-tracking button","Metric (mL)");
+  await fillInput(".af-manual-measurement-form input","250");
+  await click(".af-manual-measurement-form button","Record quantity");
+  await poll(()=>evaluate("document.querySelector('.af-measurement-receipt')?.textContent.includes('Saved: 250 mL')"),"retained tracking measurement saved");
+  const trackingProfile=await poll(()=>evaluate("(()=>{const p=JSON.parse(localStorage.getItem('accessflow.public-demo.v1:accessflow.profiles.v5')).find(p=>p.id==="+JSON.stringify(reviewedMember)+");return p.tracking?.measurements?.some(m=>m.originalValue===250&&m.originalUnit==='mL')?p:null})()"),"measurement reaches persistent storage");
+  const changedTracking=JSON.parse(JSON.stringify(trackingProfile));
+  const measurement=changedTracking.tracking.measurements.find(m=>m.originalValue===250&&m.originalUnit==="mL");
+  measurement.originalValue=275;measurement.normalizedValue=275;
+  const trackingCandidate={...candidate,data:{...candidate.data,profiles:[changedTracking]}};
+  await click(".af-staff-nav button","Settings & data");
+  await selectBackup(trackingCandidate);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Measurements replacement')"),"retained measurement conflict");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await auditExpanded("tracking-history-conflict",".data-management-panel",4);
+  await resize(1440,900);
+  await click(".af-import-preview button","Cancel restore");
+  console.log("PASS retained measurement conflict blocks replacement");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

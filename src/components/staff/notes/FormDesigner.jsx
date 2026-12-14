@@ -59,7 +59,7 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
     });
     setMessage("");
   }
-  /** Validate the complete candidate before requesting explicit publication. The parent allocates the next unused schema version. */
+  /** Validate the complete candidate before requesting explicit publication. The parent allocates the next unused schema version; an editable designer draft is not an immutable published record. */
   function publish(){
     try {validateTemplate(draft);if(!draft.questions.length)throw Error("Add at least one question");onPublish(draft);setMessage("Custom template version published for this profile.");}
     catch(error){setMessage(error.message);}

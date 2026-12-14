@@ -72,3 +72,6 @@ Parent 194 tests passed; browser failed truncated filename after reload and exac
 
 ## Extended residential backup replacement protection
 Verified parent 197/474. Protect retained plan, form, care review, observation and overnight records across replacement, preserve legacy equivalence and original append history. Add category counts, omission consent, and conflict regressions. Three tests and six audits authored (200/480), CI pending.
+
+## Tracking and documentation integrity
+Verified parent 200/480. Extend retained snapshot checks to measurements/corrections, timer lifecycle, counter adjustment chains, communication/support and session-note histories. Editable daily documentation uses distinct replacement counts, not immutable conflicts. Three tests and six browser audits authored (203/486), CI pending.

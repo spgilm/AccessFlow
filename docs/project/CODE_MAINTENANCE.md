@@ -130,3 +130,6 @@ handoffReplacement.js compares member-scoped history identities and exact source
 
 ### Historical replacement traversal
 historicalReplacement.js compares member-scoped canonical collections, exact identity/alternate plan tuple, shared append order and cross-collection historical schema fingerprints. Night metadata and entries are compared separately so valid correction append remains possible. Current raw rows are checked against the existing normalization/legacy policy. Counts and generic diagnostics only; no merges or writes. Import/restore integrates separate historical summary with existing handoff summary and preview token. FormDesigner version-allocation boundary annotated; broader traversal review pending.
+
+### Tracking and editable documentation boundary
+historicalReplacement.js reuses canonical tracking normalization, compares timer lifecycle with only a running-to-stopped exception, and separates counter baseline metadata from adjustment history. documentationReplacement.js validates stable legacy saved-record IDs and editable date-keyed notes without inventing source/time fields. Daily replacement consequences share the existing preview token, while mutable settings and unfinished drafts remain outside immutable comparison. FormDesigner allocation boundary documented. Broader traversal and physical accessibility testing incomplete.

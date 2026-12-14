@@ -123,7 +123,7 @@ export function useCloudSnapshotActions({
   },[importStale,pendingImport?.stale]);
   // Refuse missing, lossy, or stale previews before applying any data.
   function confirmImport(acknowledgedOmissions=false){
-    if(!pendingImport||pendingImport.excluded||importStale||(pendingImport.replacement.omitted+pendingImport.historicalReplacement.omitted)>0&&acknowledgedOmissions!==true)return;
+    if(!pendingImport||pendingImport.excluded||importStale||(pendingImport.replacement.omitted+pendingImport.historicalReplacement.omitted+pendingImport.historicalReplacement.editableDailyNotes.omitted+pendingImport.historicalReplacement.editableDailyNotes.changed)>0&&acknowledgedOmissions!==true)return;
     applyImportedWorkspace(pendingImport.imported);
     request.current++;
     setPendingImport(null);
@@ -143,8 +143,9 @@ export function useCloudSnapshotActions({
 
     const preview=inspectBackupImport(payload.data,{currentProfiles:workspaceData.profiles});
     if(preview.excluded)throw Error("Snapshot restore blocked: "+preview.excluded+" historical record exclusions or conflicts detected. Current workspace unchanged.");
-    const omitted=preview.replacement.omitted+preview.historicalReplacement.omitted;
-    if(omitted)throw Error("Snapshot restore blocked: "+omitted+" saved historical records would be omitted. Export current data and review a local backup replacement instead.");
+    const omitted=preview.replacement.omitted+preview.historicalReplacement.omitted+preview.historicalReplacement.editableDailyNotes.omitted;
+    if(omitted)throw Error("Snapshot restore blocked: "+omitted+" saved records would be omitted. Export current data and review a local backup replacement instead.");
+    if(preview.historicalReplacement.editableDailyNotes.changed)throw Error("Snapshot restore requires local replacement review: editable daily notes would change. Export current data and inspect a local backup first.");
     const imported=preview.imported;
     request.current++;
     setPendingImport(null);
