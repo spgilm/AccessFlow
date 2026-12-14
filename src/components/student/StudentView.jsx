@@ -3,7 +3,9 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
+import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
 import WorkflowTabs from "../shared/WorkflowTabs.jsx";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {resolveMemberRoute} from "../../data/workspaceNavigation.js";
@@ -51,7 +53,7 @@ import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
 import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
-import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs } from "../../data/displaySettings.js";
+import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
 import { getVisualPreferenceClass, getVisualPreferenceLabel } from "../../utils/visualPreferences.js";
 
 
@@ -116,14 +118,19 @@ export default function StudentView({
   );
   const studentTabs = useMemo(() => resolveStudentTabs(displaySettings), [displaySettings]);
   const hasAddTab = studentTabs.some((tab) => tab.id === "choose");
-  const currentActivity = activities.find((activity) => !activity.completed) ?? activities[0] ?? null;
-  const currentActivityIndex = currentActivity
-    ? activities.findIndex((activity) => activity.id === currentActivity.id)
-    : -1;
-  const nextActivity =
-    currentActivityIndex >= 0
-      ? activities.slice(currentActivityIndex + 1).find((activity) => !activity.completed) ?? null
-      : null;
+  const {current:currentActivity,next:nextActivity}=memberDailyFocus(activities);
+  const memberRoot=useRef(null);
+  const requestedActivity=useRef(null);
+  // An explicit Now action opens the existing schedule detail and focuses its control.
+  useEffect(()=>{
+    if(!requestedActivity.current||selectedActivityId!==requestedActivity.current||todayView!=="schedule")return;
+    const id=requestedActivity.current;requestedActivity.current=null;
+    const frame=requestAnimationFrame(()=>{
+      const item=Array.from(memberRoot.current?.querySelectorAll("[data-member-activity-id]")??[]).find(row=>row.dataset.memberActivityId===id);
+      item?.querySelector(".activity-main-button")?.focus();
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[selectedActivityId,todayView]);
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
 
   const canReorder = independenceSettings.studentCanReorderSchedule;
@@ -191,6 +198,15 @@ useEffect(() => {
 }, [activeStudentTab, isFirstThenOnly, studentTabs, profile?.careSelfReportEnabled]);
 
 
+  function openCurrentActivity(activityId){
+    requestedActivity.current=activityId;
+    setTodayView("schedule");
+    if(selectedActivityId===activityId&&todayView==="schedule"){
+      requestedActivity.current=null;
+      Array.from(memberRoot.current?.querySelectorAll("[data-member-activity-id]")??[]).find(row=>row.dataset.memberActivityId===activityId)?.querySelector(".activity-main-button")?.focus();
+    }else onSelectActivity(activityId);
+  }
+
   function handleScheduleCardSelect(activityId) {
     if (activityId === selectedActivityId) {
       onCloseDetail();
@@ -201,7 +217,7 @@ useEffect(() => {
   }
 
   return (
-    <div className={studentFlowClasses} data-member-page={activeStudentTab}>
+    <div ref={memberRoot} className={studentFlowClasses} data-member-page={activeStudentTab}>
       {!hideStaffAccess ? (
         <StaffAccessPanel
           session={session}
@@ -232,7 +248,8 @@ useEffect(() => {
           tabs={studentTabs}
           activeTab={activeStudentTab}
           onChange={setActiveStudentTab}
-          label="Student tools"
+          label="My tools"
+          symbols={shouldShowVisuals(displaySettings)?memberRouteSymbols:{}}
         />
       ) : null}
 
@@ -275,8 +292,10 @@ useEffect(() => {
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Schedule</p>
             <h2 id="student-schedule-screen-heading">What am I doing?</h2>
-            <p>My plan, first/then view, and activity support.</p>
+            <p>See what to do now and what comes next.</p>
           </div>
+
+          {!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={setActiveStudentTab}/>:null}
 
           {displaySettings?.showScheduleDate !== false ? (
             <ScheduleDatePicker
@@ -284,47 +303,6 @@ useEffect(() => {
               onScheduleDateChange={onScheduleDateChange}
               compact
             />
-          ) : null}
-
-          {!hasAddTab ? <StudentScheduleChoiceLauncher
-            libraryItems={studentActivityLibrary}
-            independenceSettings={independenceSettings}
-            displaySettings={displaySettings}
-            onAddActivity={onStudentAddActivity}
-            canOpenAddTab={hasAddTab}
-            onOpenAddTab={() => setActiveStudentTab("choose")}
-          /> : null}
-
-          {hasActivityReadinessTools ? (
-            <ToolGroup
-              title="Activity support"
-              description="Prepare, reflect, and ask to try later"
-              defaultOpen={studentPanelLayout === "open"}
-            >
-              {displaySettings?.showActivityPrepPanel !== false ? (
-                <StudentActivityPrepPanel
-                  currentActivity={currentActivity}
-                  aboutMeProfile={aboutMeProfile}
-                  onSupportRequest={onSupportRequest}
-                />
-              ) : null}
-
-              {displaySettings?.showActivityReflectionPanel !== false ? (
-                <StudentActivityReflectionPanel
-                  key={JSON.stringify([profile?.id,currentActivity?.id])}
-                  currentActivity={currentActivity}
-                  onSupportRequest={onSupportRequest}
-                />
-              ) : null}
-
-              {displaySettings?.showTryAgainLaterPanel !== false ? (
-                <StudentTryAgainLaterPanel
-                  currentActivity={currentActivity}
-                  supportEvents={supportEvents}
-                  onSupportRequest={onSupportRequest}
-                />
-              ) : null}
-            </ToolGroup>
           ) : null}
 
           {!isFirstThenOnly ? (
@@ -399,6 +377,7 @@ useEffect(() => {
                     return (
                       <div
                         key={activity.id}
+                        data-member-activity-id={activity.id}
                         className={`student-schedule-item ${isExpanded ? "is-expanded" : ""}`}
                       >
                         <ActivityCard
@@ -470,6 +449,47 @@ useEffect(() => {
             </section>
           )}
 
+          {!hasAddTab ? <StudentScheduleChoiceLauncher
+            libraryItems={studentActivityLibrary}
+            independenceSettings={independenceSettings}
+            displaySettings={displaySettings}
+            onAddActivity={onStudentAddActivity}
+            canOpenAddTab={hasAddTab}
+            onOpenAddTab={() => setActiveStudentTab("choose")}
+          /> : null}
+
+          {hasActivityReadinessTools ? (
+            <ToolGroup
+              title="Activity support"
+              description="Prepare, reflect, and ask to try later"
+              defaultOpen={studentPanelLayout === "open"}
+            >
+              {displaySettings?.showActivityPrepPanel !== false ? (
+                <StudentActivityPrepPanel
+                  currentActivity={currentActivity}
+                  aboutMeProfile={aboutMeProfile}
+                  onSupportRequest={onSupportRequest}
+                />
+              ) : null}
+
+              {displaySettings?.showActivityReflectionPanel !== false ? (
+                <StudentActivityReflectionPanel
+                  key={JSON.stringify([profile?.id,currentActivity?.id])}
+                  currentActivity={currentActivity}
+                  onSupportRequest={onSupportRequest}
+                />
+              ) : null}
+
+              {displaySettings?.showTryAgainLaterPanel !== false ? (
+                <StudentTryAgainLaterPanel
+                  currentActivity={currentActivity}
+                  supportEvents={supportEvents}
+                  onSupportRequest={onSupportRequest}
+                />
+              ) : null}
+            </ToolGroup>
+          ) : null}
+
         </section>
       ) : null}
 
@@ -507,10 +527,11 @@ useEffect(() => {
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Talk</p>
             <h2 id="student-board-heading">Talk and choices</h2>
-            <p>Communication boards, choice buttons, AAC words, and community/work cards.</p>
+            <p>Choose words or pictures to say what you want.</p>
           </div>
 
           <StudentChoiceBoard
+            key={profile?.id}
             boardItems={choiceBoardItems}
             libraryItems={displaySettings?.showBoardActivitySection === false ? [] : studentActivityLibrary}
             displaySettings={displaySettings}
@@ -587,16 +608,10 @@ useEffect(() => {
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Help</p>
             <h2 id="student-help-heading">I need help</h2>
-            <p>Fast support, break requests, choices, stuck tools, and schedule change requests.</p>
+            <p>Choose what you need. It is okay to ask for help or a break.</p>
           </div>
 
-          {hasHelpTools ? (
-            <ToolGroup
-              title="Help and support"
-              description="Ask for help, request a break, solve stuck moments, or ask for a change"
-              defaultOpen
-            >
-              {displaySettings?.showSupportButtons !== false ? (
+          {displaySettings?.showSupportButtons !== false ? (
                 <StudentSupportPanel
                   currentActivity={currentActivity}
                   onSupportRequest={onSupportRequest}
@@ -610,6 +625,13 @@ useEffect(() => {
                 />
               ) : null}
 
+
+          {hasHelpTools ? (
+            <ToolGroup
+              title="More ways to ask for help"
+              description="Choices, changes, and help with tasks"
+              defaultOpen={studentPanelLayout === "open"}
+            >
               {displaySettings?.showTransitionSupports !== false ? (
                 <StudentTransitionPanel
                   currentActivity={currentActivity}
@@ -669,7 +691,7 @@ useEffect(() => {
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Calm</p>
             <h2 id="student-relax-heading">Help me calm down</h2>
-            <p>Sensory supports, regulation, waiting help, and calm communication.</p>
+            <p>Choose something that helps you feel comfortable.</p>
           </div>
 
           {hasCommunicationTools ? (

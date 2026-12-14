@@ -504,6 +504,21 @@ try {
     const shot=await send("Page.captureScreenshot",{format:"png"});
     await writeFile(join(output,"schedule-visuals-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
   }
+  // Member-first entry must be readable and reachable without changing task completion.
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-member-now-action'))"),"member daily focus");
+  const beforeDailyFocus=await evaluate("JSON.stringify([...document.querySelectorAll('.activity-card')].map(e=>e.classList.contains('is-complete')))");
+  await auditExpanded("member-daily-focus",".af-member-daily-focus",3);
+  await resize(1440,900);
+  await evaluate("document.querySelector('.af-member-now-action').click()");
+  await poll(()=>evaluate("document.activeElement.classList.contains('activity-main-button')"),"Now opens activity and focuses steps control");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.activity-card')].map(e=>e.classList.contains('is-complete')))"),beforeDailyFocus);
+  await evaluate("document.querySelector('.activity-main-button[aria-pressed=true]')?.click()");
+  await click(".af-member-focus-actions button","🙋 I need help");
+  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='help'&&Boolean(document.querySelector('.support-panel')?.getClientRects().length)"),"direct help navigation");
+  await click(".workflow-tabs button","Talk");
+  await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
+  await click(".workflow-tabs button","Schedule");
+  console.log("PASS member daily focus, explicit help navigation and empty AAC guard");
   // Exercise an actual populated, expanded task, including the timer and prompt.
   await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
   await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");

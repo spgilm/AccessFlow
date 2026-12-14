@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import VisualSupport from "../../shared/VisualSupport.jsx";
-import { shouldShowVisuals } from "../../../data/displaySettings.js";
+import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
 function speakMessage(message) {
@@ -38,7 +38,7 @@ export default function StudentChoiceBoard({
     { label: "I feel", phraseText: "I feel" },
     { label: "Go", phraseText: "go" },
   ];
-  const showWords = displaySettings?.showWords !== false && displaySettings?.textDisplay !== "iconsOnly";
+  const showWords = shouldShowText(displaySettings);
   const showVisuals = shouldShowVisuals(displaySettings);
   const sentenceText = messageParts.map((part) => part.phraseText || part.label).join(" ").replace(/\s+/g, " ").trim();
 
@@ -94,7 +94,9 @@ export default function StudentChoiceBoard({
   }
 
   function sayMessage() {
-    const message = sentenceText || "I need help";
+    // An empty message is not a request for help. Only speak or log selected words.
+    if(!sentenceText)return;
+    const message = sentenceText;
 
     speakMessage(message);
 
@@ -124,7 +126,7 @@ export default function StudentChoiceBoard({
         </div>
 
         <div className="aac-message-actions">
-          <button type="button" className="primary-wide-button" onClick={sayMessage}>
+          <button type="button" className="primary-wide-button" onClick={sayMessage} disabled={!sentenceText}>
             Say message
           </button>
           <button
@@ -133,7 +135,7 @@ export default function StudentChoiceBoard({
             onClick={() => setMessageParts((current) => current.slice(0, -1))}
             disabled={messageParts.length === 0}
           >
-            Backspace
+            Remove last word
           </button>
           <button
             type="button"

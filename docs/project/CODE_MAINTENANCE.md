@@ -139,3 +139,6 @@ backupReviewSummary.js centralizes omission/changed-note counts and local admiss
 
 ### Redacted review projection and native focus
 redactedBackupReview.js builds new count-only objects using fixed collection labels and generic unknown-category aggregation; no arbitrary strings or source object spreads. DataManagementPanel explicitly downloads fixed-name JSON, independently of diagnostic selection or restore eligibility. Cancel restores native selector focus with layout-phase fallback and focus-within styling. Browser intercepts actual Blob and exercises keyboard Enter. FormDesigner copy identity annotation expanded. Full traversal and physical accessibility testing incomplete.
+
+### Member daily entry
+memberDailyFocus.js is a pure read-only projection of incomplete activities and configured routes. MemberDailyFocus presents current and next items and explicit support navigation, with existing schedule detail callback and focus return. StudentView places optional schedule tools below tasks and separates primary help from additional tools. WorkflowTabs preserves native buttons and labels, with optional decorative symbols; StudentChoiceBoard uses effective text preferences and explicit nonempty messages. No saved activity mutation on navigation. Full traversal and real member accessibility testing remain pending.

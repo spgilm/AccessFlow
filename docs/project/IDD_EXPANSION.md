@@ -81,3 +81,6 @@ Verified parent 203/486. Add accessible category inspection, shared local/cloud 
 
 ## Redacted integrity review and keyboard navigation
 Parent 206 unit tests and 492 audits passed, final cancellation focus assertion failed. Retain assertion and harden native selector focus. Add downloadable allowlisted count-only review, no sensitive source values, all categories independent of filter. Three tests and six audits authored (209/498), CI pending.
+
+## Member-first usability
+Primary audience is people with IDD, with staff supporting setup. Prioritize current task, predictable visual navigation, direct voluntary help, low cognitive load, AAC accuracy and individualized access. Now/Next is derived from existing incomplete activities; shortcuts honor configured routes; board-only and first/then-only remain distinct. No automatic completion or communication. Three new unit tests and six browser audits authored. Real member co-design and assistive-device testing pending.
