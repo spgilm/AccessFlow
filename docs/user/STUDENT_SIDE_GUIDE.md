@@ -1,5 +1,12 @@
 # AccessFlow Student Side Guide
 
+## Current Member Mode quick guide
+
+Member Mode is for people with IDD of different ages. **My day** shows Now and Next. Open an activity and choose Done or Mark done only when ready; use Back, Help, Talk, Calm or Try later as needed. **Talk** lets you choose pictures or words, use favorites and explicitly Say, Undo or Clear a message. **Help** and **Calm** are voluntary. **Me** shows preferences and goals. **Play** has twelve play worlds and eight existing games; select More play worlds for additional choices. There is no required score or saved play record. Open Settings for available display/mode controls; staff can personalize text, spacing, symbols, touch size, spoken steps and available routes. You can stop, refuse or ask for a change. See [play worlds](../development/PLAY_WORLDS.md). Only fictional data is allowed.
+
+---
+
+
 This guide explains how the student/client side of AccessFlow is intended to work.
 
 AccessFlow is a prototype visual schedule and communication-support tool. It is designed to help a student/client understand what is happening, add appropriate choices to their schedule, communicate needs, ask for help, calm down, and use simple play activities.

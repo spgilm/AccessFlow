@@ -1,4 +1,11 @@
 # Standing development rules
+
+## Current maintenance reference — December 2026
+
+Use the [maintenance guide](../development/MAINTENANCE_GUIDE.md), [checkpoint](DEVELOPMENT_CHECKPOINT.md) and [documentation index](../README.md). Document responsibilities and invariants; preserve historical evidence; distinguish source organization from measured speed. Run the documentation audit alongside existing regression checks.
+
+---
+
 - Update documentation with every change: roadmap, feature status, architecture, user guidance, version history, test evidence and known limitations as applicable.
 - Rebuild AccessFlow from the ground up where it improves the architecture; retain and improve useful existing features rather than preserving legacy structure for its own sake. Keep backup migrations where practicable and explicitly document deliberate replacements or removals.
 - Keep code modular, readable, optimized against measured workloads, and comment non-obvious behavior, invariants and security boundaries. Avoid redundant comments or speculative optimization.

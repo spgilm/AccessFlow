@@ -1,5 +1,12 @@
 # AccessFlow v28 Hook Refactor Notes
 
+## Current maintenance reference — December 2026
+
+Historical hook extraction; preserve current admission, storage isolation, domain actions and effects. See [current system](../development/CURRENT_SYSTEM.md).
+
+---
+
+
 ## Goal
 
 v28 moves React side-effect logic out of `App.jsx` and into focused hooks.

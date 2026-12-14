@@ -1,5 +1,12 @@
 # AccessFlow v57.7 role-specific instructions
 
+## Current quick answers
+
+Why does the app look different? Member Mode uses picture-first navigation and a simplified home/return bar. Where are settings? Member Settings and staff controls are below the member workspace or available through its Settings link. Where are games? Play → Play worlds → More play worlds. Does play save assessment data? No, worlds use temporary local state. Why can't I open a non-demo workspace? Verified staff membership is required; demo is an explicit build mode. Is the app approved for real records? No. See [member guide](STUDENT_SIDE_GUIDE.md), [staff guide](STAFF_SIDE_GUIDE.md), and [limitations](../project/KNOWN_LIMITATIONS.md).
+
+---
+
+
 Fictional data only. Staff: Help & FAQ in sidebar. Members: How to use in member header. Actions link only to available routes. Staff can search; member help uses short instructions.
 
 ## Staff

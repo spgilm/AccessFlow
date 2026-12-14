@@ -1,3 +1,4 @@
+/** Shared visual IDs for games, practice, check-ins and staff routes. */
 const games=Object.freeze({rps:"boundaries",wheel:"wheel",word:"letters",ttt:"gridgame",snake:"snake",dino:"dino",memory:"memory",float:"bird"});
 const practice=Object.freeze({money:"money",shopping:"shopping",travel:"bus",work:"work",boundaries:"boundaries",home:"home",communication:"talk",social:"friends"});
 const checkin=Object.freeze({Low:"batteryLow",Okay:"batteryMid",High:"batteryFull",Help:"help",Break:"calm",Drink:"water",Bathroom:"bathroom",Quiet:"quiet"});

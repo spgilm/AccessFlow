@@ -1,5 +1,12 @@
 # AccessFlow v40 Release Candidate Checklist
 
+## Current maintenance reference — December 2026
+
+Last fully green baseline 9398cd8: CI 49384713266, 283 unit tests and 726 populated audits, zero failures/skips/overflow. New maintenance commit requires independent completed evidence. Verify docs audit, both builds, actual deployed revision and browser interactions. Not ready for real records.
+
+---
+
+
 ## Status
 
 v40 is a release-candidate stabilization package, not a production compliance release.

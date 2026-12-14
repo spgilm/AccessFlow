@@ -1,5 +1,12 @@
 # AccessFlow v23 Backend Migration Notes
 
+## Current maintenance reference — December 2026
+
+Do not migrate real records. The isolated workspace foundation in database/fresh is separate from historical schema scaffolds. Demo is backend-independent; normalized records and durable authenticated persistence remain future work.
+
+---
+
+
 v23 does not replace snapshot sync. It prepares for the next backend phase.
 
 ## Active implementation

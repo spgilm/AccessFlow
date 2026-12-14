@@ -1,5 +1,12 @@
 # AccessFlow Version Features
 
+## Current maintenance reference — December 2026
+
+Package version remains 0.57.7; commit SHA and completed CI identify actual revision. Verified baseline 9398cd8 includes illustrated Member Mode, individualized access, twelve local play worlds, eight games and staff safeguards. Maintenance reorganizes source and docs without adding features. Older version descriptions are historical.
+
+---
+
+
 This file replaces the scattered per-version report markdown files. It keeps the feature history in one place so the project root stays less cluttered.
 
 ## v56.1 — Shared Staff Student Workspace

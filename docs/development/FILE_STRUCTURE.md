@@ -1,5 +1,12 @@
 # AccessFlow File Structure
 
+## Current file structure
+
+Use the [complete repository inventory](REPOSITORY_INVENTORY.md) and `npm run docs:inventory` for current paths and exports. `src/main.jsx` imports CSS in the order styles.css, workspace.css, member-experience.css and play-worlds.css. Additional play-world view modules now live under student/games: CreativePlayWorlds, EverydayPlayWorlds, MusicPlayWorld, PlayWorldControls, PlayScenes and the ExtraPlayWorld dispatcher. Older folder descriptions below provide context.
+
+---
+
+
 AccessFlow uses a feature-oriented component structure.
 
 ## Top-level component folders

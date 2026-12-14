@@ -1,17 +1,16 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Storage adapter: guided session memory takes precedence over isolated fictional demo storage. */
 import { useContext,useEffect,useState } from "react";
 import {PresentationStorage} from "./presentationStorage.js";
 import { deploymentMode, activeStorageKey } from "../utils/deploymentMode.js";
 
+/** Read once per mount; persist only when the deployment mode authorizes an active key. */
 export function useLocalStorage(key, fallbackValue) {
   const presentation=useContext(PresentationStorage);
   const storageKey = activeStorageKey(key, deploymentMode);
   const [value, setValue] = useState(() => {
+    // Guided scenarios never read the ordinary sandbox; a fresh scenario owns its own Map.
     if(presentation)return presentation.has(key)?presentation.get(key):fallbackValue;
+    // Authenticated workspace is memory-only until durable scoped persistence is validated.
     if(!storageKey)return fallbackValue;
     try {
       const stored = window.localStorage.getItem(storageKey);

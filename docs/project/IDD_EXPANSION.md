@@ -1,5 +1,12 @@
 # Approved IDD expansion roadmap
 
+## Current maintenance reference — December 2026
+
+All nine approved areas remain intact. Twelve voluntary play worlds and eight existing games supplement rather than replace member choice and support tools. Maintenance changes are behavior-preserving in intent; no participant usability or clinical effectiveness claim is made.
+
+---
+
+
 Approved by the user in this conversation on 2026-12-09: nine areas, fictional prototype implementation and planning only, no new charges. This is a cross-reference to the existing 397-concept catalog, not 397 new commitments or nine duplicate engines. All prototype data must be fictional. Preserve member autonomy, no forced compliance, no inferred clinical observations or consent, actual timestamps, privacy, historical integrity, explicit Awake/Asleep confirmation and database-independent operation. No clinical diagnosis, treatment, medication calculation or emergency monitoring automation; qualified review is required before clinical use.
 
 | Area / priority | Existing catalog IDs | Next workflow and acceptance criteria |

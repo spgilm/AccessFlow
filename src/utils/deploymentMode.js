@@ -3,9 +3,11 @@ import {staffAdmissionMatches} from "./workspaceAdmission.js";
 export function getDeploymentMode(env = {}) {
   return env.VITE_ACCESSFLOW_DEMO === "true" ? "demo" : "workspace";
 }
+/** Fictional demo may expose staff tools; authenticated mode requires a verified match. */
 export function canOpenStaff(mode,session,membership) {
   return mode==="demo"||staffAdmissionMatches(session,membership);
 }
+/** Demo keys never collide with legacy workspace storage keys. */
 export function scopedStorageKey(key, mode) {
   return mode === "demo" ? `accessflow.public-demo.v1:${key}` : key;
 }
@@ -13,6 +15,7 @@ export function scopedStorageKey(key, mode) {
 export function activeStorageKey(key,mode){
   return mode==="demo"?scopedStorageKey(key,mode):null;
 }
+/** Disable backend integration in demo and reject known secret-key formats. */
 export function backendConfig(env = {}) {
   if (getDeploymentMode(env) === "demo") return { url: "", key: "" };
   // Only a publishable browser key (or legacy anon key) belongs in Vite.

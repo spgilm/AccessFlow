@@ -1,5 +1,12 @@
 # Individualized care-plan governance — fictional prototype design
 
+## Current maintenance reference — December 2026
+
+Maintenance does not change care-plan schemas or history. Preserve stable identity, immutable revisions, effective dates, review attribution, exact observation links, retirement and stale guards. Play is not automatically linked to assessment.
+
+---
+
+
 The current prototype supports staff-entered external plan references in care observations, not verified approvals. No clinical protocols, medication decisions or treatment suggestions are generated. Use existing profile-local conditional forms to configure descriptive observation questions (e.g. time, observed context, reported source, assistance), without interpreting a response as diagnosis. Preserve exact submitted schema versions.
 
 ## Proposed next implementation boundary

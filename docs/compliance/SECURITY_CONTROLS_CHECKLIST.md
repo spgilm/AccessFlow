@@ -1,5 +1,12 @@
 # AccessFlow Security Controls Checklist
 
+## Current maintenance reference — December 2026
+
+Maintain fail-closed admission, stale-response guards, no backend credentials in demo, source provenance, and backup review. Preserve SQL isolation and browser admission tests. Production security assessment remains open.
+
+---
+
+
 ## Identity and access
 
 - [ ] Require authenticated users for staff access.

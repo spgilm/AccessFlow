@@ -1,4 +1,11 @@
 # Ground-up AccessFlow rebuild
+
+## Current maintenance reference — December 2026
+
+This pass separates the extra-world dispatcher, creative/everyday/music components, shared controls and CSS sections, and adds a current documentation index and repeatable audit. Next review oversized app/staff/member coordinators and historical engines incrementally, using measured workloads and unchanged tests.
+
+---
+
 User direction supersedes strict legacy architecture preservation. Existing source is a feature library, not a constraint on the new platform. Rebuild on main, retain useful member independence and staff features, replace redundant or dated implementations. No Render/Supabase provisioning yet.
 
 ## Audit baseline

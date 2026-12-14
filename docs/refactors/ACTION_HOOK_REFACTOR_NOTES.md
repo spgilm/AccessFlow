@@ -1,5 +1,12 @@
 # AccessFlow v29 Action Hook Refactor Notes
 
+## Current maintenance reference — December 2026
+
+Historical action-hook extraction. Current boundaries and maintenance policy: [current system](../development/CURRENT_SYSTEM.md), [maintenance guide](../development/MAINTENANCE_GUIDE.md).
+
+---
+
+
 ## Goal
 
 v29 moves action-heavy handler groups out of `App.jsx` into focused hooks.

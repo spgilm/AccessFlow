@@ -1,5 +1,12 @@
 # AccessFlow HIPAA / FERPA Readiness
 
+## Current maintenance reference — December 2026
+
+A green build, browser regression suite or synthetic SQL isolation check does not establish HIPAA or FERPA readiness. Actual use requires organizational and legal review, appropriate authorization, auditing and agreements.
+
+---
+
+
 ## Current status
 
 AccessFlow is not currently HIPAA-compliant, FERPA-compliant, or production-ready for real student/client data.

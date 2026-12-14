@@ -1,5 +1,12 @@
 # AccessFlow Known Limitations
 
+## Current maintenance reference — December 2026
+
+Demo is fictional only. Authenticated active storage is memory-only; admission and isolated backend foundation do not establish production authorization or compliance. Play worlds are local simulations, not clinical interventions. CI cannot prove WCAG conformance or IDD comprehension. Main auto-deploy may precede CI. Legacy comments and oversized components remain maintenance work. No benchmark establishes a runtime speedup.
+
+---
+
+
 ## Compliance
 
 AccessFlow is not production-compliant for HIPAA, FERPA, agency records, or clinical documentation. Use mock data only.

@@ -3,13 +3,16 @@ import App from "../../App.jsx";
 import {PresentationStorage} from "../../hooks/presentationStorage.js";
 import {buildPresentationSeed,presentationScenarios} from "../../data/presentationScenarios.js";
 
+/** Own the temporary guided session separately from the ordinary fictional sandbox. */
 export default function PresentationRoot(){
  const [choice,setChoice]=useState(presentationScenarios[0].id);
  const [session,setSession]=useState(null);
  const [revision,setRevision]=useState(0);
+ // A fresh store and revision force a clean remount without touching the sandbox.
  function start(id){
   setSession({seed:buildPresentationSeed(id,Date.now(),{testFixtures:import.meta.env.VITE_ACCESSFLOW_TEST_FIXTURES==="true"}),store:new Map()});setRevision(value=>value+1);
  }
+ // Discarding a guided session requires explicit confirmation.
  function confirmReset(action){
   if(window.confirm("Discard changes in this guided session? Your ordinary sandbox is not changed."))action();
  }

@@ -1,5 +1,12 @@
 # AccessFlow QA Checklist
 
+## Current release verification
+
+Baseline 9398cd8, CI 49384713266, job 151992516858: 283 unit tests, 726 populated geometry audits, zero failures/skips/overflow. New maintenance changes require independent completed CI. Run npm test and npm run docs:audit before both workspace and demo builds; the browser harness covers six viewport sizes and actual interactions, including keyboard cancellation. Verify scene state, selected image preference, focus return, explicit help/refusal, storage isolation and sound cleanup. Verify screenshot readability separately from geometry. No real participant validation or formal WCAG audit is claimed. See [checkpoint](../project/DEVELOPMENT_CHECKPOINT.md).
+
+---
+
+
 Use this checklist before adding more features.
 
 ## Student Mode

@@ -1,3 +1,4 @@
+/** Prefer an exact matching local activity scene; otherwise preserve the configured visual. */
 import libraryImage from "../../assets/member/library-visit.webp";
 import chooseBookImage from "../../assets/member/choose-book.webp";
 import {memberSceneKind} from "../../utils/memberScene.js";

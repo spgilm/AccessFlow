@@ -1,5 +1,12 @@
 # AccessFlow Codebase Index
 
+## Current index
+
+[Repository inventory](REPOSITORY_INVENTORY.md) lists every tracked source, test, workflow, database and public file at this pass. `npm run docs:inventory` generates detected exports and relative imports from the current checkout; `npm run docs:audit` reports missing or legacy-generic module headers. The earlier v30 index below is retained as historical evidence, not a complete current symbol list.
+
+---
+
+
 Generated/refreshed in v30 after final cleanup refactor.
 
 ## Source files

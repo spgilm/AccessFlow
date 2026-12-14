@@ -1,5 +1,12 @@
 # Product concept catalog (397 numbered proposals)
 
+## Current maintenance reference — December 2026
+
+The canonical JSON contains 397 entries at baseline 9398cd8. No IDs, statuses or concepts change in this maintenance pass. A proposed or partial concept is not an implemented or validated feature.
+
+---
+
+
 [Machine-readable catalog](PRODUCT_CATALOG.json). IDs preserve the brainstorming sequence. A related concept is a shared implementation opportunity, not an independent commitment or necessarily an exact duplicate. Existing-foundation means source components exist, not that the requested enhancement is complete or tested. Ideas are independent AccessFlow concepts, not claims about Kibu's gaps. Original role-based landing page, member/staff access toggle and AccessFlow reuse are cross-cutting requirements (not separate numbered entries). Clinical and training proposals require qualified human review and fictional data only.
 
 | ID | Concept | Shared engine | Status | Related ID |

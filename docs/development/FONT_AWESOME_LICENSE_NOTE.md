@@ -1,5 +1,12 @@
 # Font Awesome Free License Note
 
+## Current artwork policy
+
+The package lock and existing Font Awesome license obligations remain unchanged. AccessFlow also uses original local SVG illustrations and two local activity images derived from approved mockups; do not treat these as Font Awesome assets. Preserve uploaded personal symbols in fictional testing and do not introduce external asset licenses or paid image services without review. See [current visual architecture](CURRENT_SYSTEM.md).
+
+---
+
+
 AccessFlow v45 uses Font Awesome Free through the official npm packages:
 
 ```txt

@@ -12,6 +12,7 @@ export default function WorkspaceAdmission({renderWorkspace}){
   const [working,setWorking]=useState(false);
   const [revision,setRevision]=useState(0);
   const userId=session?.user?.id??null;
+  // Subscribe before reading the session so a late initial response cannot overwrite an auth change.
   useEffect(()=>{
     let active=true,authChanged=false;
     const update=next=>{
@@ -26,6 +27,7 @@ export default function WorkspaceAdmission({renderWorkspace}){
     });
     return ()=>{active=false;unsubscribe();};
   },[]);
+  // Guard membership results by mount lifetime and request sequence; identity changes invalidate verification.
   useEffect(()=>{
     if(!userId)return;
     let active=true,sequence=0;
@@ -43,6 +45,7 @@ export default function WorkspaceAdmission({renderWorkspace}){
     window.addEventListener("focus",verify);
     return ()=>{active=false;window.removeEventListener("focus",verify);};
   },[userId,revision]);
+  /** Keep authentication errors visible and restore the working state even on rejection. */
   async function run(action){
     setWorking(true);setStatus("");
     try{await action();}

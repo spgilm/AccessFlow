@@ -1,5 +1,12 @@
 # AccessFlow Architecture Overview
 
+## Current architecture — December 2026
+
+Read [Current system](CURRENT_SYSTEM.md) first. The old local-storage and snapshot diagrams below are historical: demo mode has a separate browser namespace; guided demos have isolated in-memory stores; workspace admission verifies session and staff membership before mounting App; authenticated active storage is memory-only. The UI delegates domain actions to hooks. Pure game reducers remain local, SVG scenes are decorative, and CSS is ordered base → workspace → member-experience → play-worlds. See [play worlds](PLAY_WORLDS.md) and [inventory](REPOSITORY_INVENTORY.md).
+
+---
+
+
 ## Current architecture
 
 AccessFlow is currently a React/Vite frontend prototype with optional Supabase snapshot sync.

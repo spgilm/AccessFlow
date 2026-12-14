@@ -1,5 +1,12 @@
 # AccessFlow Roadmap
 
+## Current maintenance reference — December 2026
+
+Current priorities: preserve the verified 283/726 baseline until superseded; improve comments, module boundaries, current guides and audit tooling; review remaining large components, base CSS, import/validation and historical engines; measure performance before speed claims; continue screenshot-led member improvements and eventual consent-based participant testing. Preserve all 397 concepts and nine IDD areas.
+
+---
+
+
 ## Current phase
 
 AccessFlow is in prototype/product-discovery phase.

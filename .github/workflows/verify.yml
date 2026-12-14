@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # Validate current docs before building. The inventory is heuristic; legacy comments remain a review backlog.
       - run: npm test
+      - run: npm run docs:audit
       - run: npm ci --registry=https://registry.npmjs.org/
       - run: npm ls --depth=0
       - run: npm run build

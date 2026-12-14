@@ -1,5 +1,12 @@
 # AccessFlow v40 Mobile Stabilization Notes
 
+## Current maintenance reference — December 2026
+
+Earlier notes are historical. Baseline 9398cd8 completed 726 geometry audits without overflow. Preserve narrow layouts, focus visibility, larger touch targets, reduced choices and text-only modes.
+
+---
+
+
 ## Current mobile strategy
 
 - Student Mode uses grouped/collapsible panels.

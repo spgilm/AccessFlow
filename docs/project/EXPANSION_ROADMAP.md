@@ -1,4 +1,11 @@
 # AccessFlow expansion roadmap
+
+## Current maintenance reference — December 2026
+
+The canonical catalog contains 397 concepts. Proposed items remain proposed unless evidence supports status changes. The nine approved IDD areas, illustrated member UI and twelve optional play worlds remain in scope. This maintenance pass adds no concepts.
+
+---
+
 Baseline v56.1: 50268b0. Keep original member independence tools available. The [350-concept catalog](PRODUCT_CATALOG.md) is a backlog, not a release promise. Build shared reusable engines rather than hundreds of independent features. All work is demo-only.
 
 | Milestone | Scope | Acceptance criteria |

@@ -31,9 +31,11 @@ const art={
  clear:<><path d="M24 30h48l-5 52H29z" fill="#F8B7BE"/><path d="M18 30h60M35 30V17h26v13M40 42v27m16-27v27" strokeWidth="5"/></>,
  clock:<><circle cx="48" cy="48" r="34" fill="#F9D88D"/><path d="M48 25v24l16 9" strokeWidth="6"/></>,
 };
+/** Render an aria-hidden decorative SVG; the owning control supplies its accessible name. */
 export default function MemberIllustration({name,className=""}){
  return <span className={"af-member-illustration "+className} aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="#203958" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">{(Object.hasOwn(sitewideArt,name)?sitewideArt[name]:art[name])??art.star}</svg></span>;
 }
+/** Resolve known local art, otherwise defer to the original visual-support renderer. */
 export function MemberVisual({visual,className="",fallback}){
  const name=memberVisualArt(visual);
  return name?<MemberIllustration name={name} className={className}/>:<VisualSupport visual={visual} className={className} fallback={fallback}/>;

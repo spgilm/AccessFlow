@@ -1,5 +1,12 @@
 # AccessFlow Compliance Gap Analysis
 
+## Current maintenance reference — December 2026
+
+Demo isolation and authenticated admission are safeguards, not compliance certification. Normalized record persistence, role enforcement, retention, auditing, agreements and formal risk assessment remain open. No real records.
+
+---
+
+
 ## Summary
 
 AccessFlow has strong prototype functionality, but several critical compliance gaps remain.

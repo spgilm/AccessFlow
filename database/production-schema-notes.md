@@ -1,5 +1,12 @@
 # AccessFlow production schema direction
 
+## Current maintenance reference — December 2026
+
+Planning context only. Fresh migration and synthetic isolation assertions are in database/fresh; older SQL files are historical scaffolds. Public demo has no backend. Preserve organization isolation, membership, record authorization, historical identity and provenance. No schema is altered in this pass.
+
+---
+
+
 The v10 SQL file uses an authenticated snapshot table:
 
 ```txt

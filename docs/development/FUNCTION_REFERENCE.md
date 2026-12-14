@@ -1,5 +1,12 @@
 # AccessFlow Function Reference
 
+## Current function reference
+
+Run `npm run docs:inventory` from the root to generate a fresh per-file list of detected named exports and relative imports. It is a heuristic navigation aid, not an API type checker. For game transition contracts, see [play worlds](PLAY_WORLDS.md) and JSDoc in memberPlayLab.js, extraPlayWorlds.js and playScene.js. The v30 function list below is historical and must not be treated as exhaustive.
+
+---
+
+
 Generated/refreshed in v30 after final cleanup refactor. This is a map of discovered functions/components.
 
 ## `src/App.jsx`

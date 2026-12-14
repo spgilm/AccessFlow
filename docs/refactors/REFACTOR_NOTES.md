@@ -1,5 +1,12 @@
 # AccessFlow v27 Refactor Notes
 
+## Current maintenance reference — December 2026
+
+Historical notes retained for provenance. Current [maintenance guide](../development/MAINTENANCE_GUIDE.md) and [inventory](../development/REPOSITORY_INVENTORY.md) supersede older paths.
+
+---
+
+
 ## Goal
 
 v27 reduces `App.jsx` responsibility by moving pure helper logic into domain-specific utility modules.

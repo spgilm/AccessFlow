@@ -1,3 +1,4 @@
+/** Play hub for all twelve optional worlds. Profile-keyed by the parent; no persistent play records. */
 import {useEffect,useReducer,useRef,useState} from "react";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {ExtraPlayWorld,extraWorlds} from "./ExtraPlayWorld.jsx";
@@ -6,10 +7,13 @@ import {SHOP_BUDGET,shopItems,initialShop,shopTotal,shopAction,initialGarden,gar
 const worlds=[{id:"shop",label:"My shop",art:"shopping"},{id:"garden",label:"My garden",art:"sunflower"},{id:"mosaic",label:"Make a picture",art:"mosaic"}];
 const names={sunflower:"Sunflower",tulip:"Tulip",star:"Star",heart:"Heart",circle:"Circle",erase:"Erase"};
 const bedName=bed=>!bed.plant?"Empty pot":bed.stage===1?"Seed":bed.stage===2?"Sprout":names[bed.plant];
+/** Render decorative artwork only when the member's visual preference allows it. */
 function Picture({art,visuals}){return visuals?<MemberIllustration name={art}/>:null;}
+/** Native button with a meaningful name, optional selection state and disabled state. */
 function Action({art,visuals,label,onClick,disabled=false,pressed,ariaLabel}){
  return <button type="button" disabled={disabled} aria-pressed={pressed} aria-label={ariaLabel??label} onClick={onClick}><Picture art={art} visuals={visuals}/><span>{label}</span></button>;
 }
+/** Maintain a pretend basket within a fixed budget; quantities and totals are reducer-derived. */
 function Shop({visuals,reduced}){
  const [state,dispatch]=useReducer(shopAction,undefined,initialShop),[page,setPage]=useState(0);
  const total=shopTotal(state),left=SHOP_BUDGET-total;
@@ -23,6 +27,7 @@ function Shop({visuals,reduced}){
  <div className="af-world-actions"><Action art="money" visuals={visuals} label="Pay" disabled={!state.basket.length} onClick={()=>dispatch({type:"pay"})}/><Action art="undo" visuals={visuals} label="Start over" onClick={()=>dispatch({type:"reset"})}/></div></>}
  </div>;
 }
+/** Model three independently selectable pots; growth occurs only on explicit watering. */
 function Garden({visuals}){
  const [beds,dispatch]=useReducer(gardenAction,undefined,initialGarden),[selected,setSelected]=useState(0);
  const bed=beds[selected];
@@ -34,6 +39,7 @@ function Garden({visuals}){
  <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New garden" onClick={()=>{dispatch({type:"reset"});setSelected(0);}}/></div>
  </div>;
 }
+/** Paint or erase one of nine cells; no score, timing or required pattern. */
 function Mosaic({visuals,reduced}){
  const [cells,dispatch]=useReducer(mosaicAction,undefined,initialMosaic),[shape,setShape]=useState("star"),[page,setPage]=useState(0);
  const palette=reduced?mosaicShapes.slice(page*2,page*2+2):mosaicShapes;
@@ -45,6 +51,7 @@ function Mosaic({visuals,reduced}){
  <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New picture" onClick={()=>dispatch({type:"reset"})}/></div>
  </div>;
 }
+/** Own the selected world and restore focus to the launch control on voluntary exit. */
 export default function MemberPlayLab({displaySettings}){
  const [world,setWorld]=useState(null),[more,setMore]=useState(false),[page,setPage]=useState(0),heading=useRef(null),launch=useRef(null),returnId=useRef(null);
  const visuals=shouldShowVisuals(displaySettings),reduced=displaySettings?.reducedChoiceMode===true;

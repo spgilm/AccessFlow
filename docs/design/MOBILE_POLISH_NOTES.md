@@ -1,5 +1,12 @@
 # AccessFlow v33 Mobile Polish Notes
 
+## Current maintenance reference — December 2026
+
+Earlier notes are historical. Current illustrated navigation, text/spacing preferences, native controls and progressive disclosure are described in ../development/CURRENT_SYSTEM.md. CSS cascade is split without changing rule order. Geometry does not replace visual or participant review.
+
+---
+
+
 ## Added in v33
 
 Student Mode now includes a small-screen quick navigation bar:

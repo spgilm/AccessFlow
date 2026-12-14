@@ -1,5 +1,12 @@
 # Privacy and Security Readiness
 
+## Current maintenance reference — December 2026
+
+Public demo has a dedicated fictional storage namespace; guided scenarios have separate in-memory stores. Workspace admission verifies identity and membership. Authenticated active storage is memory-only. Play state is temporary and is not a clinical record.
+
+---
+
+
 ## Current privacy posture
 
 AccessFlow includes warnings and prototype data-health tools. It is not ready for real student/client data.

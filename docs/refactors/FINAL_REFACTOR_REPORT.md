@@ -1,5 +1,12 @@
 # AccessFlow v30 Final Refactor Report
 
+## Current maintenance reference — December 2026
+
+This earlier report does not mean maintenance is finished. The current pass splits play views and CSS; large legacy coordinators remain open for review. See [checkpoint](../project/DEVELOPMENT_CHECKPOINT.md).
+
+---
+
+
 ## Status
 
 v30 completes the current cleanup/refactor phase.

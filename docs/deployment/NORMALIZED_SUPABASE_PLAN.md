@@ -1,5 +1,12 @@
 # AccessFlow v20 Normalized Supabase Plan
 
+## Current maintenance reference — December 2026
+
+This is a plan, not a deployed normalized records architecture. Preserve stable IDs, append-only revisions, source provenance, exact plan links, authorization and backup fidelity. Validate synthetic records before activation.
+
+---
+
+
 v20 keeps snapshot sync as the active implementation but adds a normalized schema scaffold.
 
 ## Why not migrate fully in one patch?

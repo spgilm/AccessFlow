@@ -1,5 +1,12 @@
 # Code maintenance and feature approval
 
+## Current maintenance reference — December 2026
+
+See [maintenance guide](../development/MAINTENANCE_GUIDE.md) for meaningful comments, module boundaries, measured optimization and documentation updates. The repository-wide inventory covers tracked source paths; initial cleanup targets recent play modules and CSS. Run npm run docs:audit and npm run docs:inventory to identify remaining gaps.
+
+---
+
+
 ## Development policy
 
 - New user-facing capabilities require explicit approval before implementation. Present the intended workflow, benefits, risks and acceptance criteria first.

@@ -1,5 +1,12 @@
 # AccessFlow Code Explanation Cheat Sheet
 
+## Read this first
+
+The [current system guide](CURRENT_SYSTEM.md) explains entry/admission, member and staff workflows, data boundaries, accessibility, history and verification. [Play worlds](PLAY_WORLDS.md) explains the twelve worlds and their reducers, controls, scenes and audio lifetime. [Maintenance](MAINTENANCE_GUIDE.md) explains the current organization and comment standard. Older version-specific descriptions below may name files or controls that have since moved; they do not override current source.
+
+---
+
+
 This document explains where the major AccessFlow features live in the codebase. It is written as a developer-facing map so you can quickly find the file or function responsible for a feature.
 
 ## High-level architecture

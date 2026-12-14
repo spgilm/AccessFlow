@@ -1,5 +1,12 @@
 # AccessFlow Developer Onboarding
 
+## Current setup
+
+Use Node 22 and `npm ci --registry=https://registry.npmjs.org/`, then `npm test`, `npm run docs:audit`, and `npm run dev`. Set `VITE_ACCESSFLOW_DEMO=true` before starting a fictional demo. Default workspace admission is fail-closed; no demo fallback. Both build modes and Chromium tests are in `.github/workflows/verify.yml`. The existing Render service is a static site publishing dist; do not create infrastructure or add credentials to public demo. Use [current system](CURRENT_SYSTEM.md), [maintenance](MAINTENANCE_GUIDE.md), and [deployment](../deployment/FRESH_DEPLOYMENT.md) for current procedures. Older npm install instructions below are retained only for history.
+
+---
+
+
 ## Run locally
 
 ```bash

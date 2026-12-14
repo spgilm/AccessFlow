@@ -1,4 +1,11 @@
 # Fresh deployment (fictional data only)
+
+## Current maintenance reference — December 2026
+
+The existing Render site is https://accessflow-demo.onrender.com/. Baseline 9398cd8 passed CI 49384713266 (283 tests, 726 geometry audits). Actual Render auto-deploy has been triggered by commits despite checksPass in the repository blueprint. Verify deployed revision separately. Node 22, npm ci, clean demo build; no new resources, credentials or billing changes.
+
+---
+
 ## Public demonstration
 Live Render service: https://accessflow-demo.onrender.com. Workspace AccessFlow; static site accessflow-demo; GitHub spgilm/AccessFlow main; dist; Node 22; starter build pipeline. Initial deploy d0ff842 succeeded; logs show 983.71 kB JS (258.21 kB gzip), 128.59 kB CSS (18.74 kB gzip), zero reported npm audit vulnerabilities. Environment names NODE_VERSION, SKIP_INSTALL_DEPS and VITE_ACCESSFLOW_DEMO verified; values are not returned by Render's read API. Do not add any Supabase keys to the demo. render.yaml specifies demo=true and checksPass. The existing manually created service reports autoDeployTrigger=commit; change Settings > Auto-Deploy > After CI Checks Pass in Render dashboard. A repository YAML change alone does not update an unmanaged live service.
 ## Fresh Supabase

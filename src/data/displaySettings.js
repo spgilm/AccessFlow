@@ -72,6 +72,7 @@ export const defaultDisplaySettings = {
   defaultStudentView: "schedule",
 };
 
+/** Merge profile preferences with legacy-compatible defaults. */
 export function getDisplaySettings(profile) {
   return {
     ...defaultDisplaySettings,
@@ -129,6 +130,7 @@ const studentTabDefinitions = {
   games: { id: "games", label: "Play" },
 };
 
+/** Resolve a preset's routes without inventing unavailable tools. */
 function buildTabsFromPreset(presetId, settings) {
   const preset = studentNavigationPresets.find((item) => item.id === presetId);
 
@@ -142,6 +144,7 @@ function buildTabsFromPreset(presetId, settings) {
     .filter(Boolean);
 }
 
+/** Derive the permitted navigation from the current member's settings. */
 export function resolveStudentTabs(displaySettings) {
   const settings = {
     ...defaultDisplaySettings,
@@ -183,6 +186,7 @@ export function resolveStudentTabs(displaySettings) {
   ].filter(Boolean);
 }
 
+/** Choose the initial route from the resolved member navigation. */
 export function resolveInitialStudentTab(displaySettings) {
   const settings = {
     ...defaultDisplaySettings,
@@ -207,6 +211,7 @@ export function resolveInitialStudentTab(displaySettings) {
 // A member must not lose both the meaningful label and the visual cue.
 // Explicit label-only preferences win over conflicting legacy icon-only flags.
 // Resolve at render time so imported preferences remain intact.
+/** Resolve the effective text/visual mode before rendering controls. */
 export function effectiveTextDisplay(displaySettings) {
   const settings = { ...defaultDisplaySettings, ...(displaySettings ?? {}) };
   if (settings.visualPreference === "labelsOnly" || settings.textDisplay === "wordsOnly") return "wordsOnly";
@@ -214,10 +219,12 @@ export function effectiveTextDisplay(displaySettings) {
   return "iconsAndWords";
 }
 
+/** Respect the member's configured text preference. */
 export function shouldShowText(displaySettings) {
   return effectiveTextDisplay(displaySettings) !== "iconsOnly";
 }
 
+/** Respect the member's configured visual preference. */
 export function shouldShowVisuals(displaySettings) {
   return effectiveTextDisplay(displaySettings) !== "wordsOnly";
 }

@@ -1,10 +1,17 @@
 // Fictional play only. All state is component-local; no clinical, assessment or persistence hooks.
+/** Fixed fictional budget in whole dollars. */
 export const SHOP_BUDGET=10;
+/** Immutable item catalog with stable IDs and positive fictional prices. */
 export const shopItems=Object.freeze([{id:"apple",label:"Apple",art:"food",price:2},{id:"water",label:"Water",art:"water",price:1},{id:"bread",label:"Bread",art:"bread",price:3},{id:"milk",label:"Milk",art:"milk",price:4}].map(Object.freeze));
+/** Supported plants; all grow at the same voluntary pace. */
 export const plants=Object.freeze(["sunflower","tulip"]);
+/** Allowed shape IDs including an explicit erase tool. */
 export const mosaicShapes=Object.freeze(["star","heart","circle","erase"]);
+/** Return a fresh basket for each launch or restart. */
 export const initialShop=()=>({basket:[],paid:false});
+/** Compute totals from catalog prices, never UI labels. */
 export function shopTotal(state){return state.basket.reduce((sum,id)=>sum+(shopItems.find(i=>i.id===id)?.price??0),0);}
+/** Reject additions over budget and changes after checkout; remove only one instance. */
 export function shopAction(state,action){
  if(action.type==="reset")return initialShop();
  if(state.paid)return state;
@@ -15,7 +22,9 @@ export function shopAction(state,action){
  if(action.type==="remove"){const index=state.basket.lastIndexOf(item.id);if(index>=0)return {...state,basket:state.basket.filter((_,i)=>i!==index)};}
  return state;
 }
+/** Allocate independent pot objects rather than shared references. */
 export const initialGarden=()=>Array.from({length:3},()=>({plant:null,stage:0}));
+/** Apply one bounded action to one pot; no elapsed-time growth. */
 export function gardenAction(beds,action){
  if(action.type==="reset")return initialGarden();
  if(!Number.isInteger(action.index)||action.index<0||action.index>=beds.length)return beds;
@@ -25,7 +34,9 @@ export function gardenAction(beds,action){
  if(action.type==="clear"&&bed.plant)next={plant:null,stage:0};
  return next?beds.map((b,i)=>i===action.index?next:b):beds;
 }
+/** Allocate a fresh nine-cell board. */
 export const initialMosaic=()=>Array(9).fill(null);
+/** Paint or erase only a valid cell, returning the prior reference for no-op actions. */
 export function mosaicAction(cells,action){
  if(action.type==="reset")return initialMosaic();
  if(action.type!=="paint"||!Number.isInteger(action.index)||action.index<0||action.index>=cells.length||!mosaicShapes.includes(action.shape))return cells;

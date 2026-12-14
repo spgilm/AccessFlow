@@ -1,5 +1,12 @@
 # AccessFlow Staff Side Guide
 
+## Current Staff Mode workflow
+
+Member independence comes first. Use the member Settings/mode controls to enter Staff Mode where available in the fictional demo. Configure a profile's permitted routes, visual/text preferences, larger text, spacing, touch size, reduced choices, optional spoken steps and play-world visibility. Choose the correct profile and date before documenting. Confirm Awake/Asleep explicitly for bed checks; preserve recorded versus occurrence timestamps, source distinctions and historical review/corrections. Use conditional forms and care-plan revision controls within their existing validation. Review backups before replacing data; cancellation must return focus to the native file input. Reports remain fictional. Do not enter real records or treat member play, self-report, checklist marks or staff-reviewed reports as proof of independent performance. Read [current system](../development/CURRENT_SYSTEM.md).
+
+---
+
+
 This guide explains how the staff side of AccessFlow is intended to work.
 
 Staff Mode is for setup, schedule preparation, student profile settings, visual supports, documentation, reports, cloud sync, and prototype safety checks.
