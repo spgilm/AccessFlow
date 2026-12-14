@@ -1208,3 +1208,30 @@
 .af-shell .student-flow .af-color-board button > span:first-child{font-size:2rem}
 .af-shell .student-flow.af-member-density-spacious :is(.af-room-board,.af-pairs-board,.af-color-board){gap:.85rem}
 @media(min-width:600px){.af-shell .student-flow .af-pairs-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Illustrated play scenes: native controls remain the sole input targets. */
+.af-shell .student-flow .af-play-scene{display:block;width:100%;max-width:480px;height:auto;max-height:260px;border-radius:18px}
+.af-shell .student-flow :is(.af-pizza-preview,.af-world-stage){padding:.45rem;gap:.45rem}
+.af-shell .student-flow .af-travel-scene{position:relative;width:100%;max-width:480px;min-width:0}
+.af-shell .student-flow .af-travel-sign{position:absolute;top:.4rem;left:.4rem;display:flex;align-items:center;gap:.3rem;border-radius:12px;padding:.2rem .45rem;background:#F8FAFF;color:#203958;max-width:80%;overflow-wrap:anywhere}
+.af-shell .student-flow .af-travel-sign .af-member-illustration{width:1.8rem;height:1.8rem}
+.af-shell .student-flow .af-travel-action{position:absolute;bottom:.4rem;right:.4rem;background:#F8FAFF;color:#203958;border-radius:10px;padding:.25rem .5rem;max-width:85%;overflow-wrap:anywhere}
+.af-shell .student-flow .af-room-scene{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:.6rem;gap:.5rem}
+.af-shell .student-flow .af-room-backdrop{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.af-shell .student-flow .af-room-scene button{background:#FFFFFFB8;color:#203958;border:2px dashed #65718B;min-height:max(100px,var(--tap-target))}
+.af-shell .student-flow .af-room-scene button:not([data-item=empty]){background:#FFFFFFD9;border-style:solid}
+.af-shell .student-flow .af-room-scene button .af-member-illustration{width:clamp(3rem,17vw,5.5rem);height:clamp(3rem,17vw,5.5rem)}
+.af-shell .student-flow .af-scene-options{border:1px solid var(--border);border-radius:15px;padding:.4rem}
+.af-shell .student-flow .af-scene-options summary{min-height:44px;cursor:pointer;font-weight:700}
+.af-shell .student-flow .af-scene-swatch{display:block;width:2.5rem;height:2.5rem;border:2px solid #65718B;border-radius:50%}
+.af-shell .student-flow .af-color-preview{margin-inline:auto}
+.af-shell .student-flow .af-color-board button{min-height:max(66px,var(--tap-target))}
+.af-shell .student-flow .af-shop-items{padding:.5rem;border-radius:18px;border:1px solid var(--border);background:repeating-linear-gradient(180deg,transparent 0,transparent 105px,#BDA68A33 106px,#BDA68A33 111px)}
+.af-shell .student-flow .af-garden-pots{padding:.5rem;border-radius:18px;background:linear-gradient(180deg,#CDE7FA 0%,#E3F2DF 61%,#D6C4A7 62%);border:1px solid #90A9B8}
+.af-shell .student-flow .af-garden-pots button{background:#FFFFFFD9;color:#203958}
+.af-shell .student-flow .af-cafe-tray{padding:.6rem;border-radius:20px;background:#E4CEB3;color:#203958;min-height:3.5rem;min-width:min(100%,12rem)}
+.af-shell .student-flow .af-note-sequence span{border:1px solid var(--border)}
+.af-shell .student-flow .af-pairs-board button[data-revealed=false]{background:var(--primary-soft);border:2px dashed var(--border-strong)}
+.af-shell .student-flow .af-world-game > button{min-height:max(48px,var(--tap-target));border-radius:14px}
+.af-shell .student-flow .af-scene-options button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.af-shell .student-flow .af-play-lab *{animation:none!important;transition:none!important}}
