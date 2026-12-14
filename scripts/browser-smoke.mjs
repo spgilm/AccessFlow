@@ -133,6 +133,20 @@ try {
     }
   }
   await click(".workflow-tabs button","Play");
+  await evaluate("document.querySelector('.af-member-practice').open=true");
+  await auditExpanded("member-practice-topics",".af-practice-topics",8);
+  await click(".af-practice-topics button","💵 Money");
+  await auditExpanded("member-practice-money",".af-practice-question",7);
+  await click(".af-practice-choices button","$2");
+  await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('leaves $2')"),"fictional money practice feedback");
+  await click(".af-practice-actions button","Choose another topic");
+  await click(".af-practice-topics button","✋ My boundaries");
+  await auditExpanded("member-practice-boundaries",".af-practice-question",7);
+  await click(".af-practice-actions button","Stop practice");
+  await click(".af-practice-topics button","🚌 Getting around");
+  await auditExpanded("member-practice-community",".af-practice-question",7);
+  await click(".af-practice-actions button","Stop practice");
+  await evaluate("document.querySelector('.af-member-practice').open=false");
   await click(".game-picker-grid button","Choice Wheel");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-wheel-svg'))"),"choice wheel");
   for(const width of [390,768,1440]) {

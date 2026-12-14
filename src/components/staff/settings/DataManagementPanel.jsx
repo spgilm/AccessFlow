@@ -4,6 +4,7 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useLayoutEffect, useRef, useState } from "react";
+import {flushSync} from "react-dom";
 import {redactedBackupReviewText} from "../../../utils/redactedBackupReview.js";
 import {downloadTextFile} from "../../../utils/exportHelpers.js";
 import {backupReviewSummary,canRestoreBackup} from "../../../utils/backupReviewSummary.js";
@@ -40,8 +41,11 @@ export default function DataManagementPanel({
   },[hasPreview]);
   function cancelReview(){
     // Explicit user action keeps the native import selector as the return target.
-    fileInputRef.current?.focus();
-    onCancelImport();
+    flushSync(()=>onCancelImport());
+    const input=fileInputRef.current;
+    input?.focus({preventScroll:true});
+    // Do not steal focus from another chosen control; retry only when focus was lost.
+    requestAnimationFrame(()=>{if(input?.isConnected&&document.activeElement===document.body)input.focus({preventScroll:true});});
   }
   function downloadReview(){
     downloadTextFile("accessflow-redacted-integrity-review.json",redactedBackupReviewText(importPreview),"application/json");
@@ -121,7 +125,7 @@ export default function DataManagementPanel({
         {allOmitted||edited?<label className="checkbox-row"><input className="af-handoff-omission-ack" type="checkbox" checked={acknowledged} disabled={importPreview.excluded>0||importPreview.stale} onChange={e=>setAcknowledgedReview(e.target.checked?importPreview.reviewId:null)}/> I understand that {allOmitted} omitted saved records will not be retained and {edited} editable daily notes will be replaced. Export current data first.</label>:null}
         {importPreview.compatibility?.length?<details className="af-import-compatibility"><summary>Compatible legacy representations ({importPreview.compatibility.length})</summary><p>These specific differences do not change saved observations, answers, or correction history.</p><ul>{importPreview.compatibility.map((item,i)=><li key={i}><strong>{item.member} — {item.category}</strong><span>{item.reason}</span></li>)}</ul></details>:null}
         {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
-        <div className="row-actions"><button type="button" className="secondary-button" onClick={cancelReview}>Cancel restore</button><button type="button" className="secondary-button" disabled={!canRestoreBackup(importPreview,acknowledged)} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>
+        <div className="row-actions"><button type="button" className="secondary-button" onClick={event=>{event.preventDefault();cancelReview();}}>Cancel restore</button><button type="button" className="secondary-button" disabled={!canRestoreBackup(importPreview,acknowledged)} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>
       </section>:null}
 
       {exportStatus ? (

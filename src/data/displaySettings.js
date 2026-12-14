@@ -30,6 +30,7 @@ export const defaultDisplaySettings = {
   showSpokenStepInstructions: false,
   showPromptControls: true,
   showTimers: true,
+  showMemberPractice: true,
   showScheduleDate: true,
   showCheckIn: true,
   showRewardBoard: true,

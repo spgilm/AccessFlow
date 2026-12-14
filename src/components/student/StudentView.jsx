@@ -51,6 +51,7 @@ import StudentSocialScriptsPanel from "./communication/StudentSocialScriptsPanel
 import StudentInlineSteps from "./schedule/StudentInlineSteps.jsx";
 import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
+import MemberPracticePanel from "./games/MemberPracticePanel.jsx";
 import StaffAccessPanel from "../app/StaffAccessPanel.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 import { effectiveTextDisplay, resolveInitialStudentTab, resolveStudentTabs, shouldShowVisuals } from "../../data/displaySettings.js";
@@ -764,6 +765,7 @@ useEffect(() => {
             <p>Simple games for choice-making, turn-taking, attention, and calm breaks.</p>
           </div>
 
+          {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
           <StudentGamesPanel />
         </section>
       ) : null}

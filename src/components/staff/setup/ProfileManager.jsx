@@ -512,6 +512,7 @@ function getStudentPreviewSummary() {
     ["showSpokenStepInstructions", "Offer spoken step instructions (member starts playback)"],
     ["showPromptControls", "Show support-level controls"],
     ["showTimers", "Show timers"],
+    ["showMemberPractice", "Offer everyday practice activities in Play"],
   ].map(([settingName, label]) => (
     <label key={settingName} className="checkbox-row">
       <input

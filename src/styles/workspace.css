@@ -802,3 +802,10 @@
 .af-shell .student-flow .af-step-speech {display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}
 .af-shell .student-flow .af-step-speech button {min-height:max(60px,var(--student-tap-target,44px));white-space:normal;min-width:0}
 .af-shell .student-flow .af-step-speech p {flex-basis:100%;margin:0;overflow-wrap:anywhere}
+
+.af-shell .student-flow .af-member-practice {border:2px solid var(--border-strong);border-radius:var(--af-radius);padding:.75rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow .af-member-practice summary {min-height:60px;cursor:pointer;font-weight:700}
+.af-shell .student-flow .af-practice-body {display:grid;gap:.75rem;min-width:0}
+.af-shell .student-flow :is(.af-practice-topics,.af-practice-choices,.af-practice-actions) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem;min-width:0}
+.af-shell .student-flow .af-member-practice button {min-height:max(64px,var(--student-tap-target,44px));min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow .af-member-practice button[aria-pressed=true] {outline:3px solid var(--primary);outline-offset:-3px}
