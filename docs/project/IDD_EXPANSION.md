@@ -84,3 +84,7 @@ Parent 206 unit tests and 492 audits passed, final cancellation focus assertion 
 
 ## Member-first usability
 Primary audience is people with IDD, with staff supporting setup. Prioritize current task, predictable visual navigation, direct voluntary help, low cognitive load, AAC accuracy and individualized access. Now/Next is derived from existing incomplete activities; shortcuts honor configured routes; board-only and first/then-only remain distinct. No automatic completion or communication. Three new unit tests and six browser audits authored. Real member co-design and assistive-device testing pending.
+
+
+## Member-first single-step view and backup focus follow-up
+Parent d03d42a CI 49350216756 job 151869129770: 212/212 unit tests, zero failures/skips; 498 populated geometry audits, zero overflow; cancellation focus assertion failed. Last fully green baseline 203/486 remains. Explicitly scope native chooser geometry/focusability to counter generic input sizing; retain pointer and keyboard cancellation assertions and log DOM focus diagnostics (root cause not yet reproduced). Optional one-step view preserves saved sequence, completion, prompt values, timers and voluntary recovery; navigation does not record completion. Three new unit tests and six populated audits authored, target 215/510; execution pending. No actual IDD participant validation, paid services or Render changes. Preserve catalog, nine IDD areas, profile isolation and historical integrity.

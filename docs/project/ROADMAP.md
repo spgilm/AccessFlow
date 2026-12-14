@@ -232,3 +232,7 @@ v56 makes Staff Mode easier to read by grouping dense tabs into expandable secti
 ## v56.1 shared staff workspace note
 
 v56.1 improves collaboration by making the prototype snapshot model workspace-scoped for staff. A future production version still needs true organizations, workspace membership, roles, row-level permissions, and audit logs.
+
+
+## Member-first single-step view and backup focus follow-up
+Parent d03d42a CI 49350216756 job 151869129770: 212/212 unit tests, zero failures/skips; 498 populated geometry audits, zero overflow; cancellation focus assertion failed. Last fully green baseline 203/486 remains. Explicitly scope native chooser geometry/focusability to counter generic input sizing; retain pointer and keyboard cancellation assertions and log DOM focus diagnostics (root cause not yet reproduced). Optional one-step view preserves saved sequence, completion, prompt values, timers and voluntary recovery; navigation does not record completion. Three new unit tests and six populated audits authored, target 215/510; execution pending. No actual IDD participant validation, paid services or Render changes. Preserve catalog, nine IDD areas, profile isolation and historical integrity.

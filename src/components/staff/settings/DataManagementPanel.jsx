@@ -32,8 +32,8 @@ export default function DataManagementPanel({
     let frame;
     if(hasPreview&&!hadPreview.current)previewHeading.current?.focus();
     if(!hasPreview&&hadPreview.current){
-      fileInputRef.current?.focus();
-      frame=requestAnimationFrame(()=>{if(document.activeElement===document.body)fileInputRef.current?.focus();});
+      fileInputRef.current?.focus({preventScroll:true});
+      frame=requestAnimationFrame(()=>{if(document.activeElement===document.body)fileInputRef.current?.focus({preventScroll:true});});
     }
     hadPreview.current=hasPreview;
     return ()=>{if(frame!==undefined)cancelAnimationFrame(frame);};
@@ -84,6 +84,8 @@ export default function DataManagementPanel({
           <input
             ref={fileInputRef}
             type="file"
+            tabIndex={0}
+            aria-label="Import JSON backup"
             accept="application/json,.json"
             onChange={handleFileChange}
           />

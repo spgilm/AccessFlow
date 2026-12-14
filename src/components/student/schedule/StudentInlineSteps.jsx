@@ -3,6 +3,8 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
+import {useState} from "react";
+import {stepViewIndex,moveStepView} from "../../../utils/memberStepView.js";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
@@ -31,6 +33,10 @@ export default function StudentInlineSteps({
   showTimers = true,
   showHelp = true,
 }) {
+  const [view,setView]=useState(null);
+  const single=Boolean(activity&&view?.activityId===activity.id);
+  const index=stepViewIndex(activity?.steps, single?view.stepId:null);
+  function move(delta){setView({activityId:activity.id,stepId:moveStepView(activity.steps,index,delta)});}
   if (!activity) {
     return null;
   }
@@ -61,12 +67,16 @@ export default function StudentInlineSteps({
       </div>
 
       <p className="field-help">Mark steps as done to track your checklist. This does not confirm independent performance.</p>
+      {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
+        <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView(single?null:{activityId:activity.id,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
+        {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
+      </div>:null}
       <ol className="step-list inline-step-list">
         {/* Render the individualized sequence in saved order, using stable step identities. */}
-        {activity.steps.map((step, index) => (
-          <li key={step.id} className={`step-item ${step.completed ? "is-complete" : ""}`}>
+        {activity.steps.map((step, stepIndex) => (
+          <li key={step.id} hidden={single&&stepIndex!==index} className={`step-item ${step.completed ? "is-complete" : ""}`}>
             <div className="inline-step-row">
-              {showStepNumbers ? <span className="step-number">{index + 1}</span> : null}
+              {showStepNumbers ? <span className="step-number">{stepIndex + 1}</span> : null}
               {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
                 visual={step.visual ?? step.emoji}
                 displayVisual={step.completed ? "✅" : undefined}
@@ -80,8 +90,8 @@ export default function StudentInlineSteps({
                 onClick={() => onToggleStep(activity.id, step.id)}
                 aria-label={
                   step.completed
-                    ? `Mark step ${index + 1}, ${step.label}, as not complete`
-                    : `Mark step ${index + 1}, ${step.label}, as complete`
+                    ? `Mark step ${stepIndex + 1}, ${step.label}, as not complete`
+                    : `Mark step ${stepIndex + 1}, ${step.label}, as complete`
                 }
               >
                 <span className="step-label">{step.label}</span>

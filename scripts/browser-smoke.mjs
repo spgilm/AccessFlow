@@ -522,6 +522,15 @@ try {
   // Exercise an actual populated, expanded task, including the timer and prompt.
   await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
   await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");
+  const beforeStepView=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state')].map(e=>e.textContent))");
+  await click(".af-step-view-controls button","One step at a time");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"one visible task step");
+  await auditExpanded("member-single-step",".af-step-view-controls",3);
+  await click(".af-step-view-controls button","Next step");
+  await poll(()=>evaluate("document.querySelector('.af-step-view-controls [aria-live]').textContent.includes('Step 2 of 3')"),"next step without completion");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state')].map(e=>e.textContent))"),beforeStepView);
+  await click(".af-step-view-controls button","Show all steps");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
   // Explicit member requests must not toggle checklist completion or change assistance selections.
   const beforeTaskRequest=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))");
   await click(".af-task-recovery button","Try later");
@@ -1743,6 +1752,7 @@ try {
   await setSelect(".af-backup-category","");
   await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')&&document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')"),"all diagnostics restored");
   await click(".af-import-preview button","Cancel restore");
+  console.log("FOCUS DIAGNOSTIC",JSON.stringify(await evaluate(`(()=>{const e=document.querySelector('.data-management-panel input[type=file]'),a=document.activeElement,s=e&&getComputedStyle(e);return {activeTag:a?.tagName,activeType:a?.type,activeClass:a?.className,connected:e?.isConnected,display:s?.display,visibility:s?.visibility,tabIndex:e?.tabIndex,disabled:e?.disabled,rects:e?.getClientRects().length,preview:Boolean(document.querySelector('.af-import-preview'))}})()`)));
   await poll(()=>evaluate("document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"category review cancellation focus");
   console.log("PASS category diagnostic navigation preserves global restore blocking");
   // Explicit export is count-only, independent of the selected category, and cannot authorize restore.
