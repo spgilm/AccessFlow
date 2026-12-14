@@ -513,6 +513,7 @@ function getStudentPreviewSummary() {
     ["showPromptControls", "Show support-level controls"],
     ["showTimers", "Show timers"],
     ["showMemberPractice", "Offer everyday practice activities in Play"],
+    ["compactMemberNavigation", "Keep extra Member Mode tools under More things to do"],
   ].map(([settingName, label]) => (
     <label key={settingName} className="checkbox-row">
       <input

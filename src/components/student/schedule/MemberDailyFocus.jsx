@@ -9,7 +9,7 @@ export default function MemberDailyFocus({activities,tabs,displaySettings,onOpen
   <h2 id="af-member-now-heading">{status==="ready"?"Now":status==="done"?"All done for now":"No activities planned"}</h2>
   {current?<button type="button" className="af-member-now-action" onClick={()=>onOpenActivity(current.id)} aria-label={"Open activity: "+current.label}>
    {visuals?<VisualSupport visual={current.visual??current.emoji} className="af-member-now-visual"/>:null}
-   <span className="af-member-now-copy"><strong>{current.label}</strong><span>See steps</span></span>
+   <span className="af-member-now-copy"><strong>{current.label}</strong><span>Open activity</span></span><span className="af-member-now-arrow" aria-hidden="true">→</span>
   </button>:<p>{status==="done"?"You can look at your schedule below.":"You can ask for help or look at your schedule below."}</p>}
   {next?<div className="af-member-next"><strong>Next</strong>{visuals?<VisualSupport visual={next.visual??next.emoji} className="af-member-next-visual"/>:null}<span>{next.label}</span></div>:null}
   {routes.help||routes.talk||routes.calm?<div className="af-member-focus-actions" role="group" aria-label="Get support">

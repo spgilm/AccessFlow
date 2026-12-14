@@ -103,6 +103,9 @@ try {
     console.log("PASS non-demo admission denies unconfigured access and preserves existing storage");
   } else {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
+  await auditExpanded("member-primary-navigation",".af-member-primary-routes",4);
+  await auditExpanded("member-secondary-navigation",".af-member-extra-routes",2);
+  assert.equal(await evaluate("document.querySelectorAll('.af-member-navigation button[data-member-route][aria-pressed=true]').length"),1);
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
   for(const theme of ["light","dark"]) {
@@ -529,6 +532,7 @@ try {
   await evaluate("document.querySelector('.activity-main-button[aria-pressed=true]')?.click()");
   await click(".af-member-focus-actions button","🙋 I need help");
   await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='help'&&Boolean(document.querySelector('.support-panel')?.getClientRects().length)"),"direct help navigation");
+  await poll(()=>evaluate("document.activeElement?.dataset.memberRoute==='help'"),"shortcut focus returns to active member navigation");
   await click(".workflow-tabs button","Talk");
   await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
   await click(".workflow-tabs button","Schedule");

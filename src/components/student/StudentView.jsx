@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
-import WorkflowTabs from "../shared/WorkflowTabs.jsx";
+import MemberNavigation from "./MemberNavigation.jsx";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {resolveMemberRoute} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
@@ -122,6 +122,14 @@ export default function StudentView({
   const {current:currentActivity,next:nextActivity}=memberDailyFocus(activities);
   const memberRoot=useRef(null);
   const requestedActivity=useRef(null);
+  const requestedRoute=useRef(null);
+  useEffect(()=>{
+    if(requestedRoute.current!==activeStudentTab)return;
+    requestedRoute.current=null;
+    Array.from(memberRoot.current?.querySelectorAll("[data-member-route]")??[]).find(el=>el.dataset.memberRoute===activeStudentTab)?.focus();
+  },[activeStudentTab]);
+  function navigateFromShortcut(route){requestedRoute.current=route;setActiveStudentTab(route);}
+
   // An explicit Now action opens the existing schedule detail and focuses its control.
   useEffect(()=>{
     if(!requestedActivity.current||selectedActivityId!==requestedActivity.current||todayView!=="schedule")return;
@@ -232,7 +240,7 @@ useEffect(() => {
         />
       ) : null}
 
-      <div className="af-member-header"><section className="student-profile-strip" aria-label="Active member profile"><span>My day</span><strong>{profile?.name??"No profile selected"}</strong></section>
+      <div className="af-member-header"><section className="student-profile-strip" aria-label="Active member profile"><span>My space</span><strong>{profile?.name??"No profile selected"}</strong></section>
       <div className="af-member-shortcuts" role="group" aria-label="Optional tools">{profile?.careSelfReportEnabled?<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="care"} onClick={()=>setActiveStudentTab("care")}>My reports</button>:null}<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="faq"} onClick={()=>setActiveStudentTab("faq")}>How to use</button></div></div>
 
       {activeStudentTab === "faq" && displaySettings?.showStudentToolSummary !== false ? (
@@ -245,11 +253,12 @@ useEffect(() => {
       ) : null}
 
       {studentTabs.length > 1 ? (
-        <WorkflowTabs
+        <MemberNavigation
+          key={profile?.id}
           tabs={studentTabs}
           activeTab={activeStudentTab}
           onChange={setActiveStudentTab}
-          label="My tools"
+          compact={displaySettings?.compactMemberNavigation===true}
           symbols={shouldShowVisuals(displaySettings)?memberRouteSymbols:{}}
         />
       ) : null}
@@ -291,12 +300,11 @@ useEffect(() => {
       {activeStudentTab === "schedule" ? (
         <section className="student-tab-screen student-schedule-screen" aria-labelledby="student-schedule-screen-heading">
           <div className="focus-header compact-focus-header">
-            <p className="eyebrow">Schedule</p>
-            <h2 id="student-schedule-screen-heading">What am I doing?</h2>
-            <p>See what to do now and what comes next.</p>
+            <h2 id="student-schedule-screen-heading">My day</h2>
+            <p>Choose what to do next.</p>
           </div>
 
-          {!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={setActiveStudentTab}/>:null}
+          {!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={navigateFromShortcut}/>:null}
 
           {displaySettings?.showScheduleDate !== false ? (
             <ScheduleDatePicker
@@ -352,8 +360,7 @@ useEffect(() => {
             <section className="schedule-section student-schedule-primary" aria-labelledby="schedule-heading">
               <div className="section-heading-row simplified-heading-row">
                 <div>
-                  <p className="eyebrow">Do this</p>
-                  <h2 id="schedule-heading">My schedule</h2>
+                  <h2 id="schedule-heading">All my activities</h2>
                 </div>
 
                 {canEditSchedule && activities.length > 0 && !isSimpleMode ? (
@@ -527,7 +534,7 @@ useEffect(() => {
         <section className="student-tab-screen student-board-screen" aria-labelledby="student-board-heading">
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Talk</p>
-            <h2 id="student-board-heading">Talk and choices</h2>
+            <h2 id="student-board-heading">I want to talk</h2>
             <p>Choose words or pictures to say what you want.</p>
           </div>
 
@@ -691,7 +698,7 @@ useEffect(() => {
         <section className="student-tab-screen student-relax-screen" aria-labelledby="student-relax-heading">
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Calm</p>
-            <h2 id="student-relax-heading">Help me calm down</h2>
+            <h2 id="student-relax-heading">Feel comfortable</h2>
             <p>Choose something that helps you feel comfortable.</p>
           </div>
 
@@ -761,8 +768,8 @@ useEffect(() => {
         <section className="student-tab-screen student-games-screen" aria-labelledby="student-games-heading">
           <div className="focus-header compact-focus-header">
             <p className="eyebrow">Play</p>
-            <h2 id="student-games-heading">Simple games</h2>
-            <p>Simple games for choice-making, turn-taking, attention, and calm breaks.</p>
+            <h2 id="student-games-heading">Play and practice</h2>
+            <p>Choose something you enjoy. You can stop whenever you want.</p>
           </div>
 
           {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
