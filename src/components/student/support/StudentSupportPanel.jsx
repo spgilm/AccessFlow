@@ -1,8 +1,4 @@
-/**
- * Student-facing support request buttons. Logs help/break/confusion/sensory events for staff review.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Picture-led support request choices. Native controls emit the explicitly selected message; navigation or visual preference never implies a request. */
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {MemberVisual} from "../MemberIllustration.jsx";
 const supportButtons = [

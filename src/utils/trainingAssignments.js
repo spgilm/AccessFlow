@@ -1,3 +1,4 @@
+/* Fictional training assignment and validity projections. Match the required module version and qualifying attempt within the retained time context. */
 import {aliasKey} from "./assignmentPlanning.js";
 const validId=value=>typeof value==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(value);
 const validTime=value=>Number.isSafeInteger(value)&&value>=0&&value<=8640000000000000;

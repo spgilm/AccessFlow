@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Authentication form and session status controls. Local inputs request authentication through callbacks; a successful form submission alone does not grant workspace access. */
 import { useState } from "react";
 import { getSupabaseStatus } from "../../../services/supabaseWorkspace.js";
 import { deploymentMode } from "../../../utils/deploymentMode.js";

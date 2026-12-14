@@ -1,3 +1,4 @@
+/** Advisory review and addendum editor. Local reason and disposition are submitted against exact observation IDs; originals and source totals remain unchanged. */
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {dispositionLabels,reviewerLabel} from "../../../utils/careReviewEvents.js";

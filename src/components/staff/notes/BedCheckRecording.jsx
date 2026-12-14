@@ -1,3 +1,4 @@
+/** Explicit quick-record and leave-of-absence return workflows. Preserve scheduled slot, stale-entry expectations and confirmation; no inferred Awake/Asleep status. */
 import {useState,useEffect,useRef} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {nightTimeLabel,currentCheck,carriedCheck,recordingRound,earlyLoaReturnOptions,recordingQueues,initialRecordingQueue} from "../../../utils/unitBedChecks.js";

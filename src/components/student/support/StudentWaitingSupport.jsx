@@ -1,3 +1,4 @@
+/** Optional waiting support and coping choices. Local timing and member requests are separate from clinical documentation. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

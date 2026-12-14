@@ -1,3 +1,4 @@
+/** Explicit quantitative correction against an original observation. Preserve original units and source value; submit next revision with supersedes identity and reason. */
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {units} from "../../../utils/measurement.js";

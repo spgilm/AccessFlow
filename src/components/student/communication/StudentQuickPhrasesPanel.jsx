@@ -1,3 +1,4 @@
+/** Individualized AAC quick phrases. Native controls communicate explicit selections through the supplied support callback. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

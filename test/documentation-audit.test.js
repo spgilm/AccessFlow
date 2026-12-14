@@ -19,3 +19,10 @@ test("repository inventory covers current source and support paths without stale
  assert.equal(result.expected,result.indexed);
  assert.deepEqual(result.missing,[]);assert.deepEqual(result.stale,[]);
 });
+
+/** Module headers are required; boilerplate is not a meaningful contract. */
+test("all source modules have leading non-generic headers",()=>{
+ const result=audit();
+ assert.deepEqual(result.withoutHeader,[]);
+ assert.deepEqual(result.genericHeaders,[]);
+});

@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Workspace snapshot controls and status presentation. Explicit save/load requests delegate to authenticated service and review boundaries; no automatic restore. */
 import { getSupabaseStatus } from "../../../services/supabaseWorkspace.js";
 import { deploymentMode } from "../../../utils/deploymentMode.js";
 

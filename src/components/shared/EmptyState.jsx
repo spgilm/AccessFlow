@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Reusable empty-state presentation. Caller supplies the contextual title and description; no action or record is created. */
 export default function EmptyState({ variant = "student" }) {
   return (
     <section className="panel empty-state" aria-labelledby="empty-heading">

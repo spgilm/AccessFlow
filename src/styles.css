@@ -1,3 +1,4 @@
+/* Base theme, layout and control styling. Later contiguous legacy, workspace, member and play styles intentionally override this layer; preserve cascade order. */
 :root {
   color-scheme: light;
   font-family:

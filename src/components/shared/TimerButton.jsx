@@ -1,11 +1,4 @@
-/**
- * Reusable local countdown timer button for activities, steps, and break plans.
- *
- * v15.2 adds `startSignal`, which lets another component start/restart the timer.
- * The timer button can still be tapped directly to pause/resume.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Optional local timer control. Owns transient timing state and interval cleanup; expiration is not task completion or a clinical record. */
 import { useEffect, useMemo, useRef, useState } from "react";
 
 function formatSeconds(seconds) {

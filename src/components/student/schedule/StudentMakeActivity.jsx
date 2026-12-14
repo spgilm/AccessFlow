@@ -1,13 +1,8 @@
-/**
- * Student-facing custom activity builder with speech input and student-created smaller steps.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useRef, useState } from "react";
+import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
 
-function getSpeechRecognitionConstructor() {
-  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-}
+
 
 export default function StudentMakeActivity({
   independenceSettings,

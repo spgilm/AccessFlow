@@ -1,3 +1,4 @@
+/** Voluntary recreational choice-wheel interaction. Local play state is not a member assessment or persisted outcome. */
 import { useEffect, useRef, useState } from "react";
 import { initialWheelLabels, wheelColors, wheelDuration, wheelPoint, wheelSector, nextWheelRotation, wheelLabelLines } from "../../../utils/choiceWheel.js";
 import "./choiceWheel.css";

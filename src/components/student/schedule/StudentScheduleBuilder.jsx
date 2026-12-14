@@ -1,14 +1,9 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member schedule-building tools. Explicit additions use configured independence rules and parent callbacks. */
 import { useRef, useState } from "react";
+import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
 import VisualSupport from "../../shared/VisualSupport.jsx";
 
-function getSpeechRecognitionConstructor() {
-  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-}
+
 
 export default function StudentScheduleBuilder({
   profile,

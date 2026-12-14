@@ -1,8 +1,4 @@
-/**
- * Top-level mode/display control. Switches Student/Staff mode, light/dark theme, and read-aloud mode.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Workspace mode and display controls. Native buttons request a mode change; authorization is checked by the owning application. */
 export default function ModeToggle({
   mode,
   onModeChange,

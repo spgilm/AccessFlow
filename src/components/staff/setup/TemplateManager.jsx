@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff management of reusable daily templates. Applying templates is distinct from editing original templates or historical activity records. */
 import { useState } from "react";
 
 export default function TemplateManager({

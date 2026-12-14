@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Fictional starter activities and steps used to populate a new demonstration schedule. No employer or real member records. */
 import { createId } from "../utils/formatters.js";
 
 function makeStep(label, emoji, altText = label) {

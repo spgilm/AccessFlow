@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Authored task-analysis templates and fallback visual matching rules. These are starter suggestions; staff or members may adapt them to individual preferences. */
 export const activityTemplates = {
   "brush teeth": {
     label: "TOOTH BRUSHING",

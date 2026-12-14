@@ -1,3 +1,4 @@
+/** Individualized regulation pathway. Local selections offer support without inferring distress, forcing progression or recording consent. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {voluntarySupportEvent} from "../../../utils/voluntarySupport.js";
 

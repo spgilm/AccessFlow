@@ -1,6 +1,6 @@
 # Repository inventory
 
-Complete source and supporting paths at maintenance pass 3. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
+Complete source and supporting paths at maintenance pass 4. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -237,6 +237,7 @@ Complete source and supporting paths at maintenance pass 3. Run `npm run docs:in
 
 - [`src/components/staff/setup/FeaturePresetPanel.jsx`](../../src/components/staff/setup/FeaturePresetPanel.jsx)
 - [`src/components/staff/setup/MemberDisplaySettings.jsx`](../../src/components/staff/setup/MemberDisplaySettings.jsx)
+- [`src/components/staff/setup/MemberIndependenceSettings.jsx`](../../src/components/staff/setup/MemberIndependenceSettings.jsx)
 - [`src/components/staff/setup/ProfileManager.jsx`](../../src/components/staff/setup/ProfileManager.jsx)
 - [`src/components/staff/setup/ProfileRecommendationsPanel.jsx`](../../src/components/staff/setup/ProfileRecommendationsPanel.jsx)
 - [`src/components/staff/setup/StaffSetupWizard.jsx`](../../src/components/staff/setup/StaffSetupWizard.jsx)
@@ -489,6 +490,7 @@ Complete source and supporting paths at maintenance pass 3. Run `npm run docs:in
 - [`src/utils/reviewSessionContext.js`](../../src/utils/reviewSessionContext.js)
 - [`src/utils/scheduleDateHelpers.js`](../../src/utils/scheduleDateHelpers.js)
 - [`src/utils/sitewideArt.js`](../../src/utils/sitewideArt.js)
+- [`src/utils/speechRecognition.js`](../../src/utils/speechRecognition.js)
 - [`src/utils/staffExportHelpers.js`](../../src/utils/staffExportHelpers.js)
 - [`src/utils/studentActionHelpers.js`](../../src/utils/studentActionHelpers.js)
 - [`src/utils/supportPatterns.js`](../../src/utils/supportPatterns.js)
@@ -573,6 +575,7 @@ Complete source and supporting paths at maintenance pass 3. Run `npm run docs:in
 - [`test/residential-navigation.test.js`](../../test/residential-navigation.test.js)
 - [`test/residential-projections.test.js`](../../test/residential-projections.test.js)
 - [`test/schedule-cancellation.test.js`](../../test/schedule-cancellation.test.js)
+- [`test/speech-recognition.test.js`](../../test/speech-recognition.test.js)
 - [`test/timestamped-measurements.test.js`](../../test/timestamped-measurements.test.js)
 - [`test/unit-bed-checks.test.js`](../../test/unit-bed-checks.test.js)
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)

@@ -1,3 +1,4 @@
+/** Optional vocational task support using individualized task cards. Explicit choices communicate needs; they do not establish employment readiness or completion. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

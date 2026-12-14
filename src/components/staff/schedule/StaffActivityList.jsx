@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff schedule list with selection and explicit activity actions. Render supplied order; persistence belongs to the parent. */
 import VisualSupport from "../../shared/VisualSupport.jsx";
 
 export default function StaffActivityList({

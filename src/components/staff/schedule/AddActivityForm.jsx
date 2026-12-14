@@ -1,9 +1,6 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff activity-entry form. Owns typed task input and submits explicit add actions to the supplied handler. */
 import { useRef, useState } from "react";
+import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
 
 const examplePrompts = [
   "brush teeth",
@@ -14,9 +11,7 @@ const examplePrompts = [
   "speech therapy",
 ];
 
-function getSpeechRecognitionConstructor() {
-  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-}
+
 
 export default function AddActivityForm({ onAddActivity }) {
   const [taskText, setTaskText] = useState("");

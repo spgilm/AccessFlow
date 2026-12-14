@@ -1,3 +1,4 @@
+/** Controlled reporting-period and date fields shared across residential reports. Validate calendar input before notifying the caller; invalid dates use the supplied error callback. */
 import { reportPeriodsForSchedule, reportingWindow } from "../../utils/careSchedule.js";
 
 // Same date/shift control for residential observations and quantitative logs.

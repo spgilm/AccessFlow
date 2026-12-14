@@ -1,8 +1,4 @@
-/**
- * Guided staff onboarding flow for creating a usable first schedule without exposing all advanced tools at once.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Guided staff configuration for the selected member. Explicit setup actions apply through parent callbacks; a preset is not an assessment. */
 import { useState } from "react";
 
 /**

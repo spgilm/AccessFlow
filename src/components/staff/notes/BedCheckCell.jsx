@@ -1,3 +1,4 @@
+/** One scheduled member-slot editor. Local draft, correction target and explicit status remain separate from saved history; onRecord owns validation and persistence. */
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {nightTimeLabel,currentCheck,checkStatuses,carriedCheck} from "../../../utils/unitBedChecks.js";

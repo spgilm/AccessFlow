@@ -1,8 +1,4 @@
-/**
- * Staff-facing review queue for student-created tasks that need approval/editing.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff review queue for activities flagged for follow-up. Review actions target existing activity identities through callbacks, not independent performance assessments. */
 export default function ReviewQueuePanel({
   activities,
   onSelectActivity,

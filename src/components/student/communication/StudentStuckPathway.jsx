@@ -1,3 +1,4 @@
+/** Voluntary support when an activity feels difficult. Choices offer help, pause or alternate actions without treating them as task completion. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

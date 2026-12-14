@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Controlled member layout/view selection. Requests a presentation change without mutating activity records. */
 export default function StudentViewToggle({ viewMode, onViewModeChange }) {
   const normalizedMode = viewMode === "firstThen" ? "firstThen" : "schedule";
 

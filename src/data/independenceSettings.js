@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Defaults and normalization for member schedule independence preferences. UI capabilities do not imply consent or replace staff authorization. */
 export const defaultIndependenceSettings = {
   studentCanBuildSchedule: true,
   studentCanReorderSchedule: true,

@@ -1,3 +1,4 @@
+/** Staff route selector. Navigation preferences affect presentation only, not authenticated authorization; native controls convey selected routes. */
 import { staffNavigation } from "../../data/workspaceNavigation.js";
 import MemberIllustration from "../student/MemberIllustration.jsx";
 import {staffRouteArt} from "../../utils/sitewideArt.js";

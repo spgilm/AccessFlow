@@ -1,3 +1,4 @@
+/** Individualized preparation for a chosen activity. Explicit support choices do not imply participation or completion. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {outingPreparationEvent} from "../../../utils/communityParticipation.js";
 

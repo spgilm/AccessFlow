@@ -1,3 +1,4 @@
+/** Read-only member-visible goals. Display selected goal labels without exposing staff-only notes or assessing independent performance. */
 import {memberGoalLabels} from "../../../utils/memberGoalsView.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";

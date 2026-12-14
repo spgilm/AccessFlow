@@ -1,3 +1,4 @@
+/** Communication repair choices for misunderstood messages. Explicit selected phrases flow to the supplied support callback. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

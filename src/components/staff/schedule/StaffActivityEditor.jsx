@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Controlled staff activity and step editor. Parent owns schedule state and applies explicit changes; stable IDs preserve activity and step relationships. */
 import { useState } from "react";
 import { createId } from "../../../utils/formatters.js";
 import VisualEditor from "../../shared/VisualEditor.jsx";

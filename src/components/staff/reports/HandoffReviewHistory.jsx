@@ -1,3 +1,4 @@
+/** Read-only display of retained handoff reviews. Historical review identity and attribution are presented rather than rewriting source reports. */
 import {useState} from "react";
 import {historicalHandoffReviews,historicalHandoffText,normalizeHandoffReviews} from "../../../utils/handoffReview.js";
 import {buildSafeFilename,downloadTextFile} from "../../../utils/exportHelpers.js";

@@ -1,8 +1,5 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Task-label normalization and local identifier generation. Generated IDs identify records, not credentials or security tokens. */
+/** Normalize supplied task text for template matching. */
 export function normalizeTaskText(value) {
   return String(value ?? "")
     .trim()
@@ -10,6 +7,7 @@ export function normalizeTaskText(value) {
     .replace(/\s+/g, " ");
 }
 
+/** Produce a display label from the supplied task text. */
 export function toDisplayLabel(value) {
   return String(value ?? "")
     .trim()
@@ -17,6 +15,7 @@ export function toDisplayLabel(value) {
     .toUpperCase();
 }
 
+/** Generate a local record identifier with the requested prefix. */
 export function createId(prefix = "item") {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
     return `${prefix}-${crypto.randomUUID()}`;

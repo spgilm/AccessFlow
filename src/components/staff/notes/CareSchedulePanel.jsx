@@ -1,3 +1,4 @@
+/** Versioned care schedule editor. Draft and future cancellation state are local; save and record callbacks enforce historical and effective-date rules. */
 import { useState } from "react";
 import { bedCheckSlots, completedBedCheckInput, minuteLabel, careScheduleAt, normalizeCareScheduleRevisions, localDateKey, deviceScheduleZone, scheduleDateKey, parseMinute, validateCareSchedule } from "../../../utils/careSchedule.js";
 

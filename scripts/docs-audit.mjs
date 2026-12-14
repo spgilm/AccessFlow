@@ -75,6 +75,6 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  else{
   const result=audit();
   console.log(JSON.stringify(result,null,2));
-  if(result.unindexed.length||result.broken.length||result.repositoryInventory.missing.length||result.repositoryInventory.stale.length)process.exitCode=1;
+  if(result.unindexed.length||result.broken.length||result.repositoryInventory.missing.length||result.repositoryInventory.stale.length||result.withoutHeader.length||result.genericHeaders.length)process.exitCode=1;
  }
 }

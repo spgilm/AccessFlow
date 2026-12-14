@@ -1,3 +1,4 @@
+/** Now/next presentation for the selected member's schedule. Shortcuts open configured routes; no completion occurs on navigation. */
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import MemberScene from "../MemberScene.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";

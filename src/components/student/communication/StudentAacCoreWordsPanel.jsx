@@ -1,3 +1,4 @@
+/** Member-facing core vocabulary choices for AAC. Explicit selections communicate through supplied callbacks; display preferences affect cues, not the meaning of a selected word. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

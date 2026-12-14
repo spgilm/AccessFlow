@@ -1,3 +1,4 @@
+/** Member route navigation driven by configured available tools. Native buttons expose selected state; navigation does not create documentation records. */
 import {useState} from "react";
 import MemberIllustration from "./MemberIllustration.jsx";
 import {memberRouteArt} from "../../utils/memberIllustration.js";

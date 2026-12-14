@@ -1,3 +1,4 @@
+/** Fictional staff training workspace. Training content, assignments and attempts are distinct from member care records and do not constitute professional certification. */
 import { useState } from "react";
 import TrainingAssignments from "./TrainingAssignments.jsx";
 import { deploymentMode } from "../../../utils/deploymentMode.js";

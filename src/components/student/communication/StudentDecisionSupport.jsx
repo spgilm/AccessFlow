@@ -1,3 +1,4 @@
+/** Voluntary decision support, including uncertainty and deferral. Local interaction state supports explicit choices rather than automatically recording consent. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {decisionAlternatives,decisionAlternativeEvent} from "../../../utils/decisionPreferences.js";
 

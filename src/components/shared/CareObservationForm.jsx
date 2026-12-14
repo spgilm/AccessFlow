@@ -1,3 +1,4 @@
+/** Controlled observation entry for member or staff. Local drafts are distinct from persisted records; explicit source, status and plan link are validated before the onRecord callback. */
 import { useState } from "react";
 import RecordingReceipt from "./RecordingReceipt.jsx";
 import { careKinds, careSources, careStatuses, createCareObservation } from "../../utils/careObservations.js";
@@ -33,6 +34,8 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
   const stalePlan=Boolean(planId&&!selectedPlan);
   const quantitative = (kind==="sleep"&&status==="slept") || (kind==="meal"&&status==="ate") || (kind==="drink"&&status==="drank");
   /** Capture actual recording time, validate the chosen source and submit only on an explicit action. */
+
+  /** Validate the submitted draft and pass an explicit observation to the owning record handler. */
   function submit(event) {
     event.preventDefault();
     try {
@@ -53,6 +56,8 @@ export default function CareObservationForm({channel,unitSystem,onRecord,memberN
     } catch(error) {setFeedback({error:true,text:error.message});}
   }
   /** Convert the entered amount on an explicit unit change. */
+
+  /** Change measurement display unit using the existing conversion rules. */
   function changeUnit(next) {
     if(amount.trim()) {
       try {setAmount(String(convertMeasurement(amount,unit,next)));}

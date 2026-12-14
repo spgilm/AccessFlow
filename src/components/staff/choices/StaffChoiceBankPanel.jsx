@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Staff-approved activity choice management. Choice templates are distinct from scheduled instances; changes use supplied callbacks. */
 import { useMemo, useState } from "react";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import { createId } from "../../../utils/formatters.js";

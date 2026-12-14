@@ -1,3 +1,4 @@
+/** Local decorative illustration registry and visual fallback. Meaningful accessible names belong to the native controls that contain these images. */
 import {sitewideArt} from "./SitewideArt.jsx";
 import VisualSupport from "../shared/VisualSupport.jsx";
 import {memberVisualArt} from "../../utils/memberIllustration.js";

@@ -1,8 +1,4 @@
-/**
- * Student-facing structured break routine with break type, duration, event logging, and timer support.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Optional break-plan presentation and timer. Member-selected support requests are separate from activity completion. */
 import { useState } from "react";
 import TimerButton from "../../shared/TimerButton.jsx";
 

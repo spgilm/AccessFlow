@@ -61,3 +61,8 @@ Add pure state transitions first, a small view second, and tests third. Keep pla
 ## Coordinator decomposition — maintenance pass 3
 
 App delegates its shared heading to `components/app/WorkspaceHeader.jsx`; Member Mode delegates personal space to `student/profile/MemberPersonalSpace.jsx`; Staff Mode delegates the reports route to `staff/reports/StaffReportsScreen.jsx`; ProfileManager delegates display configuration to `staff/setup/MemberDisplaySettings.jsx`. Each receives explicit props and callbacks. Existing DOM, route conditions, profile identities and mutation boundaries remain intact. The profile fieldset preserves preset merging and all individualized switches. The report screen preserves review context, date selection and navigation to forms.
+
+
+## Maintenance pass 4
+
+`MemberIndependenceSettings.jsx` owns controlled presentation of the schedule-independence fieldset; ProfileManager retains the parent patch callback. The optional browser speech-recognition constructor lookup is shared in `src/utils/speechRecognition.js` by three activity-entry forms. Resolving availability does not activate recognition; the respective form still owns its explicit activation, errors and stopping behavior. The existing browser speech engine may use its own service; this refactor does not establish local-only speech processing. No new speech integration or permissions are requested.

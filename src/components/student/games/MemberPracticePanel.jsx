@@ -1,3 +1,4 @@
+/** Optional practice scenarios with local feedback and explicit exit. Practice selections are not clinical or educational assessment records. */
 import {useState} from "react";
 import {practiceTopics,practiceChoices,practiceFeedback} from "../../../utils/memberPractice.js";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";

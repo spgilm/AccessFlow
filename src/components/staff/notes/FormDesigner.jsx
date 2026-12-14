@@ -1,3 +1,4 @@
+/** Recursive authoring view for conditional forms. Stable question IDs drive draft edits; explicit publication validates and appends a schema version, never rewrites a submitted snapshot. */
 import { useState } from "react";
 import { createId } from "../../../utils/formatters.js";
 import { validateTemplate } from "../../../utils/conditionalForms.js";

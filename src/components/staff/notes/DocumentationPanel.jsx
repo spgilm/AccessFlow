@@ -1,8 +1,4 @@
-/**
- * Staff-facing documentation form and generated progress-note display.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Dated note editing and generated summary presentation. Explicit changes belong to the selected documentation date; summary is not proof of independence. */
 import {
   buildActivityBreakdown,
   buildDailyProgressNote,

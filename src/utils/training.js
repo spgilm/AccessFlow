@@ -1,3 +1,4 @@
+/* Fictional training module, version and attempt validation. Published content and attempt results remain distinct from clinical records and actual certification. */
 import {normalizeTrainingAssignments} from "./trainingAssignments.js";
 
 // Modules are immutable once published. A quiz pass does not verify attendance or competence.

@@ -1,3 +1,4 @@
+/** Original local decorative SVG artwork registry. Shapes are presentation-only; the enclosing native control supplies its accessible name. */
 export const sitewideArt={
  batteryLow:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="17" height="28" rx="3" fill="#F2AA75" stroke="none"/></>,
  batteryMid:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="36" height="28" rx="3" fill="#F8D56E" stroke="none"/></>,

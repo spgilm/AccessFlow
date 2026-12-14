@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Selected activity details, visual steps and optional support controls. Parent owns activity records; local disclosure and explicit completion remain distinct. */
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import StudentInlineSteps from "./StudentInlineSteps.jsx";

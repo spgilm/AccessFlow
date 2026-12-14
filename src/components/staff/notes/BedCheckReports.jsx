@@ -1,3 +1,4 @@
+/** Read-only overnight handoff, trends and printable history. Keep direct observations, LOA ranges, unobserved and outstanding slots distinct. */
 import {useMemo} from "react";
 import {nightTimeLabel,currentCheck,checkStatuses,carriedCheck,unitHandoff,nightSlots,bedCheckHistory,bedCheckNightTrend} from "../../../utils/unitBedChecks.js";
 

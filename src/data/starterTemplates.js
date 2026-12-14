@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Fictional reusable schedule templates. Template application creates scheduled instances through the existing clone helpers. */
 import { starterActivities } from "./starterActivities.js";
 import { createId } from "../utils/formatters.js";
 

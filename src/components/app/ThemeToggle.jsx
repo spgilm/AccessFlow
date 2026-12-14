@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Theme presentation control. The parent owns the selected theme and applies explicit changes. */
 export default function ThemeToggle({ theme, onThemeChange }) {
   const isDark = theme === "dark";
   const nextTheme = isDark ? "light" : "dark";

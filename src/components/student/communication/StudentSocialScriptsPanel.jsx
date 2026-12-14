@@ -1,3 +1,4 @@
+/** Optional social scripts for communication practice. A selected script is not evidence of social competence or consent. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {useState} from "react";
 import {socialPracticeScenario,socialPracticeFeedback} from "../../../utils/communityParticipation.js";

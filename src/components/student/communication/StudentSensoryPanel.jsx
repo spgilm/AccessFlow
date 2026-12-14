@@ -1,3 +1,4 @@
+/** Member-selected sensory supports and regulation requests. Preserve the member's ability to decline or ask for different support. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {voluntarySupportEvent} from "../../../utils/voluntarySupport.js";
 

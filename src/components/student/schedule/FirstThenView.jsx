@@ -1,8 +1,4 @@
-/**
- * Source file for AccessFlow. Provides part of the app's student, staff, data, service, or utility layer.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member-facing First/Then visual sequence. Explicit task actions flow to callbacks; configured visuals and access preferences govern presentation. */
 import { getFirstThenActivities } from "../../../utils/activityHelpers.js";
 import EmptyState from "../../shared/EmptyState.jsx";
 import MemberScene from "../MemberScene.jsx";

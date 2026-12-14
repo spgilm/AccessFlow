@@ -635,3 +635,8 @@ New last fully green baseline: 94e89a4, 286/726. Pass 2 adds four projection tes
 ## Maintenance pass 3
 
 Last green 290/726 (CI 49388175123). New inventory coverage test brings authored count to 291. Verify reports date/review context, personal space, profile display settings, member/staff header, and backup cancellation. Benchmark timings are informational; no timing assertion. Preserve all existing browser checks.
+
+
+## Maintenance pass 4
+
+Last green 291/726 (CI 49389785996). Two additional tests enforce meaningful leading module headers (heuristic) and speech constructor fallback. Keep all geometry and interaction assertions. Browser profile records warm-up and seven paired Talk/Add route transitions with DOM counts; inspect logs and artifact separately from correctness. Compare matching fixture and viewport. Do not infer human usability from frame times.

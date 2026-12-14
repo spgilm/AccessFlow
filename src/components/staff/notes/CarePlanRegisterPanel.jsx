@@ -1,3 +1,4 @@
+/** Profile-local care-plan register. Drafts, reviews and retirements append revisions through the supplied callback; stable plan identity and expected revision protect prior history. */
 import {useState} from "react";
 import {planCategories,latestCarePlanRevisions,normalizeCarePlanRevisions} from "../../../utils/carePlanRegister.js";
 import {createId} from "../../../utils/formatters.js";

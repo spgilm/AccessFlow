@@ -1,3 +1,4 @@
+/** Controlled optional observation metadata for a specific form version. Preserve exact plan link, occurrence time and provenance; parent owns draft persistence. */
 import {planCategories,eligibleCarePlans,carePlanLink,matchesCarePlanLink} from "../../../utils/carePlanRegister.js";
 import {fixedFormCategory,formObservationSources,emptyObservationContext} from "../../../utils/formObservationContext.js";
 /** Controlled metadata editor; no saving occurs here. */

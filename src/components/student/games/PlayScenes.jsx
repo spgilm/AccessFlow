@@ -1,3 +1,4 @@
+/** Decorative illustrated play scenes derived from supplied game state. Native interactive controls live in the owning world. */
 import {pizzaPieces,choiceColor,petCoats,roomThemes,getPaint,destinationColor} from "../../../utils/playScene.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 /** Decorative SVG derived entirely from the selected toppings and baked flag. */

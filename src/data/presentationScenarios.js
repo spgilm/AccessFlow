@@ -1,3 +1,4 @@
+/* Fictional guided demonstration scenario catalog and seed builder. Each launch receives its own synthetic data; scenario selection must never import real records. */
 import {saveUnitNight,appendBedCheck} from "../utils/unitBedChecks.js";
 import {createBlankProfile} from "./starterProfiles.js";
 import {localDateKey,defaultCareSchedule} from "../utils/careSchedule.js";

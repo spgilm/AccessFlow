@@ -1,3 +1,4 @@
+/** Alternative-access scanning prototype. Owns local scan selection and interval lifecycle; explicit activation is distinct from moving focus. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {scannerCanAutoAdvance} from "../../../utils/voluntarySupport.js";
 

@@ -1,3 +1,4 @@
+/** Keyboard-navigable overnight matrix. Selection and focus do not record status; auto-advance waits for the newly saved entry in props. */
 import {useState,useEffect,useRef} from "react";
 import {nightTimeLabel,currentCheck,carriedCheck,matrixNeighbor,nextOutstandingCheck,matchesBedCheckFilter} from "../../../utils/unitBedChecks.js";
 import {CheckCell} from "./BedCheckCell.jsx";

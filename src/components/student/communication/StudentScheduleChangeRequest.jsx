@@ -1,3 +1,4 @@
+/** Member-initiated request to change the schedule. A request is distinct from a staff-approved schedule edit. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

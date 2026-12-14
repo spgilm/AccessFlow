@@ -1,3 +1,4 @@
+/** Member-selected community access cues and requests. Choice callbacks convey the selected support; they do not establish participation or location. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {useState} from "react";
 import {communityParticipationChoices,communityParticipationEvent,selectedCommunityActivity} from "../../../utils/communityParticipation.js";

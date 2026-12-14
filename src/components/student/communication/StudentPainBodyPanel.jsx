@@ -1,3 +1,4 @@
+/** Member pain/body communication aid. Selected areas and phrases communicate a member report, not a clinical diagnosis or staff observation. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

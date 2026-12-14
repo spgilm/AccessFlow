@@ -301,3 +301,8 @@ Completed maintenance pass 1 verified 286/726, zero failures. Pass 2 prioritizes
 ## Maintenance pass 3
 
 Pass 2 fully green 290/726. Extract four coordinator view sections, document 20 existing modules, enforce inventory coverage, and measure synthetic projection workload. Keep actual participant testing, remaining comments and browser profiling open. New target 291/726 pending completed CI.
+
+
+## Maintenance pass 4
+
+Pass 3 fully green 291/726. Address the 87 header gaps and add a permanent header gate, consolidate optional speech recognition lookup, separate independence fieldset, and record repeated browser route timings. New authored target 293/726. Continue semantic function review, measured memory/rendering investigation and safe refactoring after verification. No participant validation claim.

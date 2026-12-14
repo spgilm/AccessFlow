@@ -1,3 +1,4 @@
+/** Coordinates overnight roster, matrix, guided recording and reporting. Clock and filters are local presentation; explicit status and historical cutoff semantics are delegated to the bed-check domain. */
 import {useState,useMemo,useEffect} from "react";
 import {flushSync} from "react-dom";
 import {recordedThrough} from "../../../utils/careSchedule.js";

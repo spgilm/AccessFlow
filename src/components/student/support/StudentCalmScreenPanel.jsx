@@ -1,3 +1,4 @@
+/** Voluntary calm and regulation controls. The member can choose or leave the experience without recording a required outcome. */
 import {MemberVisual} from "../MemberIllustration.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 

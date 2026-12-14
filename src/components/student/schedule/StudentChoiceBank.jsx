@@ -1,8 +1,4 @@
-/**
- * Student-facing approved activity adder with category filtering.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member-facing approved activity choices. Selecting an item requests an addition to the schedule using the supplied callback; no implied completion. */
 import { useMemo, useState } from "react";
 import MemberScene from "../MemberScene.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";

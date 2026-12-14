@@ -1,3 +1,4 @@
+/** Direct affirmative, negative and uncertain communication choices. A button records only the selected message, not blanket consent. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
 
 /**

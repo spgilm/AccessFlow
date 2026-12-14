@@ -113,6 +113,31 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.af-member-navigation button[data-member-route][aria-pressed=true]').length"),1);
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
+  // Same synthetic fixture, viewport and paired route transitions on every run.
+  // Measure in the browser clock through the second animation frame; includes
+  // event dispatch, React commit and frame scheduling, not actual user latency.
+  await resize(1440,900);
+  const performanceSamples=await evaluate(`(async()=>{
+    const samples={board:[],choose:[]};
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    async function transition(route){
+      const button=[...document.querySelectorAll('.af-member-navigation button[data-member-route]')].find(b=>b.dataset.memberRoute===route&&b.getClientRects().length);
+      if(!button)throw Error("Missing performance route: "+route);
+      const start=performance.now();
+      button.click();
+      await nextFrame();await nextFrame();
+      if(document.querySelector('.student-flow')?.dataset.memberPage!==route)throw Error("Route did not commit: "+route);
+      return {ms:performance.now()-start,elements:document.querySelectorAll('.student-flow *').length};
+    }
+    for(let i=0;i<2;i++){await transition("board");await transition("choose");}
+    for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));}
+    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples};
+  })()`);
+  assert.equal(performanceSamples.samples.board.length,7);
+  assert.equal(performanceSamples.samples.choose.length,7);
+  console.log("PROFILE member-route-transitions",JSON.stringify(performanceSamples));
+  await writeFile(join(output,"member-route-performance.json"),JSON.stringify(performanceSamples,null,2));
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel after profiling");
   for(const theme of ["light","dark"]) {
     const current=await evaluate("document.documentElement.dataset.theme");
     if(current!==theme) {

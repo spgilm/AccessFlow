@@ -1,3 +1,4 @@
+/** Read-only descriptive submission listing. Local filters retain exact plan revision identity and do not change aggregate counts or original source records. */
 import {useState} from "react";
 import {planCategories,matchesCarePlanLink} from "../../../utils/carePlanRegister.js";
 import {formObservationSources,filterDescriptiveForms,descriptiveSourceCounts,descriptivePlanOptions} from "../../../utils/formObservationContext.js";

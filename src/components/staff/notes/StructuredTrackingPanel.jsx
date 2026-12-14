@@ -1,3 +1,4 @@
+/** Profile-scoped measurements, timers and counters. Owns entry drafts and display clock; explicit recording, preset and correction commands delegate to immutable tracking reducers. */
 import { useEffect, useMemo, useState } from "react";
 import RecordingReceipt from "../../shared/RecordingReceipt.jsx";
 import { createId } from "../../../utils/formatters.js";

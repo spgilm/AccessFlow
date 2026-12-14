@@ -1,3 +1,4 @@
+/** Residential record/review coordinator. Derived source-specific totals, observation history, reporting cutoff and print state stay separate from explicit recording and review callbacks. */
 import { useMemo, useState, useEffect } from "react";
 import {flushSync} from "react-dom";
 import CareObservationForm from "../../shared/CareObservationForm.jsx";

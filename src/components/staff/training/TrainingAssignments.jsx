@@ -1,3 +1,4 @@
+/** Fictional training assignment interface. Explicit actions operate on identified assignment rows through the supplied training-state contract. */
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {createTrainingAssignment,trainingAssignmentStatus,trainingValidity} from "../../../utils/trainingAssignments.js";

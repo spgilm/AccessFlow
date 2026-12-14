@@ -1,3 +1,4 @@
+/** Fictional staff assignment planning interface. Local filters and entry drafts are separate from persisted assignment rows; add and cancel actions use parent callbacks. */
 import {useState} from "react";
 import {createId} from "../../../utils/formatters.js";
 import {weeklyAssignments,assignmentConflicts} from "../../../utils/assignmentPlanning.js";

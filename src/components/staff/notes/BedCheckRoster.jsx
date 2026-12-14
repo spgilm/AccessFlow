@@ -1,3 +1,4 @@
+/** Roster editor owns draft settings for a selected date/unit. Saving and reusable assignment confirmation are explicit; existing charts remain immutable. */
 import {useState,useMemo} from "react";
 import {normalizeBedCheckNights,normalizeBedCheckPreference,previousUnitRoster,applySharedNightSchedule,reusableRosterChanges,rosterDraftSettings,previewNightRoster} from "../../../utils/unitBedChecks.js";
 

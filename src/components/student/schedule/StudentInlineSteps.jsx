@@ -1,8 +1,4 @@
-/**
- * Student-facing task-analysis step list with completion, prompt tracking, timers, and icon editing.
- *
- * Comment added in v15 to make the prototype easier to study and modify.
- */
+/** Member-facing step controls with optional single-step layout and spoken instructions. Step completion and support-level edits require explicit action. */
 import {useState,useEffect,useRef} from "react";
 import {stepViewIndex,moveStepView,memberStepPreferences,stepSpeechText} from "../../../utils/memberStepView.js";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";

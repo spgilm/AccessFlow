@@ -1,3 +1,4 @@
+/** Audience-specific help disclosure and optional staff search. Only available routes receive navigation shortcuts; no data mutation. */
 import {useState} from "react";
 import {staffHelp,memberHelp,filterHelp} from "../../data/helpContent.js";
 export default function HelpCenter({audience,availableRoutes,onNavigate,onBack}){
