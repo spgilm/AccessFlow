@@ -1713,6 +1713,23 @@ try {
   await resize(1440,900);
   await click(".af-import-preview button","Cancel restore");
   console.log("PASS retained measurement conflict blocks replacement");
+  // Inspect categories without overriding the global blocking count or exposing original answer values.
+  const diagnosticCandidate=JSON.parse(JSON.stringify(trackingCandidate));
+  diagnosticCandidate.data.profiles[0].formSubmissions[0].answers["observation-status"]="declined";
+  await selectBackup(diagnosticCandidate);
+  await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')&&document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')"),"combined category diagnostics");
+  await setSelect(".af-backup-category","Measurements");
+  await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')&&!document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')"),"measurement category filter");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await setSelect(".af-backup-category","Submitted forms");
+  await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')&&!document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')"),"submitted form category filter");
+  await auditExpanded("backup-category-review",".data-management-panel",5);
+  await resize(1440,900);
+  await setSelect(".af-backup-category","");
+  await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')&&document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')"),"all diagnostics restored");
+  await click(".af-import-preview button","Cancel restore");
+  await poll(()=>evaluate("document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"category review cancellation focus");
+  console.log("PASS category diagnostic navigation preserves global restore blocking");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

@@ -21,6 +21,10 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
     activities: [],
     steps: [],
     supportEvents: [],
+    supportObservations: [],
+    checkIns: [],
+    sessionNotes: [],
+    publishedFormVersions: [],
     measurements: [],
     formSubmissions: [],
     careObservations: [],
@@ -103,6 +107,13 @@ export function buildNormalizedWorkspaceExport({ profiles = [], templates = [] }
         profileId: profile.id,
       });
     });
+
+    // Additive table-like projections retain complete saved payloads and original profile identity.
+    // Authoring/response drafts are not published versions or submitted notes.
+    for(const key of ["supportObservations","checkIns","sessionNotes"]){
+      for(const row of profile[key]??[])normalized[key].push({...row,profileId:profile.id});
+    }
+    for(const version of profile.formWorkspace?.templates??[])normalized.publishedFormVersions.push({...version,profileId:profile.id});
 
     (profile.progressGoals ?? []).forEach((goal) => {
       normalized.progressGoals.push({

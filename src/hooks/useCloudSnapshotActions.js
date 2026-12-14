@@ -10,6 +10,7 @@ import {
 } from "../utils/exportHelpers.js";
 import { useEffect, useRef, useState } from "react";
 import { inspectBackupImport } from "../utils/importHelpers.js";
+import {backupReviewSummary,canRestoreBackup} from "../utils/backupReviewSummary.js";
 import { buildCurrentWorkspacePayload } from "../utils/workspacePayloadHelpers.js";
 import {
   loadLatestWorkspaceSnapshot,
@@ -123,7 +124,7 @@ export function useCloudSnapshotActions({
   },[importStale,pendingImport?.stale]);
   // Refuse missing, lossy, or stale previews before applying any data.
   function confirmImport(acknowledgedOmissions=false){
-    if(!pendingImport||pendingImport.excluded||importStale||(pendingImport.replacement.omitted+pendingImport.historicalReplacement.omitted+pendingImport.historicalReplacement.editableDailyNotes.omitted+pendingImport.historicalReplacement.editableDailyNotes.changed)>0&&acknowledgedOmissions!==true)return;
+    if(!pendingImport||!canRestoreBackup({...pendingImport,stale:importStale},acknowledgedOmissions))return;
     applyImportedWorkspace(pendingImport.imported);
     request.current++;
     setPendingImport(null);
@@ -143,9 +144,9 @@ export function useCloudSnapshotActions({
 
     const preview=inspectBackupImport(payload.data,{currentProfiles:workspaceData.profiles});
     if(preview.excluded)throw Error("Snapshot restore blocked: "+preview.excluded+" historical record exclusions or conflicts detected. Current workspace unchanged.");
-    const omitted=preview.replacement.omitted+preview.historicalReplacement.omitted+preview.historicalReplacement.editableDailyNotes.omitted;
+    const {omitted,changedDaily}=backupReviewSummary(preview);
     if(omitted)throw Error("Snapshot restore blocked: "+omitted+" saved records would be omitted. Export current data and review a local backup replacement instead.");
-    if(preview.historicalReplacement.editableDailyNotes.changed)throw Error("Snapshot restore requires local replacement review: editable daily notes would change. Export current data and inspect a local backup first.");
+    if(changedDaily)throw Error("Snapshot restore requires local replacement review: editable daily notes would change. Export current data and inspect a local backup first.");
     const imported=preview.imported;
     request.current++;
     setPendingImport(null);

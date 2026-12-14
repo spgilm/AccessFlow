@@ -4,6 +4,8 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useEffect, useRef, useState } from "react";
+import {backupReviewSummary,canRestoreBackup} from "../../../utils/backupReviewSummary.js";
+import BackupReviewDiagnostics from "./BackupReviewDiagnostics.jsx";
 
 export default function DataManagementPanel({
   exportStatus,
@@ -19,8 +21,7 @@ export default function DataManagementPanel({
   const omitted=importPreview?.replacement?.omitted??0;
   const historical=importPreview?.historicalReplacement;
   const daily=historical?.editableDailyNotes;
-  const allOmitted=omitted+(historical?.omitted??0)+(daily?.omitted??0);
-  const edited=daily?.changed??0;
+  const {omitted:allOmitted,changedDaily:edited}=backupReviewSummary(importPreview);
   const acknowledged=allOmitted+edited===0||acknowledgedReview===importPreview?.reviewId;
   const previewHeading=useRef(null),hadPreview=useRef(false);
   const hasPreview=Boolean(importPreview);
@@ -81,9 +82,9 @@ export default function DataManagementPanel({
         <h3 ref={previewHeading} tabIndex={-1}>Review backup before restoring</h3>
         <p>{importPreview.fileName} · {importPreview.profiles} members · {importPreview.templates} activity templates.</p>
         {importPreview.excluded?<><p role="alert"><strong>Restore blocked:</strong> {importPreview.excluded} historical record exclusions, field changes or conflicts detected. Current workspace and source backup are unchanged.</p>
-          <ul>{importPreview.issues.map((issue,i)=><li key={i}><strong>{issue.member} — {issue.category} ({issue.count})</strong><span>{issue.reason}</span></li>)}</ul>
           <p>Keep the original backup and review the rejected or changed records before choosing a corrected file. No partial restore is performed.</p>
         </>:<p>No exclusions detected in the checked historical record collections. Source fields checked for changes. Restoring replaces the current workspace, not merges it. Export current data first if needed.</p>}
+        <BackupReviewDiagnostics key={importPreview.reviewId} preview={importPreview}/>
         {importPreview.replacement&&(importPreview.replacement.retained||importPreview.replacement.omitted||importPreview.replacement.added||importPreview.replacement.conflicts)?<section className="af-handoff-replacement" aria-label="Saved handoff review replacement consequences">
           <h4>Saved handoff review replacement consequences</h4>
           <p>{importPreview.replacement.retained} exact retained · {omitted} omitted · {importPreview.replacement.added} incoming new · {importPreview.replacement.conflicts} conflicts.</p>
@@ -92,15 +93,15 @@ export default function DataManagementPanel({
         </section>:null}
         {historical?.collections?.length?<section className="af-historical-replacement" aria-label="Residential historical replacement consequences">
           <h4>Residential historical replacement consequences</h4>
-          <p>{historical.retained} exact retained · {historical.omitted} omitted · {historical.added} incoming new · {historical.conflicts} conflicts.</p>
+          <p>{historical.retained} compatible retained · {historical.omitted} omitted · {historical.added} incoming new · {historical.conflicts} conflicts.</p>
           <ul>{/* Show counts per collection, not original report content or private answers. */}{historical.collections.map(c=><li key={c.category}>{c.category}: {c.retained} retained, {c.omitted} omitted, {c.added} new, {c.conflicts} conflicts.</li>)}</ul>
-          {historical.omitted?<p role="alert">Replacement would remove historical records from {historical.omittedMembers} current members. Night charts and their entries are counted separately. No merge is performed.</p>:null}
+          {historical.omitted?<p role="alert">Replacement would remove historical records from {historical.omittedMembers} current members. Night charts and their entries, and counters and their adjustments, are counted separately. Compatible retained counts may include a valid timer stop or counter continuation. No merge is performed.</p>:null}
         </section>:null}
         {daily&&(daily.retained||daily.omitted||daily.changed||daily.added)?<section className="af-daily-replacement" aria-label="Editable daily note replacement consequences"><h4>Editable daily note replacement consequences</h4><p>{daily.retained} unchanged · {daily.omitted} omitted · {daily.changed} changed · {daily.added} incoming new.</p><p>Daily notes remain editable. Replacing a changed date entry replaces its current text; it is not an immutable-record conflict.</p></section>:null}
         {allOmitted||edited?<label className="checkbox-row"><input className="af-handoff-omission-ack" type="checkbox" checked={acknowledged} disabled={importPreview.excluded>0||importPreview.stale} onChange={e=>setAcknowledgedReview(e.target.checked?importPreview.reviewId:null)}/> I understand that {allOmitted} omitted saved records will not be retained and {edited} editable daily notes will be replaced. Export current data first.</label>:null}
         {importPreview.compatibility?.length?<details className="af-import-compatibility"><summary>Compatible legacy representations ({importPreview.compatibility.length})</summary><p>These specific differences do not change saved observations, answers, or correction history.</p><ul>{importPreview.compatibility.map((item,i)=><li key={i}><strong>{item.member} — {item.category}</strong><span>{item.reason}</span></li>)}</ul></details>:null}
         {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
-        <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale||!acknowledged} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>
+        <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={!canRestoreBackup(importPreview,acknowledged)} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>
       </section>:null}
 
       {exportStatus ? (

@@ -764,3 +764,8 @@
 .af-shell .af-handoff-history summary {min-height:44px;cursor:pointer}
 .af-shell .af-handoff-history summary:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 .af-shell .af-handoff-history pre {white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%}
+
+/* Category review remains operable at narrow widths without hiding global restore status. */
+.af-shell .af-backup-diagnostics {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .af-backup-diagnostics select {min-width:0;max-width:100%;width:100%;min-height:44px}
+.af-shell .af-backup-diagnostics select:focus-visible {outline:3px solid var(--primary);outline-offset:2px}

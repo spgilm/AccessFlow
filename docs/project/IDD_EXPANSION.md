@@ -75,3 +75,6 @@ Verified parent 197/474. Protect retained plan, form, care review, observation a
 
 ## Tracking and documentation integrity
 Verified parent 200/480. Extend retained snapshot checks to measurements/corrections, timer lifecycle, counter adjustment chains, communication/support and session-note histories. Editable daily documentation uses distinct replacement counts, not immutable conflicts. Three tests and six browser audits authored (203/486), CI pending.
+
+## Consolidated historical integrity review
+Verified parent 203/486. Add accessible category inspection, shared local/cloud consequence calculation and normalized export coverage for saved support and session histories and published form versions. Preserve mutable daily notes, settings and drafts. Three tests and six audits authored (206/492), CI pending.

@@ -9,8 +9,7 @@ import {planCategories} from "../../../utils/carePlanRegister.js";
 const types=["choice","text","number","count","duration","quantity"];
 /** Render one authoring question and its nested choices. Edits use stable IDs; no publication occurs here. */
 function QuestionEditor({question:q,change,depth=0}) {
-  // Merge a patch only into the selected question identity; recursive traversal belongs to editQuestion.
-  /** Merge a local field patch through the parent identity-based editor; published schemas stay unchanged. */
+  /** Merge one patch by question identity; editQuestion owns recursive traversal, while published versions remain unchanged. */
   const set=patch=>change(q.id,current=>({...current,...patch}));
   return <fieldset className="af-question-editor">
     <legend>{q.label}</legend>
