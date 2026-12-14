@@ -3,6 +3,7 @@
  *
  * Comment added in v15 to make the prototype easier to study and modify.
  */
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 const supportButtons = [
   { type: "help", label: "Help", phrase: "I need help", emoji: "🙋" },
   { type: "break", label: "Break", phrase: "I need a break", emoji: "🧘" },
@@ -12,12 +13,12 @@ const supportButtons = [
   { type: "upset", label: "Upset", phrase: "I feel upset", emoji: "💙" },
 ];
 
-export default function StudentSupportPanel({ currentActivity, onSupportRequest }) {
+export default function StudentSupportPanel({ currentActivity, onSupportRequest, displaySettings }) {
   return (
     <section className="panel support-panel" aria-labelledby="support-heading">
       <div className="focus-header">
-        <p className="eyebrow">Support</p>
-        <h2 id="support-heading">I need...</h2>
+        <h2 id="support-heading">What do you need?</h2>
+        <p>Choose a message to share with staff.</p>
       </div>
 
       <div className="support-button-grid">
@@ -26,6 +27,7 @@ export default function StudentSupportPanel({ currentActivity, onSupportRequest 
             key={item.type}
             type="button"
             className="support-button"
+            aria-label={item.phrase}
             onClick={() =>
               onSupportRequest({
                 type: item.type,
@@ -35,7 +37,7 @@ export default function StudentSupportPanel({ currentActivity, onSupportRequest 
               })
             }
           >
-            <span aria-hidden="true">{item.emoji}</span>
+            {shouldShowVisuals(displaySettings)?<span aria-hidden="true">{item.emoji}</span>:null}
             <strong>{item.label}</strong>
           </button>
         ))}

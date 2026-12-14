@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import VisualSupport from "../../shared/VisualSupport.jsx";
+import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -31,6 +32,7 @@ export default function StudentChoiceBoard({
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
   const [activeCategory, setActiveCategory] = useState("core");
   const [messageParts, setMessageParts] = useState([]);
+  const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
   const phraseStarters = [
     { label: "I want", phraseText: "I want" },
@@ -56,11 +58,8 @@ export default function StudentChoiceBoard({
     }
   }, [activeCategory, usedCategories]);
 
-  const filteredBoardItems = (
-    activeCategory === "all"
-      ? safeBoardItems
-      : safeBoardItems.filter((item) => (item.category || "custom") === activeCategory)
-  ).slice().sort((a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite)));
+  const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
+  const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
 
   function addStarter(starter) {
     const nextPart = {
@@ -111,11 +110,10 @@ export default function StudentChoiceBoard({
   return (
     <section className="panel focused-panel choice-board-screen aac-board-screen" aria-labelledby="choice-board-heading">
       <div className="focus-header">
-        <p className="eyebrow">Choice board</p>
-        <h2 id="choice-board-heading">What do you want to say?</h2>
+        <h2 id="choice-board-heading">My message</h2>
         {showWords ? (
           <p className="field-help">
-            Tap buttons to build a message. Then tap Say message.
+            Choose words, then say your message.
           </p>
         ) : null}
       </div>
@@ -174,7 +172,8 @@ export default function StudentChoiceBoard({
   </details>
 ) : null}
 
-      {usedCategories.length > 1 ? (
+      {hasFavorites?<div className="af-aac-view" role="group" aria-label="Word choices"><button type="button" className="secondary-button" aria-pressed={!favoritesOnly} onClick={()=>setFavoritesOnly(false)}>All my words</button><button type="button" className="secondary-button" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(true)}>My favorites</button></div>:null}
+      {usedCategories.length > 1 && !(favoritesOnly&&hasFavorites) ? (
         <div className="aac-category-tabs" role="group" aria-label="Communication categories">
           {usedCategories.map((category) => (
             <button
@@ -238,7 +237,7 @@ export default function StudentChoiceBoard({
         </>
       ) : null}
 
-      {activeCategory && showWords ? (
+      {activeCategory && showWords && !(favoritesOnly&&hasFavorites) ? (
         <p className="field-help">
           Current page: {getChoiceBoardCategoryLabel(activeCategory)}
         </p>

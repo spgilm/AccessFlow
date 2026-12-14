@@ -838,3 +838,27 @@
 .af-shell .student-flow .af-member-navigation button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 @media(max-width:600px){.af-shell .student-flow :is(.af-member-primary-routes,.af-member-extra-routes){grid-template-columns:repeat(2,minmax(0,1fr))}.af-shell .student-flow .af-member-header .af-member-shortcuts{gap:.4rem}.af-shell .student-flow .af-member-now-arrow{display:none}}
 @media(max-width:360px){.af-shell .student-flow .af-member-now-action{padding:.7rem;gap:.5rem}.af-shell .student-flow .af-member-now-visual{width:2.5rem;height:2.5rem}}
+
+/* Member design primitives: consistent surfaces, type rhythm, action hierarchy and touch sizes. */
+.af-shell .student-flow {--af-member-gap:clamp(.65rem,1.8vw,1rem);--af-member-pad:clamp(.85rem,2.5vw,1.5rem)}
+.af-shell .student-flow .student-tab-screen {gap:var(--af-member-gap)}
+.af-shell .student-flow :is(.aac-board-screen,.support-panel,.calm-screen-panel,.student-game-card,.af-member-practice) {padding:var(--af-member-pad);border:1px solid var(--border-strong);border-radius:var(--af-radius);background:var(--surface);box-shadow:none;min-width:0;max-width:100%}
+.af-shell .student-flow :is(.aac-board-screen,.support-panel,.calm-screen-panel,.student-game-card) :is(h2,h3) {line-height:1.25;margin:0;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.aac-board-screen,.support-panel,.calm-screen-panel,.student-game-card) .focus-header {gap:.4rem}
+.af-shell .student-flow .aac-sentence-strip {display:grid;gap:.75rem;padding:var(--af-member-pad);background:var(--primary-soft);border:1px solid var(--border-strong);border-radius:var(--af-radius);min-width:0}
+.af-shell .student-flow .aac-message-display {font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.4;min-height:4rem;overflow-wrap:anywhere;white-space:normal}
+.af-shell .student-flow .aac-message-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.af-shell .student-flow .aac-message-actions .primary-wide-button {grid-column:1/-1;min-height:max(68px,var(--student-tap-target,44px))}
+.af-shell .student-flow :is(.aac-message-actions,.af-aac-view,.aac-category-tabs,.game-picker-grid) button {min-height:max(54px,var(--student-tap-target,44px));min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow .af-aac-view {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.af-shell .student-flow .af-aac-view button[aria-pressed=true] {border:3px solid var(--primary);background:var(--primary-soft);color:var(--primary-strong)}
+.af-shell .student-flow .support-button-grid,.af-shell .student-flow .calm-action-grid {gap:var(--af-member-gap)}
+.af-shell .student-flow :is(.support-button,.calm-action-button) {border-radius:var(--af-radius);min-height:max(90px,var(--student-tap-target,44px))}
+.af-shell .student-flow .game-picker-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.65rem}
+.af-shell .student-flow .game-picker-grid button {border-radius:var(--af-radius);min-height:max(72px,var(--student-tap-target,44px))}
+.af-shell .student-flow .game-picker-grid button[data-game-symbol] {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.35rem}
+.af-shell .student-flow .game-picker-grid button[data-game-symbol]::before {content:attr(data-game-symbol);font-size:1.6rem;line-height:1.1}
+.af-shell .student-flow .game-picker-grid button.is-active {border:3px solid var(--primary);background:var(--primary-soft);color:var(--primary-strong)}
+.af-shell .student-flow .af-game-description {margin:0;color:var(--muted);line-height:1.45}
+.af-shell .student-flow :is(.af-aac-view,.aac-message-actions,.support-button-grid,.calm-action-grid,.game-picker-grid) button:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+@media(max-width:600px){.af-shell .student-flow .game-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

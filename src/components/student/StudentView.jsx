@@ -188,7 +188,6 @@ const hasActivityReadinessTools =
   displaySettings?.showActivityReflectionPanel !== false ||
   displaySettings?.showTryAgainLaterPanel !== false;
 const hasAlternativeAccessTools =
-  displaySettings?.showCalmScreenPanel !== false ||
   displaySettings?.showCommunicationRepairPanel !== false ||
   displaySettings?.showSwitchScannerPanel !== false;
 const hasAacExpansionTools =
@@ -622,6 +621,7 @@ useEffect(() => {
           {displaySettings?.showSupportButtons !== false ? (
                 <StudentSupportPanel
                   currentActivity={currentActivity}
+                  displaySettings={displaySettings}
                   onSupportRequest={onSupportRequest}
                 />
               ) : null}
@@ -702,6 +702,10 @@ useEffect(() => {
             <p>Choose something that helps you feel comfortable.</p>
           </div>
 
+          {displaySettings?.showCalmScreenPanel !== false ? (
+            <StudentCalmScreenPanel aboutMeProfile={aboutMeProfile} onSupportRequest={onSupportRequest}/>
+          ) : null}
+
           {hasCommunicationTools ? (
             <ToolGroup
               title="Body, sensory, and waiting"
@@ -741,16 +745,11 @@ useEffect(() => {
 
           {hasAlternativeAccessTools ? (
             <ToolGroup
-              title="Calm and access tools"
-              description="Calm screen, repair messages, and switch scanning"
+              title="More ways to communicate"
+              description="Repair messages and switch scanning"
               defaultOpen={studentPanelLayout === "open" || displaySettings?.reducedChoiceMode === true}
             >
-              {displaySettings?.showCalmScreenPanel !== false ? (
-                <StudentCalmScreenPanel
-                  aboutMeProfile={aboutMeProfile}
-                  onSupportRequest={onSupportRequest}
-                />
-              ) : null}
+
 
               {displaySettings?.showCommunicationRepairPanel !== false ? (
                 <StudentCommunicationRepairPanel onSupportRequest={onSupportRequest} />
@@ -773,7 +772,7 @@ useEffect(() => {
           </div>
 
           {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
-          <StudentGamesPanel />
+          <StudentGamesPanel key={profile?.id} displaySettings={displaySettings}/>
         </section>
       ) : null}
 

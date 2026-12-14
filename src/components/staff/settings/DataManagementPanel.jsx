@@ -42,10 +42,18 @@ export default function DataManagementPanel({
   function cancelReview(){
     // Explicit user action keeps the native import selector as the return target.
     flushSync(()=>onCancelImport());
-    const input=fileInputRef.current;
-    input?.focus({preventScroll:true});
-    // Do not steal focus from another chosen control; retry only when focus was lost.
-    requestAnimationFrame(()=>{if(input?.isConnected&&document.activeElement===document.body)input.focus({preventScroll:true});});
+    function restoreNativeChooser(){
+      const input=fileInputRef.current??document.querySelector(".data-management-panel input[type=file]");
+      if(!input?.isConnected)return;
+      // A native disclosure may still have layout rectangles while its descendants cannot receive focus.
+      for(let parent=input.parentElement;parent;parent=parent.parentElement){
+        if(parent.tagName==="DETAILS"&&!parent.open)parent.open=true;
+      }
+      input.focus({preventScroll:true});
+    }
+    restoreNativeChooser();
+    // Only retry a lost focus, not another deliberately selected control.
+    requestAnimationFrame(()=>{if(document.activeElement===document.body)restoreNativeChooser();});
   }
   function downloadReview(){
     downloadTextFile("accessflow-redacted-integrity-review.json",redactedBackupReviewText(importPreview),"application/json");

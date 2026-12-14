@@ -6,6 +6,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import ChoiceWheel from "./ChoiceWheel.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
+import {memberGameDetails} from "../../../utils/memberExperience.js";
 
 const rpsChoices = [
   { id: "rock", label: "Rock", visual: "✊" },
@@ -667,7 +669,7 @@ function FloatBirdGame() {
   );
 }
 
-export default function StudentGamesPanel() {
+export default function StudentGamesPanel({displaySettings}) {
   const [activeGame, setActiveGame] = useState("rps");
 
   const games = [
@@ -687,8 +689,8 @@ export default function StudentGamesPanel() {
     <section className="student-games-panel" aria-labelledby="student-games-panel-heading">
       <div className="section-heading-row">
         <div>
-          <p className="eyebrow">Games</p>
-          <h3 id="student-games-panel-heading">Pick a simple game</h3>
+          <h3 id="student-games-panel-heading">Choose a game</h3>
+          <p>Play for fun. Change games whenever you like.</p>
         </div>
       </div>
 
@@ -700,12 +702,15 @@ export default function StudentGamesPanel() {
             className={activeGame === game.id ? "is-active" : ""}
             onClick={() => setActiveGame(game.id)}
             aria-pressed={activeGame === game.id}
+            aria-label={game.label}
+            data-game-symbol={shouldShowVisuals(displaySettings)?memberGameDetails(game.id).symbol:undefined}
           >
             {game.label}
           </button>
         ))}
       </div>
 
+      <p className="af-game-description">{memberGameDetails(currentGame.id).description}</p>
       {currentGame.component}
     </section>
   );

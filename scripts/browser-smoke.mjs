@@ -150,6 +150,7 @@ try {
   await auditExpanded("member-practice-community",".af-practice-question",7);
   await click(".af-practice-actions button","Stop practice");
   await evaluate("document.querySelector('.af-member-practice').open=false");
+  await auditExpanded("member-game-navigation",".game-picker-grid",8);
   await click(".game-picker-grid button","Choice Wheel");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-wheel-svg'))"),"choice wheel");
   for(const width of [390,768,1440]) {
@@ -460,6 +461,7 @@ try {
   await auditExpanded("member-decision-autonomy",".decision-support-panel",5);
   await click(".workflow-tabs button","Calm");
   await poll(()=>evaluate("Boolean(document.querySelector('.regulation-pathway-panel'))"),"voluntary regulation panel");
+  await auditExpanded("member-direct-calm",".calm-screen-panel",8);
   await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
   assert.equal(await evaluate("document.querySelectorAll('.regulation-pathway-panel [aria-label=\\\"Optional regulation responses\\\"] button').length"),3);
   assert.equal(await evaluate("Boolean(document.querySelector('.sensory-panel > button'))"),true);
@@ -535,6 +537,7 @@ try {
   await poll(()=>evaluate("document.activeElement?.dataset.memberRoute==='help'"),"shortcut focus returns to active member navigation");
   await click(".workflow-tabs button","Talk");
   await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
+  await auditExpanded("member-aac-composer",".aac-sentence-strip",3);
   await click(".workflow-tabs button","Schedule");
   console.log("PASS member daily focus, explicit help navigation and empty AAC guard");
   // Exercise an actual populated, expanded task, including the timer and prompt.
@@ -1776,7 +1779,7 @@ try {
   await setSelect(".af-backup-category","");
   await poll(()=>evaluate("document.querySelector('.af-backup-category-issues')?.textContent.includes('Measurements replacement')&&document.querySelector('.af-backup-category-issues')?.textContent.includes('Submitted forms replacement')"),"all diagnostics restored");
   await click(".af-import-preview button","Cancel restore");
-  console.log("FOCUS DIAGNOSTIC",JSON.stringify(await evaluate(`(()=>{const e=document.querySelector('.data-management-panel input[type=file]'),a=document.activeElement,s=e&&getComputedStyle(e);return {activeTag:a?.tagName,activeType:a?.type,activeClass:a?.className,connected:e?.isConnected,display:s?.display,visibility:s?.visibility,tabIndex:e?.tabIndex,disabled:e?.disabled,rects:e?.getClientRects().length,preview:Boolean(document.querySelector('.af-import-preview'))}})()`)));
+  console.log("FOCUS DIAGNOSTIC",JSON.stringify(await evaluate(`(()=>{const e=document.querySelector('.data-management-panel input[type=file]'),a=document.activeElement,s=e&&getComputedStyle(e);return {activeTag:a?.tagName,activeType:a?.type,activeClass:a?.className,connected:e?.isConnected,display:s?.display,visibility:s?.visibility,tabIndex:e?.tabIndex,disabled:e?.disabled,rects:e?.getClientRects().length,disclosures:(()=>{const rows=[];for(let p=e?.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")rows.push(p.open);return rows})(),inert:Boolean(e?.closest("[inert]")),documentFocused:document.hasFocus(),preview:Boolean(document.querySelector('.af-import-preview'))}})()`)));
   await poll(()=>evaluate("document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"category review cancellation focus");
   console.log("PASS category diagnostic navigation preserves global restore blocking");
   // Explicit export is count-only, independent of the selected category, and cannot authorize restore.
