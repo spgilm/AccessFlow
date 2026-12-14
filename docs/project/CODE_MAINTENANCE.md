@@ -124,3 +124,6 @@ handoffReview.js validates portable snapshots, normalizes original append order,
 
 ### Historical review chronology and authoring traversal
 normalizeHandoffReviews visits original order and rejects backwards recording instants rather than sorting; append refuses invalid retained history, and backup preview detects exclusions. History panel discloses invalid retained rows when present. Browser checks actual reload, original snapshot and exact Blob text at the download boundary and profile isolation. FormDesigner annotates matching option append/filter and patch scope. Broader traversal review remains incomplete.
+
+### Retained handoff replacement boundary
+handoffReplacement.js compares member-scoped history identities and exact source fields bidirectionally, retains shared append order, counts omissions/additions and reports generic conflict reasons. Import inspection integrates the pure comparison; useCloudSnapshotActions preserves fingerprint/scope guards and explicit omission consent; DataManagementPanel binds acknowledgement to preview token. Download sanitizes prefix independently of suffix. FormDesigner candidate/draft distinction documented. Full traversal and physical accessibility audit pending.

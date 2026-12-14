@@ -9,6 +9,7 @@ import { normalizeSubmissions, inspectSubmissions } from "./conditionalForms.js"
 import { normalizeFormWorkspace } from "./formWorkspace.js";
 import { normalizeCareReviewEvents } from "./careReviewEvents.js";
 import {normalizeHandoffReviews} from "./handoffReview.js";
+import {inspectHandoffReplacement} from "./handoffReplacement.js";
 import { normalizeBedCheckNights,normalizeBedCheckPreference } from "./unitBedChecks.js";
 import { normalizeCareObservations } from "./careObservations.js";
 import {normalizeCarePlanRevisions,matchesCarePlanLink,eligibleCarePlans} from "./carePlanRegister.js";
@@ -114,7 +115,7 @@ export function normalizeImportedBackupData(data) {
  * Review normalized data against its source before any workspace replacement.
  * Return the candidate, blocking issues, compatibility notices and issue count.
  */
-export function inspectBackupImport(data){
+export function inspectBackupImport(data,{currentProfiles=[]}={}){
  const ids=new Set();
  // Reject ambiguous member identities before matching any historical records.
  for(const p of data.profiles){
@@ -208,5 +209,7 @@ export function inspectBackupImport(data){
   const countAdjustments=counters=>(Array.isArray(counters)?counters:[]).reduce((sum,c)=>sum+(Array.isArray(c?.adjustments)?c.adjustments.length:0),0);
   add(member,"Counter adjustments",countAdjustments(p.tracking?.counters)-countAdjustments(n.tracking.counters),"Adjustments excluded during validation");
  }
- return {imported,issues,compatibility,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
+ const replacement=inspectHandoffReplacement(currentProfiles,imported.profiles);
+ issues.push(...replacement.issues);
+ return {imported,issues,compatibility,replacement:replacement.summary,excluded:issues.reduce((sum,i)=>sum+i.count,0)};
 }

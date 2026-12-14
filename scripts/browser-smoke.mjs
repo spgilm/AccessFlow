@@ -1649,6 +1649,31 @@ try {
   await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
   assert.equal(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),savedHistoryText);
   console.log("PASS actual saved handoff reload, exact download bytes and profile isolation");
+  const retainedReview=await evaluate("JSON.parse(localStorage.getItem('accessflow.public-demo.v1:accessflow.profiles.v5')).find(p=>p.id==="+JSON.stringify(reviewedMember)+").handoffReviews[0]");
+  await click(".af-staff-nav button","Settings & data");
+  await poll(()=>evaluate("Boolean(document.querySelector('.data-management-panel input[type=file]'))"),"backup conflict review route");
+  const candidate={app:"AccessFlow",backupVersion:"accessflow-backup-v1",data:{profiles:[{id:reviewedMember,name:"Fictional conflict candidate",handoffReviews:[{...retainedReview,report:"Changed fictional snapshot"}]}],templates:[],mode:"staff",selectedProfileId:reviewedMember}};
+  await selectBackup(candidate);
+  await poll(()=>evaluate("document.querySelector('.af-import-preview')?.textContent.includes('Incoming history conflicts with retained review identity')"),"retained historical review conflict blocks replacement");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await click(".af-import-preview button","Cancel restore");
+  candidate.data.profiles[0].handoffReviews=[];
+  await selectBackup(candidate);
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-handoff-omission-ack'))"),"omitted saved review consequence");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await evaluate("document.querySelector('.af-handoff-omission-ack').click()");
+  await poll(()=>evaluate("!Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),"explicit omission acknowledgement enables reviewed replacement");
+  await auditExpanded("handoff-replacement-consequences",".data-management-panel",5);
+  await resize(1440,900);
+  await selectBackup(candidate);
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-handoff-omission-ack')&&!document.querySelector('.af-handoff-omission-ack').checked)"),"new file review cannot reuse omission consent");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await click(".af-import-preview button","Cancel restore");
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("document.querySelector('.af-handoff-history summary')?.textContent.includes('(1)')"),"cancelled replacement preserved historical review");
+  await evaluate("document.querySelector('.af-handoff-history').open=true;document.querySelector('.af-handoff-history-row').open=true");
+  assert.equal(await evaluate("document.querySelector('.af-handoff-history-row pre').textContent"),savedHistoryText);
+  console.log("PASS retained handoff conflict blocks restore and omission acknowledgement is preview-scoped");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

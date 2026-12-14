@@ -12,7 +12,7 @@ export default function HandoffReviewHistory({profile,date}){
  const invalid=profile?.handoffReviews!==undefined&&(!Array.isArray(profile.handoffReviews)||profile.handoffReviews.length!==retained.length);
  /** Download the original saved review, independent of the mutable current report. */
  function download(row){
-  downloadTextFile(buildSafeFilename(row.date+"-"+row.id+"-historical-handoff")+".txt",historicalHandoffText(row),"text/plain");
+  downloadTextFile(buildSafeFilename(row.date+"-"+row.id)+"-historical-handoff.txt",historicalHandoffText(row),"text/plain");
  }
  return <details className="af-handoff-history">
   <summary>Saved handoff reviews for {date} ({rows.length})</summary>

@@ -66,3 +66,6 @@ Verified parent 188 tests / 456 audits. Explicitly save immutable profile-local 
 
 ## Historical review chronology and reload continuity
 Verified parent 191/462. Align normalization and append chronology, preserve equal-time original order, reject conflicting/cross-profile identities and add actual persistent sandbox reload, exact download Blob comparison and profile isolation regressions. Three unit and six browser audits authored (194/468), CI pending. No clinical automation.
+
+## Retained handoff replacement integrity
+Parent 194 tests passed; browser failed truncated filename after reload and exact Blob text assertions. Repair filename construction without weakening assertions. Add exact current-versus-incoming handoff identity/field/order conflict protection, omission counts and explicit local acknowledgement; cloud load refuses omissions. Three tests and six audits authored (197/474), pending CI.

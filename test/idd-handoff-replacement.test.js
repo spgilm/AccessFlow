@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {captureHandoffReview,appendHandoffReview} from "../src/utils/handoffReview.js";
+import {inspectHandoffReplacement} from "../src/utils/handoffReplacement.js";
+import {inspectBackupImport} from "../src/utils/importHelpers.js";
+const p={id:"fictional",name:"Demo"};
+const captured=captureHandoffReview({profileId:p.id,date:"2026-12-11",report:"Original report",reviewer:"Demo reviewer",recordedAt:100});
+const row={id:"review-1",...captured,reviewedAt:100,recordedAt:200};
+const saved=appendHandoffReview(p,row);
+const backup=profiles=>({profiles,templates:[]});
+test("backup replacement blocks internally valid but changed retained review snapshots without leaking report text",()=>{
+ const candidate={...saved,handoffReviews:[{...row,report:"Changed original report"}]};
+ const before=JSON.stringify([saved,candidate]);
+ assert.equal(inspectBackupImport(backup([candidate])).excluded,0);
+ const preview=inspectBackupImport(backup([candidate]),{currentProfiles:[saved]});
+ assert.ok(preview.excluded>0);assert.equal(preview.replacement.conflicts,1);
+ assert.ok(preview.issues.some(i=>i.category==="Historical handoff replacement"));
+ assert.doesNotMatch(JSON.stringify(preview.issues),/Changed original report|Original report/);
+ assert.equal(JSON.stringify([saved,candidate]),before);
+ const exact=inspectBackupImport(backup([saved]),{currentProfiles:[saved]});
+ assert.equal(exact.excluded,0);assert.equal(exact.replacement.retained,1);
+});
+test("replacement discloses omitted member history and distinct incoming additions without merging identities",()=>{
+ const other={id:"other",name:"Other"};
+ const incoming=appendHandoffReview(other,{...row,profileId:other.id,report:"Other report"});
+ const preview=inspectBackupImport(backup([incoming]),{currentProfiles:[saved]});
+ assert.equal(preview.excluded,0);
+ assert.deepEqual(preview.replacement,{retained:0,omitted:1,added:1,conflicts:0,omittedMembers:1});
+ assert.deepEqual(preview.imported.profiles.map(p=>p.id),["other"]);
+ const sameMember=inspectBackupImport(backup([p]),{currentProfiles:[saved]});
+ assert.equal(sameMember.replacement.omitted,1);assert.equal(sameMember.excluded,0);
+});
+test("equal-time reorder and invalid current chronology block replacement while new append is accepted",()=>{
+ const second={...row,id:"review-2",report:"Second report"};
+ const current=appendHandoffReview(saved,second);
+ const reordered={...p,handoffReviews:[second,row]};
+ assert.equal(inspectBackupImport(backup([reordered])).excluded,0);
+ assert.equal(inspectHandoffReplacement([current],[reordered]).summary.conflicts,1);
+ const invalid={...p,handoffReviews:[{...second,recordedAt:300},row]};
+ assert.ok(inspectHandoffReplacement([invalid],[current]).issues.length);
+ const added=appendHandoffReview(current,{...row,id:"review-3",recordedAt:300});
+ const result=inspectBackupImport(backup([added]),{currentProfiles:[current]});
+ assert.equal(result.excluded,0);
+ assert.deepEqual(result.replacement,{retained:2,omitted:0,added:1,conflicts:0,omittedMembers:0});
+});

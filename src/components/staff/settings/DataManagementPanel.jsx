@@ -14,6 +14,10 @@ export default function DataManagementPanel({
 }) {
   const fileInputRef = useRef(null);
   const [pendingFileName, setPendingFileName] = useState("");
+  // Acknowledgement belongs to one preview token; changing files cannot reuse consent.
+  const [acknowledgedReview,setAcknowledgedReview]=useState(null);
+  const omitted=importPreview?.replacement?.omitted??0;
+  const acknowledged=omitted===0||acknowledgedReview===importPreview?.reviewId;
   const previewHeading=useRef(null),hadPreview=useRef(false);
   const hasPreview=Boolean(importPreview);
   useEffect(()=>{
@@ -72,13 +76,19 @@ export default function DataManagementPanel({
       {importPreview?<section className="af-import-preview" aria-label="Backup import review">
         <h3 ref={previewHeading} tabIndex={-1}>Review backup before restoring</h3>
         <p>{importPreview.fileName} · {importPreview.profiles} members · {importPreview.templates} activity templates.</p>
-        {importPreview.excluded?<><p role="alert"><strong>Restore blocked:</strong> {importPreview.excluded} historical record exclusions or field changes detected. Current workspace and source backup are unchanged.</p>
+        {importPreview.excluded?<><p role="alert"><strong>Restore blocked:</strong> {importPreview.excluded} historical record exclusions, field changes or conflicts detected. Current workspace and source backup are unchanged.</p>
           <ul>{importPreview.issues.map((issue,i)=><li key={i}><strong>{issue.member} — {issue.category} ({issue.count})</strong><span>{issue.reason}</span></li>)}</ul>
           <p>Keep the original backup and review the rejected or changed records before choosing a corrected file. No partial restore is performed.</p>
         </>:<p>No exclusions detected in the checked historical record collections. Source fields checked for changes. Restoring replaces the current workspace, not merges it. Export current data first if needed.</p>}
+        {importPreview.replacement&&(importPreview.replacement.retained||importPreview.replacement.omitted||importPreview.replacement.added||importPreview.replacement.conflicts)?<section className="af-handoff-replacement" aria-label="Saved handoff review replacement consequences">
+          <h4>Saved handoff review replacement consequences</h4>
+          <p>{importPreview.replacement.retained} exact retained · {omitted} omitted · {importPreview.replacement.added} incoming new · {importPreview.replacement.conflicts} conflicts.</p>
+          {omitted?<><p role="alert">Replacing this workspace would remove {omitted} saved handoff reviews across {importPreview.replacement.omittedMembers} current members from this browser workspace. Export current data first. No merge is performed.</p>
+          <label className="checkbox-row"><input className="af-handoff-omission-ack" type="checkbox" checked={acknowledged} disabled={importPreview.excluded>0||importPreview.stale} onChange={e=>setAcknowledgedReview(e.target.checked?importPreview.reviewId:null)}/> I understand the omitted saved reviews will not be retained in this replacement.</label></>:null}
+        </section>:null}
         {importPreview.compatibility?.length?<details className="af-import-compatibility"><summary>Compatible legacy representations ({importPreview.compatibility.length})</summary><p>These specific differences do not change saved observations, answers, or correction history.</p><ul>{importPreview.compatibility.map((item,i)=><li key={i}><strong>{item.member} — {item.category}</strong><span>{item.reason}</span></li>)}</ul></details>:null}
         {importPreview.stale?<p role="alert">Current workspace changed since this review. Select the backup again.</p>:null}
-        <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale} onClick={onConfirmImport}>Replace current workspace</button></div>
+        <div className="row-actions"><button type="button" className="secondary-button" onClick={onCancelImport}>Cancel restore</button><button type="button" className="secondary-button" disabled={importPreview.excluded>0||importPreview.stale||!acknowledged} onClick={()=>onConfirmImport(acknowledged)}>Replace current workspace</button></div>
       </section>:null}
 
       {exportStatus ? (
