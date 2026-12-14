@@ -597,19 +597,7 @@ const {
   
   
   
-  return (
-    <main id="accessflow-main" className={`app-shell af-shell af-mode-${mode}`}>
-      <a className="skip-link" href="#accessflow-content">Skip to main content</a>
-      <header className="app-header">
-        <div>
-          <p className="app-kicker">Independence & support</p>
-          <h1>AccessFlow</h1>
-          <p className="app-description">
-            {mode==="staff"?"Daily support, documentation and member management.":"My day, my choices, my communication."}
-          </p>
-        </div>
-
-        <ModeToggle
+  const modeControls=(<ModeToggle
           mode={mode}
           onModeChange={handleModeChange}
           theme={theme}
@@ -621,13 +609,25 @@ const {
           }}
           textToSpeechAvailable={typeof window !== "undefined" && Boolean(window.speechSynthesis)}
           hideStaffSwitch={mode === "student" && safeStaffSecurity.hideStaffSwitchInStudentMode}
-        />
+        />);
+  return (
+    <main id="accessflow-main" className={`app-shell af-shell af-mode-${mode}`}>
+      <a className="skip-link" href="#accessflow-content">Skip to main content</a>
+      <header className="app-header">{mode==="student"?<svg className="af-member-landscape" aria-hidden="true" viewBox="0 0 640 140" preserveAspectRatio="xMidYMax slice"><circle cx="320" cy="118" r="49" fill="#FFD86B"/><g fill="#F8FDFF" opacity=".88"><ellipse cx="115" cy="28" rx="47" ry="15"/><ellipse cx="95" cy="19" rx="24" ry="18"/><ellipse cx="490" cy="35" rx="48" ry="13"/><ellipse cx="470" cy="25" rx="25" ry="19"/></g><path d="M0 113Q105 68 214 117Q320 83 432 112Q530 70 640 112V140H0Z" fill="#AADF93"/><path d="M0 130Q105 96 205 128Q315 109 425 133Q535 102 640 123V140H0Z" fill="#73B987"/></svg>:null}
+        <div>
+          {mode==="staff"?<p className="app-kicker">Independence & support</p>:null}
+          <h1>AccessFlow</h1>
+          {mode==="staff"?<p className="app-description">Daily support, documentation and member management.</p>:<span className="af-member-mode-pill">My space</span>}
+        </div>
+
+        {mode==="staff"?modeControls:null}
+        {mode==="student"?<div className="af-member-identity"><span className="af-member-name">{selectedProfile?.name??"My space"}</span><a className="af-member-settings-link" href="#af-member-display-controls" aria-label="Member display and mode settings"><span aria-hidden="true">⚙</span><span>Settings</span></a></div>:null}
       </header>
 
       {deploymentMode === "demo" ? (
         <aside className="prototype-warning" role="note">
-          <strong>Public demonstration — fictional data only</strong>
-          <p>{mode==="student"?"No account or cloud sync. Browser-only changes. Never enter real member or staff information.":"No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information."}</p>
+          <strong>{mode==="student"?"Fictional demo only":"Public demonstration — fictional data only"}</strong>
+          <p>{mode==="student"?"No real personal data. No account or cloud sync. Changes stay in this browser.":"No account or cloud synchronization. Changes stay in this browser. Never enter real member or staff information."}</p>
         </aside>
       ) : null}
       {deploymentMode==="demo"&&mode!=="student"?presentationControl:null}
@@ -895,6 +895,7 @@ const {
       )}
       </Suspense>
       </div>
+      {mode==="student"?<section id="af-member-display-controls" className="af-member-display-controls" aria-label="Member display and mode settings"><h2>Settings</h2>{modeControls}</section>:null}
       {deploymentMode==="demo"&&mode==="student"?<div className="af-member-demo-settings">{presentationControl}</div>:null}
     </main>
   );

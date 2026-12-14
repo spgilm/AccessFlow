@@ -7,6 +7,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
 import MemberNavigation from "./MemberNavigation.jsx";
+import MemberIllustration from "./MemberIllustration.jsx";
+import {memberRouteArt} from "../../utils/memberIllustration.js";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {resolveMemberRoute} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
@@ -130,7 +132,11 @@ export default function StudentView({
   useEffect(()=>{
     if(requestedRoute.current!==activeStudentTab)return;
     requestedRoute.current=null;
-    Array.from(memberRoot.current?.querySelectorAll("[data-member-route]")??[]).find(el=>el.dataset.memberRoute===activeStudentTab)?.focus();
+    const root=memberRoot.current;
+    const top=Array.from(root?.querySelectorAll(".af-member-return-bar [data-member-route],.af-member-navigation [data-member-route]")??[]).find(el=>el.dataset.memberRoute===activeStudentTab);
+    if(top&&(!root?.querySelector(".af-member-return-bar")||top.closest(".af-member-return-bar")))top.focus();
+    else {const heading=root?.querySelector(".student-tab-screen h2");if(heading){heading.tabIndex=-1;heading.focus();}else top?.focus();}
+    window.scrollTo({top:0,behavior:"instant"});
   },[activeStudentTab]);
   function navigateFromShortcut(route){requestedRoute.current=route;setActiveStudentTab(route);}
 
@@ -230,23 +236,21 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
+  const navigation=(studentTabs.length > 1 ? (
+        <MemberNavigation
+          key={profile?.id}
+          tabs={studentTabs}
+          activeTab={activeStudentTab}
+          onChange={navigateFromShortcut}
+          compact={displaySettings?.compactMemberNavigation===true}
+          symbols={shouldShowVisuals(displaySettings)?memberRouteSymbols:{}}
+        />
+      ) : null);
   return (
     <div ref={memberRoot} className={studentFlowClasses} data-member-page={activeStudentTab}>
-      {!hideStaffAccess ? (
-        <StaffAccessPanel
-          session={session}
-          authStatus={authStatus}
-          isAuthWorking={isAuthWorking}
-          onSignIn={onSignIn}
-          onSignUp={onSignUp}
-          onGoogleSignIn={onGoogleSignIn}
-          onSignOut={onSignOut}
-          onOpenStaffMode={onOpenStaffMode}
-        />
-      ) : null}
 
-      <div className="af-member-header"><section className="student-profile-strip" aria-label="Active member profile"><span>My space</span><strong>{profile?.name??"No profile selected"}</strong></section>
-      <div className="af-member-shortcuts" role="group" aria-label="Optional tools">{profile?.careSelfReportEnabled?<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="care"} onClick={()=>setActiveStudentTab("care")}>My reports</button>:null}<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="faq"} onClick={()=>setActiveStudentTab("faq")}>How to use</button></div></div>
+
+
 
       {activeStudentTab === "faq" && displaySettings?.showStudentToolSummary !== false ? (
         <details className="af-faq-item">
@@ -259,16 +263,8 @@ useEffect(() => {
 
       {activeStudentTab==="schedule"&&!isFirstThenOnly?<MemberDailyFocus activities={activities} tabs={studentTabs} displaySettings={displaySettings} onOpenActivity={openCurrentActivity} onNavigate={navigateFromShortcut}/>:null}
 
-      {studentTabs.length > 1 ? (
-        <MemberNavigation
-          key={profile?.id}
-          tabs={studentTabs}
-          activeTab={activeStudentTab}
-          onChange={setActiveStudentTab}
-          compact={displaySettings?.compactMemberNavigation===true}
-          symbols={shouldShowVisuals(displaySettings)?memberRouteSymbols:{}}
-        />
-      ) : null}
+      {activeStudentTab==="schedule"?navigation:null}
+      {activeStudentTab!=="schedule"&&studentTabs.length>1?<nav className="af-member-return-bar" aria-label="Quick navigation">{studentTabs.filter(tab=>["schedule","board","help","relax"].includes(tab.id)).map(tab=><button type="button" key={tab.id} data-member-route={tab.id} aria-pressed={tab.id===activeStudentTab} aria-label={tab.id==="schedule"?"Back to my day":tab.label} onClick={()=>navigateFromShortcut(tab.id)}>{shouldShowVisuals(displaySettings)?<MemberIllustration name={memberRouteArt(tab.id)}/>:null}<span>{tab.id==="schedule"?"Home":tab.label}</span></button>)}</nav>:null}
 
       {activeStudentTab === "faq" ? <HelpCenter audience="member" availableRoutes={[...studentTabs.map(t=>t.id),...(profile?.careSelfReportEnabled?["care"]:[])]} onNavigate={setActiveStudentTab} onBack={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}/> : null}
       {activeStudentTab === "care" && profile?.careSelfReportEnabled ? <section className="student-tab-screen" aria-labelledby="member-care-heading"><div className="af-page-heading"><div><h2 id="member-care-heading">My daily reports</h2><p>Choose what you want to share with staff.</p></div><button type="button" className="secondary-button" onClick={()=>setActiveStudentTab(studentTabs[0]?.id??"schedule")}>Back to my day</button></div><CareObservationForm key={profile.id} channel="member" unitSystem={profile.tracking?.unitSystem} onRecord={onRecordCare}/></section>:null}
@@ -783,6 +779,21 @@ useEffect(() => {
         </section>
       ) : null}
 
+      {activeStudentTab!=="schedule"?navigation:null}
+      <div className="af-member-header">
+      <div className="af-member-shortcuts" role="group" aria-label="Optional tools">{profile?.careSelfReportEnabled?<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="care"} onClick={()=>setActiveStudentTab("care")}>My reports</button>:null}<button type="button" className="secondary-button" aria-pressed={activeStudentTab==="faq"} onClick={()=>setActiveStudentTab("faq")}>How to use</button></div></div>
+      {!hideStaffAccess ? (
+        <StaffAccessPanel
+          session={session}
+          authStatus={authStatus}
+          isAuthWorking={isAuthWorking}
+          onSignIn={onSignIn}
+          onSignUp={onSignUp}
+          onGoogleSignIn={onGoogleSignIn}
+          onSignOut={onSignOut}
+          onOpenStaffMode={onOpenStaffMode}
+        />
+      ) : null}
       <PrototypeSafetyFooter mode="student" />
     </div>
   );

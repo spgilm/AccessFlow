@@ -53,7 +53,7 @@ export default function StudentChoiceBoard({
   useEffect(() => {
     const categoryIds = usedCategories.map((category) => category.id);
 
-    if (categoryIds.length > 0 && !categoryIds.includes(activeCategory)) {
+    if (categoryIds.length > 0 && activeCategory!=="all" && !categoryIds.includes(activeCategory)) {
       setActiveCategory(categoryIds[0]);
     }
   }, [activeCategory, usedCategories]);
@@ -124,69 +124,23 @@ export default function StudentChoiceBoard({
           {messageParts.length?<div className="af-message-parts">{messageParts.map((part,i)=><span className="af-message-part" key={i}>{showVisuals&&part.visual?<MemberVisual visual={part.visual}/>:null}<span>{part.label}</span></span>)}</div>:<span>Choose words</span>}
         </div>
 
-        <div className="aac-message-actions">
-          <button type="button" className="primary-wide-button" onClick={sayMessage} disabled={!sentenceText}>
-            {showVisuals?<MemberIllustration name="say"/>:null}<span>Say message</span>
-          </button>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => setMessageParts((current) => current.slice(0, -1))}
-            disabled={messageParts.length === 0}
-          >
-            {showVisuals?<MemberIllustration name="undo"/>:null}<span>Remove last word</span>
-          </button>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => setMessageParts([])}
-            disabled={messageParts.length === 0}
-          >
-            {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
-          </button>
-        </div>
-      </div>
 
-<div className="aac-starter-row" role="group" aria-label="Phrase starters">
-  {phraseStarters.map((starter) => (
-    <button
-      key={starter.label}
-      type="button"
-      className="secondary-button"
-      onClick={() => addStarter(starter)}
-    >
-      {starter.label}
-    </button>
-  ))}
-</div>
 
-{recentChoices.length > 0 ? (
-  <details className="aac-recent-details">
-    <summary>Recently used</summary>
-    <div className="aac-recent-grid">
-      {recentChoices.map((choice) => (
-        <button key={choice.id} type="button" onClick={() => addMessagePart(choice)}>
-          {choice.label}
-        </button>
-      ))}
-    </div>
-  </details>
-) : null}
-
-      {hasFavorites?<div className="af-aac-view" role="group" aria-label="Word choices"><button type="button" className="secondary-button" aria-pressed={!favoritesOnly} onClick={()=>setFavoritesOnly(false)}>All my words</button><button type="button" className="secondary-button" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(true)}>My favorites</button></div>:null}
+      {hasFavorites?<div className="af-aac-view" role="group" aria-label="Word choices"><button type="button" className="secondary-button" aria-pressed={!favoritesOnly&&activeCategory==="all"} onClick={()=>{setFavoritesOnly(false);setActiveCategory("all");}}>All</button><button type="button" className="secondary-button" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(true)}>Favorites</button></div>:null}
       {usedCategories.length > 1 && !(favoritesOnly&&hasFavorites) ? (
         <div className="aac-category-tabs" role="group" aria-label="Communication categories">
-          {usedCategories.map((category) => (
+          {usedCategories.filter(category=>["core","needs","feelings"].includes(category.id)||category.id===activeCategory).map((category) => (
             <button
               key={category.id}
               type="button"
               className={activeCategory === category.id ? "is-active" : ""}
-              onClick={() => setActiveCategory(category.id)}
+              onClick={() => {setFavoritesOnly(false);setActiveCategory(category.id);}}
               aria-pressed={activeCategory === category.id}
             >
               {category.label}
             </button>
           ))}
+          {usedCategories.some(c=>!["core","needs","feelings"].includes(c.id))?<select className="af-aac-category-more" aria-label="More communication categories" value={["core","needs","feelings","all"].includes(activeCategory)?"":activeCategory} onChange={e=>{if(e.target.value){setFavoritesOnly(false);setActiveCategory(e.target.value);}}}><option value="">More</option>{usedCategories.filter(c=>!["core","needs","feelings"].includes(c.id)).map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select>:null}
         </div>
       ) : null}
 
@@ -213,6 +167,55 @@ export default function StudentChoiceBoard({
         </div>
       )}
 
+        <div className="aac-message-actions">
+          <button type="button" className="primary-wide-button" aria-label="Say message" onClick={sayMessage} disabled={!sentenceText}>
+            {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            aria-label="Remove last word" onClick={() => setMessageParts((current) => current.slice(0, -1))}
+            disabled={messageParts.length === 0}
+          >
+            {showVisuals?<MemberIllustration name="undo"/>:null}<span>Undo</span>
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setMessageParts([])}
+            disabled={messageParts.length === 0}
+          >
+            {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
+          </button>
+        </div>
+      </div>
+      <details className="af-aac-more-phrases"><summary>More phrases</summary><div className="aac-starter-row" role="group" aria-label="Phrase starters">
+  {phraseStarters.map((starter) => (
+    <button
+      key={starter.label}
+      type="button"
+      className="secondary-button"
+      onClick={() => addStarter(starter)}
+    >
+      {starter.label}
+    </button>
+  ))}
+</div>
+
+{recentChoices.length > 0 ? (
+  <details className="aac-recent-details">
+    <summary>Recently used</summary>
+    <div className="aac-recent-grid">
+      {recentChoices.map((choice) => (
+        <button key={choice.id} type="button" onClick={() => addMessagePart(choice)}>
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  </details>
+) : null}
+
+</details>
       {safeLibraryItems.length > 0 ? (
         <>
           <h3 className="choice-board-subheading">Activities</h3>
@@ -238,7 +241,7 @@ export default function StudentChoiceBoard({
         </>
       ) : null}
 
-      {activeCategory && showWords && !(favoritesOnly&&hasFavorites) ? (
+      {activeCategory && activeCategory!=="all" && showWords && !(favoritesOnly&&hasFavorites) ? (
         <p className="field-help">
           Current page: {getChoiceBoardCategoryLabel(activeCategory)}
         </p>

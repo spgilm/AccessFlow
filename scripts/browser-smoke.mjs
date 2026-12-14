@@ -105,7 +105,9 @@ try {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
   assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('.af-member-demo-settings')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"member workspace precedes demonstration settings");
   assert.ok(await evaluate("document.querySelectorAll('.af-member-primary-routes button .af-member-illustration svg').length>=4"));
+  assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('#af-member-display-controls')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"display and staff mode controls follow member workspace");
   await auditExpanded("member-primary-navigation",".af-member-primary-routes",4);
+  await auditExpanded("member-illustrated-home-navigation",".af-member-navigation",6);
   await auditExpanded("member-secondary-navigation",".af-member-extra-routes",2);
   await auditExpanded("member-demo-settings",".af-member-demo-settings",2);
   assert.equal(await evaluate("document.querySelectorAll('.af-member-navigation button[data-member-route][aria-pressed=true]').length"),1);
@@ -529,6 +531,7 @@ try {
   // Member-first entry must be readable and reachable without changing task completion.
   await poll(()=>evaluate("Boolean(document.querySelector('.af-member-now-action'))"),"member daily focus");
   const beforeDailyFocus=await evaluate("JSON.stringify([...document.querySelectorAll('.activity-card')].map(e=>e.classList.contains('is-complete')))");
+  await poll(()=>evaluate("(()=>{const e=document.querySelector('.af-member-now-action [data-scene=library] img');return Boolean(e&&e.complete&&e.naturalWidth>0)})()"),"approved library artwork loaded");
   await auditExpanded("member-daily-focus",".af-member-daily-focus",3);
   await resize(1440,900);
   await evaluate("document.querySelector('.af-member-now-action').click()");
@@ -541,7 +544,10 @@ try {
   await click(".workflow-tabs button","Talk");
   await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
   await auditExpanded("member-aac-composer",".aac-sentence-strip",3);
+  assert.equal(await evaluate("Boolean(document.querySelector('.aac-sentence-strip .choice-board-grid').compareDocumentPosition(document.querySelector('.aac-message-actions')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"picture vocabulary precedes Say and Clear controls");
+  assert.ok(await evaluate("Boolean(document.querySelector('.af-member-return-bar [data-member-route=board]'))"));
   await auditExpanded("member-illustrated-aac",".aac-board-screen",4);
+  await auditExpanded("member-task-return-navigation",".af-member-return-bar",4);
   await click(".workflow-tabs button","Schedule");
   console.log("PASS member daily focus, explicit help navigation and empty AAC guard");
   // Exercise an actual populated, expanded task, including the timer and prompt.
