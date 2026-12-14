@@ -1,7 +1,11 @@
 /**
  * Student-facing daily check-in.
  */
-export default function StudentCheckInPanel({ onRecordCheckIn }) {
+import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
+import {memberCheckInArt} from "../../../utils/sitewideArt.js";
+export default function StudentCheckInPanel({ onRecordCheckIn,displaySettings }) {
+  const visuals=shouldShowVisuals(displaySettings);
   const feelings = [
     ["Happy", "😀"],
     ["Sad", "😢"],
@@ -26,7 +30,7 @@ export default function StudentCheckInPanel({ onRecordCheckIn }) {
       <div className="checkin-group" aria-label="Feelings">
         {feelings.map(([label, emoji]) => (
           <button key={label} type="button" onClick={() => record({ feeling: label })}>
-            <span aria-hidden="true">{emoji}</span>
+            {visuals?<MemberVisual visual={emoji}/>:null}
             <strong>{label}</strong>
           </button>
         ))}
@@ -35,7 +39,7 @@ export default function StudentCheckInPanel({ onRecordCheckIn }) {
       <div className="checkin-group compact-checkin-group" aria-label="Energy">
         {energyLevels.map((level) => (
           <button key={level} type="button" onClick={() => record({ energy: level })}>
-            {level}
+            {visuals?<MemberIllustration name={memberCheckInArt(level)}/>:null}<strong>{level}</strong>
           </button>
         ))}
       </div>
@@ -43,7 +47,7 @@ export default function StudentCheckInPanel({ onRecordCheckIn }) {
       <div className="checkin-group compact-checkin-group" aria-label="Need">
         {needs.map((need) => (
           <button key={need} type="button" onClick={() => record({ need })}>
-            {need}
+            {visuals?<MemberIllustration name={memberCheckInArt(need)}/>:null}<strong>{need}</strong>
           </button>
         ))}
       </div>

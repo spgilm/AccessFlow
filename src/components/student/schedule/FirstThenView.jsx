@@ -5,7 +5,7 @@
  */
 import { getFirstThenActivities } from "../../../utils/activityHelpers.js";
 import EmptyState from "../../shared/EmptyState.jsx";
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberScene from "../MemberScene.jsx";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 
 function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleActivityComplete, displaySettings }) {
@@ -27,7 +27,8 @@ function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleAct
         onClick={() => onSelectActivity(activity.id)}
         aria-label={`Open ${label}: ${activity.label}`}
       >
-        {shouldShowVisuals(displaySettings)?<VisualSupport
+        {shouldShowVisuals(displaySettings)?<MemberScene
+          label={activity.completed?"":activity.label}
           visual={activity.completed ? "✅" : activity.visual ?? activity.emoji}
           className="first-then-visual"
         />:null}

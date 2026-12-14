@@ -5,7 +5,7 @@
  * routine sections without requiring the student to build a whole day from scratch.
  */
 import { useMemo, useState } from "react";
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberScene from "../MemberScene.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 
 const builderSections = [
@@ -119,9 +119,11 @@ export default function StudentGuidedScheduleBuilder({
                     className={selected ? "guided-choice-card is-selected" : "guided-choice-card"}
                     onClick={() => selectChoice(section.id, item.id)}
                     aria-pressed={selected}
+                    aria-label={item.label}
                   >
                     {showVisuals ? (
-                      <VisualSupport
+                      <MemberScene
+                        label={item.label}
                         visual={item.visual ?? item.emoji}
                         className="guided-choice-visual"
                       />

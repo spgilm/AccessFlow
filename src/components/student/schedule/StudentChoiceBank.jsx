@@ -4,7 +4,7 @@
  * Comment added in v15 to make the prototype easier to study and modify.
  */
 import { useMemo, useState } from "react";
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberScene from "../MemberScene.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 
 export default function StudentChoiceBank({
@@ -81,7 +81,8 @@ export default function StudentChoiceBank({
               aria-label={`Add ${item.label} to schedule`}
             >
               {showVisuals ? (
-                <VisualSupport
+                <MemberScene
+                  label={item.label}
                   visual={item.visual ?? item.emoji}
                   className="choice-card-visual"
                 />

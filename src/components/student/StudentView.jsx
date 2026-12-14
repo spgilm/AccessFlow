@@ -284,7 +284,7 @@ useEffect(() => {
           ) : null}
 
           {displaySettings?.showCheckIn !== false ? (
-            <StudentCheckInPanel onRecordCheckIn={onRecordCheckIn} />
+            <StudentCheckInPanel onRecordCheckIn={onRecordCheckIn} displaySettings={displaySettings}/>
           ) : null}
 
           {displaySettings?.showRewardBoard !== false ? (

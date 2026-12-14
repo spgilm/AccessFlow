@@ -5,6 +5,8 @@
  */
 import EmojiPickerButton from "./EmojiPickerButton.jsx";
 import TimerButton from "./TimerButton.jsx";
+import MemberScene from "../student/MemberScene.jsx";
+import MemberIllustration from "../student/MemberIllustration.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../data/displaySettings.js";
 
 export default function ActivityCard({
@@ -44,6 +46,7 @@ export default function ActivityCard({
           aria-pressed={isSelected}
           aria-label={`${actionText} for ${activity.label}. Status: ${statusText}.`}
         >
+          {showVisuals?<MemberScene label={activity.label} visual={activity.visual??activity.emoji} className="af-activity-picture"/>:null}
           {showText ? (
             <span className="activity-text">
               <span className="activity-label">{activity.label}</span>
@@ -71,7 +74,7 @@ export default function ActivityCard({
             : `Mark ${activity.label} as complete`
         }
       >
-        {activity.completed ? "Undo" : "Done"}
+        {showVisuals?<MemberIllustration name={activity.completed?"undo":"yes"}/>:null}<span>{activity.completed ? "Undo" : "Done"}</span>
       </button>
       </div>
     </article>

@@ -1,0 +1,18 @@
+export const sitewideArt={
+ batteryLow:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="17" height="28" rx="3" fill="#F2AA75" stroke="none"/></>,
+ batteryMid:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="36" height="28" rx="3" fill="#F8D56E" stroke="none"/></>,
+ batteryFull:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="55" height="28" rx="3" fill="#83D6A4" stroke="none"/></>,
+ money:<><rect x="9" y="25" width="78" height="46" rx="8" fill="#B9E7B3"/><circle cx="48" cy="48" r="16" fill="#F3FFF1"/><path d="M48 35v26m9-21q-21-9-18 6 1 4 9 4 14 2 7 10" strokeWidth="4"/></>,
+ shopping:<><path d="M12 23h9l12 43h43l13-31H25" fill="#D3E8FC"/><path d="M35 45h39M39 55h30" strokeWidth="3"/><circle cx="40" cy="78" r="6" fill="#7F9AB9"/><circle cx="73" cy="78" r="6" fill="#7F9AB9"/></>,
+ bus:<><rect x="12" y="16" width="72" height="62" rx="12" fill="#F9D16E"/><rect x="20" y="24" width="56" height="28" rx="5" fill="#D3EBFF"/><path d="M48 24v28M15 63h66"/><circle cx="28" cy="77" r="8" fill="#60748C"/><circle cx="68" cy="77" r="8" fill="#60748C"/></>,
+ work:<><rect x="12" y="32" width="72" height="46" rx="9" fill="#DCA982"/><path d="M34 32V20h28v12M12 49h72" fill="none"/><rect x="42" y="42" width="12" height="14" rx="3" fill="#F8D56E"/></>,
+ boundaries:<><path d="M28 77 14 51q-3-7 4-10 5-2 11 8V20q0-8 7-8 6 0 6 8v17-23q0-7 7-7 6 0 6 7v23-18q0-7 7-7 6 0 6 7v25-12q0-7 7-7 6 0 6 7v24q0 25-22 29H41Z" fill="#EAC093"/></>,
+ friends:<><circle cx="31" cy="29" r="15" fill="#DFAE83"/><circle cx="66" cy="31" r="15" fill="#A6CFF8"/><path d="M8 80q0-30 23-30t23 30Z" fill="#8DCDA7"/><path d="M45 80q0-30 21-30t21 30Z" fill="#C6ADF5"/></>,
+ wheel:<><circle cx="48" cy="48" r="36" fill="#F6D372"/><path d="M48 48 48 12A36 36 0 0 1 84 48Z" fill="#91D6AD"/><path d="M48 48 84 48A36 36 0 0 1 48 84Z" fill="#B5A2F4"/><path d="M48 48 48 84A36 36 0 0 1 12 48Z" fill="#8DC8F3"/><circle cx="48" cy="48" r="6" fill="#fff"/><path d="m42 5 12 0-6 16z" fill="#F58182"/></>,
+ letters:<><rect x="13" y="14" width="70" height="68" rx="12" fill="#D9EBFF"/><path d="m25 65 13-36 13 36M30 51h16M58 31h8q11 0 11 10t-11 10h-8zm0 20h10q12 0 12 9t-12 9H58Z" strokeWidth="5"/></>,
+ gridgame:<><rect x="12" y="12" width="72" height="72" rx="12" fill="#F5E9FF"/><path d="M36 15v66M60 15v66M15 36h66M15 60h66" strokeWidth="3"/><path d="m20 20 10 10m0-10L20 30m24 14 9 9m0-9-9 9" stroke="#7457BF" strokeWidth="4"/><circle cx="72" cy="24" r="6" fill="none" stroke="#38A987" strokeWidth="4"/><circle cx="24" cy="72" r="6" fill="none" stroke="#38A987" strokeWidth="4"/></>,
+ snake:<><path d="M19 72h43q16 0 16-16t-16-16H32q-13 0-13-12t13-12h22" fill="none" stroke="#67BD84" strokeWidth="17"/><circle cx="60" cy="16" r="12" fill="#67BD84"/><circle cx="63" cy="13" r="2.5" fill="#203958"/></>,
+ dino:<><path d="M9 60q18 4 25-13l8-20q6-15 23-15h16v26H66v16q0 18-18 18v13H36V68Q17 77 9 60Z" fill="#81D3A0"/><circle cx="71" cy="22" r="3" fill="#203958"/><path d="M60 39h18"/></>,
+ memory:<><rect x="10" y="20" width="43" height="59" rx="8" fill="#A8CEF6"/><rect x="43" y="15" width="43" height="59" rx="8" fill="#F4D0ED"/><path d="m64 28 6 10 12 2-9 8 2 12-11-6-11 6 2-12-9-8 12-2Z" fill="#F7D978" strokeWidth="2"/></>,
+ bird:<><path d="M19 57q-4-28 23-34 30-4 34 26 8 19-17 25-29 7-40-17Z" fill="#90C9F6"/><path d="M74 43 90 50 74 57" fill="#F8D06B"/><path d="M31 47q18-10 26 13-21 14-26-13Z" fill="#5FA8E8"/><circle cx="65" cy="38" r="4" fill="#203958"/></>
+};

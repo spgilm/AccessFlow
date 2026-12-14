@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ChoiceWheel from "./ChoiceWheel.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {memberGameDetails} from "../../../utils/memberExperience.js";
+import MemberIllustration from "../MemberIllustration.jsx";
+import {memberGameArt} from "../../../utils/sitewideArt.js";
 
 const rpsChoices = [
   { id: "rock", label: "Rock", visual: "✊" },
@@ -705,7 +707,7 @@ export default function StudentGamesPanel({displaySettings}) {
             aria-label={game.label}
             data-game-symbol={shouldShowVisuals(displaySettings)?memberGameDetails(game.id).symbol:undefined}
           >
-            {game.label}
+            {shouldShowVisuals(displaySettings)?<MemberIllustration name={memberGameArt(game.id)}/>:null}<span>{game.label}</span>
           </button>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import {sitewideArt} from "./SitewideArt.jsx";
 import VisualSupport from "../shared/VisualSupport.jsx";
 import {memberVisualArt} from "../../utils/memberIllustration.js";
 // Original simple local pictograms. Decorative because controls retain meaningful text/accessible names.
@@ -31,7 +32,7 @@ const art={
  clock:<><circle cx="48" cy="48" r="34" fill="#F9D88D"/><path d="M48 25v24l16 9" strokeWidth="6"/></>,
 };
 export default function MemberIllustration({name,className=""}){
- return <span className={"af-member-illustration "+className} aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="#203958" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">{art[name]??art.star}</svg></span>;
+ return <span className={"af-member-illustration "+className} aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="#203958" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">{(Object.hasOwn(sitewideArt,name)?sitewideArt[name]:art[name])??art.star}</svg></span>;
 }
 export function MemberVisual({visual,className="",fallback}){
  const name=memberVisualArt(visual);

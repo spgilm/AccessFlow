@@ -5,7 +5,7 @@
  * pick a staff-approved choice and add it directly to the student's schedule.
  */
 import { useState } from "react";
-import VisualSupport from "../../shared/VisualSupport.jsx";
+import MemberScene from "../MemberScene.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 
 export default function StudentScheduleChoiceLauncher({
@@ -61,14 +61,15 @@ export default function StudentScheduleChoiceLauncher({
                 aria-label={`Add ${choice.label} to my schedule`}
               >
                 {showVisuals ? (
-                  <VisualSupport
+                  <MemberScene
+                    label={choice.label}
                     visual={choice.visual ?? choice.emoji}
                     className="schedule-choice-visual"
                   />
                 ) : null}
                 {showText ? (
                   <>
-                    <span className="af-schedule-choice-copy"><strong>{choice.label}</strong><small>Add to my schedule</small></span>
+                    <span className="af-schedule-choice-copy"><strong>{choice.label}</strong></span>
                   </>
                 ) : null}
               </button>
