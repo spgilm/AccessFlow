@@ -25,5 +25,14 @@ export const sitewideArt={
  heart:<path d="M48 82 14 49Q-1 26 22 17 38 11 48 30 58 11 74 17 97 26 82 49Z" fill="#F2A2B5"/>,
  circle:<circle cx="48" cy="48" r="35" fill="#91D2AB"/>,
  mosaic:<><rect x="10" y="10" width="76" height="76" rx="12" fill="#EEF2FE"/><rect x="17" y="17" width="27" height="27" rx="6" fill="#FAD66E"/><circle cx="65" cy="31" r="14" fill="#92D6B0"/><rect x="17" y="52" width="27" height="27" rx="6" fill="#9FCBF5"/><path d="M65 78 52 64q-7-13 3-13 8-2 10 6 4-8 11-6 10 0 3 13Z" fill="#F2A2B5" strokeWidth="2"/></>,
+ pizza:<><circle cx="48" cy="48" r="38" fill="#D99D5E"/><circle cx="48" cy="48" r="31" fill="#F8D679"/><path d="M48 17v62M17 48h62" stroke="#B77F47" strokeWidth="2"/><circle cx="31" cy="33" r="7" fill="#DB776B"/><circle cx="64" cy="62" r="7" fill="#DB776B"/></>,
+ cheese:<><path d="M12 45 65 15 85 45v33H12Z" fill="#F4CD66"/><path d="M12 45h73" strokeWidth="3"/><circle cx="31" cy="61" r="5" fill="#D7A94A"/><circle cx="64" cy="67" r="6" fill="#D7A94A"/></>,
+ tomato:<><circle cx="48" cy="52" r="31" fill="#EF8174"/><path d="m48 25-15-8 4 13-10 5 21-3 18 3-7-8 5-12Z" fill="#74BB87"/></>,
+ mushroom:<><path d="M38 48h20l6 33H32Z" fill="#F7E6D1"/><path d="M9 49q2-34 39-34t39 34Z" fill="#C99B79"/></>,
+ pepper:<><path d="M48 25q-26-15-31 12-6 33 25 46 33-6 38-36 4-27-32-22Z" fill="#85C894"/><path d="M48 26q-4-12 8-16" stroke="#367B54" strokeWidth="7"/></>,
+ cat:<><path d="m18 43 2-30 23 18h10l23-18 2 30q12 34-30 39Q6 77 18 43Z" fill="#EAC091"/><circle cx="33" cy="47" r="4" fill="#203958"/><circle cx="63" cy="47" r="4" fill="#203958"/><path d="m44 57 4 4 4-4m-4 4v5m-26-7h13m26 0h13" strokeWidth="3"/></>,
+ sofa:<><rect x="21" y="22" width="54" height="43" rx="12" fill="#A9CFF1"/><path d="M13 44q-8 0-8 10v23h86V54q0-10-8-10t-9 10v9H22v-9q0-10-9-10Z" fill="#82B5E3"/><path d="M20 77v7m56-7v7" strokeWidth="5"/></>,
+ lamp:<><path d="M48 47v34M29 82h38" strokeWidth="7"/><path d="M33 13h30l15 38H18Z" fill="#F9D882"/></>,
+ cup:<><path d="M15 24h54v52H15Z" fill="#B7D7F4"/><path d="M69 32q22-3 22 16T69 62" fill="none" strokeWidth="7"/><path d="M27 14q-6-6 0-11m16 11q-6-6 0-11" stroke="#A2B9D0" strokeWidth="3"/></>,
  bird:<><path d="M19 57q-4-28 23-34 30-4 34 26 8 19-17 25-29 7-40-17Z" fill="#90C9F6"/><path d="M74 43 90 50 74 57" fill="#F8D06B"/><path d="M31 47q18-10 26 13-21 14-26-13Z" fill="#5FA8E8"/><circle cx="65" cy="38" r="4" fill="#203958"/></>
 };

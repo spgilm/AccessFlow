@@ -1187,3 +1187,24 @@
 .af-shell .student-flow.af-member-density-spacious :is(.af-world-picker,.af-world-tiles,.af-mosaic-board){gap:.85rem}
 .af-shell .student-flow.af-member-reading-large .af-play-lab button {font-size:1.15rem;line-height:1.35}
 @media(max-width:400px){.af-shell .student-flow .af-world-picker,.af-shell .student-flow .af-world-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* More play worlds: bounded creative tools, visible choices and no timing demands. */
+.af-shell .student-flow .af-world-launch {display:grid;gap:.65rem;min-width:0}
+.af-shell .student-flow .af-more-worlds {min-height:max(52px,var(--tap-target));border-radius:18px}
+.af-shell .student-flow :is(.af-world-stage,.af-pizza-preview){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6rem;padding:.75rem;border-radius:20px;background:var(--primary-soft);min-width:0;text-align:center}
+.af-shell .student-flow .af-world-stage > .af-member-illustration,.af-shell .student-flow .af-pizza-preview > .af-member-illustration{width:clamp(5rem,25vw,9rem);height:clamp(5rem,25vw,9rem)}
+.af-shell .student-flow .af-world-stage > :is(h4,p){flex-basis:100%}
+.af-shell .student-flow .af-pizza-topping,.af-shell .student-flow .af-cafe-tray > span{display:grid;justify-items:center;gap:.3rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .student-flow .af-pizza-topping .af-member-illustration,.af-shell .student-flow .af-cafe-tray .af-member-illustration{width:2.8rem;height:2.8rem}
+.af-shell .student-flow :is(.af-room-board,.af-pairs-board,.af-color-board){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:min(100%,30rem);margin:auto}
+.af-shell .student-flow :is(.af-room-board,.af-pairs-board,.af-color-board) button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:max(80px,var(--tap-target));min-width:0;border-radius:17px;overflow-wrap:anywhere;padding:.4rem}
+.af-shell .student-flow .af-pairs-board button[data-matched=true]{border:3px solid var(--primary);background:var(--primary-soft)}
+.af-shell .student-flow .af-cafe-tray,.af-shell .student-flow .af-note-sequence{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;min-width:0}
+.af-shell .student-flow .af-note-sequence span{padding:.55rem;border-radius:12px;background:var(--primary-soft);font-weight:800}
+.af-shell .student-flow .af-note-keys button{min-height:max(110px,var(--tap-target))}
+.af-shell .student-flow .af-paint-swatch{width:2.5rem;height:2.5rem;border-radius:50%;border:2px solid currentColor;background:var(--paint,transparent)}
+.af-shell .student-flow [data-paint=blue]{--paint:#AED5FA}.af-shell .student-flow [data-paint=pink]{--paint:#F5BDD5}.af-shell .student-flow [data-paint=green]{--paint:#B8E6C7}.af-shell .student-flow [data-paint=yellow]{--paint:#F9E09B}
+.af-shell .student-flow .af-color-board button:not([data-paint=empty]){background:var(--paint);color:#203958}
+.af-shell .student-flow .af-color-board button > span:first-child{font-size:2rem}
+.af-shell .student-flow.af-member-density-spacious :is(.af-room-board,.af-pairs-board,.af-color-board){gap:.85rem}
+@media(min-width:600px){.af-shell .student-flow .af-pairs-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
