@@ -769,3 +769,8 @@
 .af-shell .af-backup-diagnostics {min-width:0;max-width:100%;overflow-wrap:anywhere}
 .af-shell .af-backup-diagnostics select {min-width:0;max-width:100%;width:100%;min-height:44px}
 .af-shell .af-backup-diagnostics select:focus-visible {outline:3px solid var(--primary);outline-offset:2px}
+
+/* The native file control remains keyboard focusable; show focus on its visible label. */
+.af-shell .file-input-button {position:relative}
+.af-shell .file-input-button:focus-within {outline:3px solid var(--primary);outline-offset:2px}
+.af-shell .af-download-integrity-review {max-width:100%;white-space:normal}

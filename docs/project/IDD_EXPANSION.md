@@ -78,3 +78,6 @@ Verified parent 200/480. Extend retained snapshot checks to measurements/correct
 
 ## Consolidated historical integrity review
 Verified parent 203/486. Add accessible category inspection, shared local/cloud consequence calculation and normalized export coverage for saved support and session histories and published form versions. Preserve mutable daily notes, settings and drafts. Three tests and six audits authored (206/492), CI pending.
+
+## Redacted integrity review and keyboard navigation
+Parent 206 unit tests and 492 audits passed, final cancellation focus assertion failed. Retain assertion and harden native selector focus. Add downloadable allowlisted count-only review, no sensitive source values, all categories independent of filter. Three tests and six audits authored (209/498), CI pending.

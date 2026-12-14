@@ -1730,6 +1730,36 @@ try {
   await click(".af-import-preview button","Cancel restore");
   await poll(()=>evaluate("document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"category review cancellation focus");
   console.log("PASS category diagnostic navigation preserves global restore blocking");
+  // Explicit export is count-only, independent of the selected category, and cannot authorize restore.
+  await selectBackup(diagnosticCandidate);
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-download-integrity-review'))"),"redacted review export available");
+  await setSelect(".af-backup-category","Measurements");
+  const reviewExport=await evaluate(`(async()=>{
+    const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;
+    let captured,filename;
+    try{
+      URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob)};
+      HTMLAnchorElement.prototype.click=function(){filename=this.download};
+      document.querySelector('.af-download-integrity-review').click();
+      return {text:await captured.text(),filename};
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=anchorClick}
+  })()`);
+  assert.equal(reviewExport.filename,"accessflow-redacted-integrity-review.json");
+  const reviewSummary=JSON.parse(reviewExport.text);
+  assert.equal(reviewSummary.status,"blocked");
+  assert.equal(reviewSummary.blockingDiagnostics,Number(await evaluate("document.querySelector('.af-import-preview [role=alert]').textContent.match(/\\d+/)[0]")));
+  assert.ok(reviewSummary.categories.some(c=>c.category==="Measurements"&&c.blockingDiagnostics>0));
+  assert.ok(reviewSummary.categories.some(c=>c.category==="Submitted forms"&&c.blockingDiagnostics>0));
+  for(const privateText of ["fixture-backup.json","Historical fictional reviewer","Fictional reload discomfort reference","observation-status","Changed fictional snapshot"])assert.equal(reviewExport.text.includes(privateText),false,privateText);
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Replace current workspace').disabled"),true);
+  await auditExpanded("redacted-integrity-review",".data-management-panel",5);
+  await resize(1440,900);
+  await evaluate("Array.from(document.querySelectorAll('.af-import-preview button')).find(b=>b.textContent==='Cancel restore').focus()");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await poll(()=>evaluate("!document.querySelector('.af-import-preview')&&document.activeElement===document.querySelector('.data-management-panel input[type=file]')"),"keyboard cancel restores native import focus");
+  assert.equal(await evaluate("document.querySelector('.file-input-button').matches(':focus-within')"),true);
+  console.log("PASS redacted all-category integrity review Blob and keyboard cancellation");
   console.log("PASS member/staff help and compact navigation");
   }
 } finally {

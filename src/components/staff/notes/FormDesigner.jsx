@@ -65,7 +65,7 @@ export default function FormDesigner({templates,onPublish,savedDraft,onSaveDraft
   }
   return <details className="panel af-form-designer"><summary>Design a custom conditional form</summary>
     <p className="field-help">Custom forms are profile-local. Publishing a revision preserves prior submissions and drafts. Use Save designer draft to keep unfinished editing work with this profile. Publishing clears the saved designer draft.</p>
-    {/* Resolve the selected template by identity and copy its schema before editing; do not mutate published versions. */}
+    {/* Resolve the selected template by identity and copy its schema before editing; do not mutate published versions. Built-in copies receive a new identity, custom revisions retain their identity. */}
     <label>Revise or copy existing template <select value="" onChange={e=>{const t=templates.find(x=>x.id===e.target.value);if(t)setDraft(JSON.parse(JSON.stringify(t.custom?t:{...t,id:createId("template"),version:1,title:t.title+" (copy)"})));setMessage("");}}>
       <option value="">Choose template</option>{/* Render available templates in provided order. */}{templates.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
     </select></label>
