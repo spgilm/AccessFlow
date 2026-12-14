@@ -6,6 +6,7 @@
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import StudentInlineSteps from "./StudentInlineSteps.jsx";
+import MemberScene from "../MemberScene.jsx";
 
 export default function StudentActivityDetail({
   activity,
@@ -48,6 +49,7 @@ export default function StudentActivityDetail({
         </button>
       </div>
 
+      {shouldShowVisuals(displaySettings)?<div className="af-detail-picture"><MemberScene label={activity.label} visual={activity.visual??activity.emoji}/></div>:null}
       <p className="detail-summary">{activity.summary}</p>
 
       <StudentInlineSteps activity={activity} displaySettings={displaySettings}

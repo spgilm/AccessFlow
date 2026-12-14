@@ -289,12 +289,13 @@ useEffect(() => {
 
           {displaySettings?.showRewardBoard !== false ? (
             <StudentRewardPanel
+              displaySettings={displaySettings}
               reinforcementSettings={reinforcementSettings}
               onRequestReward={onRequestReward}
             />
           ) : null}
 
-          {displaySettings?.showProgress !== false ? <MemberGoalsPanel profile={profile}/>:null}
+          {displaySettings?.showProgress !== false ? <MemberGoalsPanel profile={profile} displaySettings={displaySettings}/>:null}
           {displaySettings?.showProgress !== false ? (
             <ProgressSummary activities={activities} />
           ) : null}
@@ -472,6 +473,7 @@ useEffect(() => {
           {hasActivityReadinessTools ? (
             <ToolGroup
               title="Activity support"
+              illustration={shouldShowVisuals(displaySettings)?"calendar":null}
               description="Prepare, reflect, and ask to try later"
               defaultOpen={studentPanelLayout === "open"}
             >
@@ -552,6 +554,7 @@ useEffect(() => {
           {hasAacExpansionTools ? (
             <ToolGroup
               title="AAC words and phrases"
+              illustration={shouldShowVisuals(displaySettings)?"talk":null}
               description="Core words, quick phrases, feelings, and social scripts"
               defaultOpen={studentPanelLayout === "open"}
             >
@@ -589,6 +592,7 @@ useEffect(() => {
           {hasLifeSkillsTools ? (
             <ToolGroup
               title="Community and work"
+              illustration={shouldShowVisuals(displaySettings)?"bus":null}
               description="Community access and vocational supports"
               defaultOpen={studentPanelLayout === "open"}
             >
@@ -640,6 +644,7 @@ useEffect(() => {
           {hasHelpTools ? (
             <ToolGroup
               title="More ways to ask for help"
+              illustration={shouldShowVisuals(displaySettings)?"help":null}
               description="Choices, changes, and help with tasks"
               defaultOpen={studentPanelLayout === "open"}
             >
@@ -712,6 +717,7 @@ useEffect(() => {
           {hasCommunicationTools ? (
             <ToolGroup
               title="Body, sensory, and waiting"
+              illustration={shouldShowVisuals(displaySettings)?"calm":null}
               description="Pain/body, sensory, feelings, and waiting support"
               defaultOpen={studentPanelLayout === "open"}
             >
@@ -749,6 +755,7 @@ useEffect(() => {
           {hasAlternativeAccessTools ? (
             <ToolGroup
               title="More ways to communicate"
+              illustration={shouldShowVisuals(displaySettings)?"say":null}
               description="Repair messages and switch scanning"
               defaultOpen={studentPanelLayout === "open" || displaySettings?.reducedChoiceMode === true}
             >

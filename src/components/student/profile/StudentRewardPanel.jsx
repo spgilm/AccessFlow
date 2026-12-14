@@ -1,7 +1,10 @@
 /**
  * Student-facing token/reward board.
  */
+import MemberIllustration from "../MemberIllustration.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 export default function StudentRewardPanel({
+  displaySettings,
   reinforcementSettings,
   onRequestReward,
 }) {
@@ -23,7 +26,7 @@ export default function StudentRewardPanel({
       <div className="token-row" aria-label={`${earned} of ${goal} tokens earned`}>
         {tokens.map((isEarned, index) => (
           <span key={index} className={isEarned ? "token is-earned" : "token"} aria-hidden="true">
-            ⭐
+            {shouldShowVisuals(displaySettings)?<MemberIllustration name="star"/>:index+1}
           </span>
         ))}
       </div>
@@ -36,7 +39,7 @@ export default function StudentRewardPanel({
             disabled={earned < goal}
             onClick={() => onRequestReward(reward)}
           >
-            {reward}
+            {shouldShowVisuals(displaySettings)?<MemberIllustration name="star"/>:null}<span>{reward}</span>
           </button>
         ))}
       </div>

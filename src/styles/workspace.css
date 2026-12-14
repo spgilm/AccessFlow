@@ -1108,3 +1108,45 @@
 .af-shell .student-flow.af-member-density-spacious :is(.choice-card-grid,.schedule-choice-quick-grid,.guided-choice-row,.game-picker-grid,.af-practice-topics,.checkin-group,.reward-choice-grid) {gap:.9rem}
 .af-shell .student-flow :is(.choice-card-button,.schedule-choice-button,.guided-choice-card,.checkin-group button,.game-picker-grid button,.af-practice-topics button,.student-tool-group summary):focus-visible {outline:3px solid var(--primary);outline-offset:2px}
 @media(max-width:440px){.af-shell .student-flow .activity-main-button .af-activity-picture {width:2.75rem;height:2.75rem;font-size:2rem}.af-shell .student-flow .activity-main-button {gap:.35rem}.af-shell .student-flow .activity-card-main-row{gap:.35rem}}
+
+/* A single visual identity across personal space, support panels and staff tools. */
+.af-shell {--af-radius:20px;--af-elevation:0 3px 12px #273e6a12}
+.af-shell.af-mode-student {--af-radius:24px}
+.af-shell .student-flow .student-tool-group > summary {display:flex;align-items:center;gap:.65rem;min-height:max(72px,var(--tap-target))}
+.af-shell .student-flow .student-tool-group > summary > span:not(.af-member-illustration) {flex:1;min-width:0}
+.af-shell .student-flow .student-tool-group > summary .af-member-illustration {width:2.8rem;height:2.8rem}
+.af-shell .student-flow .af-detail-picture {display:grid;place-items:center;border-radius:18px;background:var(--primary-soft);padding:.5rem;min-width:0}
+.af-shell .student-flow .af-detail-picture > span {width:clamp(5rem,25vw,12rem);height:clamp(5rem,25vw,12rem);font-size:clamp(3rem,15vw,8rem);overflow:hidden;border-radius:15px}
+.af-shell .student-flow .af-detail-picture > .af-member-scene {width:100%;height:auto;aspect-ratio:2.3/1}
+.af-shell .student-flow .af-detail-picture img {max-width:100%;max-height:100%;object-fit:contain}
+.af-shell .student-flow .reward-choice-grid button .af-member-illustration {width:3rem;height:3rem}
+.af-shell .student-flow .token .af-member-illustration {width:1.6rem;height:1.6rem}
+.af-shell .student-flow .token:not(.is-earned) .af-member-illustration {opacity:.28}
+.af-shell .student-flow .af-member-goal-heading,.af-shell .student-flow .af-member-goals li {display:flex;align-items:center;gap:.65rem}
+.af-shell .student-flow .af-member-goals ul {padding:0;list-style:none;display:grid;gap:.5rem}
+.af-shell .student-flow .af-member-goals li {border:1px solid var(--border);border-radius:14px;padding:.6rem}
+.af-shell .student-flow .af-member-goals li .af-member-illustration {width:2.25rem;height:2.25rem}
+/* Staff uses the same brand, with compact text-rich administration preserved. */
+.af-shell.af-mode-staff .app-header {border-radius:24px;padding:clamp(.7rem,2vw,1.3rem);margin-bottom:.65rem}
+:root:not([data-theme=dark]) .af-shell.af-mode-staff .app-header {background:linear-gradient(115deg,#D5ECFF,#EDF3FF 60%,#E3F3E7);color:#183252;border:1px solid #C8DDF2}
+:root:not([data-theme=dark]) .af-shell.af-mode-staff {background:linear-gradient(180deg,#EDF5FE,#F8F9FC 28rem)}
+.af-shell .af-staff-sidebar {border-radius:22px;box-shadow:var(--af-elevation)}
+.af-shell .af-staff-nav .af-nav-group button {display:flex;align-items:center;gap:.55rem;border-radius:13px;min-height:48px;padding:.45rem .55rem}
+.af-shell .af-staff-nav .af-nav-group button > span:last-child {min-width:0;overflow-wrap:anywhere}
+.af-shell .af-staff-content .af-member-illustration,.af-shell .af-staff-nav .af-member-illustration {display:grid;place-items:center;flex:none;width:1.8rem;height:1.8rem}
+.af-shell .af-staff-content .af-member-illustration svg,.af-shell .af-staff-nav .af-member-illustration svg {display:block;width:100%;height:100%}
+:root:not([data-theme=dark]) .af-shell .af-staff-nav .af-nav-group button.is-active {background:#DCEEFF;border-color:#86B1DB;color:#203958}
+.af-shell .af-staff-content .staff-tab-screen > .focus-header {border-radius:20px;padding:.9rem 1rem;margin-bottom:.75rem}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .staff-tab-screen > .focus-header {background:linear-gradient(115deg,#E5F0FC,#F5F3FF);border:1px solid #D5E2F4}
+.af-shell .af-staff-content :is(.panel,.staff-tool-group,.af-task-section,.dashboard-card) {border-radius:20px;box-shadow:var(--af-elevation)}
+.af-shell .af-staff-content .staff-tool-group > summary {border-radius:19px}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .staff-tool-group > summary {background:#F1F6FD}
+.af-shell .af-staff-content .dashboard-card {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.3rem .5rem}
+.af-shell .af-staff-content .dashboard-card .af-member-illustration {width:2.7rem;height:2.7rem;grid-row:1/3}
+.af-shell .af-staff-content .dashboard-card small {grid-column:1/-1}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .dashboard-card:nth-child(4n+1) {background:#E4F1FF}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .dashboard-card:nth-child(4n+2) {background:#E9F7EB}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .dashboard-card:nth-child(4n+3) {background:#FFF3D8}
+:root:not([data-theme=dark]) .af-shell .af-staff-content .dashboard-card:nth-child(4n) {background:#F0E9FC}
+.af-shell .af-staff-content .dashboard-action-grid button {display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:15px}
+@media print{.af-shell.af-mode-staff .app-header,.af-shell .af-staff-content :is(.panel,.staff-tool-group,.dashboard-card,.af-task-section){background:white!important;box-shadow:none!important}}

@@ -1,4 +1,6 @@
 import { staffNavigation } from "../../data/workspaceNavigation.js";
+import MemberIllustration from "../student/MemberIllustration.jsx";
+import {staffRouteArt} from "../../utils/sitewideArt.js";
 
 // Both layouts use the same route definitions and selected member. CSS hides
 // the inactive layout from display and keyboard navigation.
@@ -45,7 +47,7 @@ export default function StaffNavigation({
                 aria-current={active === id ? "page" : undefined}
                 onClick={() => onNavigate(id)}
               >
-                {label}
+                <MemberIllustration name={staffRouteArt(id)}/><span>{label}</span>
               </button>
             ))}
           </div>

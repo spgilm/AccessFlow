@@ -239,6 +239,9 @@ try {
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
   await click(".combined-toggle button","Staff Mode");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"staff navigation");
+  assert.equal(await evaluate("document.querySelectorAll('.af-staff-nav button .af-member-illustration svg').length"),14,"all staff routes use the shared visual language");
+  await auditExpanded("sitewide-staff-navigation",".af-staff-sidebar",2);
+  await resize(1440,900);
   await click(".af-staff-nav button","Help & FAQ");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center input[type=search]'))"),"staff FAQ search");
   // Audit nested disclosures and the dense member editor at desktop width.
