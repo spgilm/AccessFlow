@@ -339,3 +339,14 @@
 .af-shell .af-staff-content .dashboard-action-grid button {display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:15px}
 @media print{.af-shell.af-mode-staff .app-header,.af-shell .af-staff-content :is(.panel,.staff-tool-group,.dashboard-card,.af-task-section){background:white!important;box-shadow:none!important}}
 
+
+/* Core schedule and AAC controls must fit the narrowest supported viewport. */
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-aac-compose-more,.af-schedule-custom,.af-task-communication){box-sizing:border-box;min-width:0;max-width:100%;width:100%;overflow-wrap:anywhere;white-space:normal}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-aac-compose-more,.af-task-communication) :is(summary,button,label,p){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-aac-audio,.af-task-communication,.af-step-speech) label:has(input[type=checkbox]),.af-shell .student-flow .inline-steps-panel label:has(input[type=checkbox]){display:flex;align-items:flex-start;flex-wrap:nowrap;gap:.45rem;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-aac-audio,.af-task-communication,.inline-steps-panel) input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;min-inline-size:0;min-block-size:0;margin:.2rem 0;accent-color:var(--primary)}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-task-communication,.af-aac-compose-more) summary{min-height:44px;cursor:pointer}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-task-communication,.af-aac-compose-more) button{min-height:48px}
+.af-shell .student-flow .af-aac-audio p{margin-inline:0}
+.af-shell .student-flow .af-schedule-custom .student-made-step-row{min-width:0}
+.af-shell .student-flow .af-schedule-custom input{min-width:0;max-width:100%}
