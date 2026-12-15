@@ -4,6 +4,7 @@ import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import {ExtraPlayWorld,extraWorlds} from "./ExtraPlayWorld.jsx";
 import MemberIllustration from "../MemberIllustration.jsx";
+import {PlayTogetherControls} from "./PlayWorldControls.jsx";
 import {SHOP_BUDGET,shopItems,initialShop,shopTotal,shopAction,initialGarden,gardenAction,plants,initialMosaic,mosaicAction,mosaicShapes} from "../../../utils/memberPlayLab.js";
 const worlds=[{id:"shop",label:"My shop",art:"shopping"},{id:"garden",label:"My garden",art:"sunflower"},{id:"mosaic",label:"Make a picture",art:"mosaic"}];
 const allWorlds=[...worlds,...extraWorlds];
@@ -38,7 +39,7 @@ function Garden({visuals}){
  <p role="status">Pot {selected+1}: {bedName(bed)}</p>
  <div className="af-world-tiles af-garden-tools">{!bed.plant?plants.map(p=><Action key={p} art={p} visuals={visuals} label={"Plant "+names[p]} onClick={()=>dispatch({type:"plant",plant:p,index:selected})}/>):<><Action art="watering" visuals={visuals} label="Water" disabled={bed.stage===3} onClick={()=>dispatch({type:"water",index:selected})}/><Action art="clear" visuals={visuals} label="Clear pot" onClick={()=>dispatch({type:"clear",index:selected})}/></>}</div>
  {bed.stage===3?<p className="af-world-result"><Picture art={bed.plant} visuals={visuals}/>Your flower grew!</p>:null}
- <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New garden" onClick={()=>{dispatch({type:"reset"});setSelected(0);}}/></div>
+ <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New garden" onClick={()=>{dispatch({type:"reset"});setSelected(0);}}/></div><PlayTogetherControls/>
  </div>;
 }
 /** Paint or erase one of nine cells; no score, timing or required pattern. */
