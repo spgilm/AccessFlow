@@ -1,12 +1,15 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useEffect,useRef,useState } from "react";
 import {previewTaskSteps} from "../../../services/taskGenerator.js";
+import MemberScene from "../MemberScene.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
 
 
 
 export default function StudentMakeActivity({
   independenceSettings,
+  displaySettings,
   onAddActivity,
 }) {
   const [customTask, setCustomTask] = useState("");
@@ -126,6 +129,7 @@ export default function StudentMakeActivity({
       type: "custom",
       taskText: trimmed,
       stepLabels,
+      preserveSuggestedVisuals:true,
       plannedStartTime,
     });
     setCustomTask("");
@@ -185,7 +189,7 @@ export default function StudentMakeActivity({
         {stepMode==="automatic"?<div className="student-made-steps af-suggested-steps" aria-label="Suggested smaller steps">
           <h3>Suggested steps</h3>
           {suggestion.steps.length?<><p className="field-help">{suggestion.kind==="fallback"?"General starting steps. Change them to suit your task.":"Suggested routine. Check that it suits you."}</p>
-          <ol>{suggestion.steps.map((step,index)=><li key={index}>{step.label}</li>)}</ol>
+          <ol>{suggestion.steps.map((step,index)=><li key={index} className="af-suggested-step">{shouldShowVisuals(displaySettings)?<MemberScene label={step.label} visual={step.emoji} className="af-suggested-step-art"/>:null}<span>{step.label}</span></li>)}</ol>
           <button type="button" className="secondary-button" onClick={()=>{setCustomSteps(suggestion.steps.map(step=>step.label));setStepMode("custom");}}>Edit suggested steps</button></>:<p>Enter an activity to see smaller steps.</p>}
         </div>:<div className="student-made-steps" aria-label="Student-created smaller steps">
           <div className="section-heading-row compact-heading-row">
