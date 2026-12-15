@@ -61,3 +61,18 @@ export function remainingTimerSeconds(deadline,now){
  if(!Number.isFinite(deadline)||!Number.isFinite(now))return 0;
  return Math.max(0,Math.ceil((deadline-now)/1000));
 }
+
+/** In-app reminders compare a local calendar date and wall-clock minutes. They
+ * never infer completion, dispatch support records, or fire on other dates. */
+export function scheduledReminderRows(activities,scheduleDate,now,leadMinutes=5){
+ if(!(now instanceof Date)||!Number.isFinite(now.getTime()))return [];
+ const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+ if(scheduleDate!==date)return [];
+ const current=now.getHours()*60+now.getMinutes();
+ return (Array.isArray(activities)?activities:[]).flatMap(activity=>{
+  const time=plannedActivityTime(activity.plannedStartTime);
+  if(activity.completed||!time)return [];
+  const [h,m]=time.split(":").map(Number),delta=h*60+m-current;
+  return delta>=0&&delta<=leadMinutes?[{id:activity.id,label:activity.label,time,minutes:delta}]:[];
+ });
+}
