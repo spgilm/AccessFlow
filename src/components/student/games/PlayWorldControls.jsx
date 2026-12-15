@@ -43,3 +43,12 @@ export function ReadPlayPrompt({prompt,active=true}){
  }
  return <div className="af-play-speech"><div className="af-world-actions"><button type="button" onClick={read}>Read instructions</button><button type="button" onClick={()=>{cancelOwned();setStatus("");}}>Stop reading</button></div><p aria-live="polite">{status}</p></div>;
 }
+
+/** Optional manual turn sharing on the same device. Nobody is forced to alternate or finish. */
+export function PlayTogetherControls(){
+ const [turn,setTurn]=useState(0);
+ return <details className="af-scene-options af-share-turns"><summary>Play together</summary>
+ <div className="af-world-game"><p>Share this activity with someone nearby, or play alone.</p>
+ <p aria-live="polite">Turn {turn+1}. Pass whenever you want.</p>
+ <div className="af-world-actions"><button type="button" onClick={()=>setTurn(v=>1-v)}>Pass turn</button><button type="button" onClick={()=>setTurn(0)}>Start turns over</button></div></div></details>;
+}
