@@ -3,6 +3,7 @@
  * represent explicit member actions. No play or progress state is stored here.
  */
 import {useState} from "react";
+import {Options} from "../games/PlayWorldControls.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import StudentAboutMePanel from "./StudentAboutMePanel.jsx";
 import StudentCheckInPanel from "./StudentCheckInPanel.jsx";
@@ -13,7 +14,7 @@ import ProgressSummary from "../../shared/ProgressSummary.jsx";
 /** A fictional, member-directed avatar preview. No identity inference, storage or staff callback. */
 function MyPlace({displaySettings}){
  const [color,setColor]=useState("blue"),[accessory,setAccessory]=useState("none");
- const visuals=shouldShowVisuals(displaySettings);
+ const visuals=shouldShowVisuals(displaySettings),reduced=displaySettings?.reducedChoiceMode===true;
  const palette=[{id:"blue",label:"Blue",fill:"#76B8EC"},{id:"green",label:"Green",fill:"#83C5A0"},{id:"purple",label:"Purple",fill:"#BBA3E5"}];
  const accessories=[{id:"none",label:"No accessory"},{id:"glasses",label:"Glasses"},{id:"headphones",label:"Headphones"}];
  return <details className="af-play-lab af-my-place">
@@ -34,9 +35,9 @@ function MyPlace({displaySettings}){
     <p role="status">{palette.find(item=>item.id===color).label} · {accessories.find(item=>item.id===accessory).label}</p>
    </div>
    <h4>Background</h4>
-   <div className="af-world-tiles" role="group" aria-label="Character background">{palette.map(item=><button type="button" key={item.id} aria-pressed={color===item.id} onClick={()=>setColor(item.id)}>{visuals?<span className="af-scene-swatch" style={{background:item.fill}} aria-hidden="true"/>:null}{item.label}</button>)}</div>
+   <div role="group" aria-label="Character background"><Options items={palette} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={color===item.id} onClick={()=>setColor(item.id)}>{visuals?<span className="af-scene-swatch" style={{background:item.fill}} aria-hidden="true"/>:null}{item.label}</button>}/></div>
    <h4>Accessory</h4>
-   <div className="af-world-tiles" role="group" aria-label="Character accessory">{accessories.map(item=><button type="button" key={item.id} aria-pressed={accessory===item.id} onClick={()=>setAccessory(item.id)}>{item.label}</button>)}</div>
+   <div role="group" aria-label="Character accessory"><Options items={accessories} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={accessory===item.id} onClick={()=>setAccessory(item.id)}>{item.label}</button>}/></div>
    <div className="af-world-actions"><button type="button" onClick={()=>{setColor("blue");setAccessory("none");}}>Start over</button></div>
   </div>
  </details>;
