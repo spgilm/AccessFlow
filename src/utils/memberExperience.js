@@ -55,7 +55,12 @@ export function memberPhraseContinuations(items,message,limit=4){
  const starter=String(message??"").trim().replace(/\s+/g," ");
  const prefix=starter.toLowerCase()+" ";
  const seen=new Set(),result=[];
- for(const item of memberNextWords(items,starter,8)){
+ // Filter for actual phrase compatibility before limiting the results. A long
+ // category of unrelated full phrases must not hide a valid continuation.
+ const categories=starter.toLowerCase()==="i want"?["needs","leisure","places"]:starter.toLowerCase()==="i need"?["needs","support","regulation"]:starter.toLowerCase()==="i feel"?["feelings"]:starter.toLowerCase()==="go"?["places"]:[];
+ if(!categories.length||!Array.isArray(items))return [];
+ for(const item of items){
+  if(!item||!categories.includes(item.category))continue;
   const label=String(item.label??"").trim(),phrase=String(item.phraseText??label).trim().replace(/\s+/g," ");
   const suffix=phrase.toLowerCase().startsWith(prefix)?phrase.slice(prefix.length):phrase.toLowerCase()===label.toLowerCase()?label:"";
   if(!suffix||seen.has(suffix.toLowerCase()))continue;
