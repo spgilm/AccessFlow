@@ -190,3 +190,8 @@ import {memberActivityTimerMinutes} from "../src/utils/activityHelpers.js";
 test("new member activity timer accepts only bounded whole minutes",()=>{
  for(const [input,expected] of [[1,1],["5",5],[" 30 ",30],[120,120],[0,0],["",0],[-1,0],[121,0],[1.5,0],["1e2",0],[true,0],[null,0],[Infinity,0],["5.0",0]])assert.equal(memberActivityTimerMinutes(input),expected);
 });
+
+import {memberTimedStepDrafts} from "../src/utils/activityHelpers.js";
+test("step timers stay paired with authored nonblank rows including duplicate labels",()=>{
+ for(const [labels,timers,expected] of [[["A","","B"],[3,50,5],[{label:"A",timerMinutes:3},{label:"B",timerMinutes:5}]],[[" X ","X"],[2,10],[{label:"X",timerMinutes:2},{label:"X",timerMinutes:10}]],[["A","B"],[121,"2"],[{label:"A",timerMinutes:0},{label:"B",timerMinutes:2}]],[["A"],null,[{label:"A",timerMinutes:0}]],[null,[5],[]]])assert.deepEqual(memberTimedStepDrafts(labels,timers),expected);
+});
