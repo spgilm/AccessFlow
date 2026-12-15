@@ -152,3 +152,19 @@ test("compatible AAC phrase endings remain reachable behind many incompatible wo
  assert.deepEqual(memberPhraseContinuations(rows,"I feel"),[]);
  assert.ok(rows.every(x=>x.continuation===undefined));
 });
+
+import {aacSwitchAction} from "../src/utils/memberExperience.js";
+test("opt-in switch keys act only on focused target and ignore repeats, modifiers and tab",()=>{
+ const target={};
+ for(const [key,extra,expected] of [["ArrowRight",{},"next"],["ArrowLeft",{},"previous"],["Enter",{},"select"],[" ",{},"select"],["Tab",{},null],["a",{},null],["Enter",{repeat:true},null],["Enter",{target:{}},null],["ArrowRight",{ctrlKey:true},null],["Enter",{shiftKey:true},null],["Enter",{metaKey:true},null],["Enter",{altKey:true},null]])assert.equal(aacSwitchAction({key,target,currentTarget:target,...extra}),expected);
+});
+test("explicit edited task keeps matching illustrations when reordered, without changing existing generation",async()=>{
+ const task="make a snack",preview=previewTaskSteps(task);
+ const labels=[...preview.steps].reverse().map(s=>s.label);
+ const generated=await generateActivityFromTask(task,{customSteps:labels,preserveSuggestedVisuals:true});
+ assert.deepEqual(generated.steps.map(s=>s.label),labels);
+ assert.deepEqual(generated.steps.map(s=>s.visual.value),[...preview.steps].reverse().map(s=>s.emoji));
+ assert.ok(generated.steps.every(s=>!s.completed));
+ const ordinary=await generateActivityFromTask(task,{customSteps:labels});
+ assert.equal(ordinary.steps.at(-1).visual.value,"✅");
+});
