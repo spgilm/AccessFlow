@@ -12,7 +12,7 @@ import MemberGoalsPanel from "./MemberGoalsPanel.jsx";
 import ProgressSummary from "../../shared/ProgressSummary.jsx";
 
 /** A fictional, member-directed avatar preview. No identity inference, storage or staff callback. */
-function MyPlace({displaySettings}){
+export function MyPlace({displaySettings}){
  const [color,setColor]=useState("blue"),[accessory,setAccessory]=useState("none");
  const visuals=shouldShowVisuals(displaySettings),reduced=displaySettings?.reducedChoiceMode===true;
  const palette=[{id:"blue",label:"Blue",fill:"#76B8EC"},{id:"green",label:"Green",fill:"#83C5A0"},{id:"purple",label:"Purple",fill:"#BBA3E5"}];
@@ -20,7 +20,7 @@ function MyPlace({displaySettings}){
  return <details className="af-play-lab af-my-place">
   <summary>My place · Make a character</summary>
   <div className="af-world-game">
-   <p>Choose a look just for fun. Nothing is saved when you leave My space.</p>
+   <p>Choose a look just for fun. Your character resets when you leave this screen.</p>
    <div className="af-world-stage" data-avatar-color={color} data-avatar-accessory={accessory}>
     {visuals?<svg aria-hidden="true" focusable="false" viewBox="0 0 160 160" className="af-place-avatar">
       <rect x="4" y="4" width="152" height="152" rx="26" fill={palette.find(item=>item.id===color).fill}/>
