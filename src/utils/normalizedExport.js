@@ -158,6 +158,7 @@ function addActivityRows(normalized, activity, scheduleId, sortOrder) {
     completed: Boolean(activity.completed),
     sortOrder,
     timerMinutes: activity.timerMinutes ?? 0,
+    ...(typeof activity.plannedStartTime==="string"&&activity.plannedStartTime?{plannedStartTime:activity.plannedStartTime}:{}),
     category: activity.category ?? "General",
   });
 
