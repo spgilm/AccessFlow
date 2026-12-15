@@ -392,6 +392,10 @@ try {
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-skin]').dataset.avatarSkin"),"brown");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-hair]').dataset.avatarHair"),"long");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-shirt]').dataset.avatarShirt"),"teal");
+  await click(".af-my-place [aria-label='Character hair'] button","Curly");
+  await click(".af-my-place [aria-label='Character mobility equipment'] button","Wheelchair");
+  assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-hair]').dataset.avatarHair"),"curly");
+  assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-mobility]').dataset.avatarMobility"),"chair");
   await auditExpanded("member-avatar-more",".af-my-place",19);
   await click(".af-my-place button","Start over");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-color]').dataset.avatarColor"),"blue");
@@ -399,6 +403,7 @@ try {
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-skin]').dataset.avatarSkin"),"peach");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-hair]').dataset.avatarHair"),"short");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-shirt]').dataset.avatarShirt"),"navy");
+  assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-mobility]').dataset.avatarMobility"),"none");
   await evaluate("document.querySelector('.af-my-place').open=false");
   await poll(()=>evaluate("Boolean(document.querySelector('.game-picker-grid'))"),"existing games remain available after customization");
   assert.equal(await evaluate("document.querySelectorAll('.game-picker-grid button .af-member-illustration svg').length"),8,"all game tiles have illustrations");
