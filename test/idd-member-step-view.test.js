@@ -11,3 +11,15 @@ test("step browsing is bounded and does not alter saved completion",()=>{
 test("empty and completed activities have safe presentation fallbacks",()=>{
  assert.equal(stepViewIndex([],null),0);assert.equal(moveStepView([],0,1),null);assert.equal(stepViewIndex([{id:"a",completed:true}],null),0);
 });
+
+import {nextUnfinishedStep} from "../src/utils/memberStepView.js";
+test("next unfinished step never changes checklist and handles every four-step state",()=>{
+ for(let mask=0;mask<16;mask++){
+  const rows=Object.freeze(Array.from({length:4},(_,i)=>Object.freeze({id:String(i),completed:Boolean(mask&(1<<i))})));
+  for(let i=0;i<4;i++){
+   const expected=rows[i].completed?null:[1,2,3].map(d=>rows[(i+d)%4]).find(r=>!r.completed)?.id??null;
+   assert.equal(nextUnfinishedStep(rows,String(i)),expected);
+  }
+ }
+ assert.equal(nextUnfinishedStep([],"unknown"),null);
+});
