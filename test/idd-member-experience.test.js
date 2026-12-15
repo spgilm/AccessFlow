@@ -68,3 +68,13 @@ test("starter suggestions use only configured words, without changing the board"
 test("photo input accepts only bounded raster files",()=>{
  for(const [file,expected] of [[{type:"image/png",size:1024},true],[{type:"image/jpeg",size:8*1024*1024},true],[{type:"image/webp",size:1},true],[{type:"image/svg+xml",size:100},false],[{type:"image/png",size:0},false],[{type:"image/png",size:8*1024*1024+1},false],[{type:"image/png",size:Infinity},false],[null,false]])assert.equal(boardPhotoInputAllowed(file),expected);
 });
+
+test("work, household and transportation suggestions match generated activity steps",async()=>{
+ for(const task of ["pack for work","put clothes away","prepare for a bus ride","put away dishes"]){
+  const preview=previewTaskSteps(task),activity=await generateActivityFromTask(task);
+  assert.equal(preview.kind,"template");
+  assert.equal(preview.steps.length,5);
+  assert.deepEqual(activity.steps.map(s=>s.label),preview.steps.map(s=>s.label));
+  assert.ok(activity.steps.every(s=>!s.completed));
+ }
+});
