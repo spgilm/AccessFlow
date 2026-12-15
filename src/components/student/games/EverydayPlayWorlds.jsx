@@ -48,8 +48,8 @@ function TownVisit({visuals,reduced}){
 }
 
 /** Visit fictional places and choose a local activity; no real-world travel or record creation. */
-export function Town({visuals,reduced}){
- const [stop,setStop]=useState(stops[0]);const activities={home:["Read","Rest"],library:["Choose a book","Look at pictures"],park:["Walk","Sit"],shop:["Look around","Choose food"],cafe:["Say hello","Choose a drink"]};const [activity,setActivity]=useState("");const [more,setMore]=useState(false);
+export function Town({visuals,reduced,initialStop}){
+ const [stop,setStop]=useState(()=>stops.find(s=>s.id===initialStop)??stops[0]);const activities={home:["Read","Rest"],library:["Choose a book","Look at pictures"],park:["Walk","Sit"],shop:["Look around","Choose food"],cafe:["Say hello","Choose a drink"]};const [activity,setActivity]=useState("");const [more,setMore]=useState(false);
  const extraActivities={home:["Put things away","Listen to music"],library:["Ask for help","Find a quiet seat"],park:["Look at flowers","Take a break"],shop:["Ask where something is","Choose not to buy"],cafe:["Ask for the menu","Say no, thank you"]};
  return <div className="af-world-game af-town"><div className="af-world-stage">{visuals?<TravelScene stop={stop} activity={activity}/>:null}<h4>{stop.label}</h4><p role="status">{activity||"Where shall we go?"}</p></div><Options items={stops} reduced={reduced} render={v=><Tile key={v.id} id={v.art} label={v.label} visuals={visuals} pressed={stop.id===v.id} onClick={()=>{setStop(v);setActivity("");setMore(false);}}/>}/><div className="af-world-actions">{activities[stop.id].map(a=><button type="button" key={a} onClick={()=>setActivity(a)}>{a}</button>)}</div><button type="button" aria-expanded={more} onClick={()=>setMore(v=>!v)}>{more?"Fewer things to do":"More things to do"}</button>{more?<div className="af-world-actions" role="group" aria-label="More activities at this place">{extraActivities[stop.id].map(a=><button type="button" key={a} onClick={()=>setActivity(a)}>{a}</button>)}</div>:null}<TownVisit visuals={visuals} reduced={reduced}/></div>;
 }
