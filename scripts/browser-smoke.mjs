@@ -857,6 +857,11 @@ try {
   assert.notEqual(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeScanMessage);
   await auditExpanded("member-aac-manual-scan",".af-aac-scan",4);
   await click(".af-aac-scan summary","Switch access");
+  await click(".af-aac-grid-settings summary","Word grid settings");
+  await evaluate("(()=>{const e=document.querySelector('.af-aac-grid-settings select');e.value='4';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelectorAll('.aac-sentence-strip .choice-board-grid button').length<=4"),"configured AAC page size");
+  await auditExpanded("member-aac-grid-settings",".af-aac-grid-settings",2);
+  await click(".af-aac-grid-settings summary","Word grid settings");
   await click(".aac-message-actions button","Clear");
   assert.ok(await evaluate("document.querySelector('.aac-message-actions .primary-wide-button').disabled"));
   await auditExpanded("member-task-return-navigation",".af-member-return-bar",4);
@@ -898,6 +903,20 @@ try {
   await click(".af-task-communication button","Clear task message");
   assert.match(await evaluate("document.querySelector('.af-task-communication [aria-live]').textContent"),/Choose a message/);
   await click(".af-task-communication summary","Talk during this task");
+  await click(".af-step-view-controls button","One step at a time");
+  const taskPositionBeforeAac=await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)");
+  await click(".af-task-full-aac summary","Open my communication board");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-task-full-aac .aac-board-screen'))"),"full AAC opens inside selected task");
+  await click(".af-task-full-aac .af-aac-compose-more summary","More ways to communicate");
+  await setInput(".af-task-full-aac .af-aac-compose-more input","I need more time");
+  await click(".af-task-full-aac .af-aac-compose-more button","Add typed words");
+  assert.match(await evaluate("document.querySelector('.af-task-full-aac .aac-message-display').textContent"),/I need more time/);
+  await auditExpanded("member-task-full-aac",".af-task-full-aac",8);
+  await click(".af-task-full-aac summary","Open my communication board");
+  await poll(()=>evaluate("!document.querySelector('.af-task-full-aac .aac-board-screen')"),"closing task board discards private draft");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)"),taskPositionBeforeAac);
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-step-list .step-state')].map(e=>e.textContent))"),taskBeforeMessage);
+  await click(".af-step-view-controls button","Show all steps");
   for(const [width,height] of sizes){
     await resize(width,height);
     const g=await evaluate(`(()=>{
