@@ -1,5 +1,6 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
-import { useRef, useState } from "react";
+import { useEffect,useRef,useState } from "react";
+import {previewTaskSteps} from "../../../services/taskGenerator.js";
 import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
 
 
@@ -10,6 +11,9 @@ export default function StudentMakeActivity({
 }) {
   const [customTask, setCustomTask] = useState("");
   const [customSteps, setCustomSteps] = useState(["", ""]);
+  const [stepMode,setStepMode]=useState("automatic");
+  const suggestion=previewTaskSteps(customTask);
+  useEffect(()=>()=>{const recognition=recognitionRef.current;if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;try{recognition.abort();}catch{}}},[]);
   const [dictationError, setDictationError] = useState("");
   const [listeningTarget, setListeningTarget] = useState(null);
   const recognitionRef = useRef(null);
@@ -102,9 +106,9 @@ export default function StudentMakeActivity({
     event.preventDefault();
 
     const trimmed = customTask.trim();
-    const stepLabels = customSteps.map((step) => step.trim()).filter(Boolean);
+    const stepLabels = stepMode==="custom"?customSteps.map((step) => step.trim()).filter(Boolean):[];
 
-    if (!trimmed) {
+    if (!trimmed || (stepMode==="custom"&&!stepLabels.length)) {
       return;
     }
 
@@ -115,6 +119,7 @@ export default function StudentMakeActivity({
     });
     setCustomTask("");
     setCustomSteps(["", ""]);
+    setStepMode("automatic");
     setDictationError("");
   }
 
@@ -159,7 +164,16 @@ export default function StudentMakeActivity({
           </div>
         </label>
 
-        <div className="student-made-steps" aria-label="Student-created smaller steps">
+        <div className="row-actions" role="group" aria-label="How to make smaller steps">
+          <button type="button" aria-pressed={stepMode==="automatic"} onClick={()=>setStepMode("automatic")}>Suggest steps</button>
+          <button type="button" aria-pressed={stepMode==="custom"} onClick={()=>setStepMode("custom")}>My own steps</button>
+        </div>
+        {stepMode==="automatic"?<div className="student-made-steps af-suggested-steps" aria-label="Suggested smaller steps">
+          <h3>Suggested steps</h3>
+          {suggestion.steps.length?<><p className="field-help">{suggestion.kind==="fallback"?"General starting steps. Change them to suit your task.":"Suggested routine. Check that it suits you."}</p>
+          <ol>{suggestion.steps.map((step,index)=><li key={index}>{step.label}</li>)}</ol>
+          <button type="button" className="secondary-button" onClick={()=>{setCustomSteps(suggestion.steps.map(step=>step.label));setStepMode("custom");}}>Edit suggested steps</button></>:<p>Enter an activity to see smaller steps.</p>}
+        </div>:<div className="student-made-steps" aria-label="Student-created smaller steps">
           <div className="section-heading-row compact-heading-row">
             <h3>Smaller steps</h3>
             <button type="button" className="secondary-button" onClick={addCustomStep}>
@@ -176,6 +190,7 @@ export default function StudentMakeActivity({
                 <input
                   type="text"
                   value={step}
+                  aria-label={`Step ${index + 1}`}
                   placeholder={`Step ${index + 1}`}
                   onChange={(event) => updateCustomStep(index, event.target.value)}
                 />
@@ -201,7 +216,7 @@ export default function StudentMakeActivity({
               </div>
             );
           })}
-        </div>
+        </div>}
 
         {dictationError ? (
           <p className="form-error" role="alert">
@@ -209,7 +224,7 @@ export default function StudentMakeActivity({
           </p>
         ) : null}
 
-        <button type="submit" className="primary-wide-button">
+        <button type="submit" className="primary-wide-button" disabled={!customTask.trim()||(stepMode==="custom"&&!customSteps.some(step=>step.trim()))}>
           Add to my schedule
         </button>
         <p className="field-help">
