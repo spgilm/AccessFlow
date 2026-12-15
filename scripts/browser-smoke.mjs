@@ -310,9 +310,9 @@ try {
   await auditExpanded("member-practice-community",".af-practice-question",7);
   await click(".af-practice-actions button","Stop practice");
   await evaluate("document.querySelector('.af-member-practice').open=false");
-  await click(".af-member-return-bar button","Home");
-  await click(".af-member-navigation button","Me");
-  await poll(()=>evaluate("Boolean(document.querySelector('.af-my-place'))"),"personal space character panel");
+  // Core navigation omits Me; test the actual Play shortcut, without overriding configured routes.
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-member-navigation [data-member-route=profile]'))"),false);
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-games-screen .af-my-place'))"),"character panel reachable from default Play");
   await click(".af-my-place summary","My place · Make a character");
   await click(".af-my-place [aria-label='Character background'] button","Green");
   await click(".af-my-place [aria-label='Character accessory'] button","Glasses");
@@ -322,9 +322,8 @@ try {
   await click(".af-my-place button","Start over");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-color]').dataset.avatarColor"),"blue");
   assert.equal(await evaluate("document.querySelector('.af-my-place [data-avatar-accessory]').dataset.avatarAccessory"),"none");
-  await click(".af-member-return-bar button","Home");
-  await click(".af-member-navigation button","Play");
-  await poll(()=>evaluate("Boolean(document.querySelector('.game-picker-grid'))"),"return to Play after personal space");
+  await evaluate("document.querySelector('.af-my-place').open=false");
+  await poll(()=>evaluate("Boolean(document.querySelector('.game-picker-grid'))"),"existing games remain available after customization");
   assert.equal(await evaluate("document.querySelectorAll('.game-picker-grid button .af-member-illustration svg').length"),8,"all game tiles have illustrations");
   await auditExpanded("member-game-navigation",".game-picker-grid",8);
   await click(".game-picker-grid button","Choice Wheel");
