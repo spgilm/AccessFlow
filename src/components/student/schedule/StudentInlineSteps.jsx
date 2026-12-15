@@ -48,10 +48,11 @@ export default function StudentInlineSteps({
     stopSpeech();
     try{
       const utterance=new globalThis.SpeechSynthesisUtterance(text);
+      utterance.lang="en-US";utterance.volume=1;utterance.rate=0.9;
       ownedSpeech.current=utterance;
       utterance.onend=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Finished reading.");}};
       utterance.onerror=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Could not read this step. You can try again or ask for help.");}};
-      setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);
+      setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);globalThis.speechSynthesis.resume?.();
     }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
   }
   function move(delta){setView({activityId:activity.id,single:true,stepId:moveStepView(activity.steps,index,delta)});}
@@ -90,8 +91,8 @@ export default function StudentInlineSteps({
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
       </div>:null}
       {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
-        <button type="button" className="secondary-button" onClick={speakStep}>Read step / repeat</button>
-        <button type="button" className="secondary-button" onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
+        <button type="button" className="secondary-button" data-explicit-speech onClick={speakStep}>Read step / repeat</button>
+        <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
         <p role="status">{speechStatus}</p>
       </div>:null}
       <ol className="step-list inline-step-list">
