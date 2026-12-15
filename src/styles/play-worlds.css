@@ -82,3 +82,12 @@
 .af-shell .student-flow .af-world-game > button{min-height:max(48px,var(--tap-target));border-radius:14px}
 .af-shell .student-flow .af-scene-options button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.af-shell .student-flow .af-play-lab *{animation:none!important;transition:none!important}}
+
+/* Screen-local favorites and personal customization: keep text and touch targets independent of artwork. */
+.af-shell .student-flow .af-favorite-worlds {display:grid;gap:.65rem;min-width:0}
+.af-shell .student-flow :is(.af-world-favorite-toggle,.af-my-place button,.af-my-place summary) {min-height:max(48px,var(--tap-target));border-radius:16px;overflow-wrap:anywhere}
+.af-shell .student-flow .af-world-favorite-toggle[aria-pressed=true] {outline:3px solid var(--primary);outline-offset:-4px}
+.af-shell .student-flow .af-my-place summary {cursor:pointer;font-weight:750;align-content:center}
+.af-shell .student-flow .af-my-place .af-place-avatar {width:min(100%,10rem);height:auto;display:block}
+.af-shell .student-flow .af-my-place [role=group] {display:grid;gap:.5rem;min-width:0}
+.af-shell .student-flow .af-my-place [role=group] > button {justify-self:start}
