@@ -55,3 +55,79 @@ export function cafeAction(s,a){if(a.type==="reset")return initialCafe();if(s.se
 export const notes=Object.freeze([{id:"C",hz:261.63},{id:"D",hz:293.66},{id:"E",hz:329.63},{id:"G",hz:392}].map(Object.freeze));
 /** Keep only the latest eight valid note IDs. */
 export function addNote(s,id){return notes.some(n=>n.id===id)?[...s,id].slice(-8):s;}
+
+/** Optional, fictional visits. Every scene offers help, pause and exit; no scores or stored events. */
+export const visitScenarios=Object.freeze({
+  "library": {
+    "prompt": "You are at the library. What would you like to do?",
+    "choices": [
+      {
+        "id": "book",
+        "label": "Find a book",
+        "art": "book",
+        "reply": "You found a book to look at."
+      },
+      {
+        "id": "quiet",
+        "label": "Find a quiet seat",
+        "art": "calm",
+        "reply": "There is a quiet place to sit."
+      }
+    ]
+  },
+  "shop": {
+    "prompt": "You are at the shop. What would you like to do?",
+    "choices": [
+      {
+        "id": "food",
+        "label": "Look for food",
+        "art": "food",
+        "reply": "You can look at the food shelf."
+      },
+      {
+        "id": "browse",
+        "label": "Just look around",
+        "art": "shopping",
+        "reply": "You can browse without buying anything."
+      }
+    ]
+  },
+  "cafe": {
+    "prompt": "You are at the café. What would you like to do?",
+    "choices": [
+      {
+        "id": "drink",
+        "label": "Choose a drink",
+        "art": "cup",
+        "reply": "The menu has drinks to choose from."
+      },
+      {
+        "id": "menu",
+        "label": "Look at the menu",
+        "art": "book",
+        "reply": "You can take your time with the menu."
+      }
+    ]
+  }
+});
+export function initialVisit(){return {place:null,phase:"choose",choice:null};}
+export function visitAction(s,a){
+ if(a?.type==="reset")return initialVisit();
+ if(a?.type==="leave"&&s.place)return {...s,phase:"finished",choice:null};
+ if(a?.type==="start"&&Object.hasOwn(visitScenarios,a.place))return {place:a.place,phase:"arrive",choice:null};
+ const scene=s.place&&visitScenarios[s.place];
+ if(!scene||s.phase==="finished")return s;
+ if(a?.type==="back"&&(s.phase==="response"||s.phase==="pause"))return {...s,phase:"arrive",choice:null};
+ if(a?.type==="pause"&&s.phase!=="pause")return {...s,phase:"pause",choice:null};
+ if(a?.type==="choose"&&s.phase==="arrive"&&scene.choices.some(c=>c.id===a.id))return {...s,phase:"response",choice:a.id};
+ if(a?.type==="help"&&s.phase==="arrive")return {...s,phase:"response",choice:"help"};
+ return s;
+}
+export function visitMessage(s){
+ if(s.phase==="choose")return "Where would you like to visit?";
+ if(s.phase==="finished")return "Visit finished. You can play again whenever you want.";
+ if(s.phase==="pause")return "Take your time. You can stay here or leave.";
+ if(s.phase==="response"&&s.choice==="help")return "You can ask someone to show you or explain.";
+ const scene=visitScenarios[s.place];
+ return s.phase==="response"?scene?.choices.find(c=>c.id===s.choice)?.reply??scene?.prompt:scene?.prompt;
+}
