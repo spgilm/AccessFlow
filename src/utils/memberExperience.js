@@ -48,3 +48,18 @@ export function memberNextWords(items,message,limit=4){
   seen.add(label);return true;
  }).slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
 }
+
+/** Prefer an exact configured phrase continuation over concatenating unrelated full
+ * expressions. A bare configured word can be selected as a word. */
+export function memberPhraseContinuations(items,message,limit=4){
+ const starter=String(message??"").trim().replace(/\s+/g," ");
+ const prefix=starter.toLowerCase()+" ";
+ const seen=new Set(),result=[];
+ for(const item of memberNextWords(items,starter,8)){
+  const label=String(item.label??"").trim(),phrase=String(item.phraseText??label).trim().replace(/\s+/g," ");
+  const suffix=phrase.toLowerCase().startsWith(prefix)?phrase.slice(prefix.length):phrase.toLowerCase()===label.toLowerCase()?label:"";
+  if(!suffix||seen.has(suffix.toLowerCase()))continue;
+  seen.add(suffix.toLowerCase());result.push({...item,continuation:suffix});
+ }
+ return result.slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
+}
