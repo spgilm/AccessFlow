@@ -83,6 +83,13 @@ async function handleStudentAddActivity(request) {
       customSteps: request.stepLabels,
       preserveSuggestedVisuals:request.preserveSuggestedVisuals===true,
     });
+    // Timers apply only to explicit nonblank custom steps, not automatic suggestions.
+    if(Array.isArray(request.stepLabels)&&request.stepLabels.length&&Array.isArray(request.stepTimers)&&request.stepLabels.length===activity.steps.length&&request.stepTimers.length===activity.steps.length){
+      activity.steps=activity.steps.map((step,index)=>{
+        const minutes=memberActivityTimerMinutes(request.stepTimers[index]);
+        return minutes?{...step,timerMinutes:minutes}:step;
+      });
+    }
     activity.pendingReview = true;
     const time=plannedActivityTime(request.plannedStartTime);
     if(time)activity.plannedStartTime=time;
