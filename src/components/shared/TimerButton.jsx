@@ -1,5 +1,6 @@
 /** Optional local timer control. Owns transient timing state and interval cleanup; expiration is not task completion or a clinical record. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import {remainingTimerSeconds} from "../../utils/activityHelpers.js";
 
 function formatSeconds(seconds) {
   const safeSeconds = Math.max(0, seconds);
@@ -9,12 +10,14 @@ function formatSeconds(seconds) {
 }
 
 export default function TimerButton({ minutes, label = "Timer", startSignal = 0 }) {
-  const totalSeconds = useMemo(() => Math.max(0, Number(minutes || 0) * 60), [minutes]);
+  const totalSeconds = useMemo(() => Number.isFinite(Number(minutes))?Math.max(0,Math.round(Number(minutes)*60)):0, [minutes]);
   const [remainingSeconds, setRemainingSeconds] = useState(totalSeconds);
   const [isRunning, setIsRunning] = useState(false);
   const previousStartSignalRef = useRef(startSignal);
+  const deadlineRef=useRef(null);
 
   useEffect(() => {
+    deadlineRef.current=null;
     setRemainingSeconds(totalSeconds);
     setIsRunning(false);
   }, [totalSeconds]);
@@ -30,6 +33,7 @@ export default function TimerButton({ minutes, label = "Timer", startSignal = 0 
       return;
     }
 
+    deadlineRef.current=Date.now()+totalSeconds*1000;
     setRemainingSeconds(totalSeconds);
     setIsRunning(true);
   }, [startSignal, totalSeconds]);
@@ -39,20 +43,16 @@ export default function TimerButton({ minutes, label = "Timer", startSignal = 0 
       return undefined;
     }
 
-    const timerId = window.setInterval(() => {
-      setRemainingSeconds((current) => {
-        const next = Math.max(0, current - 1);
-
-        if (next === 0) {
-          setIsRunning(false);
-        }
-
-        return next;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(timerId);
-  }, [isRunning, remainingSeconds]);
+    function tick(){
+      if(deadlineRef.current===null)return;
+      const next=remainingTimerSeconds(deadlineRef.current,Date.now());
+      setRemainingSeconds(next);
+      if(next===0){deadlineRef.current=null;setIsRunning(false);}
+    }
+    const timerId=window.setInterval(tick,250);
+    document.addEventListener("visibilitychange",tick);
+    return ()=>{window.clearInterval(timerId);document.removeEventListener("visibilitychange",tick);};
+  },[isRunning]);
 
   if (!totalSeconds) {
     return null;
@@ -63,13 +63,10 @@ export default function TimerButton({ minutes, label = "Timer", startSignal = 0 
       type="button"
       className={`timer-button ${isRunning ? "is-running" : ""}`}
       onClick={() => {
-        if (remainingSeconds === 0) {
-          setRemainingSeconds(totalSeconds);
-          setIsRunning(true);
-          return;
-        }
-
-        setIsRunning((current) => !current);
+        if(isRunning){setRemainingSeconds(remainingTimerSeconds(deadlineRef.current,Date.now()));deadlineRef.current=null;setIsRunning(false);return;}
+        const next=remainingSeconds===0?totalSeconds:remainingSeconds;
+        deadlineRef.current=Date.now()+next*1000;
+        setRemainingSeconds(next);setIsRunning(true);
       }}
       aria-label={`${label} timer ${formatSeconds(remainingSeconds)}. ${isRunning ? "Pause" : "Start"}`}
     >
