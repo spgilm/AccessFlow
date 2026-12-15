@@ -34,11 +34,12 @@ export default function StudentChoiceBoard({
   const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false);
   const suggestions=memberWordSuggestions([...safeBoardItems,...coreWords,...quickPhrases],typedMessage);
   const [speechStatus,setSpeechStatus]=useState("");
-  const [allowSystemVoice,setAllowSystemVoice]=useState(false);
+  const [allowSystemVoice,setAllowSystemVoice]=useState(false),[forceDefaultVoice,setForceDefaultVoice]=useState(false);
   const [voiceCount,setVoiceCount]=useState(0);
   useEffect(()=>{const engine=globalThis.speechSynthesis;if(!engine)return;const refresh=()=>setVoiceCount(engine.getVoices().length);refresh();engine.addEventListener?.("voiceschanged",refresh);return ()=>engine.removeEventListener?.("voiceschanged",refresh);},[]);
-  const speechRef=useRef(null);
-  function stopSpeech(){if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
+  const speechRef=useRef(null),startTimer=useRef(null);
+  function clearStartTimer(){if(startTimer.current!==null){clearTimeout(startTimer.current);startTimer.current=null;}}
+  function stopSpeech(){clearStartTimer();if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
   useEffect(()=>()=>stopSpeech(),[]);
   const phraseStarters = [
     { label: "I want", phraseText: "I want" },
@@ -99,17 +100,17 @@ export default function StudentChoiceBoard({
     // Building a sentence is private; only an explicit share records the message.
   }
 
-  function speak(text=sentenceText,system=allowSystemVoice){
+  function speak(text=sentenceText,system=allowSystemVoice,forceDefault=forceDefaultVoice){
     if(!text)return;
     stopSpeech();
     setSpeechStatus("Starting speech.");
-    const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem:system,
-      onOwned:utterance=>{speechRef.current=utterance;},
-      onStart:utterance=>{if(speechRef.current===utterance)setSpeechStatus("Speaking.");},
-      onEnd:utterance=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Finished speaking.");}},
-      onError:(utterance,error)=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Speech could not play ("+error+"). You can show your message or try the system voice.");}}});
+    const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem:system,forceDefault,
+      onOwned:utterance=>{speechRef.current=utterance;startTimer.current=setTimeout(()=>{if(speechRef.current===utterance){stopSpeech();setSpeechStatus("Speech did not start. Check media volume or try the browser default voice.");}},5000);},
+      onStart:utterance=>{if(speechRef.current===utterance){clearStartTimer();setSpeechStatus("Speaking.");}},
+      onEnd:utterance=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;setSpeechStatus("Finished speaking.");}},
+      onError:(utterance,error)=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not play ("+error+"). You can show your message or try the system voice.");}}});
     if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or test the system voice.");
-    if(result.kind==="error"||result.kind==="unavailable"){speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
+    if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
   }
   function sayMessage(){speak();}
   function shareMessage(){
@@ -208,7 +209,7 @@ export default function StudentChoiceBoard({
           <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
         </div>
         <p role="status">{speechStatus}</p>
-        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);setSpeechStatus("");}}/> Allow browser system voice if no local voice is available</label><p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true)}>Test phone audio</button></details>
+        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);if(!e.target.checked)setForceDefaultVoice(false);setSpeechStatus("");}}/> Allow browser system voice</label>{allowSystemVoice?<label><input type="checkbox" checked={forceDefaultVoice} onChange={e=>{stopSpeech();setForceDefaultVoice(e.target.checked);}}/> Prefer the browser default voice</label>:null}<p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true,false)}>Test phone audio</button><button type="button" data-explicit-speech onClick={()=>speak("This is a test of the browser default voice.",true,true)}>Test default voice</button></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
       <details className="af-aac-grid-settings"><summary>Word grid settings</summary><label>Words on each page<select value={pageSize} disabled={displaySettings?.reducedChoiceMode===true} onChange={event=>setPageSize(Number(event.target.value))}><option value={0}>All configured words</option><option value={4}>4 words</option><option value={8}>8 words</option><option value={12}>12 words</option></select></label><p className="field-help">Word order stays the same. Reduced choice mode uses two words per page.</p></details>
