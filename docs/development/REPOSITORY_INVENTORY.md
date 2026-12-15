@@ -411,6 +411,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 ### `src/services`
 
+- [`src/services/boardAudio.js`](../../src/services/boardAudio.js)
 - [`src/services/imageProvider.js`](../../src/services/imageProvider.js)
 - [`src/services/supabaseWorkspace.js`](../../src/services/supabaseWorkspace.js)
 - [`src/services/taskGenerator.js`](../../src/services/taskGenerator.js)
@@ -532,6 +533,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/draft-protection.test.js`](../../test/draft-protection.test.js)
 - [`test/form-submission-provenance.test.js`](../../test/form-submission-provenance.test.js)
 - [`test/idd-backup-review-summary.test.js`](../../test/idd-backup-review-summary.test.js)
+- [`test/idd-board-audio.test.js`](../../test/idd-board-audio.test.js)
 - [`test/idd-care-plan-register.test.js`](../../test/idd-care-plan-register.test.js)
 - [`test/idd-community-context.test.js`](../../test/idd-community-context.test.js)
 - [`test/idd-community-participation.test.js`](../../test/idd-community-participation.test.js)
