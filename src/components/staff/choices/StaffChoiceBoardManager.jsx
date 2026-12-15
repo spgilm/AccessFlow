@@ -3,9 +3,31 @@
  *
  * These buttons appear in Student Mode → Board and are used to build spoken messages.
  */
-import { useState } from "react";
+import { useEffect,useRef,useState } from "react";
+import {prepareBoardPhoto} from "../../../services/imageProvider.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import { choiceBoardCategories } from "../../../data/choiceBoardItems.js";
+
+/** Prepare privately, then save only after explicit confirmation. A profile-keyed
+ * owner cancels outstanding work on a profile change. */
+function BoardPhoto({item,onSave}){
+ const [draft,setDraft]=useState(null),[status,setStatus]=useState("");
+ const request=useRef(0);
+ useEffect(()=>()=>{request.current++;},[]);
+ async function select(file){
+  const token=++request.current;setDraft(null);setStatus("");
+  if(!file)return;
+  setStatus("Preparing photo.");
+  try{const visual=await prepareBoardPhoto(file,item.label);if(token===request.current){setDraft(visual);setStatus("Preview ready. Save only if you have permission to use this photo.");}}
+  catch(error){if(token===request.current)setStatus(error.message);}
+ }
+ return <details className="af-board-photo"><summary>Personalize photo</summary>
+ <label>Choose a photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{const file=event.target.files?.[0];event.target.value="";void select(file);}}/></label>
+ <p className="field-help">Photos are resized on this device. Saved photos are part of this profile and may appear in exports. Use only approved photos.</p>
+ {draft?<><img src={draft.value} alt="Photo preview" width="96" height="96" style={{objectFit:"contain"}}/><div className="row-actions"><button type="button" onClick={()=>{onSave({...draft,altText:item.label+" visual"});setDraft(null);setStatus("Photo saved to board.");}}>Save photo</button><button type="button" onClick={()=>{request.current++;setDraft(null);setStatus("Photo discarded.");}}>Discard photo</button></div></>:null}
+ <p role="status">{status}</p>
+ </details>;
+}
 
 export default function StaffChoiceBoardManager({
   boardItems,
@@ -120,6 +142,7 @@ export default function StaffChoiceBoardManager({
                 onChange={(visual) => onUpdateBoardItem(item.id, { visual })}
               />
 
+              <BoardPhoto item={item} onSave={visual=>onUpdateBoardItem(item.id,{visual})}/>
               <div className="board-manager-fields v17-board-manager-fields">
                 <label>
                   Label
@@ -147,6 +170,7 @@ export default function StaffChoiceBoardManager({
                   />
                 </label>
 
+                <label><input type="checkbox" checked={item.isFavorite===true} onChange={event=>onUpdateBoardItem(item.id,{isFavorite:event.target.checked})}/> Favorite word (changes its priority in the board)</label>
                 <label>
                   Category
                   <select
