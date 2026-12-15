@@ -780,6 +780,15 @@ try {
   console.log("PASS contextual community and explicit social messages");
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
+  await click(".af-schedule-custom summary","Make my own activity");
+  await setInput(".af-schedule-custom .speech-input-row input","make a snack");
+  await poll(()=>evaluate("document.querySelectorAll('.af-suggested-steps li').length===5"),"automatic snack task analysis");
+  await click(".af-suggested-steps button","Edit suggested steps");
+  assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose a snack");
+  await setInput(".student-made-step-row input","Choose my snack");
+  assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose my snack");
+  await auditExpanded("member-custom-task-steps",".af-schedule-custom",10);
+  await click(".af-schedule-custom summary","Make my own activity");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
@@ -827,6 +836,15 @@ try {
   assert.equal(await evaluate("Boolean(document.querySelector('.aac-sentence-strip .choice-board-grid').compareDocumentPosition(document.querySelector('.aac-message-actions')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"picture vocabulary precedes Say and Clear controls");
   assert.ok(await evaluate("Boolean(document.querySelector('.af-member-return-bar [data-member-route=board]'))"));
   await auditExpanded("member-illustrated-aac",".aac-board-screen",4);
+  await click(".af-aac-compose-more summary","More ways to communicate");
+  await setInput(".af-aac-compose-more input","My own message");
+  await click(".af-aac-compose-more button","Add typed words");
+  assert.match(await evaluate("document.querySelector('.aac-message-display').textContent"),/My own message/);
+  await click(".af-aac-audio summary","Audio settings");
+  assert.ok(await evaluate("!document.querySelector('.af-aac-audio input').checked"));
+  await auditExpanded("member-aac-audio",".af-aac-audio",2);
+  await click(".aac-message-actions button","Clear");
+  assert.ok(await evaluate("document.querySelector('.aac-message-actions .primary-wide-button').disabled"));
   await auditExpanded("member-task-return-navigation",".af-member-return-bar",4);
   await click(".workflow-tabs button","Schedule");
   console.log("PASS member daily focus, explicit help navigation and empty AAC guard");
