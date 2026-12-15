@@ -357,3 +357,12 @@
 .af-shell .student-flow .af-aac-grid-settings :is(label,select){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal}
 .af-shell .student-flow .af-task-full-aac .aac-board-screen{padding:.35rem;min-width:0;max-width:100%}
 .af-shell .student-flow .af-task-full-aac .choice-board-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr))}
+
+/* Scanning stays within an explicit focus target; suggested steps retain local visuals. */
+.af-shell .student-flow .af-aac-switch-target{border:2px solid currentColor;border-radius:12px;padding:.75rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .student-flow .af-aac-switch-target:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.af-shell .student-flow .af-aac-scan label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.45rem;white-space:normal}
+.af-shell .student-flow .af-aac-scan input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;margin:.2rem 0}
+.af-shell .student-flow .af-suggested-step{display:flex;align-items:center;gap:.5rem;min-width:0;overflow-wrap:anywhere;margin-block:.3rem}
+.af-shell .student-flow .af-suggested-step-art{flex:0 0 2.5rem;width:2.5rem;height:2.5rem;display:grid;place-items:center}
+.af-shell .student-flow .af-suggested-step-art :is(svg,img){max-width:100%;max-height:100%;object-fit:contain}
