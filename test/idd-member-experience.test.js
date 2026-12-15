@@ -176,3 +176,12 @@ test("reminder windows are optional projections and preserve schedule order",()=
  assert.deepEqual(scheduledReminderRows(rows,"2026-12-14",now,15),[]);
  assert.deepEqual(rows.map(r=>r.id),["a","b","c","d","e"]);
 });
+
+test("new social, organization and household tasks match their illustrated previews",async()=>{
+ for(const task of ["get ready for a visitor","organize my bag","prepare for a leisure activity","sort recycling"]){
+  const p=previewTaskSteps(task),a=await generateActivityFromTask(task);
+  assert.equal(p.kind,"template");assert.equal(p.steps.length,5);
+  assert.deepEqual(a.steps.map(s=>s.label),p.steps.map(s=>s.label));
+  assert.ok(a.steps.every(s=>!s.completed&&s.visual?.value));
+ }
+});
