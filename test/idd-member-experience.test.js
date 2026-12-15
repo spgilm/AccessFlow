@@ -104,3 +104,18 @@ test("planned time survives routine clones, profile normalization and normalized
  assert.equal(exported.activities.find(a=>a.id==="a").plannedStartTime,"08:05");
  assert.equal(task.completed,true);
 });
+
+import {useScheduleActivityActions} from "../src/hooks/useScheduleActivityActions.js";
+test("appending a reusable routine retains prior activity identities and completion",async()=>{
+ const original=Object.freeze({id:"old",label:"Earlier task",completed:true,steps:[]});
+ let activities=[original],selected=null;
+ const actions=useScheduleActivityActions({selectedProfile:{id:"p"},activities,scheduleDate:"2026-12-15",updateSelectedProfileActivities:fn=>activities=fn(activities),setSelectedActivityId:id=>selected=id,clearPortableStatuses:()=>{},setAnnouncement:()=>{}});
+ await actions.handleApplyDailyTemplate({label:"Morning",tasks:["Brush teeth","Make a snack"],appendToSchedule:true});
+ assert.equal(activities.length,3);
+ assert.equal(activities[0],original);
+ assert.ok(activities.slice(1).every(a=>!a.completed&&a.steps.every(s=>!s.completed)));
+ assert.equal(selected,activities[1].id);
+ await actions.handleApplyDailyTemplate({label:"Evening",tasks:["Brush teeth"]});
+ assert.equal(activities.length,1);
+ assert.equal(original.completed,true);
+});
