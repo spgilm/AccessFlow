@@ -1,7 +1,7 @@
 /** Member Mode composition root (historical student naming retained). Props supply profile, schedule, preferences and domain callbacks. Owns route, activity disclosure and focus, not persistent records. Members may refuse, defer or leave tools. */
 import MemberPersonalSpace, {MyPlace} from "./profile/MemberPersonalSpace.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
-import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
+import MemberDailyFocus,{MemberScheduleReminders} from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
 import MemberNavigation from "./MemberNavigation.jsx";
 import MemberIllustration from "./MemberIllustration.jsx";
@@ -242,6 +242,7 @@ useEffect(() => {
             />
           ) : null}
 
+          <MemberScheduleReminders key={JSON.stringify([profile?.id,scheduleDate])} activities={activities} scheduleDate={scheduleDate}/>
           {!isFirstThenOnly ? (
           <div className="view-mini-toggle" role="group" aria-label="Schedule view">
             <button
