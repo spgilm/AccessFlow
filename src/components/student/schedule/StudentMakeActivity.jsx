@@ -12,6 +12,8 @@ export default function StudentMakeActivity({
   const [customTask, setCustomTask] = useState("");
   const [customSteps, setCustomSteps] = useState(["", ""]);
   const [stepMode,setStepMode]=useState("automatic");
+  const [reorderIndex,setReorderIndex]=useState(0);
+  const selectedStepIndex=Math.min(reorderIndex,Math.max(0,customSteps.length-1));
   const suggestion=previewTaskSteps(customTask);
   useEffect(()=>()=>{const recognition=recognitionRef.current;if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;try{recognition.abort();}catch{}}},[]);
   const [dictationError, setDictationError] = useState("");
@@ -35,6 +37,13 @@ export default function StudentMakeActivity({
     setCustomSteps((currentSteps) =>
       currentSteps.filter((_, stepIndex) => stepIndex !== index)
     );
+  }
+
+  function moveCustomStep(delta){
+    const next=selectedStepIndex+delta;
+    if(next<0||next>=customSteps.length||listeningTarget!==null)return;
+    setCustomSteps(rows=>{const copy=[...rows];[copy[selectedStepIndex],copy[next]]=[copy[next],copy[selectedStepIndex]];return copy;});
+    setReorderIndex(next);
   }
 
   function applyTranscript(target, transcript) {
@@ -120,6 +129,7 @@ export default function StudentMakeActivity({
     setCustomTask("");
     setCustomSteps(["", ""]);
     setStepMode("automatic");
+    setReorderIndex(0);
     setDictationError("");
   }
 
@@ -216,6 +226,7 @@ export default function StudentMakeActivity({
               </div>
             );
           })}
+          {customSteps.length>1?<details className="af-step-reorder"><summary>Change step order</summary><label>Step to move<select value={selectedStepIndex} onChange={event=>setReorderIndex(Number(event.target.value))}>{customSteps.map((step,index)=><option key={index} value={index}>{index+1}. {step||"Empty step"}</option>)}</select></label><div className="row-actions"><button type="button" disabled={selectedStepIndex===0||listeningTarget!==null} onClick={()=>moveCustomStep(-1)}>Move earlier</button><button type="button" disabled={selectedStepIndex===customSteps.length-1||listeningTarget!==null} onClick={()=>moveCustomStep(1)}>Move later</button></div></details>:null}
         </div>}
 
         {dictationError ? (
