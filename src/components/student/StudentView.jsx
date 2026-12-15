@@ -19,7 +19,7 @@ import StudentActivityDetail from "./schedule/StudentActivityDetail.jsx";
 import StudentChoiceBank from "./schedule/StudentChoiceBank.jsx";
 import StudentScheduleChoiceLauncher from "./schedule/StudentScheduleChoiceLauncher.jsx";
 import StudentGuidedScheduleBuilder from "./schedule/StudentGuidedScheduleBuilder.jsx";
-import StudentChoiceBoard from "./communication/StudentChoiceBoard.jsx";
+import StudentChoiceBoard,{TaskChoiceBoard} from "./communication/StudentChoiceBoard.jsx";
 import StudentSupportPanel from "./support/StudentSupportPanel.jsx";
 import StudentTransitionPanel from "./support/StudentTransitionPanel.jsx";
 import StudentCheckInPanel from "./profile/StudentCheckInPanel.jsx";
@@ -191,6 +191,7 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
+  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
   const navigation=(studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -281,6 +282,7 @@ useEffect(() => {
                 onUpdateStepVisual={onUpdateStepVisual}
                 onUpdateStepPrompt={onUpdateStepPrompt}
                 onSupportRequest={onSupportRequest}
+                taskBoard={taskBoard(selectedActivity)}
               />
             </div>
           ) : (
@@ -335,6 +337,7 @@ useEffect(() => {
                             showPromptControls={displaySettings?.showPromptControls !== false}
                             showStepNumbers={displaySettings?.showStepNumbers !== false}
                             showTimers={displaySettings?.showTimers !== false}
+                            taskBoard={taskBoard(activity)}
                           />
                         ) : null}
 
