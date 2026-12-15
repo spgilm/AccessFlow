@@ -119,3 +119,19 @@ test("appending a reusable routine retains prior activity identities and complet
  assert.equal(activities.length,1);
  assert.equal(original.completed,true);
 });
+
+test("arbitrary task text cannot resolve inherited object keys as authored templates",async()=>{
+ for(const task of ["constructor","__proto__","toString","hasOwnProperty"]){
+  const preview=previewTaskSteps(task),activity=await generateActivityFromTask(task);
+  assert.equal(preview.kind,"fallback");assert.equal(preview.steps.length,4);
+  assert.deepEqual(activity.steps.map(step=>step.label),preview.steps.map(step=>step.label));
+ }
+});
+test("new everyday tasks produce five incomplete illustrated steps",async()=>{
+ for(const task of ["get ready for an appointment","get ready for bed","prepare a cold drink","check my calendar"]){
+  const preview=previewTaskSteps(task),activity=await generateActivityFromTask(task);
+  assert.equal(preview.kind,"template");assert.equal(preview.steps.length,5);
+  assert.deepEqual(activity.steps.map(step=>step.label),preview.steps.map(step=>step.label));
+  assert.ok(activity.steps.every(step=>!step.completed&&step.visual?.value));
+ }
+});
