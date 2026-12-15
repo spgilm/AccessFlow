@@ -85,3 +85,12 @@ export function memberActivityTimerMinutes(value){
  const minutes=Number(value);
  return Number.isInteger(minutes)&&minutes>=1&&minutes<=120?minutes:0;
 }
+
+/** Filter empty draft rows together with their timers, retaining exact row pairing. */
+export function memberTimedStepDrafts(labels,timers){
+ if(!Array.isArray(labels))return [];
+ return labels.flatMap((label,index)=>{
+  const text=String(label??"").trim();
+  return text?[{label:text,timerMinutes:memberActivityTimerMinutes(Array.isArray(timers)?timers[index]:null)}]:[];
+ });
+}
