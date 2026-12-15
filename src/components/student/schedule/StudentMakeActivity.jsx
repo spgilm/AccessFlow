@@ -10,6 +10,7 @@ export default function StudentMakeActivity({
   onAddActivity,
 }) {
   const [customTask, setCustomTask] = useState("");
+  const [plannedStartTime,setPlannedStartTime]=useState("");
   const [customSteps, setCustomSteps] = useState(["", ""]);
   const [stepMode,setStepMode]=useState("automatic");
   const [reorderIndex,setReorderIndex]=useState(0);
@@ -125,8 +126,10 @@ export default function StudentMakeActivity({
       type: "custom",
       taskText: trimmed,
       stepLabels,
+      plannedStartTime,
     });
     setCustomTask("");
+    setPlannedStartTime("");
     setCustomSteps(["", ""]);
     setStepMode("automatic");
     setReorderIndex(0);
@@ -174,6 +177,7 @@ export default function StudentMakeActivity({
           </div>
         </label>
 
+        <label>Planned start time (optional)<input type="time" value={plannedStartTime} onChange={event=>setPlannedStartTime(event.target.value)}/></label>
         <div className="row-actions" role="group" aria-label="How to make smaller steps">
           <button type="button" aria-pressed={stepMode==="automatic"} onClick={()=>setStepMode("automatic")}>Suggest steps</button>
           <button type="button" aria-pressed={stepMode==="custom"} onClick={()=>setStepMode("custom")}>My own steps</button>
