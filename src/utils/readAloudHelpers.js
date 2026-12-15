@@ -66,3 +66,24 @@ export function resolveSpeechVoice(voices,allowSystem=false,language="en"){
  if(allowSystem)return {kind:"system",voice:rows.find(v=>v?.default&&matches(v))??rows.find(matches)??null};
  return {kind:rows.length?"no-local":"loading",voice:null};
 }
+
+/** Invoke within the actual activation handler, not a deferred effect. The caller owns the
+ * utterance and may cancel it; no network request is initiated by this module. */
+export function startExplicitSpeech({engine,Utterance,text,allowSystem=false,rate=0.9,onStart,onEnd,onError,onOwned}){
+ if(typeof text!=="string"||!text.trim()||!engine||typeof Utterance!=="function")return {kind:"unavailable"};
+ try{
+  const selected=resolveSpeechVoice(engine.getVoices?.()??[],allowSystem);
+  if(selected.kind==="loading"||selected.kind==="no-local")return selected;
+  const utterance=new Utterance(text);
+  utterance.lang=selected.voice?.lang??"en-US";
+  if(selected.voice)utterance.voice=selected.voice;
+  utterance.rate=rate;utterance.volume=1;
+  utterance.onstart=()=>onStart?.(utterance);
+  utterance.onend=()=>onEnd?.(utterance);
+  utterance.onerror=event=>onError?.(utterance,event?.error??"unknown");
+  onOwned?.(utterance);
+  if(engine.paused)engine.resume?.();
+  engine.speak(utterance);
+  return {kind:selected.kind,utterance};
+ }catch{return {kind:"error"};}
+}
