@@ -120,6 +120,10 @@ export default function StudentView({
   onOpenStaffMode,
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
+  const [aacGridPreference,setAacGridPreference]=useState(null);
+  const sessionGridSize=aacGridPreference?.profileId===profile?.id?aacGridPreference?.size??0:0;
+  function setSessionGridSize(size){if(profile?.id&&[0,4,8,12].includes(size))setAacGridPreference({profileId:profile.id,size});}
+  useEffect(()=>{setAacGridPreference(null);},[profile?.id]);
   const [todayView, setTodayView] = useState(
     displaySettings?.studentModeLayout === "firstThenOnly" ? "firstThen" : "schedule"
   );
@@ -191,7 +195,7 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
-  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
+  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
   const navigation=(studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -474,6 +478,8 @@ useEffect(() => {
           <StudentChoiceBoard
             key={profile?.id}
             boardItems={choiceBoardItems}
+            sessionGridSize={sessionGridSize}
+            onSessionGridSize={setSessionGridSize}
             coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]}
             quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]}
             libraryItems={displaySettings?.showBoardActivitySection === false ? [] : studentActivityLibrary}
