@@ -9,7 +9,7 @@ import { Options } from "../games/PlayWorldControls.jsx";
 import {matchingPhraseAudio} from "../../../services/boardAudio.js";
 import {startExplicitSpeech,createDiagnosticTone} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberNextWords} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -74,7 +74,7 @@ export default function StudentChoiceBoard({
   const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
   const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
-  const nextWords=memberNextWords(safeBoardItems,sentenceText);
+  const nextWords=memberPhraseContinuations(safeBoardItems,sentenceText);
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
   useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page]);
   const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
@@ -205,7 +205,7 @@ export default function StudentChoiceBoard({
       {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
         <details className="af-aac-scan" onToggle={event=>setScanEnabled(event.currentTarget.open)}><summary>Switch access</summary><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p><div className="row-actions"><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length,-1))}>Previous highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length))}>Next highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>addMessagePart(scanChoice)}>Select highlighted</button></div></details>
-        {nextWords.length?<div className="row-actions" role="group" aria-label="Suggested next words">{nextWords.map(item=><button key={item.id} type="button" onClick={()=>addStarter({label:item.label,phraseText:item.label})}>{item.label}</button>)}</div>:null}
+        {nextWords.length?<div className="row-actions" role="group" aria-label="Suggested next words">{nextWords.map(item=><button key={item.id} type="button" onClick={()=>addStarter({label:item.continuation,phraseText:item.continuation})}>{item.continuation}</button>)}</div>:null}
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" aria-label="Say message" data-explicit-speech onClick={sayMessage} disabled={!sentenceText}>
             {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
