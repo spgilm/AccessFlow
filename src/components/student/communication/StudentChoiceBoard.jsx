@@ -39,6 +39,7 @@ export default function StudentChoiceBoard({
   const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false),[keyboardScan,setKeyboardScan]=useState(false);
   const suggestions=memberWordSuggestions([...safeBoardItems,...coreWords,...quickPhrases],typedMessage);
   const [speechStatus,setSpeechStatus]=useState("");
+  const [preferRecording,setPreferRecording]=useState(false);
   const [allowSystemVoice,setAllowSystemVoice]=useState(false),[forceDefaultVoice,setForceDefaultVoice]=useState(false);
   const [voiceCount,setVoiceCount]=useState(0);
   useEffect(()=>{const engine=globalThis.speechSynthesis;if(!engine)return;const refresh=()=>setVoiceCount(engine.getVoices().length);refresh();engine.addEventListener?.("voiceschanged",refresh);return ()=>engine.removeEventListener?.("voiceschanged",refresh);},[]);
@@ -126,7 +127,7 @@ export default function StudentChoiceBoard({
     if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or test the system voice.");
     if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
   }
-  function sayMessage(){speak();}
+  function sayMessage(){if(preferRecording&&recording)playApprovedPhrase();else speak();}
   function playApprovedPhrase(){
     if(!recording)return;
     stopSpeech();setSpeechStatus("Starting approved recording.");
@@ -235,13 +236,14 @@ export default function StudentChoiceBoard({
             {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
           </button>
         </div>
+        {sentenceText?<p className="af-aac-exact-message" aria-label="Exact message to communicate">{sentenceText}</p>:null}
         {recording?<button type="button" className="secondary-button af-aac-recording" data-explicit-speech onClick={playApprovedPhrase}>Play saved phrase offline</button>:null}
         <div className="row-actions" role="group" aria-label="Message privacy and speech">
           <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button>
           <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
         </div>
         <p role="status">{speechStatus}</p>
-        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);if(!e.target.checked)setForceDefaultVoice(false);setSpeechStatus("");}}/> Allow browser system voice</label>{allowSystemVoice?<label><input type="checkbox" checked={forceDefaultVoice} onChange={e=>{stopSpeech();setForceDefaultVoice(e.target.checked);}}/> Prefer the browser default voice</label>:null}<p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true,false)}>Test phone audio</button><button type="button" data-explicit-speech onClick={()=>speak("This is a test of the browser default voice.",true,true)}>Test default voice</button><button type="button" data-explicit-speech onClick={testSpeaker}>Test speaker tone</button><p className="field-help">The tone tests media playback without using speech or sending text.</p></details>
+        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={preferRecording} onChange={event=>{stopSpeech();setPreferRecording(event.target.checked);}}/> Prefer approved offline recordings when available</label><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);if(!e.target.checked)setForceDefaultVoice(false);setSpeechStatus("");}}/> Allow browser system voice</label>{allowSystemVoice?<label><input type="checkbox" checked={forceDefaultVoice} onChange={e=>{stopSpeech();setForceDefaultVoice(e.target.checked);}}/> Prefer the browser default voice</label>:null}<p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true,false)}>Test phone audio</button><button type="button" data-explicit-speech onClick={()=>speak("This is a test of the browser default voice.",true,true)}>Test default voice</button><button type="button" data-explicit-speech onClick={testSpeaker}>Test speaker tone</button><p className="field-help">The tone tests media playback without using speech or sending text.</p></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
       <details className="af-aac-grid-settings"><summary>Word grid settings</summary><label>Words on each page<select value={pageSize} disabled={displaySettings?.reducedChoiceMode===true} onChange={event=>setPageSize(Number(event.target.value))}><option value={0}>All configured words</option><option value={4}>4 words</option><option value={8}>8 words</option><option value={12}>12 words</option></select></label><p className="field-help">Word order stays the same. Reduced choice mode uses two words per page. This preference lasts for the current member session.</p></details>
