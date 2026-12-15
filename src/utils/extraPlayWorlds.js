@@ -153,3 +153,49 @@ export function togetherAction(state,action){
  if(action?.type!=="place"||!Number.isInteger(action.index)||action.index<0||action.index>=state.cells.length||!(action.shape===null||togetherShapes.includes(action.shape)))return state;
  return {...state,cells:state.cells.map((cell,index)=>index===action.index?action.shape:cell),turn:1-state.turn};
 }
+
+/** Fictional rooms with independent furnishings, decoration and optional object interactions. */
+export const homeRooms=Object.freeze({
+ living:Object.freeze({label:"Living room",art:"sofa",objects:Object.freeze(["sofa","lamp","book","plant"])}),
+ kitchen:Object.freeze({label:"Kitchen",art:"food",objects:Object.freeze(["cup","bread","food","plant"])}),
+ garden:Object.freeze({label:"Garden",art:"sunflower",objects:Object.freeze(["pot","sunflower","tulip","plant"])})
+});
+export const homeDecor=Object.freeze(["star","heart","circle"]);
+export const homeInteractions=Object.freeze({sofa:"Take a seat.",lamp:"The lamp is on.",book:"Look at a book.",plant:"Look at your plant.",cup:"Choose a pretend drink.",bread:"Make some pretend toast.",food:"Choose a pretend snack.",pot:"Look at your flowerpot.",sunflower:"Enjoy your sunflower.",tulip:"Enjoy your tulip."});
+export function initialHome(){
+ return {room:"living",rooms:Object.fromEntries(Object.keys(homeRooms).map(id=>[id,{objects:[null,null],decor:null}])),message:"Choose a room or make it your own."};
+}
+/** All edits are local, reversible, and affect only the selected room. */
+export function homeAction(state,action){
+ if(action?.type==="reset")return initialHome();
+ if(action?.type==="visit"&&Object.hasOwn(homeRooms,action.room))return {...state,room:action.room,message:homeRooms[action.room].label};
+ const current=state.rooms[state.room],config=homeRooms[state.room];
+ if(action?.type==="rest")return {...state,message:"Take your time. You can keep playing or leave."};
+ if(action?.type==="interact"&&Number.isInteger(action.index)&&current.objects[action.index]){
+  return {...state,message:homeInteractions[current.objects[action.index]]};
+ }
+ let next;
+ if(action?.type==="place"&&Number.isInteger(action.index)&&action.index>=0&&action.index<current.objects.length&&(action.item===null||config.objects.includes(action.item))){
+  next={...current,objects:current.objects.map((item,i)=>i===action.index?action.item:item)};
+ }else if(action?.type==="decorate"&&(action.item===null||homeDecor.includes(action.item))){
+  next={...current,decor:action.item};
+ }else return state;
+ return {...state,rooms:{...state.rooms,[state.room]:next},message:action.item===null?"Removed.":"Added to your room."};
+}
+/** A small picture story, written by one or two people, without a required ending. */
+export const storyChoices=Object.freeze([
+ {id:"home",label:"At home",art:"home",line:"We started at home."},
+ {id:"park",label:"At the park",art:"sunflower",line:"We went to the park."},
+ {id:"music",label:"Make music",art:"music",line:"We made some music."},
+ {id:"book",label:"Read a book",art:"book",line:"We looked at a book."},
+ {id:"rest",label:"Rest",art:"calm",line:"We took a quiet break."},
+ {id:"friend",label:"Meet a friend",art:"talk",line:"We said hello to a friend."}
+].map(Object.freeze));
+export function initialStory(){return {pages:[],turn:0};}
+export function storyAction(state,action){
+ if(action?.type==="reset")return initialStory();
+ if(action?.type==="pass")return {...state,turn:1-state.turn};
+ if(action?.type==="undo"&&state.pages.length)return {pages:state.pages.slice(0,-1),turn:1-state.turn};
+ if(action?.type==="add"&&state.pages.length<6&&storyChoices.some(choice=>choice.id===action.id))return {pages:[...state.pages,action.id],turn:1-state.turn};
+ return state;
+}
