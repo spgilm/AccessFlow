@@ -122,6 +122,10 @@ export default function StudentView({
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
   const [aacGridPreference,setAacGridPreference]=useState(null);
   const [aacRecordingPreference,setAacRecordingPreference]=useState(null);
+  const [aacOrderPreference,setAacOrderPreference]=useState(null);
+  const sessionFixedPositions=aacOrderPreference?.profileId===profile?.id?aacOrderPreference?.fixed!==false:true;
+  function setSessionFixedPositions(fixed){if(profile?.id)setAacOrderPreference({profileId:profile.id,fixed:fixed===true});}
+  useEffect(()=>{setAacOrderPreference(null);},[profile?.id]);
   const sessionPreferRecording=aacRecordingPreference?.profileId===profile?.id&&aacRecordingPreference?.enabled===true;
   function setSessionPreferRecording(enabled){if(profile?.id)setAacRecordingPreference({profileId:profile.id,enabled:enabled===true});}
   useEffect(()=>{setAacRecordingPreference(null);},[profile?.id]);
@@ -199,7 +203,7 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
-  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} sessionPreferRecording={sessionPreferRecording} onSessionPreferRecording={setSessionPreferRecording} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
+  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} sessionFixedPositions={sessionFixedPositions} onSessionFixedPositions={setSessionFixedPositions} sessionPreferRecording={sessionPreferRecording} onSessionPreferRecording={setSessionPreferRecording} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
   const navigation=(studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -483,6 +487,8 @@ useEffect(() => {
             key={profile?.id}
             boardItems={choiceBoardItems}
             sessionGridSize={sessionGridSize}
+            sessionFixedPositions={sessionFixedPositions}
+            onSessionFixedPositions={setSessionFixedPositions}
             sessionPreferRecording={sessionPreferRecording}
             onSessionPreferRecording={setSessionPreferRecording}
             onSessionGridSize={setSessionGridSize}
