@@ -79,9 +79,9 @@ export async function generateActivityFromTask(taskText, options = {}) {
       ? customStepLabels.map((stepLabel, index) => ({
           label: stepLabel,
           emoji:
-            index === customStepLabels.length - 1
+            (options.preserveSuggestedVisuals===true?templateSteps.find(row=>normalizeTaskText(row.label)===normalizeTaskText(stepLabel))?.emoji:null)??(index === customStepLabels.length - 1
               ? "✅"
-              : guessEmoji(normalizeTaskText(stepLabel)),
+              : guessEmoji(normalizeTaskText(stepLabel))),
         }))
       : templateSteps;
   const summary =
