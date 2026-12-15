@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces,initialTogether,togetherAction,togetherShapes,initialHome,homeAction,homeRooms,homeDecor,homeInteractions,initialStory,storyAction,storyChoices} from "../src/utils/extraPlayWorlds.js";
+import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces,initialTogether,togetherAction,togetherShapes,initialHome,homeAction,homeRooms,homeDecor,homeInteractions,initialStory,storyAction,storyChoices,neighborhoodPlaces,neighborhoodTravel,initialNeighborhood,neighborhoodAction,makePlayPreferenceSnapshot,readPlayPreferenceSnapshot} from "../src/utils/extraPlayWorlds.js";
 test("pizza toggles toppings without mutation",()=>{const s=initialPizza(),n=pizzaAction(s,{type:"toggle",id:"cheese"});assert.deepEqual(s.toppings,[]);assert.deepEqual(n.toppings,["cheese"]);assert.deepEqual(pizzaAction(n,{type:"toggle",id:"cheese"}),s);});
 test("pizza baking is optional and can restart",()=>{const s=pizzaAction(initialPizza(),{type:"bake"});assert.equal(s.baked,true);assert.equal(pizzaAction(s,{type:"toggle",id:"tomato"}),s);assert.deepEqual(pizzaAction(s,{type:"reset"}),initialPizza());});
 test("pet has no decay, penalty or required actions",()=>{const s={last:null,count:0};assert.deepEqual(petAction(s,"feed"),{last:"feed",count:1});assert.equal(petAction(s,"unknown"),s);});
@@ -136,4 +136,55 @@ test("story allows six pictures, passing, undo and restart without mutation",()=
  assert.equal(storyAction(state,{type:"undo"}).pages.length,5);
  assert.deepEqual(storyAction(state,{type:"reset"}),initial);
  assert.equal(storyAction(initial,{type:"add",id:"unknown"}),initial);
+});
+
+for(const destination of neighborhoodPlaces){
+ test("neighborhood "+destination.id+" supports all travel modes and voluntary cancellation",()=>{
+  for(const mode of neighborhoodTravel){
+   const start=initialNeighborhood();
+   const chosen=neighborhoodAction(start,{type:"choose",id:destination.id});
+   assert.equal(chosen.phase,"travel");
+   assert.equal(neighborhoodAction(chosen,{type:"arrive"}),chosen);
+   const ready=neighborhoodAction(chosen,{type:"mode",id:mode.id});
+   assert.equal(ready.mode,mode.id);
+   assert.deepEqual(neighborhoodAction(ready,{type:"back"}),chosen);
+   assert.deepEqual(neighborhoodAction(ready,{type:"cancel"}),start);
+   const arrived=neighborhoodAction(ready,{type:"arrive"});
+   assert.deepEqual(arrived,{place:destination.id,destination:null,mode:null,phase:"choose"});
+   assert.equal(start.destination,null);
+   assert.equal(neighborhoodAction(arrived,{type:"arrive"}),arrived);
+  }
+ });
+}
+test("neighborhood consecutive trips retain the last destination and reject invalid actions",()=>{
+ let state=initialNeighborhood();
+ for(const id of ["park","library","garden","home"]){
+  const previous=state;
+  const pending=neighborhoodAction(state,{type:"choose",id});
+  assert.equal(pending.place,previous.place);
+  assert.equal(neighborhoodAction(pending,{type:"mode",id:"unknown"}),pending);
+  state=neighborhoodAction(neighborhoodAction(pending,{type:"mode",id:"direct"}),{type:"arrive"});
+  assert.equal(state.place,id);
+ }
+ assert.equal(neighborhoodAction(state,{type:"choose",id:"unknown"}),state);
+ assert.deepEqual(neighborhoodAction(state,{type:"reset"}),initialNeighborhood());
+});
+const preferenceFixture={avatar:{color:"blue",accessory:"none",skin:"peach",hair:"short",shirt:"navy",mobility:"none"},favorites:["room","room","bus"],clinicalNote:"not allowed"};
+test("decorative preference snapshot strips unrelated data and deduplicates favorites",()=>{
+ const scope={workspaceId:"workspace-a",profileId:"member-a"};
+ const saved=makePlayPreferenceSnapshot(scope,preferenceFixture);
+ assert.deepEqual(saved.favorites,["room","bus"]);
+ assert.deepEqual(Object.keys(saved).sort(),["avatar","favorites","profileId","version","workspaceId"]);
+ assert.notEqual(saved.avatar,preferenceFixture.avatar);
+ assert.deepEqual(readPlayPreferenceSnapshot(scope,saved),saved);
+});
+test("decorative preference snapshots reject cross-workspace and cross-profile restoration",()=>{
+ const scope={workspaceId:"workspace-a",profileId:"member-a"};
+ const saved=makePlayPreferenceSnapshot(scope,preferenceFixture);
+ assert.equal(readPlayPreferenceSnapshot({...scope,profileId:"member-b"},saved),null);
+ assert.equal(readPlayPreferenceSnapshot({...scope,workspaceId:"workspace-b"},saved),null);
+ assert.equal(readPlayPreferenceSnapshot(scope,{...saved,version:2}),null);
+ assert.equal(makePlayPreferenceSnapshot({workspaceId:"",profileId:"member-a"},preferenceFixture),null);
+ assert.equal(makePlayPreferenceSnapshot(scope,{...preferenceFixture,favorites:["unknown"]}),null);
+ assert.equal(makePlayPreferenceSnapshot(scope,{...preferenceFixture,avatar:{...preferenceFixture.avatar,hair:"unknown"}}),null);
 });
