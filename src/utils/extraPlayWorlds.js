@@ -117,9 +117,10 @@ export function visitAction(s,a){
  if(a?.type==="start"&&Object.hasOwn(visitScenarios,a.place))return {place:a.place,phase:"arrive",choice:null};
  const scene=s.place&&visitScenarios[s.place];
  if(!scene||s.phase==="finished")return s;
- if(a?.type==="back"&&(s.phase==="response"||s.phase==="pause"))return {...s,phase:"arrive",choice:null};
+ if(a?.type==="back"&&(s.phase==="response"||s.phase==="pause"||s.phase==="followup"))return {...s,phase:"arrive",choice:null};
  if(a?.type==="pause"&&s.phase!=="pause")return {...s,phase:"pause",choice:null};
  if(a?.type==="choose"&&s.phase==="arrive"&&scene.choices.some(c=>c.id===a.id))return {...s,phase:"response",choice:a.id};
+ if(a?.type==="followup"&&s.phase==="response"&&visitFollowups[s.place]?.some(c=>c.id===a.id))return {...s,phase:"followup",choice:a.id};
  if(a?.type==="help"&&s.phase==="arrive")return {...s,phase:"response",choice:"help"};
  return s;
 }
@@ -127,7 +128,28 @@ export function visitMessage(s){
  if(s.phase==="choose")return "Where would you like to visit?";
  if(s.phase==="finished")return "Visit finished. You can play again whenever you want.";
  if(s.phase==="pause")return "Take your time. You can stay here or leave.";
+ if(s.phase==="followup")return visitFollowups[s.place]?.find(c=>c.id===s.choice)?.reply;
  if(s.phase==="response"&&s.choice==="help")return "You can ask someone to show you or explain.";
  const scene=visitScenarios[s.place];
  return s.phase==="response"?scene?.choices.find(c=>c.id===s.choice)?.reply??scene?.prompt:scene?.prompt;
+}
+
+// Follow-up interactions are optional, not required to finish a visit.
+export const visitFollowups=Object.freeze({
+ library:Object.freeze([{id:"read",label:"Look at a page",art:"book",reply:"Take your time looking at the page."},{id:"return",label:"Put the book back",art:"undo",reply:"The book is back on the shelf."}]),
+ shop:Object.freeze([{id:"basket",label:"Use a pretend basket",art:"shopping",reply:"Your pretend basket is ready."},{id:"skip",label:"Leave the shelf",art:"home",reply:"You do not have to buy anything."}]),
+ cafe:Object.freeze([{id:"table",label:"Find a table",art:"sofa",reply:"You found a place to sit."},{id:"decline",label:"No, thank you",art:"no",reply:"You can decide not to order."}])
+});
+/** Move to another fictional location after a voluntary visit, with no history or score. */
+export function visitNextPlaces(state){
+ return state?.phase==="finished"?stops.filter(stop=>Object.hasOwn(visitScenarios,stop.id)&&stop.id!==state.place):[];
+}
+/** Two people may take turns decorating one fictional picture; either may skip. */
+export const togetherShapes=Object.freeze(["star","heart","circle"]);
+export function initialTogether(){return {cells:Array(6).fill(null),turn:0};}
+export function togetherAction(state,action){
+ if(action?.type==="reset")return initialTogether();
+ if(action?.type==="pass")return {...state,turn:1-state.turn};
+ if(action?.type!=="place"||!Number.isInteger(action.index)||action.index<0||action.index>=state.cells.length||!(action.shape===null||togetherShapes.includes(action.shape)))return state;
+ return {...state,cells:state.cells.map((cell,index)=>index===action.index?action.shape:cell),turn:1-state.turn};
 }
