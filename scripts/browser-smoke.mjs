@@ -6,6 +6,7 @@ import { mkdtemp, readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import {createDiagnosticTone} from "../src/utils/readAloudHelpers.js";
 
 const executable = process.env.CHROME_BIN || ["google-chrome","chromium","chromium-browser"]
   .map(name=>spawnSync("which",[name],{encoding:"utf8"}).stdout?.trim())
@@ -518,6 +519,25 @@ try {
   await resize(1440,900);
   await click(".af-staff-nav button","Help & FAQ");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center input[type=search]'))"),"staff FAQ search");
+  // Use a generated tone only as a fictional WAV format fixture, never as a real member voice.
+  await click(".af-staff-nav button","Activities & AAC");
+  await poll(()=>evaluate("Boolean(document.querySelector('.board-manager-panel'))"),"staff AAC settings");
+  await evaluate("document.querySelector('.board-manager-panel').closest('details').open=true");
+  await click(".af-board-recording summary","Offline phrase audio");
+  const audioFixture=createDiagnosticTone();
+  await evaluate(`(()=>{
+    const input=document.querySelector('.af-board-recording input[type=file]');
+    const bytes=Uint8Array.from(atob(${JSON.stringify(audioFixture.split(",")[1])}),c=>c.charCodeAt(0));
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([bytes],"synthetic-test.wav",{type:"audio/wav"}));
+    input.files=transfer.files;input.dispatchEvent(new Event("change",{bubbles:true}));
+  })()`);
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-board-recording audio[src^=\"data:audio/wav;base64,\"]'))"),"offline WAV preview");
+  await click(".af-board-recording button","Save approved phrase");
+  await poll(()=>evaluate("document.querySelector('.af-board-recording').textContent.includes('Approved recording available.')"),"approved audio saved");
+  await auditExpanded("staff-offline-aac-recording",".af-board-recording",3);
+  await click(".af-board-recording button","Remove recording");
+  await poll(()=>evaluate("!document.querySelector('.af-board-recording').textContent.includes('Approved recording available.')"),"approved audio removed");
   // Audit nested disclosures and the dense member editor at desktop width.
   await click(".af-staff-nav button","Members");
   await poll(()=>evaluate("Boolean(document.querySelector('.staff-tab-screen .staff-tool-group'))"),"members route");
