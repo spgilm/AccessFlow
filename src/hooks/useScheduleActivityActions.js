@@ -5,6 +5,7 @@ import { cloneBankChoiceForSchedule } from "../utils/templateHelpers.js";
 import {
   areAllStepsComplete,
   plannedActivityTime,
+  memberActivityTimerMinutes,
   moveItemById,
   updateActivityById,
 } from "../utils/activityHelpers.js";
@@ -85,6 +86,8 @@ async function handleStudentAddActivity(request) {
     activity.pendingReview = true;
     const time=plannedActivityTime(request.plannedStartTime);
     if(time)activity.plannedStartTime=time;
+    const minutes=memberActivityTimerMinutes(request.timerMinutes);
+    if(minutes)activity.timerMinutes=minutes;
   }
 
   if (!activity) {
