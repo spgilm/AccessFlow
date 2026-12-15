@@ -54,3 +54,15 @@ export function speakText(text, rate = 0.9) {
   utterance.rate = rate;
   window.speechSynthesis.speak(utterance);
 }
+
+/** Local voices are preferred; browser default requires a deliberate fallback selection.
+ * Empty voice enumeration is common during initialization and is not proof of unsupported speech.
+ */
+export function resolveSpeechVoice(voices,allowSystem=false,language="en"){
+ const rows=Array.isArray(voices)?voices:[];
+ const matches=voice=>typeof voice?.lang==="string"&&voice.lang.toLowerCase().split("-")[0]===language;
+ const local=rows.find(v=>v?.localService===true&&matches(v));
+ if(local)return {kind:"local",voice:local};
+ if(allowSystem)return {kind:"system",voice:rows.find(v=>v?.default&&matches(v))??rows.find(matches)??null};
+ return {kind:rows.length?"no-local":"loading",voice:null};
+}
