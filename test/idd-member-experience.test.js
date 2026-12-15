@@ -144,3 +144,11 @@ test("contextual suggestions preserve the configured spoken phrase instead of cr
  assert.deepEqual(memberPhraseContinuations(items,"unrelated"),[]);
  assert.equal(items[0].continuation,undefined);
 });
+
+test("compatible AAC phrase endings remain reachable behind many incompatible words",()=>{
+ const rows=Object.freeze(Array.from({length:12},(_,i)=>({id:"bad"+i,label:"Bad "+i,category:"needs",phraseText:"I am tired "+i})).concat([{id:"good",label:"Break",category:"regulation",phraseText:"I need a break"},{id:"other",label:"Quiet",category:"regulation",phraseText:"I need quiet"}]).map(Object.freeze));
+ assert.deepEqual(memberPhraseContinuations(rows,"I need").map(x=>x.continuation),["a break","quiet"]);
+ assert.equal(memberPhraseContinuations(rows,"I need",1).length,1);
+ assert.deepEqual(memberPhraseContinuations(rows,"I feel"),[]);
+ assert.ok(rows.every(x=>x.continuation===undefined));
+});
