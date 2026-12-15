@@ -51,3 +51,13 @@ export function getFirstThenActivities(activities) {
     allDone: false,
   };
 }
+
+/** Optional wall-clock plan, not a timestamp or a claim that a task occurred. */
+export function plannedActivityTime(value){
+ return typeof value==="string"&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)?value:"";
+}
+/** Explicit local countdown; no completion or observation is inferred. */
+export function remainingTimerSeconds(deadline,now){
+ if(!Number.isFinite(deadline)||!Number.isFinite(now))return 0;
+ return Math.max(0,Math.ceil((deadline-now)/1000));
+}
