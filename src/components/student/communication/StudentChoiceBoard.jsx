@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
 import {practiceTopicPage} from "../../../utils/memberPractice.js";
+import {resolveSpeechVoice} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
@@ -30,6 +31,9 @@ export default function StudentChoiceBoard({
   const [recentChoices, setRecentChoices] = useState([]);
   const [typedMessage,setTypedMessage]=useState("");
   const [speechStatus,setSpeechStatus]=useState("");
+  const [allowSystemVoice,setAllowSystemVoice]=useState(false);
+  const [voiceCount,setVoiceCount]=useState(0);
+  useEffect(()=>{const engine=globalThis.speechSynthesis;if(!engine)return;const refresh=()=>setVoiceCount(engine.getVoices().length);refresh();engine.addEventListener?.("voiceschanged",refresh);return ()=>engine.removeEventListener?.("voiceschanged",refresh);},[]);
   const speechRef=useRef(null);
   function stopSpeech(){if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
   useEffect(()=>()=>stopSpeech(),[]);
@@ -94,17 +98,18 @@ export default function StudentChoiceBoard({
     stopSpeech();
     try{
       const engine=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance;
-      const voice=engine?.getVoices().find(v=>v.localService&&/^en(?:-|$)/i.test(v.lang));
-      if(!engine||!Utterance||!voice){setSpeechStatus("On-device speech is unavailable. You can show your message.");return;}
-      const utterance=new Utterance(sentenceText);utterance.voice=voice;utterance.rate=0.9;
+      if(!engine||!Utterance){setSpeechStatus("Speech is unavailable in this browser. You can show your message.");return;}
+      const selected=resolveSpeechVoice(engine.getVoices(),allowSystemVoice);
+      if(selected.kind==="loading"||selected.kind==="no-local"){setSpeechStatus(selected.kind==="loading"?"Voices are still loading or unavailable. Try Say again or choose the system voice.":"No on-device English voice. You can choose the system voice.");return;}
+      const utterance=new Utterance(sentenceText);utterance.lang="en-US";if(selected.voice)utterance.voice=selected.voice;utterance.rate=0.9;utterance.volume=1;
       speechRef.current=utterance;
       utterance.onend=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Finished speaking.");}};
       utterance.onerror=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Could not speak. You can show your message.");}};
-      engine.speak(utterance);setSpeechStatus("Speaking.");
+      setSpeechStatus("Speaking.");engine.speak(utterance);engine.resume?.();
     }catch{speechRef.current=null;setSpeechStatus("On-device speech is unavailable. You can show your message.");}
   }
   function shareMessage(){
-    if(!sentenceText)return;
+    if(!sentenceText||!onSupportRequest)return;
     onSupportRequest?.({type:"board-message",label:sentenceText,activityId:null,activityLabel:null});
     setSpeechStatus("Message shared with the support record.");
   }
@@ -170,7 +175,7 @@ export default function StudentChoiceBoard({
       {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
         <div className="aac-message-actions">
-          <button type="button" className="primary-wide-button" aria-label="Say message" onClick={sayMessage} disabled={!sentenceText}>
+          <button type="button" className="primary-wide-button" aria-label="Say message" data-explicit-speech onClick={sayMessage} disabled={!sentenceText}>
             {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
           </button>
           <button
@@ -191,10 +196,11 @@ export default function StudentChoiceBoard({
           </button>
         </div>
         <div className="row-actions" role="group" aria-label="Message privacy and speech">
-          <button type="button" className="secondary-button" onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button>
+          <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button>
           <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
         </div>
         <p role="status">{speechStatus}</p>
+        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);setSpeechStatus("");}}/> Allow browser system voice if no local voice is available</label><p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
       <details className="af-aac-compose-more"><summary>More ways to communicate</summary>
