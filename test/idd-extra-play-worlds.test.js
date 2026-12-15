@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage} from "../src/utils/extraPlayWorlds.js";
+import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces,initialTogether,togetherAction,togetherShapes} from "../src/utils/extraPlayWorlds.js";
 test("pizza toggles toppings without mutation",()=>{const s=initialPizza(),n=pizzaAction(s,{type:"toggle",id:"cheese"});assert.deepEqual(s.toppings,[]);assert.deepEqual(n.toppings,["cheese"]);assert.deepEqual(pizzaAction(n,{type:"toggle",id:"cheese"}),s);});
 test("pizza baking is optional and can restart",()=>{const s=pizzaAction(initialPizza(),{type:"bake"});assert.equal(s.baked,true);assert.equal(pizzaAction(s,{type:"toggle",id:"tomato"}),s);assert.deepEqual(pizzaAction(s,{type:"reset"}),initialPizza());});
 test("pet has no decay, penalty or required actions",()=>{const s={last:null,count:0};assert.deepEqual(petAction(s,"feed"),{last:"feed",count:1});assert.equal(petAction(s,"unknown"),s);});
@@ -42,4 +42,53 @@ test("unknown visit destinations are ignored and fresh sessions are isolated",()
  const first=visitAction(a,{type:"start",place:"shop"});
  assert.equal(first.place,"shop");
  assert.deepEqual(b,initialVisit());
+});
+
+for(const [place,followups] of Object.entries(visitFollowups)){
+ test("connected visit "+place+" supports each optional follow-up and travel",()=>{
+  const start=visitAction(initialVisit(),{type:"start",place});
+  assert.deepEqual(visitNextPlaces(start),[]);
+  const response=visitAction(start,{type:"choose",id:visitScenarios[place].choices[0].id});
+  assert.equal(visitAction(response,{type:"followup",id:"unknown"}),response);
+  for(const option of followups){
+   const next=visitAction(response,{type:"followup",id:option.id});
+   assert.equal(next.phase,"followup");
+   assert.equal(visitMessage(next),option.reply);
+   assert.deepEqual(visitAction(next,{type:"back"}),start);
+   assert.equal(visitAction(next,{type:"pause"}).phase,"pause");
+   const done=visitAction(next,{type:"leave"});
+   assert.equal(done.phase,"finished");
+   const destinations=visitNextPlaces(done);
+   assert.equal(destinations.length,2);
+   for(const destination of destinations){
+    assert.notEqual(destination.id,place);
+    assert.deepEqual(visitAction(done,{type:"start",place:destination.id}),{place:destination.id,phase:"arrive",choice:null});
+   }
+  }
+ });
+}
+test("shared picture alternates turns, supports passing, erasing and resetting",()=>{
+ const initial=initialTogether();
+ let state=initial;
+ for(let i=0;i<6;i++){
+  const previous=state;
+  state=togetherAction(state,{type:"place",index:i,shape:togetherShapes[i%3]});
+  assert.equal(state.turn,1-previous.turn);
+  assert.equal(state.cells[i],togetherShapes[i%3]);
+  assert.equal(previous.cells[i],null);
+ }
+ assert.deepEqual(initial.cells,Array(6).fill(null));
+ const pass=togetherAction(state,{type:"pass"});
+ assert.equal(pass.turn,1-state.turn);
+ assert.deepEqual(pass.cells,state.cells);
+ const erase=togetherAction(pass,{type:"place",index:0,shape:null});
+ assert.equal(erase.cells[0],null);
+ assert.equal(pass.cells[0],"star");
+ assert.deepEqual(togetherAction(erase,{type:"reset"}),initialTogether());
+});
+test("shared picture ignores invalid input without advancing turns",()=>{
+ const initial=initialTogether();
+ for(const action of [{type:"place",index:-1,shape:"star"},{type:"place",index:6,shape:"star"},{type:"place",index:0,shape:"unknown"},{type:"unknown"},null]){
+  assert.equal(togetherAction(initial,action),initial);
+ }
 });
