@@ -9,7 +9,7 @@ import { Options } from "../games/PlayWorldControls.jsx";
 import {matchingPhraseAudio} from "../../../services/boardAudio.js";
 import {startExplicitSpeech,createDiagnosticTone} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -36,7 +36,7 @@ export default function StudentChoiceBoard({
   const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
   const [typedMessage,setTypedMessage]=useState("");
-  const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false);
+  const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false),[keyboardScan,setKeyboardScan]=useState(false);
   const suggestions=memberWordSuggestions([...safeBoardItems,...coreWords,...quickPhrases],typedMessage);
   const [speechStatus,setSpeechStatus]=useState("");
   const [allowSystemVoice,setAllowSystemVoice]=useState(false),[forceDefaultVoice,setForceDefaultVoice]=useState(false);
@@ -85,6 +85,7 @@ export default function StudentChoiceBoard({
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
   useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page]);
   const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
+  function handleSwitchKey(event){const action=aacSwitchAction(event);if(!keyboardScan||!scanChoice||!action)return;event.preventDefault();if(action==="select")addMessagePart(scanChoice);else setScanIndex(i=>memberScanIndex(i,boardPage.items.length,action==="next"?1:-1));}
 
   function addStarter(starter) {
     const nextPart = {
@@ -211,7 +212,7 @@ export default function StudentChoiceBoard({
       )}
       {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
-        <details className="af-aac-scan" onToggle={event=>setScanEnabled(event.currentTarget.open)}><summary>Switch access</summary><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p><div className="row-actions"><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length,-1))}>Previous highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length))}>Next highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>addMessagePart(scanChoice)}>Select highlighted</button></div></details>
+        <details className="af-aac-scan" onToggle={event=>{setScanEnabled(event.currentTarget.open);if(!event.currentTarget.open)setKeyboardScan(false);}}><summary>Switch access</summary><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p><div className="row-actions"><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length,-1))}>Previous highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length))}>Next highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>addMessagePart(scanChoice)}>Select highlighted</button></div><label><input type="checkbox" checked={keyboardScan} onChange={event=>setKeyboardScan(event.target.checked)}/> Enable keyboard switch controls</label>{keyboardScan?<div className="af-aac-switch-target" tabIndex={0} role="group" aria-label="Keyboard switch control" onKeyDown={handleSwitchKey}><strong>Focus here to use switches</strong><p>Right: next. Left: previous. Enter or Space: select. Tab: leave.</p><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p></div>:null}</details>
         {nextWords.length?<div className="row-actions" role="group" aria-label="Suggested next words">{nextWords.map(item=><button key={item.id} type="button" onClick={()=>addStarter({label:item.continuation,phraseText:item.continuation})}>{item.continuation}</button>)}</div>:null}
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" aria-label="Say message" data-explicit-speech onClick={sayMessage} disabled={!sentenceText}>
