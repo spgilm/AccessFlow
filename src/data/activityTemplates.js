@@ -124,6 +124,10 @@ export const activityTemplates = {
   "clean room": {aliasOf:"tidy room"},
   "wash my hands": {aliasOf:"wash hands"},
   "brush my teeth": {aliasOf:"brush teeth"},
+  "prepare for a walk": {"label":"PREPARE FOR A WALK","emoji":"🌳","summary":"Get ready to go outside using your usual supports.","steps":[{"label":"Choose where to go","emoji":"🗺️"},{"label":"Get what you need","emoji":"👀"},{"label":"Check weather and clothing","emoji":"🧥"},{"label":"Ask for support if you want it","emoji":"🙋"},{"label":"Get ready to leave","emoji":"🚪"}]},
+  "water plants": {"label":"WATER PLANTS","emoji":"🪴","summary":"Care for plants using your usual routine.","steps":[{"label":"Find the plants","emoji":"🪴"},{"label":"Get the watering container","emoji":"💧"},{"label":"Check which plants need water","emoji":"👀"},{"label":"Water as needed","emoji":"💧"},{"label":"Put the container away","emoji":"✅"}]},
+  "put groceries away": {"label":"PUT GROCERIES AWAY","emoji":"🛒","summary":"Put groceries in their usual places.","steps":[{"label":"Bring bags to the kitchen","emoji":"🛒"},{"label":"Take out one item","emoji":"🍎"},{"label":"Find its usual place","emoji":"👀"},{"label":"Put it away","emoji":"📦"},{"label":"Repeat or ask for help","emoji":"🙋"}]},
+  "prepare for a meeting": {"label":"PREPARE FOR A MEETING","emoji":"💬","summary":"Prepare for a meeting in the way that works for you.","steps":[{"label":"Check the meeting time","emoji":"🕒"},{"label":"Choose what to bring","emoji":"📋"},{"label":"Prepare your communication tools","emoji":"💬"},{"label":"Check where to go","emoji":"📍"},{"label":"Get ready","emoji":"✅"}]},
   "speech therapy": {
     label: "SPEECH THERAPY",
     emoji: "💬",
