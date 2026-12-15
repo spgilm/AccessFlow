@@ -56,15 +56,14 @@ function Mosaic({visuals,reduced}){
  </div>;
 }
 /** An optional, accessible fictional travel planner, reusing the existing worlds. */
-function Neighborhood({visuals,reduced,onVisit}){
- const [state,dispatch]=useReducer(neighborhoodAction,undefined,initialNeighborhood),[open,setOpen]=useState(false);
+function Neighborhood({visuals,reduced,onVisit,state,dispatch,open,setOpen}){
  const heading=useRef(null),focusRequested=useRef(false);
  const place=neighborhoodPlaces.find(p=>p.id===state.place),destination=neighborhoodPlaces.find(p=>p.id===state.destination);
  const mode=neighborhoodTravel.find(m=>m.id===state.mode);
  function act(action){focusRequested.current=true;dispatch(action);}
  useEffect(()=>{if(focusRequested.current){heading.current?.focus();focusRequested.current=false;}},[state]);
  const prompt=state.phase==="choose"?"Where would you like to go?":state.phase==="travel"?"How would you like to get there?":"Ready to visit "+destination.label+"?";
- return <details className="af-scene-options af-neighborhood" onToggle={event=>setOpen(event.currentTarget.open)}>
+ return <details className="af-scene-options af-neighborhood" open={open} onToggle={event=>setOpen(event.currentTarget.open)}>
  <summary>Explore my neighborhood</summary><div className="af-world-game" data-neighborhood-phase={state.phase}>
  <h4 tabIndex={-1} ref={heading}>{state.phase==="choose"?"Choose a place":destination.label}</h4>
  <p>Starting place: {place.label}</p><p role="status">{prompt}</p>
@@ -80,6 +79,7 @@ function Neighborhood({visuals,reduced,onVisit}){
 export default function MemberPlayLab({displaySettings}){
  const [world,setWorld]=useState(null),[more,setMore]=useState(false),[page,setPage]=useState(0),heading=useRef(null),launch=useRef(null),returnId=useRef(null);
  const [neighborhoodStop,setNeighborhoodStop]=useState(null),neighborhoodOrigin=useRef(false);
+ const [neighborhood,dispatchNeighborhood]=useReducer(neighborhoodAction,undefined,initialNeighborhood),[neighborhoodOpen,setNeighborhoodOpen]=useState(false);
  const [favorites,setFavorites]=useState([]),[favoritePage,setFavoritePage]=useState(0),[favoritesOpen,setFavoritesOpen]=useState(false),favoriteOrigin=useRef(false);
  const visuals=shouldShowVisuals(displaySettings),reduced=displaySettings?.reducedChoiceMode===true;
  const favoriteWorlds=allWorlds.filter(w=>favorites.includes(w.id));
@@ -95,12 +95,12 @@ export default function MemberPlayLab({displaySettings}){
   (original??(favoriteOrigin.current?launch.current?.querySelector(".af-favorite-worlds > button"):null)??launch.current?.querySelector(".af-more-worlds"))?.focus();returnId.current=null;favoriteOrigin.current=false;
  }},[world]);
  return <section className="af-play-lab" aria-label="Play worlds" data-active-world={world??"none"}>
- {!world?<div ref={launch} className="af-world-launch"><h3>Play worlds</h3><div className="af-world-picker">{worlds.map(w=><button key={w.id} type="button" data-world={w.id} onClick={()=>{returnId.current=w.id;setNeighborhoodStop(null);setWorld(w.id);}}><Picture art={w.art} visuals={visuals}/><span>{w.label}</span></button>)}</div><button type="button" className="af-more-worlds" aria-expanded={more} onClick={()=>setMore(v=>!v)}>{more?"Fewer worlds":"More play worlds"}</button>{more?<><div className="af-extra-world-picker af-world-picker">{extraWorlds.slice(reduced?page*2:0,reduced?page*2+2:extraWorlds.length).map(w=><button key={w.id} type="button" data-world={w.id} onClick={()=>{returnId.current=w.id;setWorld(w.id);}}><Picture art={w.art} visuals={visuals}/><span>{w.label}</span></button>)}</div>{reduced?<div className="af-world-actions"><p role="status">Worlds {page+1} of {Math.ceil(extraWorlds.length/2)}</p><button type="button" onClick={()=>setPage(p=>(p+Math.ceil(extraWorlds.length/2)-1)%Math.ceil(extraWorlds.length/2))}>Previous worlds</button><button type="button" onClick={()=>setPage(p=>(p+1)%Math.ceil(extraWorlds.length/2))}>Next worlds</button></div>:null}</>:null}
+ {!world?<div ref={launch} className="af-world-launch"><h3>Play worlds</h3><div className="af-world-picker">{worlds.map(w=><button key={w.id} type="button" data-world={w.id} onClick={()=>{returnId.current=w.id;setNeighborhoodStop(null);setWorld(w.id);}}><Picture art={w.art} visuals={visuals}/><span>{w.label}</span></button>)}</div><button type="button" className="af-more-worlds" aria-expanded={more} onClick={()=>setMore(v=>!v)}>{more?"Fewer worlds":"More play worlds"}</button>{more?<><div className="af-extra-world-picker af-world-picker">{extraWorlds.slice(reduced?page*2:0,reduced?page*2+2:extraWorlds.length).map(w=><button key={w.id} type="button" data-world={w.id} onClick={()=>{returnId.current=w.id;setNeighborhoodStop(null);setWorld(w.id);}}><Picture art={w.art} visuals={visuals}/><span>{w.label}</span></button>)}</div>{reduced?<div className="af-world-actions"><p role="status">Worlds {page+1} of {Math.ceil(extraWorlds.length/2)}</p><button type="button" onClick={()=>setPage(p=>(p+Math.ceil(extraWorlds.length/2)-1)%Math.ceil(extraWorlds.length/2))}>Previous worlds</button><button type="button" onClick={()=>setPage(p=>(p+1)%Math.ceil(extraWorlds.length/2))}>Next worlds</button></div>:null}</>:null}
  <section className="af-favorite-worlds" aria-label="Favorite play worlds"><button type="button" className="af-more-worlds" aria-expanded={favoritesOpen} onClick={()=>setFavoritesOpen(v=>!v)}>My favorite worlds ({favoriteWorlds.length})</button>
  {favoritesOpen?<><p>Favorites stay here until you leave Play.</p>
  {favoriteWorlds.length?<><div className="af-world-tiles" role="group" aria-label="Favorite worlds">{favoriteView.items.map(w=><button key={w.id} type="button" data-favorite-world={w.id} onClick={()=>openFavorite(w.id)}><Picture art={w.art} visuals={visuals}/><span>{w.label}</span></button>)}</div>
  {favoriteView.pageCount>1?<div className="af-world-actions"><p role="status">Favorites {favoriteView.page+1} of {favoriteView.pageCount}</p><button type="button" onClick={()=>setFavoritePage((favoriteView.page+favoriteView.pageCount-1)%favoriteView.pageCount)}>Previous favorites</button><button type="button" onClick={()=>setFavoritePage((favoriteView.page+1)%favoriteView.pageCount)}>Next favorites</button></div>:null}</>:<p>Choose a world and add it to your favorites.</p>}
- </>:null}</section><Neighborhood visuals={visuals} reduced={reduced} onVisit={destination=>{neighborhoodOrigin.current=true;returnId.current=destination.world;setNeighborhoodStop(destination.stop??null);setWorld(destination.world);}}/></div>:<>
+ </>:null}</section><Neighborhood visuals={visuals} reduced={reduced} state={neighborhood} dispatch={dispatchNeighborhood} open={neighborhoodOpen} setOpen={setNeighborhoodOpen} onVisit={destination=>{neighborhoodOrigin.current=true;returnId.current=destination.world;setNeighborhoodStop(destination.stop??null);setWorld(destination.world);}}/></div>:<>
  <div className="af-world-header"><h3 tabIndex={-1} ref={heading}>{activeWorld?.label}</h3><button type="button" className="af-world-back" onClick={()=>setWorld(null)}>Back</button></div>
  <p className="af-world-caption">Just for fun · Nothing saved</p>
  <button type="button" className="af-world-favorite-toggle" aria-pressed={favorites.includes(world)} onClick={toggleFavorite}>{favorites.includes(world)?"Remove from favorites":"Add to favorites"}</button>
