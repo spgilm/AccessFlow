@@ -20,3 +20,17 @@ test("mobile speech supports explicit default fallback even when voices enumerat
  assert.deepEqual(resolveSpeechVoice([online],true),{kind:"system",voice:online});
  assert.equal(resolveSpeechVoice([{lang:"fr-FR",localService:true}]).kind,"no-local");
 });
+
+import {startExplicitSpeech} from "../src/utils/readAloudHelpers.js";
+test("explicit speech works synchronously with local and opt-in system voices and delayed voice lists",()=>{
+ class MockUtterance{constructor(text){this.text=text;}}
+ for(const [voices,allow,expected] of [[[],false,"loading"],[[],true,"system"],[[{lang:"en-US",localService:true}],false,"local"],[[{lang:"en-US",localService:false}],false,"no-local"]]){
+  let owned=null;const calls=[];
+  const engine={paused:true,getVoices:()=>voices,resume:()=>calls.push("resume"),speak:u=>{assert.equal(u,owned);calls.push("speak");}};
+  const result=startExplicitSpeech({engine,Utterance:MockUtterance,text:"Test",allowSystem:allow,onOwned:u=>{owned=u;}});
+  assert.equal(result.kind,expected);
+  if(result.utterance){assert.deepEqual(calls,["resume","speak"]);assert.equal(result.utterance.volume,1);}else assert.deepEqual(calls,[]);
+ }
+ assert.equal(startExplicitSpeech({engine:null,Utterance:MockUtterance,text:"Test"}).kind,"unavailable");
+ assert.equal(startExplicitSpeech({engine:{getVoices:()=>[],speak:()=>{throw Error("blocked");}},Utterance:MockUtterance,text:"Test",allowSystem:true}).kind,"error");
+});
