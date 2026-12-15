@@ -199,3 +199,46 @@ export function storyAction(state,action){
  if(action?.type==="add"&&state.pages.length<6&&storyChoices.some(choice=>choice.id===action.id))return {pages:[...state.pages,action.id],turn:1-state.turn};
  return state;
 }
+
+/** Fictional neighborhood links existing play worlds, without geolocation or travel records. */
+export const neighborhoodPlaces=Object.freeze([
+ {id:"home",label:"My Home",art:"home",world:"room"},
+ {id:"town",label:"Town center",art:"home",world:"town"},
+ {id:"park",label:"Park",art:"sunflower",world:"town",stop:"park"},
+ {id:"library",label:"Library",art:"book",world:"town",stop:"library"},
+ {id:"cafe",label:"Café",art:"cup",world:"cafe"},
+ {id:"shop",label:"Shop",art:"shopping",world:"shop"},
+ {id:"garden",label:"Garden",art:"sunflower",world:"garden"},
+ {id:"kitchen",label:"Pizza kitchen",art:"pizza",world:"pizza"},
+ {id:"music",label:"Music studio",art:"music",world:"music"},
+ {id:"art",label:"Creative studio",art:"mosaic",world:"color"},
+ {id:"puzzles",label:"Puzzle studio",art:"memory",world:"puzzle"},
+ {id:"pet",label:"Visit a pet",art:"cat",world:"pet"}
+].map(Object.freeze));
+export const neighborhoodTravel=Object.freeze([{id:"walk",label:"Walk or roll",art:"home"},{id:"bus",label:"Take a bus",art:"bus"},{id:"direct",label:"Go straight there",art:"yes"}].map(Object.freeze));
+export function initialNeighborhood(){return {place:"home",destination:null,mode:null,phase:"choose"};}
+export function neighborhoodAction(s,a){
+ if(a?.type==="reset")return initialNeighborhood();
+ if(a?.type==="choose"&&s.phase==="choose"&&neighborhoodPlaces.some(p=>p.id===a.id))return {...s,destination:a.id,mode:null,phase:"travel"};
+ if(a?.type==="mode"&&s.phase==="travel"&&neighborhoodTravel.some(m=>m.id===a.id))return {...s,mode:a.id,phase:"ready"};
+ if(a?.type==="back"&&s.phase==="ready")return {...s,mode:null,phase:"travel"};
+ if(a?.type==="cancel")return {...s,destination:null,mode:null,phase:"choose"};
+ if(a?.type==="arrive"&&s.phase==="ready")return {place:s.destination,destination:null,mode:null,phase:"choose"};
+ return s;
+}
+/** Only explicitly selected decorative values belong in a potential preference snapshot.
+ * No storage is performed; scope must be supplied by an authenticated owning layer.
+ */
+export const avatarChoices=Object.freeze({color:Object.freeze(["blue","green","purple"]),accessory:Object.freeze(["none","glasses","headphones"]),skin:Object.freeze(["peach","tan","brown","deep"]),hair:Object.freeze(["short","long","bald","curly"]),shirt:Object.freeze(["navy","teal","berry"]),mobility:Object.freeze(["none","chair"])});
+export function makePlayPreferenceSnapshot(scope,input){
+ if(!scope||typeof scope.workspaceId!=="string"||!scope.workspaceId.trim()||typeof scope.profileId!=="string"||!scope.profileId.trim()||!input||typeof input!=="object")return null;
+ const avatar={};
+ for(const [key,allowed] of Object.entries(avatarChoices)){if(!allowed.includes(input.avatar?.[key]))return null;avatar[key]=input.avatar[key];}
+ const validWorlds=new Set(neighborhoodPlaces.map(p=>p.world).concat(["bus","mosaic"]));
+ if(!Array.isArray(input.favorites)||input.favorites.some(id=>!validWorlds.has(id)))return null;
+ return {version:1,workspaceId:scope.workspaceId,profileId:scope.profileId,avatar,favorites:[...new Set(input.favorites)]};
+}
+export function readPlayPreferenceSnapshot(scope,value){
+ if(value?.version!==1||value.workspaceId!==scope?.workspaceId||value.profileId!==scope?.profileId)return null;
+ return makePlayPreferenceSnapshot(scope,value);
+}
