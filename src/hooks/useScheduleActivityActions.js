@@ -4,6 +4,7 @@ import { generateActivityFromTask } from "../services/taskGenerator.js";
 import { cloneBankChoiceForSchedule } from "../utils/templateHelpers.js";
 import {
   areAllStepsComplete,
+  plannedActivityTime,
   moveItemById,
   updateActivityById,
 } from "../utils/activityHelpers.js";
@@ -81,6 +82,8 @@ async function handleStudentAddActivity(request) {
       customSteps: request.stepLabels,
     });
     activity.pendingReview = true;
+    const time=plannedActivityTime(request.plannedStartTime);
+    if(time)activity.plannedStartTime=time;
   }
 
   if (!activity) {
