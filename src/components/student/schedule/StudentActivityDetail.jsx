@@ -14,6 +14,7 @@ export default function StudentActivityDetail({
   onUpdateStepVisual,
   onUpdateStepPrompt,
   onSupportRequest,
+  taskBoard,
 }) {
   if (!activity) {
     return (
@@ -54,6 +55,7 @@ export default function StudentActivityDetail({
         showStepNumbers={displaySettings?.showStepNumbers!==false}
         showTimers={displaySettings?.showTimers!==false}
         showHelp={false}
+        taskBoard={taskBoard}
       />
 
       <button
