@@ -185,3 +185,8 @@ test("new social, organization and household tasks match their illustrated previ
   assert.ok(a.steps.every(s=>!s.completed&&s.visual?.value));
  }
 });
+
+import {memberActivityTimerMinutes} from "../src/utils/activityHelpers.js";
+test("new member activity timer accepts only bounded whole minutes",()=>{
+ for(const [input,expected] of [[1,1],["5",5],[" 30 ",30],[120,120],[0,0],["",0],[-1,0],[121,0],[1.5,0],["1e2",0],[true,0],[null,0],[Infinity,0],["5.0",0]])assert.equal(memberActivityTimerMinutes(input),expected);
+});
