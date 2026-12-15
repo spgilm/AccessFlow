@@ -110,10 +110,11 @@ async function handleApplyDailyTemplate(template) {
     generatedActivities.push(await generateActivityFromTask(task));
   }
 
-  updateSelectedProfileActivities(() => generatedActivities);
+  const append=template.appendToSchedule===true;
+  updateSelectedProfileActivities(current=>append?[...current,...generatedActivities]:generatedActivities);
   setSelectedActivityId(generatedActivities[0]?.id ?? null);
   clearPortableStatuses();
-  setAnnouncement(`${template.label} applied to ${scheduleDate}.`);
+  setAnnouncement(`${template.label} ${append?"added to":"applied to"} ${scheduleDate}.`);
 }
 
   /** Set the current activity selection; do not record completion. */
