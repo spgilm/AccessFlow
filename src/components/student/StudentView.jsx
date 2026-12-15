@@ -121,6 +121,10 @@ export default function StudentView({
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
   const [aacGridPreference,setAacGridPreference]=useState(null);
+  const [aacRecordingPreference,setAacRecordingPreference]=useState(null);
+  const sessionPreferRecording=aacRecordingPreference?.profileId===profile?.id&&aacRecordingPreference?.enabled===true;
+  function setSessionPreferRecording(enabled){if(profile?.id)setAacRecordingPreference({profileId:profile.id,enabled:enabled===true});}
+  useEffect(()=>{setAacRecordingPreference(null);},[profile?.id]);
   const sessionGridSize=aacGridPreference?.profileId===profile?.id?aacGridPreference?.size??0:0;
   function setSessionGridSize(size){if(profile?.id&&[0,4,8,12].includes(size))setAacGridPreference({profileId:profile.id,size});}
   useEffect(()=>{setAacGridPreference(null);},[profile?.id]);
@@ -195,7 +199,7 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
-  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
+  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} sessionPreferRecording={sessionPreferRecording} onSessionPreferRecording={setSessionPreferRecording} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
   const navigation=(studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -479,6 +483,8 @@ useEffect(() => {
             key={profile?.id}
             boardItems={choiceBoardItems}
             sessionGridSize={sessionGridSize}
+            sessionPreferRecording={sessionPreferRecording}
+            onSessionPreferRecording={setSessionPreferRecording}
             onSessionGridSize={setSessionGridSize}
             coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]}
             quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]}
