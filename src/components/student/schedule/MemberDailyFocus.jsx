@@ -27,7 +27,7 @@ export default function MemberDailyFocus({activities,tabs,displaySettings,onOpen
 
 /** Session-only reminders; never sends a notification or wakes a suspended browser. */
 export function MemberScheduleReminders({activities,scheduleDate}){
- const [enabled,setEnabled]=useState(false),[now,setNow]=useState(()=>new Date());
+ const [enabled,setEnabled]=useState(false),[now,setNow]=useState(()=>new Date()),[lead,setLead]=useState(5);
  useEffect(()=>{
   if(!enabled)return;
   const refresh=()=>setNow(new Date());refresh();
@@ -35,10 +35,11 @@ export function MemberScheduleReminders({activities,scheduleDate}){
   document.addEventListener("visibilitychange",refresh);
   return ()=>{window.clearInterval(id);document.removeEventListener("visibilitychange",refresh);};
  },[enabled]);
- const reminders=enabled?scheduledReminderRows(activities,scheduleDate,now):[];
+ const reminders=enabled?scheduledReminderRows(activities,scheduleDate,now,lead):[];
  if(!activities.some(a=>plannedActivityTime(a.plannedStartTime)))return null;
  return <details className="af-schedule-reminders"><summary>Activity reminders</summary><label><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Show upcoming activities here</label>
- <p className="field-help">Optional visual reminders within five minutes of a planned time. Only while AccessFlow is open. Your schedule and completion marks stay unchanged.</p>
- {enabled?<div aria-live="polite">{reminders.length?reminders.map(r=><p key={r.id}><strong>{r.label}</strong> · {r.time} {r.minutes?"(in "+r.minutes+" min)":"(planned now)"}</p>):<p>No timed activity coming up in the next five minutes.</p>}</div>:null}
+ <label>Remind me before a planned activity<select value={lead} onChange={event=>setLead(Number(event.target.value))}><option value={0}>At the planned time</option><option value={5}>5 minutes before</option><option value={10}>10 minutes before</option><option value={15}>15 minutes before</option></select></label>
+ <p className="field-help">Optional visual reminders only while AccessFlow is open. Your schedule and completion marks stay unchanged.</p>
+ {enabled?<div aria-live="polite">{reminders.length?reminders.map(r=><p key={r.id}><strong>{r.label}</strong> · {r.time} {r.minutes?"(in "+r.minutes+" min)":"(planned now)"}</p>):<p>No timed activity coming up in this reminder window.</p>}</div>:null}
  </details>;
 }
