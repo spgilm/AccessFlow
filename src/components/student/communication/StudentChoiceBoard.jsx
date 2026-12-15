@@ -36,6 +36,7 @@ export default function StudentChoiceBoard({
   const uniqueHeadingId=useId(),headingId=taskContext?uniqueHeadingId:"choice-board-heading";
   const [messageParts, setMessageParts] = useState([]);
   const [favoritesOnly,setFavoritesOnly]=useState(false);
+  const [fixedPositions,setFixedPositions]=useState(true);
   const [recentChoices, setRecentChoices] = useState([]);
   const [typedMessage,setTypedMessage]=useState("");
   const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false),[keyboardScan,setKeyboardScan]=useState(false);
@@ -84,7 +85,7 @@ export default function StudentChoiceBoard({
   }, [activeCategory, usedCategories]);
 
   const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
-  const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
+  const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites,fixedPositions);
   const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
   const nextWords=memberPhraseContinuations(safeBoardItems,sentenceText);
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
@@ -250,7 +251,7 @@ export default function StudentChoiceBoard({
         <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={preferRecording} onChange={event=>{stopSpeech();setPreferRecording(event.target.checked);}}/> Prefer approved offline recordings when available</label><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);if(!e.target.checked)setForceDefaultVoice(false);setSpeechStatus("");}}/> Allow browser system voice</label>{allowSystemVoice?<label><input type="checkbox" checked={forceDefaultVoice} onChange={e=>{stopSpeech();setForceDefaultVoice(e.target.checked);}}/> Prefer the browser default voice</label>:null}<p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true,false)}>Test phone audio</button><button type="button" data-explicit-speech onClick={()=>speak("This is a test of the browser default voice.",true,true)}>Test default voice</button><button type="button" data-explicit-speech onClick={testSpeaker}>Test speaker tone</button><p className="field-help">The tone tests media playback without using speech or sending text.</p></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
-      <details className="af-aac-grid-settings"><summary>Word grid settings</summary><label>Words on each page<select value={pageSize} disabled={displaySettings?.reducedChoiceMode===true} onChange={event=>setPageSize(Number(event.target.value))}><option value={0}>All configured words</option><option value={4}>4 words</option><option value={8}>8 words</option><option value={12}>12 words</option></select></label><p className="field-help">Word order stays the same. Reduced choice mode uses two words per page. This preference lasts for the current member session.</p></details>
+      <details className="af-aac-grid-settings"><summary>Word grid settings</summary><label><input type="checkbox" checked={fixedPositions} onChange={event=>{setFixedPositions(event.target.checked);setWordPage(0);setScanIndex(0);}}/> Keep vocabulary in configured order</label><label>Words on each page<select value={pageSize} disabled={displaySettings?.reducedChoiceMode===true} onChange={event=>setPageSize(Number(event.target.value))}><option value={0}>All configured words</option><option value={4}>4 words</option><option value={8}>8 words</option><option value={12}>12 words</option></select></label><p className="field-help">Word order stays the same. Reduced choice mode uses two words per page. This preference lasts for the current member session.</p></details>
       <details className="af-aac-compose-more"><summary>More ways to communicate</summary>
         {coreWords.length?<div role="group" aria-label="Core vocabulary"><h3>Core words</h3><Options items={coreWords} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{showVisuals?<MemberVisual visual={word.emoji??"💬"}/>:null}{word.label}</button>}/></div>:null}
         {quickPhrases.length?<div role="group" aria-label="Quick phrases"><h3>Quick phrases</h3><Options items={quickPhrases} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{word.label}</button>}/></div>:null}
