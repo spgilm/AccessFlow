@@ -56,6 +56,13 @@ export default function StudentChoiceBoard({
   const showVisuals = shouldShowVisuals(displaySettings);
   const sentenceText = messageParts.map((part) => part.phraseText || part.label).join(" ").replace(/\s+/g, " ").trim();
   const recording=useMemo(()=>matchingPhraseAudio(safeBoardItems,sentenceText),[safeBoardItems,sentenceText]);
+  // A changed draft must never continue speaking the previous message.
+  useEffect(()=>{stopSpeech();setSpeechStatus("");},[sentenceText]);
+  useEffect(()=>{
+    const stopWhenHidden=()=>{if(document.hidden){stopSpeech();setSpeechStatus("Audio stopped when the page became hidden.");}};
+    document.addEventListener("visibilitychange",stopWhenHidden);
+    return ()=>document.removeEventListener("visibilitychange",stopWhenHidden);
+  },[]);
 
   const usedCategories = useMemo(() => {
     const categoryIds = new Set(safeBoardItems.map((item) => item.category || "custom"));
