@@ -43,3 +43,28 @@ test("manual scanning wraps and is safe for empty pages",()=>{
  for(let i=0;i<4;i++){assert.equal(memberScanIndex(i,4),(i+1)%4);assert.equal(memberScanIndex(i,4,-1),(i+3)%4);}
  assert.equal(memberScanIndex(7,0),0);
 });
+
+import {memberAacPage,memberNextWords} from "../src/utils/memberExperience.js";
+import {boardPhotoInputAllowed} from "../src/services/imageProvider.js";
+test("every configured word remains reachable in stable order across AAC page sizes",()=>{
+ const rows=Object.freeze(Array.from({length:19},(_,i)=>Object.freeze({id:i,label:"Word "+i})));
+ for(const reduced of [true,false])for(const size of [0,4,8,12]){
+  const page=memberAacPage(rows,reduced,size);
+  const all=Array.from({length:page.pageCount},(_,i)=>memberAacPage(rows,reduced,size,i).items).flat();
+  assert.deepEqual(all,rows);
+  assert.equal(memberAacPage(rows,reduced,size,-3).page,0);
+  assert.equal(memberAacPage(rows,reduced,size,999).page,page.pageCount-1);
+ }
+ assert.equal(memberAacPage([],false,8).pageCount,1);
+});
+test("starter suggestions use only configured words, without changing the board",()=>{
+ const rows=Object.freeze([{id:"a",label:"Water",category:"needs"},{id:"b",label:"Happy",category:"feelings"},{id:"c",label:"Park",category:"places"},{id:"d",label:"Water",category:"needs"}].map(Object.freeze));
+ assert.deepEqual(memberNextWords(rows,"I need").map(x=>x.id),["a"]);
+ assert.deepEqual(memberNextWords(rows,"I feel").map(x=>x.id),["b"]);
+ assert.deepEqual(memberNextWords(rows,"go").map(x=>x.id),["c"]);
+ assert.deepEqual(memberNextWords(rows,"unrelated private text"),[]);
+ assert.equal(rows.length,4);
+});
+test("photo input accepts only bounded raster files",()=>{
+ for(const [file,expected] of [[{type:"image/png",size:1024},true],[{type:"image/jpeg",size:8*1024*1024},true],[{type:"image/webp",size:1},true],[{type:"image/svg+xml",size:100},false],[{type:"image/png",size:0},false],[{type:"image/png",size:8*1024*1024+1},false],[{type:"image/png",size:Infinity},false],[null,false]])assert.equal(boardPhotoInputAllowed(file),expected);
+});
