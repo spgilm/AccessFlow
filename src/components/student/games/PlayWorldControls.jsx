@@ -1,5 +1,6 @@
 /** Shared picture-first controls for optional play. No storage or clinical callbacks. */
 import {useState} from "react";
+import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 
 const labels={cheese:"Cheese",tomato:"Tomato",mushroom:"Mushroom",pepper:"Pepper",sofa:"Sofa",lamp:"Lamp",plant:"Plant",book:"Books",cup:"Drink",bread:"Toast",food:"Fruit",star:"Star",heart:"Heart",circle:"Circle",blue:"Blue",pink:"Pink",green:"Green",yellow:"Yellow"};
@@ -16,4 +17,5 @@ export function Tile({id,label,visuals,onClick,pressed,disabled,ariaLabel}){
 /** Page only when reduced-choice mode is enabled; all options remain available. */
 export function Options({items,reduced,render}){
  const [page,setPage]=useState(0);
- return <><div className="af-world-tiles">{(reduced?items.slice(page*2,page*2+2):items).map(render)}</div>{reduced&&items.length>2?<button type="button" onClick={()=>setPage(p=>(p+1)%Math.ceil(items.length/2))}>More choices</button>:null}</>;}
+ const view=practiceTopicPage(items,reduced,page);
+ return <><div className="af-world-tiles">{view.items.map(render)}</div>{view.pageCount>1?<div className="af-choice-pagination"><p role="status">Choices {view.page+1} of {view.pageCount}</p><div className="af-world-actions"><button type="button" onClick={()=>setPage((view.page+view.pageCount-1)%view.pageCount)}>Previous choices</button><button type="button" onClick={()=>setPage((view.page+1)%view.pageCount)}>More choices</button></div></div>:null}</>;}
