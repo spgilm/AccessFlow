@@ -31,6 +31,7 @@ export default function StudentInlineSteps({
   showStepNumbers = true,
   showTimers = true,
   showHelp = true,
+  taskBoard=null,
 }) {
   const [view,setView]=useState(null);
   const preferences=memberStepPreferences(displaySettings);
@@ -168,6 +169,7 @@ export default function StudentInlineSteps({
         </div>
       </div>:null}
       {onSupportRequest?<details className="af-task-communication"><summary>Talk during this task</summary><p className="field-help">Choose words to show or say. Only Share with staff records this message.</p><div className="row-actions">{["Please show me","I need more time","I need a break","I do not understand"].map(phrase=><button key={phrase} type="button" aria-pressed={taskMessage===phrase} onClick={()=>setTaskMessage(phrase)}>{phrase}</button>)}</div><p aria-live="polite">{taskMessage||"Choose a message"}</p><div className="row-actions"><button type="button" data-explicit-speech disabled={!taskMessage} onClick={()=>speak(taskMessage)}>Say task message</button><button type="button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button><button type="button" disabled={!taskMessage} onClick={()=>onSupportRequest({type:"board-message",label:taskMessage,activityId:activity.id,activityLabel:activity.label})}>Share task message with staff</button><button type="button" onClick={()=>{stopSpeech();setTaskMessage("");}}>Clear task message</button></div><p role="status">{speechStatus}</p><label><input type="checkbox" checked={allowSystem} onChange={event=>{stopSpeech();setAllowSystem(event.target.checked);}}/> Allow system voice (may process text online)</label></details>:null}
+      {taskBoard}
       {showHelp?<p className="inline-steps-help">You can finish the steps or close the card without finishing.</p>:null}
     </div>
   );
