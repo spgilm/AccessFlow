@@ -142,8 +142,8 @@ export default function StaffChoiceBoardManager({
                 onChange={(visual) => onUpdateBoardItem(item.id, { visual })}
               />
 
-              <BoardPhoto item={item} onSave={visual=>onUpdateBoardItem(item.id,{visual})}/>
               <div className="board-manager-fields v17-board-manager-fields">
+                <BoardPhoto item={item} onSave={visual=>onUpdateBoardItem(item.id,{visual})}/>
                 <label>
                   Label
                   <input
