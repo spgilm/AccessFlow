@@ -4,6 +4,7 @@
  * These buttons appear in Student Mode → Board and are used to build spoken messages.
  */
 import { useEffect,useRef,useState } from "react";
+import {preparePhraseAudio,approvedPhraseAudio} from "../../../services/boardAudio.js";
 import {prepareBoardPhoto} from "../../../services/imageProvider.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import { choiceBoardCategories } from "../../../data/choiceBoardItems.js";
@@ -25,6 +26,30 @@ function BoardPhoto({item,onSave}){
  <label>Choose a photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{const file=event.target.files?.[0];event.target.value="";void select(file);}}/></label>
  <p className="field-help">Photos are resized on this device. Saved photos are part of this profile and may appear in exports. Use only approved photos.</p>
  {draft?<><img src={draft.value} alt="Photo preview" width="96" height="96" style={{objectFit:"contain"}}/><div className="row-actions"><button type="button" onClick={()=>{onSave({...draft,altText:item.label+" visual"});setDraft(null);setStatus("Photo saved to board.");}}>Save photo</button><button type="button" onClick={()=>{request.current++;setDraft(null);setStatus("Photo discarded.");}}>Discard photo</button></div></>:null}
+ <p role="status">{status}</p>
+ </details>;
+}
+
+/** Audio is prepared locally and saved only after an explicit approval. */
+function BoardRecording({item,onSave}){
+ const [draft,setDraft]=useState(null),[status,setStatus]=useState("");
+ const generation=useRef(0);
+ const phrase=item.phraseText||item.label;
+ useEffect(()=>{setDraft(null);setStatus("");return ()=>{generation.current++;};},[phrase]);
+ const saved=approvedPhraseAudio(item);
+ async function select(file){
+  const token=++generation.current;setDraft(null);
+  if(!file)return;
+  if(file.size>1000000){setStatus("Choose a WAV file under 1 MB.");return;}
+  try{const clip=preparePhraseAudio(new Uint8Array(await file.arrayBuffer()),phrase);if(token===generation.current){setDraft(clip);setStatus("Listen to verify the exact spoken phrase before saving.");}}
+  catch(error){if(token===generation.current)setStatus(error.message);}
+ }
+ return <details className="af-board-recording"><summary>Offline phrase audio</summary>
+ <p className="field-help">Use an approved recording of this exact phrase. Short 16-bit PCM WAV, up to 10 seconds. Audio stays in the profile and may be included in exports. No microphone access.</p>
+ <label>Choose WAV audio<input type="file" accept=".wav,audio/wav,audio/x-wav" onChange={event=>{const file=event.target.files?.[0];event.target.value="";void select(file);}}/></label>
+ {draft&&draft.phrase===phrase.trim()?<><audio controls preload="none" src={draft.dataUrl}/><div className="row-actions"><button type="button" onClick={()=>{onSave(draft);setDraft(null);setStatus("Approved phrase saved.");}}>Save approved phrase</button><button type="button" onClick={()=>{generation.current++;setDraft(null);setStatus("Draft discarded.");}}>Discard audio</button></div></>:null}
+ {saved?<p>Approved recording available.</p>:item.recordedAudio?<p>Recording does not match the current phrase or is invalid. Replace or remove it.</p>:null}
+ {item.recordedAudio?<button type="button" onClick={()=>{generation.current++;setDraft(null);onSave(null);setStatus("Recording removed.");}}>Remove recording</button>:null}
  <p role="status">{status}</p>
  </details>;
 }
@@ -144,6 +169,7 @@ export default function StaffChoiceBoardManager({
 
               <div className="board-manager-fields v17-board-manager-fields">
                 <BoardPhoto item={item} onSave={visual=>onUpdateBoardItem(item.id,{visual})}/>
+                <BoardRecording item={item} onSave={recordedAudio=>onUpdateBoardItem(item.id,{recordedAudio})}/>
                 <label>
                   Label
                   <input
