@@ -876,6 +876,18 @@ try {
   await click(".af-aac-scan button","Select highlighted");
   assert.notEqual(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeScanMessage);
   await auditExpanded("member-aac-manual-scan",".af-aac-scan",4);
+  await evaluate("document.querySelector('.af-aac-scan input[type=checkbox]').click()");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-aac-switch-target'))"),"opt-in keyboard switch target");
+  const beforeKeyboard=await evaluate("document.querySelector('.aac-message-display').textContent");
+  await evaluate("document.querySelector('.af-aac-switch-target').focus()");
+  await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))");
+  assert.equal(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeKeyboard);
+  await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,repeat:true}))");
+  assert.equal(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeKeyboard);
+  await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))");
+  assert.notEqual(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeKeyboard);
+  assert.ok(await evaluate("Boolean(document.querySelector('.af-aac-exact-message').textContent.trim())"));
+  await auditExpanded("member-keyboard-switch",".af-aac-scan",5);
   await click(".af-aac-scan summary","Switch access");
   await click(".af-aac-grid-settings summary","Word grid settings");
   await evaluate("(()=>{const e=document.querySelector('.af-aac-grid-settings select');e.value='4';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
