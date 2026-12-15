@@ -1,6 +1,7 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useEffect,useRef,useState } from "react";
 import {previewTaskSteps} from "../../../services/taskGenerator.js";
+import {memberTimedStepDrafts} from "../../../utils/activityHelpers.js";
 import MemberScene from "../MemberScene.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
@@ -16,6 +17,7 @@ export default function StudentMakeActivity({
   const [plannedStartTime,setPlannedStartTime]=useState("");
   const [timerMinutes,setTimerMinutes]=useState("");
   const [customSteps, setCustomSteps] = useState(["", ""]);
+  const [stepTimers,setStepTimers]=useState(["",""]);
   const [stepMode,setStepMode]=useState("automatic");
   const [reorderIndex,setReorderIndex]=useState(0);
   const selectedStepIndex=Math.min(reorderIndex,Math.max(0,customSteps.length-1));
@@ -36,9 +38,11 @@ export default function StudentMakeActivity({
 
   function addCustomStep() {
     setCustomSteps((currentSteps) => [...currentSteps, ""]);
+    setStepTimers(rows=>[...rows,""]);
   }
 
   function removeCustomStep(index) {
+    setStepTimers(rows=>rows.filter((_,i)=>i!==index));
     setCustomSteps((currentSteps) =>
       currentSteps.filter((_, stepIndex) => stepIndex !== index)
     );
@@ -48,6 +52,7 @@ export default function StudentMakeActivity({
     const next=selectedStepIndex+delta;
     if(next<0||next>=customSteps.length||listeningTarget!==null)return;
     setCustomSteps(rows=>{const copy=[...rows];[copy[selectedStepIndex],copy[next]]=[copy[next],copy[selectedStepIndex]];return copy;});
+    setStepTimers(rows=>{const copy=[...rows];[copy[selectedStepIndex],copy[next]]=[copy[next],copy[selectedStepIndex]];return copy;});
     setReorderIndex(next);
   }
 
@@ -124,7 +129,8 @@ export default function StudentMakeActivity({
     event.preventDefault();
 
     const trimmed = customTask.trim();
-    const stepLabels = stepMode==="custom"?customSteps.map((step) => step.trim()).filter(Boolean):[];
+    const timedSteps=stepMode==="custom"?memberTimedStepDrafts(customSteps,stepTimers):[];
+    const stepLabels=timedSteps.map(step=>step.label);
 
     if (recognitionRef.current || !trimmed || (stepMode==="custom"&&!stepLabels.length)) {
       return;
@@ -134,6 +140,7 @@ export default function StudentMakeActivity({
       type: "custom",
       taskText: trimmed,
       stepLabels,
+      stepTimers:timedSteps.map(step=>step.timerMinutes),
       preserveSuggestedVisuals:true,
       plannedStartTime,
       timerMinutes,
@@ -142,6 +149,7 @@ export default function StudentMakeActivity({
     setPlannedStartTime("");
     setTimerMinutes("");
     setCustomSteps(["", ""]);
+    setStepTimers(["",""]);
     setStepMode("automatic");
     setReorderIndex(0);
     setDictationError("");
@@ -191,14 +199,14 @@ export default function StudentMakeActivity({
         <label>Planned start time (optional)<input type="time" value={plannedStartTime} onChange={event=>setPlannedStartTime(event.target.value)}/></label>
         <label>Activity timer (optional)<select value={timerMinutes} onChange={event=>setTimerMinutes(event.target.value)}><option value="">No timer</option>{[1,2,3,5,10,15,20,30,45,60,90,120].map(minutes=><option key={minutes} value={minutes}>{minutes} min</option>)}</select></label>
         <div className="row-actions" role="group" aria-label="How to make smaller steps">
-          <button type="button" aria-pressed={stepMode==="automatic"} onClick={()=>setStepMode("automatic")}>Suggest steps</button>
-          <button type="button" aria-pressed={stepMode==="custom"} onClick={()=>setStepMode("custom")}>My own steps</button>
+          <button type="button" disabled={listeningTarget!==null} aria-pressed={stepMode==="automatic"} onClick={()=>setStepMode("automatic")}>Suggest steps</button>
+          <button type="button" disabled={listeningTarget!==null} aria-pressed={stepMode==="custom"} onClick={()=>setStepMode("custom")}>My own steps</button>
         </div>
         {stepMode==="automatic"?<div className="student-made-steps af-suggested-steps" aria-label="Suggested smaller steps">
           <h3>Suggested steps</h3>
           {suggestion.steps.length?<><p className="field-help">{suggestion.kind==="fallback"?"General starting steps. Change them to suit your task.":"Suggested routine. Check that it suits you."}</p>
           <ol>{suggestion.steps.map((step,index)=><li key={index} className="af-suggested-step">{shouldShowVisuals(displaySettings)?<MemberScene label={step.label} visual={step.emoji} className="af-suggested-step-art"/>:null}<span>{step.label}</span></li>)}</ol>
-          <button type="button" className="secondary-button" onClick={()=>{setCustomSteps(suggestion.steps.map(step=>step.label));setStepMode("custom");}}>Edit suggested steps</button></>:<p>Enter an activity to see smaller steps.</p>}
+          <button type="button" className="secondary-button" disabled={listeningTarget!==null} onClick={()=>{setCustomSteps(suggestion.steps.map(step=>step.label));setStepTimers(suggestion.steps.map(()=>""));setReorderIndex(0);setStepMode("custom");}}>Edit suggested steps</button></>:<p>Enter an activity to see smaller steps.</p>}
         </div>:<div className="student-made-steps" aria-label="Student-created smaller steps">
           <div className="section-heading-row compact-heading-row">
             <h3>Smaller steps</h3>
@@ -230,6 +238,7 @@ export default function StudentMakeActivity({
                 >
                   {listeningTarget === target ? "■" : "🎙️"}
                 </button>
+                <label className="af-step-timer-draft">Step {index+1} timer (optional)<select value={stepTimers[index]??""} onChange={event=>setStepTimers(rows=>rows.map((value,i)=>i===index?event.target.value:value))}><option value="">No timer</option>{[1,2,3,5,10,15,20,30,45,60,90,120].map(minutes=><option key={minutes} value={minutes}>{minutes} min</option>)}</select></label>
                 {customSteps.length > 1 ? (
                   <button
                     type="button"
