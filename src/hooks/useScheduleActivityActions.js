@@ -76,6 +76,7 @@ async function handleStudentAddActivity(request) {
 
     activity = cloneBankChoiceForSchedule(choice);
   } else if (request?.type === "custom") {
+    if(!settings.studentCanAddCustomActivities){setAnnouncement("Staff support is required to create custom activities for this profile.");return;}
     activity = await generateActivityFromTask(request.taskText, {
       customSteps: request.stepLabels,
     });
