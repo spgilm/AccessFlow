@@ -6,6 +6,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
+import {matchingPhraseAudio} from "../../../services/boardAudio.js";
 import {startExplicitSpeech,createDiagnosticTone} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberNextWords} from "../../../utils/memberExperience.js";
@@ -54,6 +55,7 @@ export default function StudentChoiceBoard({
   const showWords = shouldShowText(displaySettings);
   const showVisuals = shouldShowVisuals(displaySettings);
   const sentenceText = messageParts.map((part) => part.phraseText || part.label).join(" ").replace(/\s+/g, " ").trim();
+  const recording=useMemo(()=>matchingPhraseAudio(safeBoardItems,sentenceText),[safeBoardItems,sentenceText]);
 
   const usedCategories = useMemo(() => {
     const categoryIds = new Set(safeBoardItems.map((item) => item.category || "custom"));
@@ -117,6 +119,19 @@ export default function StudentChoiceBoard({
     if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
   }
   function sayMessage(){speak();}
+  function playApprovedPhrase(){
+    if(!recording)return;
+    stopSpeech();setSpeechStatus("Starting approved recording.");
+    try{
+      const audio=new Audio(recording.dataUrl);testAudio.current=audio;
+      audio.onplaying=()=>{if(testAudio.current===audio){clearStartTimer();setSpeechStatus("Playing approved recording.");}};
+      audio.onended=()=>{if(testAudio.current===audio){clearStartTimer();testAudio.current=null;setSpeechStatus("Finished playing recording.");}};
+      const fail=()=>{if(testAudio.current===audio){stopSpeech();setSpeechStatus("Recording could not play. You can show your message.");}};
+      audio.onerror=fail;
+      startTimer.current=setTimeout(fail,5000);
+      audio.play()?.catch(fail);
+    }catch{stopSpeech();setSpeechStatus("Recording unavailable.");}
+  }
   function testSpeaker(){
     stopSpeech();setSpeechStatus("Starting speaker test.");
     try{const audio=new Audio(createDiagnosticTone());testAudio.current=audio;audio.onended=()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test finished. Did you hear the tone?");}};audio.onerror=()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test could not play.");}};const playing=audio.play();playing?.catch(()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test blocked. Check media volume and browser audio permissions.");}});}catch{setSpeechStatus("Speaker test unavailable.");}
@@ -212,6 +227,7 @@ export default function StudentChoiceBoard({
             {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
           </button>
         </div>
+        {recording?<button type="button" className="secondary-button af-aac-recording" data-explicit-speech onClick={playApprovedPhrase}>Play saved phrase offline</button>:null}
         <div className="row-actions" role="group" aria-label="Message privacy and speech">
           <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button>
           <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
