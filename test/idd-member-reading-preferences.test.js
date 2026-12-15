@@ -44,3 +44,17 @@ test("browser default can bypass a listed but malfunctioning local voice only by
   assert.equal(result.kind,allowSystem&&forceDefault?"system":"local");
  }
 });
+
+import {createDiagnosticTone} from "../src/utils/readAloudHelpers.js";
+test("speaker diagnostic is a short self-contained PCM WAV with silent edges",()=>{
+ const url=createDiagnosticTone();
+ assert.ok(url.startsWith("data:audio/wav;base64,"));
+ const bytes=Buffer.from(url.split(",")[1],"base64");
+ assert.equal(bytes.toString("ascii",0,4),"RIFF");
+ assert.equal(bytes.toString("ascii",8,12),"WAVE");
+ assert.equal(bytes.readUInt32LE(4),bytes.length-8);
+ assert.equal(bytes.readUInt32LE(24),8000);
+ assert.equal(bytes.readUInt32LE(40),4800);
+ assert.equal(bytes.readInt16LE(44),0);
+ assert.equal(bytes.readInt16LE(bytes.length-2),0);
+});
