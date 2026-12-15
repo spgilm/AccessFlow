@@ -168,3 +168,11 @@ test("explicit edited task keeps matching illustrations when reordered, without 
  const ordinary=await generateActivityFromTask(task,{customSteps:labels});
  assert.equal(ordinary.steps.at(-1).visual.value,"✅");
 });
+
+test("reminder windows are optional projections and preserve schedule order",()=>{
+ const rows=Object.freeze([["a","08:15"],["b","08:00"],["c","08:10"],["d","08:05"],["e","07:59"]].map(([id,plannedStartTime])=>Object.freeze({id,label:id,plannedStartTime})));
+ const now=new Date(2026,11,15,8,0);
+ for(const [lead,expected] of [[0,["b"]],[5,["b","d"]],[10,["b","c","d"]],[15,["a","b","c","d"]]])assert.deepEqual(scheduledReminderRows(rows,"2026-12-15",now,lead).map(r=>r.id),expected);
+ assert.deepEqual(scheduledReminderRows(rows,"2026-12-14",now,15),[]);
+ assert.deepEqual(rows.map(r=>r.id),["a","b","c","d","e"]);
+});
