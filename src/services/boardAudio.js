@@ -42,3 +42,24 @@ export function matchingPhraseAudio(items,message){
  const matches=items.filter(item=>normalize(item?.phraseText||item?.label)===wanted).map(approvedPhraseAudio).filter(Boolean);
  return matches.length===1?matches[0]:null;
 }
+
+/** Conservative encoded storage budget for newly saved recordings. Existing imported
+ * clips are never silently removed, even when they exceed these limits. */
+export const boardAudioLimits=Object.freeze({maxClips:20,maxEncodedChars:750000});
+export function boardAudioUsage(items,excludeId){
+ let clips=0,encodedChars=0;
+ for(const item of Array.isArray(items)?items:[]){
+  if(item?.id===excludeId||!item?.recordedAudio)continue;
+  clips++;encodedChars+=typeof item.recordedAudio.dataUrl==="string"?item.recordedAudio.dataUrl.length:0;
+ }
+ return {clips,encodedChars};
+}
+/** Validate replacement at the current profile boundary, not just in a form draft. */
+export function canSaveBoardAudio(items,itemId,clip){
+ const rows=Array.isArray(items)?items:[],matches=rows.filter(item=>item?.id===itemId);
+ if(matches.length!==1)return false;
+ if(clip===null)return true;
+ if(!approvedPhraseAudio({...matches[0],recordedAudio:clip}))return false;
+ const usage=boardAudioUsage(rows,itemId);
+ return usage.clips+1<=boardAudioLimits.maxClips&&usage.encodedChars+clip.dataUrl.length<=boardAudioLimits.maxEncodedChars;
+}
