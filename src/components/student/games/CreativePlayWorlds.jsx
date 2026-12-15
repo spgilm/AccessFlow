@@ -1,6 +1,6 @@
 /** Creative worlds share pure reducers; component state is discarded on exit. */
 import {useReducer,useState} from "react";
-import {Pic,Tile,Options,title} from "./PlayWorldControls.jsx";
+import {Pic,Tile,Options,title,PlayTogetherControls} from "./PlayWorldControls.jsx";
 import {PizzaScene,ColorScene,RoomBackdrop} from "./PlayScenes.jsx";
 import {roomThemes,paintParts} from "../../../utils/playScene.js";
 import {toppings,initialPizza,pizzaAction,furnishings,initialRoom,roomAction,puzzleDeck,initialPuzzle,puzzleAction,colors,initialColor,colorAction,initialTogether,togetherAction,togetherShapes,homeRooms,homeDecor,initialHome,homeAction,storyChoices,initialStory,storyAction} from "../../../utils/extraPlayWorlds.js";
@@ -8,7 +8,7 @@ import {toppings,initialPizza,pizzaAction,furnishings,initialRoom,roomAction,puz
 /** Choose and remove toppings; bake is voluntary and locks the current pretend pizza until reset. */
 export function Pizza({visuals,reduced}){
  const [s,d]=useReducer(pizzaAction,undefined,initialPizza);
- return <div className="af-world-game af-pizza"><div className="af-pizza-preview" role="img" aria-label={(s.baked?"Baked pizza":"Pizza base")+(s.toppings.length?" with "+s.toppings.map(title).join(", "):"")}>{visuals?<PizzaScene toppings={s.toppings} baked={s.baked}/>:<strong>Pizza {s.toppings.map(title).join(", ")}</strong>}</div><p role="status">{s.baked?"Pizza ready!":s.toppings.length?s.toppings.map(title).join(", "):"Choose toppings."}</p>{!s.baked?<><Options items={toppings} reduced={reduced} render={t=><Tile key={t} id={t} visuals={visuals} label={title(t)} pressed={s.toppings.includes(t)} onClick={()=>d({type:"toggle",id:t})}/>}/><div className="af-world-actions"><Tile id="clock" visuals={visuals} label="Bake" onClick={()=>d({type:"bake"})}/></div></>:null}<button type="button" onClick={()=>d({type:"reset"})}>New pizza</button></div>;
+ return <div className="af-world-game af-pizza"><div className="af-pizza-preview" role="img" aria-label={(s.baked?"Baked pizza":"Pizza base")+(s.toppings.length?" with "+s.toppings.map(title).join(", "):"")}>{visuals?<PizzaScene toppings={s.toppings} baked={s.baked}/>:<strong>Pizza {s.toppings.map(title).join(", ")}</strong>}</div><p role="status">{s.baked?"Pizza ready!":s.toppings.length?s.toppings.map(title).join(", "):"Choose toppings."}</p>{!s.baked?<><Options items={toppings} reduced={reduced} render={t=><Tile key={t} id={t} visuals={visuals} label={title(t)} pressed={s.toppings.includes(t)} onClick={()=>d({type:"toggle",id:t})}/>}/><div className="af-world-actions"><Tile id="clock" visuals={visuals} label="Bake" onClick={()=>d({type:"bake"})}/></div></>:null}<button type="button" onClick={()=>d({type:"reset"})}>New pizza</button><PlayTogetherControls/></div>;
 }
 
 /** Optional home with separate room layouts and a choice of decorate or interact mode. */
@@ -54,7 +54,7 @@ export function Room({visuals,reduced}){
 /** Keep mismatched cards visible until the member explicitly chooses to close them. */
 export function Puzzle({visuals}){
  const [s,d]=useReducer(puzzleAction,undefined,initialPuzzle);
- return <div className="af-world-game af-pairs"><p role="status">{s.matched.length===puzzleDeck.length?"All pairs found!":s.open.length===2?"Try another pair.":"Find matching pictures."}</p><div className="af-pairs-board" role="group" aria-label="Picture cards">{puzzleDeck.map((v,i)=>{const matched=s.matched.includes(i),revealed=matched||s.open.includes(i);return <button key={i} type="button" aria-label={"Card "+(i+1)+": "+(revealed?title(v):"Hidden")+(matched?", matched":"")} data-revealed={revealed} data-matched={matched} aria-disabled={matched} onClick={()=>d({type:"flip",index:i})}>{revealed?<><Pic id={v} visuals={visuals}/><span>{title(v)}</span></>:<span>?</span>}</button>;})}</div><div className="af-world-actions"><button type="button" disabled={s.open.length!==2} onClick={()=>d({type:"close"})}>Turn cards back</button><button type="button" onClick={()=>d({type:"reset"})}>Play again</button></div></div>;
+ return <div className="af-world-game af-pairs"><p role="status">{s.matched.length===puzzleDeck.length?"All pairs found!":s.open.length===2?"Try another pair.":"Find matching pictures."}</p><div className="af-pairs-board" role="group" aria-label="Picture cards">{puzzleDeck.map((v,i)=>{const matched=s.matched.includes(i),revealed=matched||s.open.includes(i);return <button key={i} type="button" aria-label={"Card "+(i+1)+": "+(revealed?title(v):"Hidden")+(matched?", matched":"")} data-revealed={revealed} data-matched={matched} aria-disabled={matched} onClick={()=>d({type:"flip",index:i})}>{revealed?<><Pic id={v} visuals={visuals}/><span>{title(v)}</span></>:<span>?</span>}</button>;})}</div><div className="af-world-actions"><button type="button" disabled={s.open.length!==2} onClick={()=>d({type:"close"})}>Turn cards back</button><button type="button" onClick={()=>d({type:"reset"})}>Play again</button></div><PlayTogetherControls/></div>;
 }
 
 /** Local pass-and-play activity; no opponent, score, time pressure, or saved participation data. */
