@@ -1,6 +1,6 @@
 /** Fictional everyday-life play. No real transactions, location lookup or progress records. */
 import {useEffect,useReducer,useRef,useState} from "react";
-import {Pic,Tile,Options,title} from "./PlayWorldControls.jsx";
+import {Pic,Tile,Options,title,ReadPlayPrompt} from "./PlayWorldControls.jsx";
 import {PetScene,TravelScene} from "./PlayScenes.jsx";
 import {petCoats} from "../../../utils/playScene.js";
 import {petAction,stops,busAction,cafeItems,initialCafe,cafeAction,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces} from "../../../utils/extraPlayWorlds.js";
@@ -25,17 +25,18 @@ export function Cafe({visuals,reduced}){
 
 /** A self-contained visit: one scene at a time, reversible choices and no saved result. */
 function TownVisit({visuals,reduced}){
- const [state,dispatch]=useReducer(visitAction,undefined,initialVisit);
+ const [state,dispatch]=useReducer(visitAction,undefined,initialVisit),[open,setOpen]=useState(false);
  const heading=useRef(null),requested=useRef(false);
  const scene=visitScenarios[state.place];
  function act(action){requested.current=true;dispatch(action);}
  useEffect(()=>{if(requested.current){heading.current?.focus();requested.current=false;}},[state]);
- return <details className="af-scene-options af-town-visit">
+ return <details className="af-scene-options af-town-visit" onToggle={event=>setOpen(event.currentTarget.open)}>
   <summary>Try a visit</summary>
   <div className="af-world-game" data-visit-phase={state.phase}>
    <h4 ref={heading} tabIndex={-1}>{state.place?stops.find(stop=>stop.id===state.place)?.label:"Choose a place"}</h4>
    {visuals&&state.place?<TravelScene stop={stops.find(stop=>stop.id===state.place)}/>:null}
    <p role="status">{visitMessage(state)}</p>
+   <ReadPlayPrompt prompt={visitMessage(state)} active={open}/>
    {state.phase==="choose"?<Options items={stops.filter(stop=>Object.hasOwn(visitScenarios,stop.id))} reduced={reduced} render={stop=><Tile key={stop.id} id={stop.art} label={stop.label} visuals={visuals} onClick={()=>act({type:"start",place:stop.id})}/>}/>:null}
    {state.phase==="arrive"?<><div className="af-world-tiles">{scene.choices.map(choice=><Tile key={choice.id} id={choice.art} label={choice.label} visuals={visuals} onClick={()=>act({type:"choose",id:choice.id})}/>)}</div><button type="button" onClick={()=>act({type:"help"})}>Ask for help</button></>:null}
    {state.phase==="response"?<div className="af-world-tiles" role="group" aria-label="Optional next activity">{visitFollowups[state.place].map(choice=><Tile key={choice.id} id={choice.art} label={choice.label} visuals={visuals} onClick={()=>act({type:"followup",id:choice.id})}/>)}</div>:null}
