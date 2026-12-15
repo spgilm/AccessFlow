@@ -9,7 +9,7 @@ import { Options } from "../games/PlayWorldControls.jsx";
 import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import {startExplicitSpeech} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -30,6 +30,8 @@ export default function StudentChoiceBoard({
   const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
   const [typedMessage,setTypedMessage]=useState("");
+  const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false);
+  const suggestions=memberWordSuggestions([...safeBoardItems,...coreWords,...quickPhrases],typedMessage);
   const [speechStatus,setSpeechStatus]=useState("");
   const [allowSystemVoice,setAllowSystemVoice]=useState(false);
   const [voiceCount,setVoiceCount]=useState(0);
@@ -65,6 +67,8 @@ export default function StudentChoiceBoard({
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
   const boardPage=practiceTopicPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,wordPage);
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly]);
+  useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page]);
+  const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
 
   function addStarter(starter) {
     const nextPart = {
@@ -161,6 +165,8 @@ export default function StudentChoiceBoard({
               key={choice.id}
               type="button"
               className="choice-board-button af-picture-word"
+              aria-current={scanEnabled&&scanChoice?.id===choice.id?"true":undefined}
+              style={scanEnabled&&scanChoice?.id===choice.id?{outline:"3px solid currentColor",outlineOffset:"-3px"}:undefined}
               onClick={() => addMessagePart(choice)}
               aria-label={`Add ${choice.phraseText || choice.label} to message`}
             >
@@ -172,6 +178,7 @@ export default function StudentChoiceBoard({
       )}
       {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
+        <details className="af-aac-scan" onToggle={event=>setScanEnabled(event.currentTarget.open)}><summary>Switch access</summary><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p><div className="row-actions"><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length,-1))}>Previous highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length))}>Next highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>addMessagePart(scanChoice)}>Select highlighted</button></div></details>
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" aria-label="Say message" data-explicit-speech onClick={sayMessage} disabled={!sentenceText}>
             {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
@@ -205,6 +212,7 @@ export default function StudentChoiceBoard({
         {coreWords.length?<div role="group" aria-label="Core vocabulary"><h3>Core words</h3><Options items={coreWords} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{showVisuals?<MemberVisual visual={word.emoji??"💬"}/>:null}{word.label}</button>}/></div>:null}
         {quickPhrases.length?<div role="group" aria-label="Quick phrases"><h3>Quick phrases</h3><Options items={quickPhrases} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{word.label}</button>}/></div>:null}
         <label>Type your own words<input value={typedMessage} maxLength={240} onChange={event=>setTypedMessage(event.target.value)} placeholder="My own words"/></label>
+        {suggestions.length?<div className="row-actions" role="group" aria-label="Suggested words">{suggestions.map((item,index)=><button type="button" key={index} onClick={()=>{addMessagePart(item);setTypedMessage("");}}>{item.label}</button>)}</div>:null}
         <button type="button" disabled={!typedMessage.trim()} onClick={()=>{addStarter({label:typedMessage.trim(),phraseText:typedMessage.trim()});setTypedMessage("");}}>Add typed words</button>
       </details>
       <details className="af-aac-more-phrases"><summary>More phrases</summary><div className="aac-starter-row" role="group" aria-label="Phrase starters">
