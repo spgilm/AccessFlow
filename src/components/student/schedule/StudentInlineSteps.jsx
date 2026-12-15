@@ -1,10 +1,11 @@
 /** Member-facing step controls with optional single-step layout and spoken instructions. Step completion and support-level edits require explicit action. */
 import {useState,useEffect,useRef} from "react";
-import {stepViewIndex,moveStepView,memberStepPreferences,stepSpeechText} from "../../../utils/memberStepView.js";
+import {stepViewIndex,moveStepView,memberStepPreferences,stepSpeechText,nextUnfinishedStep} from "../../../utils/memberStepView.js";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
+import {startExplicitSpeech} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 import MemberScene from "../MemberScene.jsx";
 
@@ -37,23 +38,29 @@ export default function StudentInlineSteps({
   const single=Boolean(activity&&(activeView?.single??preferences.single));
   const index=stepViewIndex(activity?.steps,single?activeView?.stepId:null);
   const [speechStatus,setSpeechStatus]=useState("");
+  const [advance,setAdvance]=useState(false),[allowSystem,setAllowSystem]=useState(false);
+  const [taskMessage,setTaskMessage]=useState("");
+  useEffect(()=>{setTaskMessage("");},[activity?.id]);
   const ownedSpeech=useRef(null);
   function stopSpeech(){
     if(ownedSpeech.current){ownedSpeech.current=null;globalThis.speechSynthesis?.cancel();}
   }
   useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech]);
-  function speakStep(){
-    const text=stepSpeechText(activity?.steps?.[index]);
-    if(!text||!globalThis.speechSynthesis||typeof globalThis.SpeechSynthesisUtterance!=="function"){setSpeechStatus("Spoken instructions are unavailable. You can read the step or ask for help.");return;}
-    stopSpeech();
-    try{
-      const utterance=new globalThis.SpeechSynthesisUtterance(text);
-      utterance.lang="en-US";utterance.volume=1;utterance.rate=0.9;
-      ownedSpeech.current=utterance;
-      utterance.onend=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Finished reading.");}};
-      utterance.onerror=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Could not read this step. You can try again or ask for help.");}};
-      setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);globalThis.speechSynthesis.resume?.();
-    }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
+  function speak(text=stepSpeechText(activity?.steps?.[index])){
+    if(!text)return;
+    stopSpeech();setSpeechStatus("Starting speech.");
+    const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem,
+      onOwned:u=>{ownedSpeech.current=u;},onStart:u=>{if(ownedSpeech.current===u)setSpeechStatus("Speaking.");},
+      onEnd:u=>{if(ownedSpeech.current===u){ownedSpeech.current=null;setSpeechStatus("Finished reading.");}},
+      onError:(u,error)=>{if(ownedSpeech.current===u){ownedSpeech.current=null;setSpeechStatus("Speech could not play ("+error+").");}}});
+    if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or allow the system voice.");
+    if(result.kind==="error"||result.kind==="unavailable"){ownedSpeech.current=null;setSpeechStatus("Speech could not start.");}
+  }
+  function speakStep(){speak();}
+  function toggleStep(step){
+    const next=single&&advance?nextUnfinishedStep(activity.steps,step.id):null;
+    onToggleStep(activity.id,step.id);
+    if(next)setView({activityId:activity.id,single:true,stepId:next});
   }
   function move(delta){setView({activityId:activity.id,single:true,stepId:moveStepView(activity.steps,index,delta)});}
   if (!activity) {
@@ -90,10 +97,12 @@ export default function StudentInlineSteps({
         <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
       </div>:null}
+      {single&&totalSteps>1?<label className="field-help"><input type="checkbox" checked={advance} onChange={event=>setAdvance(event.target.checked)}/> Move to next unfinished step after Mark done</label>:null}
       {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
         <button type="button" className="secondary-button" data-explicit-speech onClick={speakStep}>Read step / repeat</button>
         <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
         <p role="status">{speechStatus}</p>
+        <details><summary>Audio options</summary><label><input type="checkbox" checked={allowSystem} onChange={event=>{stopSpeech();setAllowSystem(event.target.checked);}}/> Allow system voice (may process text online)</label></details>
       </div>:null}
       <ol className="step-list inline-step-list">
         {/* Render the individualized sequence in saved order, using stable step identities. */}
@@ -112,7 +121,7 @@ export default function StudentInlineSteps({
               <button
                 type="button"
                 className="step-button"
-                onClick={() => onToggleStep(activity.id, step.id)}
+                onClick={() => toggleStep(step)}
                 aria-label={
                   step.completed
                     ? `Mark step ${stepIndex + 1}, ${step.label}, as not complete`
@@ -158,6 +167,7 @@ export default function StudentInlineSteps({
           <button type="button" className="secondary-button" onClick={()=>requestRecovery("decline")}>I do not want to do this task</button>
         </div>
       </div>:null}
+      {onSupportRequest?<details className="af-task-communication"><summary>Talk during this task</summary><p className="field-help">Choose words to show or say. Only Share with staff records this message.</p><div className="row-actions">{["Please show me","I need more time","I need a break","I do not understand"].map(phrase=><button key={phrase} type="button" aria-pressed={taskMessage===phrase} onClick={()=>setTaskMessage(phrase)}>{phrase}</button>)}</div><p aria-live="polite">{taskMessage||"Choose a message"}</p><div className="row-actions"><button type="button" data-explicit-speech disabled={!taskMessage} onClick={()=>speak(taskMessage)}>Say task message</button><button type="button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button><button type="button" disabled={!taskMessage} onClick={()=>onSupportRequest({type:"board-message",label:taskMessage,activityId:activity.id,activityLabel:activity.label})}>Share task message with staff</button><button type="button" onClick={()=>{stopSpeech();setTaskMessage("");}}>Clear task message</button></div><p role="status">{speechStatus}</p><label><input type="checkbox" checked={allowSystem} onChange={event=>{stopSpeech();setAllowSystem(event.target.checked);}}/> Allow system voice (may process text online)</label></details>:null}
       {showHelp?<p className="inline-steps-help">You can finish the steps or close the card without finishing.</p>:null}
     </div>
   );
