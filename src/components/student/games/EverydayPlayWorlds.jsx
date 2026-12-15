@@ -3,7 +3,7 @@ import {useEffect,useReducer,useRef,useState} from "react";
 import {Pic,Tile,Options,title} from "./PlayWorldControls.jsx";
 import {PetScene,TravelScene} from "./PlayScenes.jsx";
 import {petCoats} from "../../../utils/playScene.js";
-import {petAction,stops,busAction,cafeItems,initialCafe,cafeAction,visitScenarios,initialVisit,visitAction,visitMessage} from "../../../utils/extraPlayWorlds.js";
+import {petAction,stops,busAction,cafeItems,initialCafe,cafeAction,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces} from "../../../utils/extraPlayWorlds.js";
 
 /** Only a member action changes the cat. No hunger, decay, notifications or time-based penalties. */
 export function Pet({visuals,reduced}){
@@ -38,9 +38,10 @@ function TownVisit({visuals,reduced}){
    <p role="status">{visitMessage(state)}</p>
    {state.phase==="choose"?<Options items={stops.filter(stop=>Object.hasOwn(visitScenarios,stop.id))} reduced={reduced} render={stop=><Tile key={stop.id} id={stop.art} label={stop.label} visuals={visuals} onClick={()=>act({type:"start",place:stop.id})}/>}/>:null}
    {state.phase==="arrive"?<><div className="af-world-tiles">{scene.choices.map(choice=><Tile key={choice.id} id={choice.art} label={choice.label} visuals={visuals} onClick={()=>act({type:"choose",id:choice.id})}/>)}</div><button type="button" onClick={()=>act({type:"help"})}>Ask for help</button></>:null}
-   {state.phase==="response"||state.phase==="pause"?<button type="button" onClick={()=>act({type:"back"})}>Go back to choices</button>:null}
+   {state.phase==="response"?<div className="af-world-tiles" role="group" aria-label="Optional next activity">{visitFollowups[state.place].map(choice=><Tile key={choice.id} id={choice.art} label={choice.label} visuals={visuals} onClick={()=>act({type:"followup",id:choice.id})}/>)}</div>:null}
+   {state.phase==="response"||state.phase==="pause"||state.phase==="followup"?<button type="button" onClick={()=>act({type:"back"})}>Go back to choices</button>:null}
    {state.place&&state.phase!=="finished"?<div className="af-world-actions">{state.phase!=="pause"?<Tile id="pause" label="Take a break" visuals={visuals} onClick={()=>act({type:"pause"})}/>:null}<Tile id="home" label="Leave visit" visuals={visuals} onClick={()=>act({type:"leave"})}/></div>:null}
-   {state.phase==="finished"?<button type="button" onClick={()=>act({type:"reset"})}>Choose another visit</button>:null}
+   {state.phase==="finished"?<><button type="button" onClick={()=>act({type:"reset"})}>Choose another visit</button><div className="af-world-tiles" role="group" aria-label="Visit another place">{visitNextPlaces(state).map(stop=><Tile key={stop.id} id={stop.art} label={"Visit "+stop.label} visuals={visuals} onClick={()=>act({type:"start",place:stop.id})}/>)}</div></>:null}
   </div>
  </details>;
 }
