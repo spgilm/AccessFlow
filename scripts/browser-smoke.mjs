@@ -807,12 +807,17 @@ try {
   assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose a snack");
   await setInput(".student-made-step-row input","Choose my snack");
   assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose my snack");
+  await evaluate("(()=>{const e=document.querySelector('.af-step-timer-draft select');e.value='5';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  assert.equal(await evaluate("document.querySelector('.af-step-timer-draft select').value"),"5");
   await auditExpanded("member-custom-task-steps",".af-schedule-custom",10);
   await click(".af-step-reorder summary","Change step order");
   await click(".af-step-reorder button","Move later");
   assert.equal(await evaluate("document.querySelectorAll('.student-made-step-row input')[1].value"),"Choose my snack");
+  assert.equal(await evaluate("document.querySelectorAll('.af-step-timer-draft select')[1].value"),"5");
+  assert.equal(await evaluate("document.querySelectorAll('.af-step-timer-draft select')[0].value"),"");
   await click(".af-step-reorder button","Move earlier");
   assert.equal(await evaluate("document.querySelectorAll('.student-made-step-row input')[0].value"),"Choose my snack");
+  assert.equal(await evaluate("document.querySelectorAll('.af-step-timer-draft select')[0].value"),"5");
   await auditExpanded("member-task-reorder",".af-step-reorder",4);
   await click(".af-schedule-custom summary","Make my own activity");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
