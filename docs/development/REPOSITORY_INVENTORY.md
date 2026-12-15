@@ -30,6 +30,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`scripts/benchmark-projection.mjs`](../../scripts/benchmark-projection.mjs)
 - [`scripts/browser-smoke.mjs`](../../scripts/browser-smoke.mjs)
 - [`scripts/docs-audit.mjs`](../../scripts/docs-audit.mjs)
+- [`scripts/prototype-offline-aac.mjs`](../../scripts/prototype-offline-aac.mjs)
 
 ### `src`
 
