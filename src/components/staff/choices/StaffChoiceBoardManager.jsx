@@ -4,7 +4,7 @@
  * These buttons appear in Student Mode → Board and are used to build spoken messages.
  */
 import { useEffect,useRef,useState } from "react";
-import {preparePhraseAudio,approvedPhraseAudio} from "../../../services/boardAudio.js";
+import {preparePhraseAudio,approvedPhraseAudio,boardAudioUsage,boardAudioLimits,canSaveBoardAudio} from "../../../services/boardAudio.js";
 import {prepareBoardPhoto} from "../../../services/imageProvider.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import { choiceBoardCategories } from "../../../data/choiceBoardItems.js";
@@ -31,12 +31,12 @@ function BoardPhoto({item,onSave}){
 }
 
 /** Audio is prepared locally and saved only after an explicit approval. */
-function BoardRecording({item,onSave}){
+function BoardRecording({item,boardItems,onSave}){
  const [draft,setDraft]=useState(null),[status,setStatus]=useState("");
  const generation=useRef(0);
  const phrase=item.phraseText||item.label;
  useEffect(()=>{setDraft(null);setStatus("");return ()=>{generation.current++;};},[phrase]);
- const saved=approvedPhraseAudio(item);
+ const saved=approvedPhraseAudio(item),usage=boardAudioUsage(boardItems),canSave=draft&&canSaveBoardAudio(boardItems,item.id,draft);
  async function select(file){
   const token=++generation.current;setDraft(null);
   if(!file)return;
@@ -46,8 +46,9 @@ function BoardRecording({item,onSave}){
  }
  return <details className="af-board-recording"><summary>Offline phrase audio</summary>
  <p className="field-help">Use an approved recording of this exact phrase. Short 16-bit PCM WAV, up to 10 seconds. Audio stays in the profile and may be included in exports. No microphone access.</p>
+ <p className="field-help">{usage.clips} of {boardAudioLimits.maxClips} recordings · {Math.ceil(usage.encodedChars/1000)} of {boardAudioLimits.maxEncodedChars/1000} kB of encoded audio. Remove recordings to make room; imported clips are retained.</p>
  <label>Choose WAV audio<input type="file" accept=".wav,audio/wav,audio/x-wav" onChange={event=>{const file=event.target.files?.[0];event.target.value="";void select(file);}}/></label>
- {draft&&draft.phrase===phrase.trim()?<><audio controls preload="none" src={draft.dataUrl}/><div className="row-actions"><button type="button" onClick={()=>{onSave(draft);setDraft(null);setStatus("Approved phrase saved.");}}>Save approved phrase</button><button type="button" onClick={()=>{generation.current++;setDraft(null);setStatus("Draft discarded.");}}>Discard audio</button></div></>:null}
+ {draft&&draft.phrase===phrase.trim()?<><audio controls preload="none" src={draft.dataUrl}/><div className="row-actions"><button type="button" disabled={!canSave} onClick={()=>{if(canSave){onSave(draft);setDraft(null);setStatus("Save requested. Check the approved recording status.");}}}>Save approved phrase</button>{!canSave?<p role="status">Recording cannot be saved within the profile budget. Choose a shorter file or remove another recording.</p>:null}<button type="button" onClick={()=>{generation.current++;setDraft(null);setStatus("Draft discarded.");}}>Discard audio</button></div></>:null}
  {saved?<p>Approved recording available.</p>:item.recordedAudio?<p>Recording does not match the current phrase or is invalid. Replace or remove it.</p>:null}
  {item.recordedAudio?<button type="button" onClick={()=>{generation.current++;setDraft(null);onSave(null);setStatus("Recording removed.");}}>Remove recording</button>:null}
  <p role="status">{status}</p>
@@ -169,7 +170,7 @@ export default function StaffChoiceBoardManager({
 
               <div className="board-manager-fields v17-board-manager-fields">
                 <BoardPhoto item={item} onSave={visual=>onUpdateBoardItem(item.id,{visual})}/>
-                <BoardRecording item={item} onSave={recordedAudio=>onUpdateBoardItem(item.id,{recordedAudio})}/>
+                <BoardRecording item={item} boardItems={boardItems} onSave={recordedAudio=>onUpdateBoardItem(item.id,{recordedAudio})}/>
                 <label>
                   Label
                   <input
