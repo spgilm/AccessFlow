@@ -13,6 +13,7 @@ export function useReadAloudEffect(textToSpeechEnabled) {
     }
 
     function handleReadClick(event) {
+      if(event.target.closest?.("[data-explicit-speech]"))return;
       const text = getReadableText(event.target);
       speakText(text, 0.9);
     }
