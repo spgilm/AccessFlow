@@ -168,6 +168,7 @@ try {
   await click(".workflow-tabs button","Play");
   await auditExpanded("play-world-picker",".af-world-picker",3);
   await click(".af-world-picker button","My shop");
+  await poll(()=>evaluate("document.activeElement===document.querySelector('.af-world-header h3')"),"play world heading receives focus");
   await click(".af-shop-items button","Apple $2");
   await click(".af-shop-items button","Bread $3");
   assert.ok(await evaluate("document.querySelector('.af-world-balance').textContent.includes('$5')"));
@@ -175,6 +176,7 @@ try {
   await click(".af-world-actions button","Pay");
   await poll(()=>evaluate("document.querySelector('.af-world-result').textContent.includes('Change: $5')"),"pretend shop change");
   await click(".af-world-back","Back");
+  await poll(()=>evaluate("document.activeElement?.dataset.world==='shop'"),"play exit restores launch focus");
   await click(".af-world-picker button","My garden");
   await click(".af-garden-tools button","Plant Sunflower");
   await click(".af-garden-tools button","Water");
@@ -267,13 +269,20 @@ try {
   await evaluate("document.querySelector('.af-member-practice').open=true");
   await auditExpanded("member-practice-topics",".af-practice-topics",8);
   await click(".af-practice-topics button","Money");
+  await poll(()=>evaluate("document.activeElement===document.querySelector('.af-practice-question h3')"),"practice question receives focus");
   await auditExpanded("member-practice-money",".af-practice-question",7);
   await click(".af-practice-choices button","$2");
   await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('leaves $2')"),"fictional money practice feedback");
+  await click(".af-practice-actions button","Show hint");
+  await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('Take 3 away from 5')"),"hint remains available after an answer");
+  await click(".af-practice-choices button","$2");
+  await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('leaves $2')"),"new answer restores feedback");
   await click(".af-practice-actions button","Choose another topic");
+  await poll(()=>evaluate("document.activeElement?.dataset.practiceTopic==='money'"),"practice returns focus to original topic");
   await click(".af-practice-topics button","My boundaries");
   await auditExpanded("member-practice-boundaries",".af-practice-question",7);
   await click(".af-practice-actions button","Stop practice");
+  await poll(()=>evaluate("document.activeElement?.dataset.practiceTopic==='boundaries'"),"stop practice returns focus to original topic");
   await click(".af-practice-topics button","Getting around");
   await auditExpanded("member-practice-community",".af-practice-question",7);
   await click(".af-practice-actions button","Stop practice");
