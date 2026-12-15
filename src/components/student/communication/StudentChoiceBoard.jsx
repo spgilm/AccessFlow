@@ -24,6 +24,8 @@ export default function StudentChoiceBoard({
   taskContext=null,
   sessionGridSize=0,
   onSessionGridSize,
+  sessionPreferRecording=false,
+  onSessionPreferRecording,
 }) {
   const safeBoardItems = Array.isArray(boardItems) ? boardItems : [];
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
@@ -39,7 +41,9 @@ export default function StudentChoiceBoard({
   const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false),[keyboardScan,setKeyboardScan]=useState(false);
   const suggestions=memberWordSuggestions([...safeBoardItems,...coreWords,...quickPhrases],typedMessage);
   const [speechStatus,setSpeechStatus]=useState("");
-  const [preferRecording,setPreferRecording]=useState(false);
+  const [localPreferRecording,setLocalPreferRecording]=useState(false);
+  const preferRecording=onSessionPreferRecording?sessionPreferRecording:localPreferRecording;
+  function setPreferRecording(value){if(onSessionPreferRecording)onSessionPreferRecording(value);else setLocalPreferRecording(value);}
   const [allowSystemVoice,setAllowSystemVoice]=useState(false),[forceDefaultVoice,setForceDefaultVoice]=useState(false);
   const [voiceCount,setVoiceCount]=useState(0);
   useEffect(()=>{const engine=globalThis.speechSynthesis;if(!engine)return;const refresh=()=>setVoiceCount(engine.getVoices().length);refresh();engine.addEventListener?.("voiceschanged",refresh);return ()=>engine.removeEventListener?.("voiceschanged",refresh);},[]);
@@ -84,7 +88,7 @@ export default function StudentChoiceBoard({
   const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
   const nextWords=memberPhraseContinuations(safeBoardItems,sentenceText);
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
-  useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page]);
+  useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page,pageSize]);
   const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
   function handleSwitchKey(event){const action=aacSwitchAction(event);if(!keyboardScan||!scanChoice||!action)return;event.preventDefault();if(action==="select")addMessagePart(scanChoice);else setScanIndex(i=>memberScanIndex(i,boardPage.items.length,action==="next"?1:-1));}
 
