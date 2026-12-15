@@ -80,6 +80,7 @@ async function handleStudentAddActivity(request) {
     if(!settings.studentCanAddCustomActivities){setAnnouncement("Staff support is required to create custom activities for this profile.");return;}
     activity = await generateActivityFromTask(request.taskText, {
       customSteps: request.stepLabels,
+      preserveSuggestedVisuals:request.preserveSuggestedVisuals===true,
     });
     activity.pendingReview = true;
     const time=plannedActivityTime(request.plannedStartTime);
