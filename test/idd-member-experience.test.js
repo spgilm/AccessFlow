@@ -78,3 +78,29 @@ test("work, household and transportation suggestions match generated activity st
   assert.ok(activity.steps.every(s=>!s.completed));
  }
 });
+
+import {plannedActivityTime,remainingTimerSeconds,scheduledReminderRows} from "../src/utils/activityHelpers.js";
+import {cloneActivitiesForProfile,cloneActivitiesForTemplate,cloneBankChoiceForSchedule} from "../src/utils/templateHelpers.js";
+import {normalizeImportedProfile} from "../src/utils/importHelpers.js";
+import {buildNormalizedWorkspaceExport} from "../src/utils/normalizedExport.js";
+test("planned activity times validate without inventing times for legacy tasks",()=>{
+ for(const [value,expected] of [["00:00","00:00"],["23:59","23:59"],["08:05","08:05"],["24:00",""],["08:60",""],["8:05",""],[null,""],["2026-12-15T08:00",""]])assert.equal(plannedActivityTime(value),expected);
+});
+test("elapsed countdown catches up after suspension without going negative",()=>{
+ for(const [deadline,now,expected] of [[10000,0,10],[10000,9999,1],[10000,10000,0],[10000,15000,0],[NaN,0,0],[10000,NaN,0]])assert.equal(remainingTimerSeconds(deadline,now),expected);
+});
+test("planned reminders are local-date scoped and do not include completed tasks",()=>{
+ const rows=Object.freeze([{id:"a",label:"Breakfast",plannedStartTime:"08:05"},{id:"b",label:"Done",plannedStartTime:"08:00",completed:true},{id:"c",label:"Later",plannedStartTime:"08:06"},{id:"d",label:"None"}].map(Object.freeze));
+ for(const [date,h,m,expected] of [["2026-12-15",8,0,["a"]],["2026-12-15",8,1,["a","c"]],["2026-12-15",8,5,["a","c"]],["2026-12-15",8,6,["c"]],["2026-12-16",8,0,[]],["2026-12-15",9,0,[]]])assert.deepEqual(scheduledReminderRows(rows,date,new Date(2026,11,15,h,m)).map(r=>r.id),expected);
+});
+test("planned time survives routine clones, profile normalization and normalized export",()=>{
+ const task={id:"a",label:"Breakfast",plannedStartTime:"08:05",completed:true,steps:[{id:"s",label:"Get plate",completed:true,timerMinutes:2}]};
+ for(const clone of [cloneActivitiesForProfile([task])[0],cloneActivitiesForTemplate([task])[0],cloneBankChoiceForSchedule(task)]){
+  assert.equal(clone.plannedStartTime,"08:05");assert.notEqual(clone.id,task.id);assert.equal(clone.completed,false);assert.equal(clone.steps[0].completed,false);assert.equal(clone.steps[0].timerMinutes,2);
+ }
+ const profile=normalizeImportedProfile({id:"p",name:"Demo",schedulesByDate:{"2026-12-15":{activities:[task]}}});
+ assert.deepEqual(profile.schedulesByDate["2026-12-15"].activities,[task]);
+ const exported=buildNormalizedWorkspaceExport({profiles:[profile]});
+ assert.equal(exported.activities.find(a=>a.id==="a").plannedStartTime,"08:05");
+ assert.equal(task.completed,true);
+});
