@@ -47,6 +47,15 @@ function createFallbackSteps(taskText, emoji) {
  * with a real backend AI endpoint without changing the React components.
  */
 
+/** Preview the exact authored or fallback sequence without allocating IDs or writing records. */
+export function previewTaskSteps(taskText){
+ const normalized=normalizeTaskText(taskText);
+ if(!normalized)return {kind:"empty",steps:[]};
+ const template=resolveTemplate(normalized);
+ const rows=template?.steps??createFallbackSteps(normalized,guessEmoji(normalized));
+ return {kind:template?"template":"fallback",steps:rows.map(step=>({label:step.label,emoji:step.emoji}))};
+}
+
 /** Return generated activity; caller decides whether to add it. */
 export async function generateActivityFromTask(taskText, options = {}) {
   const normalized = normalizeTaskText(taskText);
@@ -64,7 +73,7 @@ export async function generateActivityFromTask(taskText, options = {}) {
   const template = resolveTemplate(normalized);
   const label = template?.label ?? toDisplayLabel(normalized);
   const emoji = template?.emoji ?? guessEmoji(normalized);
-  const templateSteps = template?.steps ?? createFallbackSteps(normalized, emoji);
+  const templateSteps = previewTaskSteps(normalized).steps;
   const steps =
     customStepLabels.length > 0
       ? customStepLabels.map((stepLabel, index) => ({
