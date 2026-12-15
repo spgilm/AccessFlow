@@ -135,3 +135,12 @@ test("new everyday tasks produce five incomplete illustrated steps",async()=>{
   assert.ok(activity.steps.every(step=>!step.completed&&step.visual?.value));
  }
 });
+
+import {memberPhraseContinuations} from "../src/utils/memberExperience.js";
+test("contextual suggestions preserve the configured spoken phrase instead of creating unrelated fragments",()=>{
+ const items=Object.freeze([{id:"a",label:"Bathroom",category:"needs",phraseText:"I need the bathroom"},{id:"b",label:"Hungry",category:"needs",phraseText:"I am hungry"},{id:"c",label:"Break",category:"regulation",phraseText:"I need a break"},{id:"d",label:"Water",category:"needs"}].map(Object.freeze));
+ assert.deepEqual(memberPhraseContinuations(items,"I need").map(x=>[x.id,x.continuation]),[["a","the bathroom"],["c","a break"],["d","Water"]]);
+ assert.equal(memberPhraseContinuations(items,"I need",1).length,1);
+ assert.deepEqual(memberPhraseContinuations(items,"unrelated"),[]);
+ assert.equal(items[0].continuation,undefined);
+});
