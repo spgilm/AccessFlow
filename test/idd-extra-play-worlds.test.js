@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces,initialTogether,togetherAction,togetherShapes} from "../src/utils/extraPlayWorlds.js";
+import {initialPizza,pizzaAction,petAction,busAction,stops,initialRoom,roomAction,initialPuzzle,puzzleAction,initialColor,colorAction,initialCafe,cafeAction,addNote,visitScenarios,initialVisit,visitAction,visitMessage,visitFollowups,visitNextPlaces,initialTogether,togetherAction,togetherShapes,initialHome,homeAction,homeRooms,homeDecor,homeInteractions,initialStory,storyAction,storyChoices} from "../src/utils/extraPlayWorlds.js";
 test("pizza toggles toppings without mutation",()=>{const s=initialPizza(),n=pizzaAction(s,{type:"toggle",id:"cheese"});assert.deepEqual(s.toppings,[]);assert.deepEqual(n.toppings,["cheese"]);assert.deepEqual(pizzaAction(n,{type:"toggle",id:"cheese"}),s);});
 test("pizza baking is optional and can restart",()=>{const s=pizzaAction(initialPizza(),{type:"bake"});assert.equal(s.baked,true);assert.equal(pizzaAction(s,{type:"toggle",id:"tomato"}),s);assert.deepEqual(pizzaAction(s,{type:"reset"}),initialPizza());});
 test("pet has no decay, penalty or required actions",()=>{const s={last:null,count:0};assert.deepEqual(petAction(s,"feed"),{last:"feed",count:1});assert.equal(petAction(s,"unknown"),s);});
@@ -91,4 +91,49 @@ test("shared picture ignores invalid input without advancing turns",()=>{
  for(const action of [{type:"place",index:-1,shape:"star"},{type:"place",index:6,shape:"star"},{type:"place",index:0,shape:"unknown"},{type:"unknown"},null]){
   assert.equal(togetherAction(initial,action),initial);
  }
+});
+
+for(const [room,config] of Object.entries(homeRooms)){
+ test("home "+room+" has independent reversible objects and decorations",()=>{
+  const state=homeAction(initialHome(),{type:"visit",room});
+  for(const item of config.objects)for(const index of [0,1]){
+   const next=homeAction(state,{type:"place",index,item});
+   assert.equal(next.rooms[room].objects[index],item);
+   assert.equal(state.rooms[room].objects[index],null);
+   assert.equal(homeAction(next,{type:"interact",index}).message,homeInteractions[item]);
+   assert.equal(homeAction(next,{type:"place",index,item:null}).rooms[room].objects[index],null);
+   for(const other of Object.keys(homeRooms).filter(id=>id!==room))assert.equal(next.rooms[other],state.rooms[other]);
+  }
+  for(const decor of homeDecor){
+   const decorated=homeAction(state,{type:"decorate",item:decor});
+   assert.equal(decorated.rooms[room].decor,decor);
+   assert.equal(homeAction(decorated,{type:"decorate",item:null}).rooms[room].decor,null);
+  }
+  for(const invalid of [{type:"place",index:9,item:"lamp"},{type:"place",index:0,item:"unknown"},{type:"decorate",item:"unknown"},{type:"visit",room:"unknown"}])assert.equal(homeAction(state,invalid),state);
+ });
+}
+test("home retains each room across visits and resets only on request",()=>{
+ const initial=initialHome();
+ let state=homeAction(initial,{type:"place",index:0,item:"lamp"});
+ state=homeAction(state,{type:"visit",room:"kitchen"});
+ state=homeAction(state,{type:"place",index:0,item:"cup"});
+ state=homeAction(state,{type:"visit",room:"living"});
+ assert.equal(state.rooms.living.objects[0],"lamp");
+ assert.equal(state.rooms.kitchen.objects[0],"cup");
+ assert.equal(homeAction(state,{type:"rest"}).rooms,state.rooms);
+ assert.deepEqual(homeAction(state,{type:"reset"}),initial);
+});
+test("story allows six pictures, passing, undo and restart without mutation",()=>{
+ const initial=initialStory();let state=initial;
+ for(const choice of storyChoices){
+  const next=storyAction(state,{type:"add",id:choice.id});
+  assert.equal(next.pages.length,state.pages.length+1);
+  assert.equal(next.turn,1-state.turn);state=next;
+ }
+ assert.equal(initial.pages.length,0);
+ assert.equal(storyAction(state,{type:"add",id:"home"}),state);
+ assert.equal(storyAction(state,{type:"pass"}).pages,state.pages);
+ assert.equal(storyAction(state,{type:"undo"}).pages.length,5);
+ assert.deepEqual(storyAction(state,{type:"reset"}),initial);
+ assert.equal(storyAction(initial,{type:"add",id:"unknown"}),initial);
 });
