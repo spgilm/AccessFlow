@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
 import {practiceTopicPage} from "../../../utils/memberPractice.js";
-import {resolveSpeechVoice} from "../../../utils/readAloudHelpers.js";
+import {startExplicitSpeech} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
@@ -93,21 +93,19 @@ export default function StudentChoiceBoard({
     // Building a sentence is private; only an explicit share records the message.
   }
 
-  function sayMessage() {
-    if(!sentenceText)return;
+  function speak(text=sentenceText,system=allowSystemVoice){
+    if(!text)return;
     stopSpeech();
-    try{
-      const engine=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance;
-      if(!engine||!Utterance){setSpeechStatus("Speech is unavailable in this browser. You can show your message.");return;}
-      const selected=resolveSpeechVoice(engine.getVoices(),allowSystemVoice);
-      if(selected.kind==="loading"||selected.kind==="no-local"){setSpeechStatus(selected.kind==="loading"?"Voices are still loading or unavailable. Try Say again or choose the system voice.":"No on-device English voice. You can choose the system voice.");return;}
-      const utterance=new Utterance(sentenceText);utterance.lang="en-US";if(selected.voice)utterance.voice=selected.voice;utterance.rate=0.9;utterance.volume=1;
-      speechRef.current=utterance;
-      utterance.onend=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Finished speaking.");}};
-      utterance.onerror=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Could not speak. You can show your message.");}};
-      setSpeechStatus("Speaking.");engine.speak(utterance);engine.resume?.();
-    }catch{speechRef.current=null;setSpeechStatus("On-device speech is unavailable. You can show your message.");}
+    setSpeechStatus("Starting speech.");
+    const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem:system,
+      onOwned:utterance=>{speechRef.current=utterance;},
+      onStart:utterance=>{if(speechRef.current===utterance)setSpeechStatus("Speaking.");},
+      onEnd:utterance=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Finished speaking.");}},
+      onError:(utterance,error)=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Speech could not play ("+error+"). You can show your message or try the system voice.");}}});
+    if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or test the system voice.");
+    if(result.kind==="error"||result.kind==="unavailable"){speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
   }
+  function sayMessage(){speak();}
   function shareMessage(){
     if(!sentenceText||!onSupportRequest)return;
     onSupportRequest?.({type:"board-message",label:sentenceText,activityId:null,activityLabel:null});
@@ -200,7 +198,7 @@ export default function StudentChoiceBoard({
           <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
         </div>
         <p role="status">{speechStatus}</p>
-        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);setSpeechStatus("");}}/> Allow browser system voice if no local voice is available</label><p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p></details>
+        <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);setSpeechStatus("");}}/> Allow browser system voice if no local voice is available</label><p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true)}>Test phone audio</button></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
       <details className="af-aac-compose-more"><summary>More ways to communicate</summary>
