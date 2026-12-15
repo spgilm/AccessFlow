@@ -77,42 +77,46 @@ export default function StudentMakeActivity({
       return;
     }
 
-    if (recognitionRef.current && listeningTarget === target) {
-      recognitionRef.current.stop();
-      return;
-    }
-
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
+    if(recognitionRef.current){
+      const previous=recognitionRef.current;
+      if(listeningTarget===target){try{previous.stop();}catch{setDictationError("Speech input could not stop normally.");recognitionRef.current=null;setListeningTarget(null);}return;}
+      recognitionRef.current=null;
+      previous.onresult=null;previous.onend=null;previous.onerror=null;previous.onstart=null;
+      try{previous.abort();}catch{}
     }
 
     const recognition = new SpeechRecognition();
     recognitionRef.current = recognition;
+    setListeningTarget(target);
 
     recognition.lang = "en-US";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
+      if(recognitionRef.current!==recognition)return;
       setDictationError("");
       setListeningTarget(target);
     };
 
     recognition.onresult = (event) => {
+      if(recognitionRef.current!==recognition)return;
       const transcript = event.results?.[0]?.[0]?.transcript;
       applyTranscript(target, transcript);
     };
 
     recognition.onerror = () => {
+      if(recognitionRef.current!==recognition)return;
       setDictationError("Speech input did not work. Type the words or try again.");
     };
 
     recognition.onend = () => {
+      if(recognitionRef.current!==recognition)return;
       setListeningTarget(null);
       recognitionRef.current = null;
     };
 
-    recognition.start();
+    try{recognition.start();}catch{if(recognitionRef.current===recognition){recognitionRef.current=null;setListeningTarget(null);setDictationError("Speech input could not start. Type the words instead.");}}
   }
 
   function handleCustomSubmit(event) {
@@ -121,7 +125,7 @@ export default function StudentMakeActivity({
     const trimmed = customTask.trim();
     const stepLabels = stepMode==="custom"?customSteps.map((step) => step.trim()).filter(Boolean):[];
 
-    if (!trimmed || (stepMode==="custom"&&!stepLabels.length)) {
+    if (recognitionRef.current || !trimmed || (stepMode==="custom"&&!stepLabels.length)) {
       return;
     }
 
@@ -194,7 +198,7 @@ export default function StudentMakeActivity({
         </div>:<div className="student-made-steps" aria-label="Student-created smaller steps">
           <div className="section-heading-row compact-heading-row">
             <h3>Smaller steps</h3>
-            <button type="button" className="secondary-button" onClick={addCustomStep}>
+            <button type="button" className="secondary-button" disabled={listeningTarget!==null} onClick={addCustomStep}>
               Add step
             </button>
           </div>
@@ -226,6 +230,7 @@ export default function StudentMakeActivity({
                   <button
                     type="button"
                     className="small-danger-button"
+                    disabled={listeningTarget!==null}
                     onClick={() => removeCustomStep(index)}
                   >
                     Remove
@@ -243,7 +248,7 @@ export default function StudentMakeActivity({
           </p>
         ) : null}
 
-        <button type="submit" className="primary-wide-button" disabled={!customTask.trim()||(stepMode==="custom"&&!customSteps.some(step=>step.trim()))}>
+        <button type="submit" className="primary-wide-button" disabled={listeningTarget!==null||!customTask.trim()||(stepMode==="custom"&&!customSteps.some(step=>step.trim()))}>
           Add to my schedule
         </button>
         <p className="field-help">
