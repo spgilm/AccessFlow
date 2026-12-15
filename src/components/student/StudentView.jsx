@@ -440,6 +440,8 @@ useEffect(() => {
             />
           ) : null}
 
+          {independenceSettings.studentCanBuildSchedule&&independenceSettings.studentCanAddCustomActivities?<details className="af-schedule-custom"><summary>Make my own activity</summary><StudentMakeActivity key={profile?.id} independenceSettings={independenceSettings} displaySettings={displaySettings} onAddActivity={onStudentAddActivity}/></details>:null}
+
           <StudentChoiceBank
             profile={profile}
             libraryItems={studentActivityLibrary}
@@ -468,6 +470,8 @@ useEffect(() => {
           <StudentChoiceBoard
             key={profile?.id}
             boardItems={choiceBoardItems}
+            coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]}
+            quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]}
             libraryItems={displaySettings?.showBoardActivitySection === false ? [] : studentActivityLibrary}
             displaySettings={displaySettings}
             onAddActivity={onStudentAddActivity}
