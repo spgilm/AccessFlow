@@ -4,25 +4,17 @@
  * Board buttons build a message in a sentence strip. The student can say the
  * whole message, clear it, or delete the last selected word/phrase.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Options } from "../games/PlayWorldControls.jsx";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
-function speakMessage(message) {
-  if (typeof window === "undefined" || !window.speechSynthesis || !message) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
-}
-
 export default function StudentChoiceBoard({
   boardItems,
+  coreWords=[],
+  quickPhrases=[],
   libraryItems,
   displaySettings,
   onAddActivity,
@@ -34,6 +26,11 @@ export default function StudentChoiceBoard({
   const [messageParts, setMessageParts] = useState([]);
   const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
+  const [typedMessage,setTypedMessage]=useState("");
+  const [speechStatus,setSpeechStatus]=useState("");
+  const speechRef=useRef(null);
+  function stopSpeech(){if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
+  useEffect(()=>()=>stopSpeech(),[]);
   const phraseStarters = [
     { label: "I want", phraseText: "I want" },
     { label: "I need", phraseText: "I need" },
@@ -85,27 +82,27 @@ export default function StudentChoiceBoard({
       ...current.filter((item) => item.id !== choice.id),
     ].slice(0, 6));
 
-    onSupportRequest({
-      type: `board-select-${choice.category ?? "choice"}`,
-      label: choice.phraseText || choice.label,
-      activityId: null,
-      activityLabel: null,
-    });
+    // Building a sentence is private; only an explicit share records the message.
   }
 
   function sayMessage() {
-    // An empty message is not a request for help. Only speak or log selected words.
     if(!sentenceText)return;
-    const message = sentenceText;
-
-    speakMessage(message);
-
-    onSupportRequest({
-      type: "board-message",
-      label: message,
-      activityId: null,
-      activityLabel: null,
-    });
+    stopSpeech();
+    try{
+      const engine=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance;
+      const voice=engine?.getVoices().find(v=>v.localService&&/^en(?:-|$)/i.test(v.lang));
+      if(!engine||!Utterance||!voice){setSpeechStatus("On-device speech is unavailable. You can show your message.");return;}
+      const utterance=new Utterance(sentenceText);utterance.voice=voice;utterance.rate=0.9;
+      speechRef.current=utterance;
+      utterance.onend=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Finished speaking.");}};
+      utterance.onerror=()=>{if(speechRef.current===utterance){speechRef.current=null;setSpeechStatus("Could not speak. You can show your message.");}};
+      engine.speak(utterance);setSpeechStatus("Speaking.");
+    }catch{speechRef.current=null;setSpeechStatus("On-device speech is unavailable. You can show your message.");}
+  }
+  function shareMessage(){
+    if(!sentenceText)return;
+    onSupportRequest?.({type:"board-message",label:sentenceText,activityId:null,activityLabel:null});
+    setSpeechStatus("Message shared with the support record.");
   }
 
   return (
@@ -114,7 +111,7 @@ export default function StudentChoiceBoard({
         <h2 id="choice-board-heading">My message</h2>
         {showWords ? (
           <p className="field-help">
-            Choose words, then say your message.
+            Choose words or type a message. Say it aloud, show it, or choose to share it with staff.
           </p>
         ) : null}
       </div>
@@ -152,7 +149,7 @@ export default function StudentChoiceBoard({
         </div>
       ) : (
         <div className="choice-board-grid">
-          {filteredBoardItems.map((choice) => (
+          <Options items={filteredBoardItems} reduced={displaySettings?.reducedChoiceMode===true} render={choice=> (
             <button
               key={choice.id}
               type="button"
@@ -163,7 +160,7 @@ export default function StudentChoiceBoard({
               {showVisuals ? <MemberVisual visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
               {showWords ? <span className="af-choice-label">{choice.label}</span> : null}
             </button>
-          ))}
+          )}/>
         </div>
       )}
 
@@ -182,13 +179,25 @@ export default function StudentChoiceBoard({
           <button
             type="button"
             className="secondary-button"
-            onClick={() => setMessageParts([])}
+            onClick={() => {stopSpeech();setMessageParts([]);setSpeechStatus("");}}
             disabled={messageParts.length === 0}
           >
             {showVisuals?<MemberIllustration name="clear"/>:null}<span>Clear</span>
           </button>
         </div>
+        <div className="row-actions" role="group" aria-label="Message privacy and speech">
+          <button type="button" className="secondary-button" onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button>
+          <button type="button" className="secondary-button" disabled={!sentenceText} onClick={shareMessage}>Share with staff</button>
+        </div>
+        <p role="status">{speechStatus}</p>
+        <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
+      <details className="af-aac-compose-more"><summary>More ways to communicate</summary>
+        {coreWords.length?<div role="group" aria-label="Core vocabulary"><h3>Core words</h3><Options items={coreWords} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{showVisuals?<MemberVisual visual={word.emoji??"💬"}/>:null}{word.label}</button>}/></div>:null}
+        {quickPhrases.length?<div role="group" aria-label="Quick phrases"><h3>Quick phrases</h3><Options items={quickPhrases} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{word.label}</button>}/></div>:null}
+        <label>Type your own words<input value={typedMessage} maxLength={240} onChange={event=>setTypedMessage(event.target.value)} placeholder="My own words"/></label>
+        <button type="button" disabled={!typedMessage.trim()} onClick={()=>{addStarter({label:typedMessage.trim(),phraseText:typedMessage.trim()});setTypedMessage("");}}>Add typed words</button>
+      </details>
       <details className="af-aac-more-phrases"><summary>More phrases</summary><div className="aac-starter-row" role="group" aria-label="Phrase starters">
   {phraseStarters.map((starter) => (
     <button
