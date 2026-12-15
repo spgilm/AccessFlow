@@ -4,12 +4,11 @@
  * Board buttons build a message in a sentence strip. The student can say the
  * whole message, clear it, or delete the last selected word/phrase.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
-import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import {startExplicitSpeech} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices,memberWordSuggestions,memberScanIndex} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberNextWords} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -21,11 +20,13 @@ export default function StudentChoiceBoard({
   displaySettings,
   onAddActivity,
   onSupportRequest,
+  taskContext=null,
 }) {
   const safeBoardItems = Array.isArray(boardItems) ? boardItems : [];
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
   const [activeCategory, setActiveCategory] = useState("core");
-  const [wordPage,setWordPage]=useState(0);
+  const [wordPage,setWordPage]=useState(0),[pageSize,setPageSize]=useState(0);
+  const uniqueHeadingId=useId(),headingId=taskContext?uniqueHeadingId:"choice-board-heading";
   const [messageParts, setMessageParts] = useState([]);
   const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
@@ -65,8 +66,9 @@ export default function StudentChoiceBoard({
 
   const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
-  const boardPage=practiceTopicPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,wordPage);
-  useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly]);
+  const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
+  const nextWords=memberNextWords(safeBoardItems,sentenceText);
+  useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
   useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page]);
   const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
 
@@ -112,14 +114,14 @@ export default function StudentChoiceBoard({
   function sayMessage(){speak();}
   function shareMessage(){
     if(!sentenceText||!onSupportRequest)return;
-    onSupportRequest?.({type:"board-message",label:sentenceText,activityId:null,activityLabel:null});
+    onSupportRequest?.({type:"board-message",label:sentenceText,activityId:taskContext?.id??null,activityLabel:taskContext?.label??null});
     setSpeechStatus("Message shared with the support record.");
   }
 
   return (
-    <section className="panel focused-panel choice-board-screen aac-board-screen" aria-labelledby="choice-board-heading">
+    <section className="panel focused-panel choice-board-screen aac-board-screen" aria-labelledby={headingId}>
       <div className="focus-header">
-        <h2 id="choice-board-heading">My message</h2>
+        <h2 id={headingId}>My message</h2>
         {showWords ? (
           <p className="field-help">
             Choose words or type a message. Say it aloud, show it, or choose to share it with staff.
@@ -179,6 +181,7 @@ export default function StudentChoiceBoard({
       {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
         <details className="af-aac-scan" onToggle={event=>setScanEnabled(event.currentTarget.open)}><summary>Switch access</summary><p aria-live="polite">{scanChoice?.label??"No words on this page"}</p><div className="row-actions"><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length,-1))}>Previous highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>setScanIndex(i=>memberScanIndex(i,boardPage.items.length))}>Next highlighted</button><button type="button" disabled={!scanChoice} onClick={()=>addMessagePart(scanChoice)}>Select highlighted</button></div></details>
+        {nextWords.length?<div className="row-actions" role="group" aria-label="Suggested next words">{nextWords.map(item=><button key={item.id} type="button" onClick={()=>addStarter({label:item.label,phraseText:item.label})}>{item.label}</button>)}</div>:null}
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" aria-label="Say message" data-explicit-speech onClick={sayMessage} disabled={!sentenceText}>
             {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
@@ -208,6 +211,7 @@ export default function StudentChoiceBoard({
         <details className="af-aac-audio"><summary>Audio settings</summary><label><input type="checkbox" checked={allowSystemVoice} onChange={e=>{stopSpeech();setAllowSystemVoice(e.target.checked);setSpeechStatus("");}}/> Allow browser system voice if no local voice is available</label><p className="field-help">Some system voices may process text online. Use local voices for private messages. {voiceCount?voiceCount+" voices detected.":"No voices listed yet."}</p><button type="button" data-explicit-speech onClick={()=>speak("This is a test of AccessFlow audio.",true)}>Test phone audio</button></details>
         <p className="field-help">Only Share with staff adds this message to the support record.</p>
       </div>
+      <details className="af-aac-grid-settings"><summary>Word grid settings</summary><label>Words on each page<select value={pageSize} disabled={displaySettings?.reducedChoiceMode===true} onChange={event=>setPageSize(Number(event.target.value))}><option value={0}>All configured words</option><option value={4}>4 words</option><option value={8}>8 words</option><option value={12}>12 words</option></select></label><p className="field-help">Word order stays the same. Reduced choice mode uses two words per page.</p></details>
       <details className="af-aac-compose-more"><summary>More ways to communicate</summary>
         {coreWords.length?<div role="group" aria-label="Core vocabulary"><h3>Core words</h3><Options items={coreWords} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{showVisuals?<MemberVisual visual={word.emoji??"💬"}/>:null}{word.label}</button>}/></div>:null}
         {quickPhrases.length?<div role="group" aria-label="Quick phrases"><h3>Quick phrases</h3><Options items={quickPhrases} reduced={displaySettings?.reducedChoiceMode===true} render={word=><button type="button" key={word.id} onClick={()=>addStarter({label:word.label,phraseText:word.label})}>{word.label}</button>}/></div>:null}
@@ -274,4 +278,14 @@ export default function StudentChoiceBoard({
       ) : null}
     </section>
   );
+}
+
+/** Open the full board without leaving the selected activity. Closing discards only the
+ * private draft, never the task position, timer, completion marks, or support history. */
+export function TaskChoiceBoard({activity,...props}){
+ const [open,setOpen]=useState(false);
+ return <details className="af-task-full-aac" onToggle={event=>setOpen(event.currentTarget.open)}>
+ <summary>Open my communication board</summary>
+ {open?<StudentChoiceBoard {...props} taskContext={activity} libraryItems={[]}/>:null}
+ </details>;
 }
