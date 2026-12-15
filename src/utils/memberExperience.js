@@ -68,3 +68,13 @@ export function memberPhraseContinuations(items,message,limit=4){
  }
  return result.slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
 }
+
+/** Opt-in keyboard switch mappings scoped to a focused scanning surface.
+ * Ignore modifiers, repeats and editable controls; never intercept global typing. */
+export function aacSwitchAction(event){
+ if(!event||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target!==event.currentTarget)return null;
+ if(event.key==="ArrowRight")return "next";
+ if(event.key==="ArrowLeft")return "previous";
+ if(event.key==="Enter"||event.key===" ")return "select";
+ return null;
+}
