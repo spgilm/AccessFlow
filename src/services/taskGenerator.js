@@ -6,14 +6,14 @@ import { createId, normalizeTaskText, toDisplayLabel } from "../utils/formatters
 /** Find matching authored task template. */
 function resolveTemplate(taskText) {
   const normalized = normalizeTaskText(taskText);
-  const directMatch = activityTemplates[normalized];
+  const directMatch = Object.hasOwn(activityTemplates,normalized)?activityTemplates[normalized]:null;
 
   if (!directMatch) {
     return null;
   }
 
   if (directMatch.aliasOf) {
-    return activityTemplates[directMatch.aliasOf] ?? null;
+    return Object.hasOwn(activityTemplates,directMatch.aliasOf)?activityTemplates[directMatch.aliasOf]:null;
   }
 
   return directMatch;
