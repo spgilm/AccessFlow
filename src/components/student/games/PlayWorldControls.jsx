@@ -1,5 +1,5 @@
 /** Shared picture-first controls for optional play. No storage or clinical callbacks. */
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 
@@ -19,3 +19,27 @@ export function Options({items,reduced,render}){
  const [page,setPage]=useState(0);
  const view=practiceTopicPage(items,reduced,page);
  return <><div className="af-world-tiles">{view.items.map(render)}</div>{view.pageCount>1?<div className="af-choice-pagination"><p role="status">Choices {view.page+1} of {view.pageCount}</p><div className="af-world-actions"><button type="button" onClick={()=>setPage((view.page+view.pageCount-1)%view.pageCount)}>Previous choices</button><button type="button" onClick={()=>setPage((view.page+1)%view.pageCount)}>More choices</button></div></div>:null}</>;}
+
+/** Read only an explicitly requested fictional prompt, with an on-device voice.
+ * Cancel owned speech when a prompt changes, the panel closes, or the component unmounts.
+ */
+export function ReadPlayPrompt({prompt,active=true}){
+ const utteranceRef=useRef(null),[status,setStatus]=useState("");
+ function cancelOwned(){
+  if(utteranceRef.current){utteranceRef.current=null;window.speechSynthesis?.cancel();}
+ }
+ useEffect(()=>{setStatus("");return cancelOwned;},[prompt,active]);
+ function read(){
+  if(!active||!prompt)return;
+  const engine=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
+  const voice=engine?.getVoices().find(v=>v.localService&&/^en(?:-|$)/i.test(v.lang));
+  if(!engine||!Utterance||!voice){setStatus("On-device reading is unavailable.");return;}
+  cancelOwned();
+  const speech=new Utterance(prompt);speech.voice=voice;speech.rate=0.85;
+  utteranceRef.current=speech;
+  speech.onend=()=>{if(utteranceRef.current===speech){utteranceRef.current=null;setStatus("");}};
+  speech.onerror=()=>{if(utteranceRef.current===speech){utteranceRef.current=null;setStatus("Reading stopped.");}};
+  engine.speak(speech);setStatus("Reading.");
+ }
+ return <div className="af-play-speech"><div className="af-world-actions"><button type="button" onClick={read}>Read instructions</button><button type="button" onClick={()=>{cancelOwned();setStatus("");}}>Stop reading</button></div><p aria-live="polite">{status}</p></div>;
+}
