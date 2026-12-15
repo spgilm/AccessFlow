@@ -13,32 +13,41 @@ import ProgressSummary from "../../shared/ProgressSummary.jsx";
 
 /** A fictional, member-directed avatar preview. No identity inference, storage or staff callback. */
 export function MyPlace({displaySettings}){
- const [color,setColor]=useState("blue"),[accessory,setAccessory]=useState("none");
+ const [color,setColor]=useState("blue"),[accessory,setAccessory]=useState("none"),[skin,setSkin]=useState("peach"),[hair,setHair]=useState("short"),[shirt,setShirt]=useState("navy");
  const visuals=shouldShowVisuals(displaySettings),reduced=displaySettings?.reducedChoiceMode===true;
  const palette=[{id:"blue",label:"Blue",fill:"#76B8EC"},{id:"green",label:"Green",fill:"#83C5A0"},{id:"purple",label:"Purple",fill:"#BBA3E5"}];
  const accessories=[{id:"none",label:"No accessory"},{id:"glasses",label:"Glasses"},{id:"headphones",label:"Headphones"}];
+ const skinTones=[{id:"peach",label:"Peach",fill:"#E9C5A3"},{id:"tan",label:"Tan",fill:"#C79262"},{id:"brown",label:"Brown",fill:"#835139"},{id:"deep",label:"Deep brown",fill:"#543527"}];
+ const hairStyles=[{id:"short",label:"Short"},{id:"long",label:"Long"},{id:"bald",label:"No hair"}];
+ const shirts=[{id:"navy",label:"Navy",fill:"#203958"},{id:"teal",label:"Teal",fill:"#167C80"},{id:"berry",label:"Berry",fill:"#8B3E68"}];
  return <details className="af-play-lab af-my-place">
   <summary>My place · Make a character</summary>
   <div className="af-world-game">
    <p>Choose a look just for fun. Your character resets when you leave this screen.</p>
-   <div className="af-world-stage" data-avatar-color={color} data-avatar-accessory={accessory}>
+   <div className="af-world-stage" data-avatar-color={color} data-avatar-accessory={accessory} data-avatar-skin={skin} data-avatar-hair={hair} data-avatar-shirt={shirt}>
     {visuals?<svg aria-hidden="true" focusable="false" viewBox="0 0 160 160" className="af-place-avatar">
       <rect x="4" y="4" width="152" height="152" rx="26" fill={palette.find(item=>item.id===color).fill}/>
-      <path d="M28 145V133Q28 105 80 105Q132 105 132 133V145" fill="#203958" stroke="#203958" strokeWidth="3"/>
-      <circle cx="80" cy="67" r="37" fill="#E9C5A3" stroke="#203958" strokeWidth="3"/>
-      <path d="M43 58Q43 21 80 25Q115 23 117 58Q97 43 83 43Q63 55 43 58Z" fill="#493B38" stroke="#203958" strokeWidth="3"/>
+      {hair==="long"?<rect x="40" y="42" width="80" height="83" rx="29" fill="#493B38"/>:null}
+      <path d="M28 145V133Q28 105 80 105Q132 105 132 133V145" fill={shirts.find(item=>item.id===shirt).fill} stroke="#203958" strokeWidth="3"/>
+      <circle cx="80" cy="67" r="37" fill={skinTones.find(item=>item.id===skin).fill} stroke="#203958" strokeWidth="3"/>
+      {hair!=="bald"?<path d="M43 58Q43 21 80 25Q115 23 117 58Q97 43 83 43Q63 55 43 58Z" fill="#493B38" stroke="#203958" strokeWidth="3"/>:null}
       <circle cx="66" cy="69" r="3" fill="#203958"/><circle cx="94" cy="69" r="3" fill="#203958"/>
       <path d="M71 87Q80 93 89 87" fill="none" stroke="#203958" strokeWidth="3" strokeLinecap="round"/>
       {accessory==="glasses"?<g fill="none" stroke="#203958" strokeWidth="4"><rect x="53" y="60" width="25" height="19" rx="6"/><rect x="82" y="60" width="25" height="19" rx="6"/><path d="M78 67H82"/></g>:null}
       {accessory==="headphones"?<g fill="#203958" stroke="#203958" strokeWidth="5"><path d="M39 67V56A41 41 0 0 1 121 56V67" fill="none"/><rect x="31" y="65" width="15" height="25" rx="6"/><rect x="114" y="65" width="15" height="25" rx="6"/></g>:null}
     </svg>:null}
-    <p role="status">{palette.find(item=>item.id===color).label} · {accessories.find(item=>item.id===accessory).label}</p>
+    <p role="status">{palette.find(item=>item.id===color).label} · {accessories.find(item=>item.id===accessory).label} · {skinTones.find(item=>item.id===skin).label} · {hairStyles.find(item=>item.id===hair).label} · {shirts.find(item=>item.id===shirt).label} shirt</p>
    </div>
    <h4>Background</h4>
    <div role="group" aria-label="Character background"><Options items={palette} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={color===item.id} onClick={()=>setColor(item.id)}>{visuals?<span className="af-scene-swatch" style={{background:item.fill}} aria-hidden="true"/>:null}{item.label}</button>}/></div>
    <h4>Accessory</h4>
    <div role="group" aria-label="Character accessory"><Options items={accessories} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={accessory===item.id} onClick={()=>setAccessory(item.id)}>{item.label}</button>}/></div>
-   <div className="af-world-actions"><button type="button" onClick={()=>{setColor("blue");setAccessory("none");}}>Start over</button></div>
+   <details className="af-scene-options"><summary>More ways to look</summary>
+   <h4>Skin tone</h4><div role="group" aria-label="Character skin tone"><Options items={skinTones} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={skin===item.id} onClick={()=>setSkin(item.id)}>{visuals?<span className="af-scene-swatch" style={{background:item.fill}} aria-hidden="true"/>:null}{item.label}</button>}/></div>
+   <h4>Hair</h4><div role="group" aria-label="Character hair"><Options items={hairStyles} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={hair===item.id} onClick={()=>setHair(item.id)}>{item.label}</button>}/></div>
+   <h4>Shirt</h4><div role="group" aria-label="Character shirt"><Options items={shirts} reduced={reduced} render={item=><button type="button" key={item.id} aria-pressed={shirt===item.id} onClick={()=>setShirt(item.id)}>{visuals?<span className="af-scene-swatch" style={{background:item.fill}} aria-hidden="true"/>:null}{item.label}</button>}/></div>
+   </details>
+   <div className="af-world-actions"><button type="button" onClick={()=>{setColor("blue");setAccessory("none");setSkin("peach");setHair("short");setShirt("navy");}}>Start over</button></div>
   </div>
  </details>;
 }
