@@ -350,3 +350,10 @@
 .af-shell .student-flow .af-aac-audio p{margin-inline:0}
 .af-shell .student-flow .af-schedule-custom .student-made-step-row{min-width:0}
 .af-shell .student-flow .af-schedule-custom input{min-width:0;max-width:100%}
+
+/* Keep the in-task composer inside the task card, not as a second competing workspace. */
+.af-shell .student-flow :is(.af-task-full-aac,.af-aac-grid-settings){box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-task-full-aac,.af-aac-grid-settings) summary{min-height:44px;cursor:pointer;white-space:normal}
+.af-shell .student-flow .af-aac-grid-settings :is(label,select){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal}
+.af-shell .student-flow .af-task-full-aac .aac-board-screen{padding:.35rem;min-width:0;max-width:100%}
+.af-shell .student-flow .af-task-full-aac .choice-board-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr))}
