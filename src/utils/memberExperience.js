@@ -26,3 +26,25 @@ export function memberScanIndex(index,length,delta=1){
  const start=Number.isInteger(index)?index:0;
  return ((start+(Number.isInteger(delta)?delta:0))%length+length)%length;
 }
+
+/** Pagination leaves the configured ordering unchanged; reduced choice overrides size. */
+export function memberAacPage(items,reduced,requestedSize,requestedPage=0){
+ const rows=Array.isArray(items)?items:[];
+ const size=reduced?2:[4,8,12].includes(requestedSize)?requestedSize:Math.max(1,rows.length);
+ const pageCount=Math.max(1,Math.ceil(rows.length/size));
+ const page=Math.max(0,Math.min(pageCount-1,Number.isInteger(requestedPage)?requestedPage:0));
+ return {page,pageCount,items:rows.slice(page*size,(page+1)*size)};
+}
+/** Optional next-word suggestions after a starter. Only configured labels are proposed;
+ * never learn from conversations, transmit text, or change the symbol board. */
+export function memberNextWords(items,message,limit=4){
+ const text=String(message??"").trim().toLowerCase();
+ const categories=text==="i want"?["needs","leisure","places"]:text==="i need"?["needs","support","regulation"]:text==="i feel"?["feelings"]:text==="go"?["places"]:[];
+ if(!categories.length||!Array.isArray(items))return [];
+ const seen=new Set();
+ return items.filter(item=>{
+  const label=String(item?.label??"").trim().toLowerCase();
+  if(!label||!categories.includes(item.category)||seen.has(label))return false;
+  seen.add(label);return true;
+ }).slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
+}
