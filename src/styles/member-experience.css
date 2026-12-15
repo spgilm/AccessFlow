@@ -366,3 +366,7 @@
 .af-shell .student-flow .af-suggested-step{display:flex;align-items:center;gap:.5rem;min-width:0;overflow-wrap:anywhere;margin-block:.3rem}
 .af-shell .student-flow .af-suggested-step-art{flex:0 0 2.5rem;width:2.5rem;height:2.5rem;display:grid;place-items:center}
 .af-shell .student-flow .af-suggested-step-art :is(svg,img){max-width:100%;max-height:100%;object-fit:contain}
+
+/* A timer is a full-width optional setting, not another narrow action column. */
+.af-shell .student-flow .af-step-timer-draft{grid-column:1/-1;min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;white-space:normal}
+.af-shell .student-flow .af-step-timer-draft select{box-sizing:border-box;min-width:0;max-width:100%;min-height:44px}
