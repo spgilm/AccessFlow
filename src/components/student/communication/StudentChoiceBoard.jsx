@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
+import {practiceTopicPage} from "../../../utils/memberPractice.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
@@ -23,6 +24,7 @@ export default function StudentChoiceBoard({
   const safeBoardItems = Array.isArray(boardItems) ? boardItems : [];
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
   const [activeCategory, setActiveCategory] = useState("core");
+  const [wordPage,setWordPage]=useState(0);
   const [messageParts, setMessageParts] = useState([]);
   const [favoritesOnly,setFavoritesOnly]=useState(false);
   const [recentChoices, setRecentChoices] = useState([]);
@@ -57,6 +59,8 @@ export default function StudentChoiceBoard({
 
   const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites);
+  const boardPage=practiceTopicPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,wordPage);
+  useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly]);
 
   function addStarter(starter) {
     const nextPart = {
@@ -149,7 +153,7 @@ export default function StudentChoiceBoard({
         </div>
       ) : (
         <div className="choice-board-grid">
-          <Options items={filteredBoardItems} reduced={displaySettings?.reducedChoiceMode===true} render={choice=> (
+          {boardPage.items.map(choice=> (
             <button
               key={choice.id}
               type="button"
@@ -160,9 +164,10 @@ export default function StudentChoiceBoard({
               {showVisuals ? <MemberVisual visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
               {showWords ? <span className="af-choice-label">{choice.label}</span> : null}
             </button>
-          )}/>
+          ))}
         </div>
       )}
+      {boardPage.pageCount>1?<div className="row-actions" role="group" aria-label="Vocabulary pages"><button type="button" onClick={()=>setWordPage((boardPage.page+boardPage.pageCount-1)%boardPage.pageCount)}>Previous words</button><span aria-live="polite">Page {boardPage.page+1} of {boardPage.pageCount}</span><button type="button" onClick={()=>setWordPage((boardPage.page+1)%boardPage.pageCount)}>More words</button></div>:null}
 
         <div className="aac-message-actions">
           <button type="button" className="primary-wide-button" aria-label="Say message" onClick={sayMessage} disabled={!sentenceText}>
