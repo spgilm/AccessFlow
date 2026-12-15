@@ -28,3 +28,18 @@ test("member supplied task steps override suggestions in their exact order",asyn
  assert.deepEqual(generated.steps.map(s=>s.label),["Choose my snack","Ask for help if needed","Clean up"]);
  assert.ok(generated.steps.every(s=>!s.completed));
 });
+
+import {memberWordSuggestions,memberScanIndex} from "../src/utils/memberExperience.js";
+test("local vocabulary suggestions preserve configured order and require an explicit prefix",()=>{
+ const vocabulary=Object.freeze([{id:"a",label:"Water"},{id:"b",label:"Wait"},{id:"c",label:"Water"},{id:"d",label:"Go",phraseText:"Go home"}].map(Object.freeze));
+ const before=JSON.stringify(vocabulary);
+ assert.deepEqual(memberWordSuggestions(vocabulary,"wa").map(x=>x.id),["a","b"]);
+ assert.deepEqual(memberWordSuggestions(vocabulary,"GO").map(x=>x.id),["d"]);
+ assert.deepEqual(memberWordSuggestions(vocabulary,""),[]);
+ assert.deepEqual(memberWordSuggestions(vocabulary,"wa",1).map(x=>x.id),["a"]);
+ assert.equal(JSON.stringify(vocabulary),before);
+});
+test("manual scanning wraps and is safe for empty pages",()=>{
+ for(let i=0;i<4;i++){assert.equal(memberScanIndex(i,4),(i+1)%4);assert.equal(memberScanIndex(i,4,-1),(i+3)%4);}
+ assert.equal(memberScanIndex(7,0),0);
+});
