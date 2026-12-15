@@ -195,3 +195,12 @@ import {memberTimedStepDrafts} from "../src/utils/activityHelpers.js";
 test("step timers stay paired with authored nonblank rows including duplicate labels",()=>{
  for(const [labels,timers,expected] of [[["A","","B"],[3,50,5],[{label:"A",timerMinutes:3},{label:"B",timerMinutes:5}]],[[" X ","X"],[2,10],[{label:"X",timerMinutes:2},{label:"X",timerMinutes:10}]],[["A","B"],[121,"2"],[{label:"A",timerMinutes:0},{label:"B",timerMinutes:2}]],[["A"],null,[{label:"A",timerMinutes:0}]],[null,[5],[]]])assert.deepEqual(memberTimedStepDrafts(labels,timers),expected);
 });
+
+test("fixed AAC order retains familiar positions when favorite flags change",()=>{
+ const rows=Object.freeze([{id:"a",category:"core"},{id:"b",category:"core",isFavorite:true},{id:"c",category:"core"},{id:"d",category:"needs",isFavorite:true}].map(Object.freeze));
+ assert.deepEqual(memberBoardChoices(rows,"core",false,true).map(x=>x.id),["a","b","c"]);
+ assert.deepEqual(memberBoardChoices(rows,"core").map(x=>x.id),["b","a","c"]);
+ assert.deepEqual(memberBoardChoices(rows,"all",true,true).map(x=>x.id),["b","d"]);
+ assert.deepEqual(memberBoardChoices(rows.map(x=>({...x,isFavorite:x.id==="c"})),"core",false,true).map(x=>x.id),["a","b","c"]);
+ assert.deepEqual(rows.map(x=>x.id),["a","b","c","d"]);
+});
