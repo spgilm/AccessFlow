@@ -34,3 +34,13 @@ test("explicit speech works synchronously with local and opt-in system voices an
  assert.equal(startExplicitSpeech({engine:null,Utterance:MockUtterance,text:"Test"}).kind,"unavailable");
  assert.equal(startExplicitSpeech({engine:{getVoices:()=>[],speak:()=>{throw Error("blocked");}},Utterance:MockUtterance,text:"Test",allowSystem:true}).kind,"error");
 });
+
+test("browser default can bypass a listed but malfunctioning local voice only by explicit permission",()=>{
+ class MockUtterance{constructor(text){this.text=text;}}
+ const local={lang:"en-US",localService:true},remote={lang:"en-US",localService:false};
+ for(const [allowSystem,forceDefault,expected] of [[false,false,local],[false,true,local],[true,false,local],[true,true,undefined]]){
+  let spoken;const result=startExplicitSpeech({engine:{getVoices:()=>[local,remote],speak:u=>spoken=u},Utterance:MockUtterance,text:"Test",allowSystem,forceDefault});
+  assert.equal(spoken.voice,expected);
+  assert.equal(result.kind,allowSystem&&forceDefault?"system":"local");
+ }
+});
