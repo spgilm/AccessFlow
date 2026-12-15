@@ -76,3 +76,12 @@ export function scheduledReminderRows(activities,scheduleDate,now,leadMinutes=5)
   return delta>=0&&delta<=leadMinutes?[{id:activity.id,label:activity.label,time,minutes:delta}]:[];
  });
 }
+
+/** New member-authored timers use bounded whole minutes. Existing saved timers are
+ * not normalized or rewritten by this helper. */
+export function memberActivityTimerMinutes(value){
+ if(typeof value!=="number"&&typeof value!=="string")return 0;
+ if(typeof value==="string"&&!/^\d{1,3}$/.test(value.trim()))return 0;
+ const minutes=Number(value);
+ return Number.isInteger(minutes)&&minutes>=1&&minutes<=120?minutes:0;
+}
