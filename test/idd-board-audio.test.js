@@ -36,3 +36,26 @@ test("approved phrase recordings remain profile-scoped in normalization and expo
  assert.deepEqual(rows.find(r=>r.profileId==="a").recordedAudio,clip);
  assert.equal(rows.find(r=>r.profileId==="b").recordedAudio,undefined);
 });
+
+import {boardAudioUsage,boardAudioLimits,canSaveBoardAudio} from "../src/services/boardAudio.js";
+test("recording budget counts replacement correctly and permits explicit removal",()=>{
+ const rows=Array.from({length:20},(_,i)=>({...item,id:"id-"+i}));
+ const candidate={id:"new",label:"Help",phraseText:phrase};
+ assert.equal(boardAudioUsage(rows).clips,20);
+ assert.equal(canSaveBoardAudio([...rows,candidate],"new",clip),false);
+ assert.equal(canSaveBoardAudio(rows,"id-0",clip),true);
+ assert.equal(canSaveBoardAudio(rows,"id-0",null),true);
+ assert.equal(canSaveBoardAudio(rows,"absent",clip),false);
+ assert.equal(canSaveBoardAudio([...rows,rows[0]],"id-0",clip),false);
+});
+test("encoded size budget fails closed without altering imported or malformed clips",()=>{
+ const large={...item,id:"legacy",recordedAudio:{...clip,dataUrl:"x".repeat(boardAudioLimits.maxEncodedChars)}};
+ const target={...item,id:"new",recordedAudio:null};
+ const rows=Object.freeze([Object.freeze(large),Object.freeze(target)]);
+ assert.equal(boardAudioUsage(rows).encodedChars,boardAudioLimits.maxEncodedChars);
+ assert.equal(canSaveBoardAudio(rows,"new",clip),false);
+ assert.equal(canSaveBoardAudio(rows,"legacy",null),true);
+ assert.equal(canSaveBoardAudio(rows,"legacy",clip),true);
+ assert.equal(canSaveBoardAudio(rows,"new",{...clip,phrase:"Different"}),false);
+ assert.equal(rows[0].recordedAudio,large.recordedAudio);
+});
