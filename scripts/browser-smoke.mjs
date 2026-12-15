@@ -788,6 +788,12 @@ try {
   await setInput(".student-made-step-row input","Choose my snack");
   assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose my snack");
   await auditExpanded("member-custom-task-steps",".af-schedule-custom",10);
+  await click(".af-step-reorder summary","Change step order");
+  await click(".af-step-reorder button","Move later");
+  assert.equal(await evaluate("document.querySelectorAll('.student-made-step-row input')[1].value"),"Choose my snack");
+  await click(".af-step-reorder button","Move earlier");
+  assert.equal(await evaluate("document.querySelectorAll('.student-made-step-row input')[0].value"),"Choose my snack");
+  await auditExpanded("member-task-reorder",".af-step-reorder",4);
   await click(".af-schedule-custom summary","Make my own activity");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
@@ -843,6 +849,14 @@ try {
   await click(".af-aac-audio summary","Audio settings");
   assert.ok(await evaluate("!document.querySelector('.af-aac-audio input').checked"));
   await auditExpanded("member-aac-audio",".af-aac-audio",2);
+  await click(".af-aac-scan summary","Switch access");
+  const beforeScanMessage=await evaluate("document.querySelector('.aac-message-display').textContent");
+  await click(".af-aac-scan button","Next highlighted");
+  assert.equal(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeScanMessage);
+  await click(".af-aac-scan button","Select highlighted");
+  assert.notEqual(await evaluate("document.querySelector('.aac-message-display').textContent"),beforeScanMessage);
+  await auditExpanded("member-aac-manual-scan",".af-aac-scan",4);
+  await click(".af-aac-scan summary","Switch access");
   await click(".aac-message-actions button","Clear");
   assert.ok(await evaluate("document.querySelector('.aac-message-actions .primary-wide-button').disabled"));
   await auditExpanded("member-task-return-navigation",".af-member-return-bar",4);
@@ -875,6 +889,15 @@ try {
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeTaskRequest);
   assert.equal(await evaluate("document.querySelectorAll('.af-task-recovery button').length"),3);
   await auditExpanded("member-task-recovery",".af-task-recovery",3);
+  const taskBeforeMessage=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-step-list .step-state')].map(e=>e.textContent))");
+  await click(".af-task-communication summary","Talk during this task");
+  await click(".af-task-communication button","Please show me");
+  assert.match(await evaluate("document.querySelector('.af-task-communication [aria-live]').textContent"),/Please show me/);
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-step-list .step-state')].map(e=>e.textContent))"),taskBeforeMessage);
+  await auditExpanded("member-task-communication",".af-task-communication",9);
+  await click(".af-task-communication button","Clear task message");
+  assert.match(await evaluate("document.querySelector('.af-task-communication [aria-live]').textContent"),/Choose a message/);
+  await click(".af-task-communication summary","Talk during this task");
   for(const [width,height] of sizes){
     await resize(width,height);
     const g=await evaluate(`(()=>{
