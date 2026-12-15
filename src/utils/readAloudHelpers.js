@@ -87,3 +87,15 @@ export function startExplicitSpeech({engine,Utterance,text,allowSystem=false,for
   return {kind:selected.kind,utterance};
  }catch{return {kind:"error"};}
 }
+
+/** Generate a short, low-volume PCM speaker-test tone without external media or speech. */
+export function createDiagnosticTone(){
+ const rate=8000,length=2400,bytes=new Uint8Array(44+length*2),v=new DataView(bytes.buffer);
+ function ascii(offset,text){for(let i=0;i<text.length;i++)bytes[offset+i]=text.charCodeAt(i);}
+ ascii(0,"RIFF");v.setUint32(4,36+length*2,true);ascii(8,"WAVE");ascii(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ascii(36,"data");v.setUint32(40,length*2,true);
+ for(let i=0;i<length;i++){const envelope=Math.min(1,i/160,(length-1-i)/160);v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*440*i/rate)*3500*envelope),true);}
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+ let encoded="";
+ for(let i=0;i<bytes.length;i+=3){const bits=(bytes[i]<<16)|((bytes[i+1]??0)<<8)|(bytes[i+2]??0);encoded+=alphabet[(bits>>18)&63]+alphabet[(bits>>12)&63]+(i+1<bytes.length?alphabet[(bits>>6)&63]:"=")+(i+2<bytes.length?alphabet[bits&63]:"=");}
+ return "data:audio/wav;base64,"+encoded;
+}
