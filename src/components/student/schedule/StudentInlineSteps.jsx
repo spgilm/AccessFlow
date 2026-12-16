@@ -41,7 +41,8 @@ export default function StudentInlineSteps({
   const [speechStatus,setSpeechStatus]=useState("");
   const [advance,setAdvance]=useState(false),[allowSystem,setAllowSystem]=useState(false),[forceDefault,setForceDefault]=useState(false);
   const [taskMessage,setTaskMessage]=useState("");
-  useEffect(()=>{setTaskMessage("");},[activity?.id]);
+  const [quickTalkOpen,setQuickTalkOpen]=useState(false);
+  useEffect(()=>{setTaskMessage("");setQuickTalkOpen(false);},[activity?.id]);
   const ownedSpeech=useRef(null),startTimer=useRef(null);
   function clearStartTimer(){if(startTimer.current!==null){clearTimeout(startTimer.current);startTimer.current=null;}}
   function stopSpeech(){
@@ -96,12 +97,12 @@ export default function StudentInlineSteps({
         </span>
       </div>
 
-      <p className="field-help">Choose Done when you finish a step. You can undo it. Checklist marks do not confirm independent performance.</p>
+      <p className="field-help">Choose Mark done when you finish a step. Choose Done to undo it.</p>
       {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
         <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
       </div>:null}
-      {single&&totalSteps>1?<label className="field-help"><input type="checkbox" checked={advance} onChange={event=>setAdvance(event.target.checked)}/> Move to next unfinished step after Mark done</label>:null}
+      {single&&totalSteps>1?<details className="af-step-options"><summary>Step settings</summary><label className="field-help"><input type="checkbox" checked={advance} onChange={event=>setAdvance(event.target.checked)}/> Move to next unfinished step after Mark done</label><p className="field-help">Checklist marks do not confirm independent performance.</p></details>:null}
       {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
         <button type="button" className="secondary-button" data-explicit-speech onClick={speakStep}>Read step / repeat</button>
         <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
@@ -142,7 +143,7 @@ export default function StudentInlineSteps({
             ) : null}
 
             {showPromptControls ? (
-              <label className="prompt-select-label">
+              <details className="af-step-support-options" open={!single?true:undefined}><summary>Support used (optional)</summary><label className="prompt-select-label">
                 Support used (not a verified observation)
                 <select
                   value={step.promptLevel ?? ""}
@@ -156,12 +157,13 @@ export default function StudentInlineSteps({
                     </option>
                   ))}
                 </select>
-              </label>
+              </label></details>
             ) : null}
           </li>
         ))}
       </ol>
 
+      {taskBoard}
       {onSupportRequest?<div className="support-choice-group af-task-recovery" role="group" aria-label="Task support choices">
         <h4>Need something different?</h4>
         <p className="field-help">Ask for help, try later or decline. Your checklist will stay as it is.</p>
@@ -171,8 +173,7 @@ export default function StudentInlineSteps({
           <button type="button" className="secondary-button" onClick={()=>requestRecovery("decline")}>I do not want to do this task</button>
         </div>
       </div>:null}
-      {onSupportRequest?<details className="af-task-communication"><summary>Talk during this task</summary><p className="field-help">Choose words to show or say. Only Share with staff records this message.</p><div className="row-actions">{["Please show me","I need more time","I need a break","I do not understand"].map(phrase=><button key={phrase} type="button" aria-pressed={taskMessage===phrase} onClick={()=>setTaskMessage(phrase)}>{phrase}</button>)}</div><p aria-live="polite">{taskMessage||"Choose a message"}</p><div className="row-actions"><button type="button" data-explicit-speech disabled={!taskMessage} onClick={()=>speak(taskMessage)}>Say task message</button><button type="button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button><button type="button" disabled={!taskMessage} onClick={()=>onSupportRequest({type:"board-message",label:taskMessage,activityId:activity.id,activityLabel:activity.label})}>Share task message with staff</button><button type="button" onClick={()=>{stopSpeech();setTaskMessage("");}}>Clear task message</button></div><p role="status">{speechStatus}</p><label><input type="checkbox" checked={allowSystem} onChange={event=>{stopSpeech();setAllowSystem(event.target.checked);if(!event.target.checked)setForceDefault(false);}}/> Allow system voice (may process text online)</label>{allowSystem?<label><input type="checkbox" checked={forceDefault} onChange={event=>{stopSpeech();setForceDefault(event.target.checked);}}/> Prefer browser default voice</label>:null}</details>:null}
-      {taskBoard}
+      {onSupportRequest?<details className="af-task-communication" open={quickTalkOpen} onToggle={event=>{const open=event.currentTarget.open;setQuickTalkOpen(open);if(!open){stopSpeech();setTaskMessage("");setSpeechStatus("");}}}><summary>Talk during this task</summary><p className="field-help">Choose words to show or say. Only Share with staff records this message.</p><div className="row-actions">{["Please show me","I need more time","I need a break","I do not understand"].map(phrase=><button key={phrase} type="button" aria-pressed={taskMessage===phrase} onClick={()=>{stopSpeech();setSpeechStatus("");setTaskMessage(phrase);}}>{phrase}</button>)}</div><p aria-live="polite">{taskMessage||"Choose a message"}</p><div className="row-actions"><button type="button" data-explicit-speech disabled={!taskMessage} onClick={()=>speak(taskMessage)}>Say task message</button><button type="button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped speaking.");}}>Stop speaking</button><button type="button" disabled={!taskMessage} onClick={()=>onSupportRequest({type:"board-message",label:taskMessage,activityId:activity.id,activityLabel:activity.label})}>Share task message with staff</button><button type="button" onClick={()=>{stopSpeech();setTaskMessage("");}}>Clear task message</button></div><p role="status">{speechStatus}</p><label><input type="checkbox" checked={allowSystem} onChange={event=>{stopSpeech();setAllowSystem(event.target.checked);if(!event.target.checked)setForceDefault(false);}}/> Allow system voice (may process text online)</label>{allowSystem?<label><input type="checkbox" checked={forceDefault} onChange={event=>{stopSpeech();setForceDefault(event.target.checked);}}/> Prefer browser default voice</label>:null}</details>:null}
       {showHelp?<p className="inline-steps-help">You can finish the steps or close the card without finishing.</p>:null}
     </div>
   );
