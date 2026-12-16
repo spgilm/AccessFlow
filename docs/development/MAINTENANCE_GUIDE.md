@@ -87,3 +87,6 @@ Pass 9 verified at CI 49841810722: 308 unit tests, 732 populated geometry audits
 ## Pass 11 regression correction
 
 CI 49845268252 failed exactly one assertion (distinct practice artwork). Laundry now maps to its dedicated existing laundry illustration instead of home. No assertion or historical behavior changed. Browser stages were skipped in the failed run; verify the repair independently.
+
+
+Pass 11 interactive expansion: extract Shop/Garden/Mosaic from MemberPlayLab into CorePlayWorlds without changing markup or reducers. Add a thirteenth optional world, Laundry room, with bounded reversible local item state, accessible native controls and no time pressure or records. Browser smoke retains the earlier seven-pair route/heap sample and adds another seven-pair block under the same session and viewport. Four additional tests target 320; all existing assertions remain. New CI required; no hardware, paid resources or real data.

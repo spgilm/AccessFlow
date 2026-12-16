@@ -318,6 +318,8 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/student/games/PlayWorldControls.jsx`](../../src/components/student/games/PlayWorldControls.jsx)
 - [`src/components/student/games/StudentGamesPanel.jsx`](../../src/components/student/games/StudentGamesPanel.jsx)
 - [`src/components/student/games/choiceWheel.css`](../../src/components/student/games/choiceWheel.css)
+- [`src/components/student/games/CorePlayWorlds.jsx`](../../src/components/student/games/CorePlayWorlds.jsx)
+- [`src/components/student/games/LaundryWorld.jsx`](../../src/components/student/games/LaundryWorld.jsx)
 
 ### `src/components/student/profile`
 
@@ -518,6 +520,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/timerState.js`](../../src/utils/timerState.js)
 - [`src/utils/memberAccessPreferences.js`](../../src/utils/memberAccessPreferences.js)
 - [`src/utils/dwellSelection.js`](../../src/utils/dwellSelection.js)
+- [`src/utils/laundryPlay.js`](../../src/utils/laundryPlay.js)
 
 ### `test`
 
@@ -594,6 +597,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/timer-state.test.js`](../../test/timer-state.test.js)
 - [`test/member-access-preferences.test.js`](../../test/member-access-preferences.test.js)
 - [`test/dwell-selection.test.js`](../../test/dwell-selection.test.js)
+- [`test/idd-laundry-play.test.js`](../../test/idd-laundry-play.test.js)
 
 ### `tests`
 

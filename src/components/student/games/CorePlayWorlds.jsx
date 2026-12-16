@@ -1,0 +1,52 @@
+/** Three original recreational worlds. Extracted from the hub; all state is local,
+ * member-directed, and discarded on leaving a world. No saved scores or records.
+ */
+import {useReducer,useState} from "react";
+import MemberIllustration from "../MemberIllustration.jsx";
+import {SHOP_BUDGET,shopItems,initialShop,shopTotal,shopAction,initialGarden,gardenAction,plants,initialMosaicHistory,mosaicHistoryAction,mosaicShapes} from "../../../utils/memberPlayLab.js";
+const names={sunflower:"Sunflower",tulip:"Tulip",star:"Star",heart:"Heart",circle:"Circle",erase:"Erase"};
+const bedName=bed=>!bed.plant?"Empty pot":bed.stage===1?"Seed":bed.stage===2?"Sprout":names[bed.plant];
+/** Render decorative artwork only when the member's visual preference allows it. */
+function Picture({art,visuals}){return visuals?<MemberIllustration name={art}/>:null;}
+/** Native button with a meaningful name, optional selection state and disabled state. */
+function Action({art,visuals,label,onClick,disabled=false,pressed,ariaLabel}){
+ return <button type="button" disabled={disabled} aria-pressed={pressed} aria-label={ariaLabel??label} onClick={onClick}><Picture art={art} visuals={visuals}/><span>{label}</span></button>;
+}
+/** Maintain a pretend basket within a fixed budget; quantities and totals are reducer-derived. */
+export function Shop({visuals,reduced}){
+ const [state,dispatch]=useReducer(shopAction,undefined,initialShop),[page,setPage]=useState(0);
+ const total=shopTotal(state),left=SHOP_BUDGET-total;
+ const items=reduced?shopItems.slice(page*2,page*2+2):shopItems;
+ return <div className="af-world-game af-shop">
+ <div className="af-world-balance" role="status"><span><Picture art="money" visuals={visuals}/>Money <strong>${left}</strong></span><span><Picture art="shopping" visuals={visuals}/>Basket <strong>${total}</strong></span></div>
+ {state.paid?<div className="af-world-result"><Picture art="yes" visuals={visuals}/><h4>Shopping done!</h4><p>Change: ${left}</p><button type="button" onClick={()=>{dispatch({type:"reset"});setPage(0);}}>Shop again</button></div>:<>
+ <div className="af-world-tiles af-shop-items" role="group" aria-label="Shop items">{items.map(item=><Action key={item.id} art={item.art} visuals={visuals} label={item.label+" $"+item.price} ariaLabel={"Add "+item.label+" for $"+item.price} disabled={item.price>left} onClick={()=>dispatch({type:"add",id:item.id})}/>)}</div>
+ {reduced?<button type="button" onClick={()=>setPage(p=>1-p)}>More food</button>:null}
+ <div className="af-shop-basket" aria-label="Your basket"><h4>Your basket</h4>{state.basket.length?<div className="af-world-tiles">{shopItems.filter(i=>state.basket.includes(i.id)).map(i=><Action key={i.id} art={i.art} visuals={visuals} label={i.label+" × "+state.basket.filter(id=>id===i.id).length+" −"} ariaLabel={"Remove one "+i.label} onClick={()=>dispatch({type:"remove",id:i.id})}/>)}</div>:<p>Choose food.</p>}</div>
+ <div className="af-world-actions"><Action art="money" visuals={visuals} label="Pay" disabled={!state.basket.length} onClick={()=>dispatch({type:"pay"})}/><Action art="undo" visuals={visuals} label="Start over" onClick={()=>dispatch({type:"reset"})}/></div></>}
+ </div>;
+}
+/** Model three independently selectable pots; growth occurs only on explicit watering. */
+export function Garden({visuals}){
+ const [beds,dispatch]=useReducer(gardenAction,undefined,initialGarden),[selected,setSelected]=useState(0);
+ const bed=beds[selected];
+ return <div className="af-world-game af-garden">
+ <div className="af-world-tiles af-garden-pots" role="group" aria-label="Garden pots">{beds.map((b,i)=><Action key={i} visuals={visuals} art={!b.plant?"pot":b.stage===1?"seed":b.stage===2?"sprout":b.plant} label={bedName(b)} ariaLabel={"Pot "+(i+1)+": "+bedName(b)} pressed={selected===i} onClick={()=>setSelected(i)}/>)}</div>
+ <p role="status">Pot {selected+1}: {bedName(bed)}</p>
+ <div className="af-world-tiles af-garden-tools">{!bed.plant?plants.map(p=><Action key={p} art={p} visuals={visuals} label={"Plant "+names[p]} onClick={()=>dispatch({type:"plant",plant:p,index:selected})}/>):<><Action art="watering" visuals={visuals} label="Water" disabled={bed.stage===3} onClick={()=>dispatch({type:"water",index:selected})}/><Action art="clear" visuals={visuals} label="Clear pot" onClick={()=>dispatch({type:"clear",index:selected})}/></>}</div>
+ {bed.stage===3?<p className="af-world-result"><Picture art={bed.plant} visuals={visuals}/>Your flower grew!</p>:null}
+ <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New garden" onClick={()=>{dispatch({type:"reset"});setSelected(0);}}/></div>
+ </div>;
+}
+/** Paint or erase one of nine cells; no score, timing or required pattern. */
+export function Mosaic({visuals,reduced}){
+ const [{cells,past},dispatch]=useReducer(mosaicHistoryAction,undefined,initialMosaicHistory),[shape,setShape]=useState("star"),[page,setPage]=useState(0);
+ const palette=reduced?mosaicShapes.slice(page*2,page*2+2):mosaicShapes;
+ return <div className="af-world-game af-mosaic">
+ <div className="af-world-tiles af-mosaic-palette" role="group" aria-label="Picture tools">{palette.map(s=><Action key={s} art={s==="erase"?"clear":s} visuals={visuals} label={names[s]} pressed={shape===s} onClick={()=>setShape(s)}/>)}</div>
+ {reduced?<button type="button" onClick={()=>setPage(p=>1-p)}>More shapes</button>:null}
+ <p role="status">{names[shape]} selected</p>
+ <div className="af-mosaic-board" role="group" aria-label="Picture board">{cells.map((s,i)=><button key={i} type="button" aria-label={"Tile "+(i+1)+": "+(s?names[s]:"Empty")+". Add "+names[shape]} data-shape={s??"empty"} onClick={()=>dispatch({type:"paint",shape,index:i})}>{s?<><Picture art={s} visuals={visuals}/><span className={visuals?"sr-only":""}>{names[s]}</span></>:<span aria-hidden="true">+</span>}</button>)}</div>
+ <div className="af-world-actions"><Action art="undo" visuals={visuals} label="Undo last change" disabled={!past.length} onClick={()=>dispatch({type:"undo"})}/><Action art="undo" visuals={visuals} label="New picture" onClick={()=>dispatch({type:"reset"})}/></div>
+ </div>;
+}

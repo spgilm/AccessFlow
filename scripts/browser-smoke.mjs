@@ -134,11 +134,16 @@ try {
     const heap=()=>typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null;
     heapSamples.push(heap());
     for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));heapSamples.push(heap());}
-    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSamples,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
+    const repeat={board:[],choose:[],heapSamples:[heap()]};
+    for(let i=0;i<7;i++){repeat.board.push(await transition("board"));repeat.choose.push(await transition("choose"));repeat.heapSamples.push(heap());}
+    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSamples,repeat,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
   })()`);
   assert.equal(performanceSamples.samples.board.length,7);
   assert.equal(performanceSamples.samples.choose.length,7);
   assert.equal(performanceSamples.heapSamples.length,8);
+  assert.equal(performanceSamples.repeat.board.length,7);
+  assert.equal(performanceSamples.repeat.choose.length,7);
+  assert.equal(performanceSamples.repeat.heapSamples.length,8);
   console.log("PROFILE member-route-transitions",JSON.stringify(performanceSamples));
   await writeFile(join(output,"member-route-performance.json"),JSON.stringify(performanceSamples,null,2));
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel after profiling");
@@ -270,6 +275,19 @@ try {
   await auditExpanded("extra-play-town",".af-town",7);
   await evaluate("document.querySelector('.af-town').scrollIntoView({block:'start'})");
   await auditExpanded("extra-play-town-focused",".af-town",7);
+  await click(".af-world-back","Back");
+  await click(".af-extra-world-picker button","Laundry room");
+  await poll(()=>evaluate("document.querySelector('.af-laundry [role=status]')?.textContent==='Shirt: Dirty clothes'"),"laundry opens fresh");
+  await click(".af-laundry .af-world-actions button","Put in basket");
+  await poll(()=>evaluate("document.querySelector('.af-laundry [role=status]').textContent==='Shirt: In basket'"),"laundry move");
+  await click(".af-laundry .af-world-actions button","Pretend wash");
+  await poll(()=>evaluate("document.querySelector('.af-laundry [role=status]').textContent==='Shirt: Pretend washed'"),"laundry pretend wash");
+  await click(".af-laundry .af-world-actions button","Undo last move");
+  assert.equal(await evaluate("document.querySelector('.af-laundry [role=status]').textContent"),"Shirt: In basket");
+  await auditExpanded("extra-play-laundry",".af-laundry",7);
+  await click(".af-world-back","Back");
+  await click(".af-extra-world-picker button","Laundry room");
+  await poll(()=>evaluate("document.querySelector('.af-laundry [role=status]')?.textContent==='Shirt: Dirty clothes'"),"laundry resets on voluntary exit");
   await click(".af-world-back","Back");
   await click(".af-more-worlds","Fewer worlds");
   await evaluate("document.querySelector('.af-member-practice').open=true");
