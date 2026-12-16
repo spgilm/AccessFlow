@@ -23,3 +23,9 @@ test("next unfinished step never changes checklist and handles every four-step s
  }
  assert.equal(nextUnfinishedStep([],"unknown"),null);
 });
+
+import {memberSessionStepView} from "../src/utils/memberStepView.js";
+test("session step cursor is scoped to member, date and activity, and tolerates removed steps",()=>{
+ const activity=Object.freeze({id:"a",steps:Object.freeze([{id:"s",completed:false}])}),saved=Object.freeze({profileId:"p",scheduleDate:"2026-12-16",activityId:"a",single:true,stepId:"s"});
+ for(const [cursor,profile,date,task,expected] of [[saved,"p","2026-12-16",activity,{activityId:"a",single:true,stepId:"s"}],[saved,"q","2026-12-16",activity,null],[saved,"p","2026-12-17",activity,null],[saved,"p","2026-12-16",{...activity,id:"b"},null],[saved,"p","2026-12-16",{...activity,steps:[]},{activityId:"a",single:true,stepId:null}],[{...saved,single:false},"p","2026-12-16",activity,{activityId:"a",single:false,stepId:"s"}],[{...saved,single:"true"},"p","2026-12-16",activity,null],[null,"p","2026-12-16",activity,null],[saved,null,"2026-12-16",activity,null]])assert.deepEqual(memberSessionStepView(cursor,profile,date,task),expected);
+});
