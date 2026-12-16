@@ -58,3 +58,18 @@ test("speaker diagnostic is a short self-contained PCM WAV with silent edges",()
  assert.equal(bytes.readInt16LE(44),0);
  assert.equal(bytes.readInt16LE(bytes.length-2),0);
 });
+
+import {createMemberAudioCoordinator} from "../src/utils/readAloudHelpers.js";
+test("exclusive member audio preempts previous owners and ignores stale cleanup",()=>{
+ const a={},b={},events=[],coordinator=createMemberAudioCoordinator();
+ assert.equal(coordinator.claim(a,()=>{events.push("a");coordinator.release(a)}),true);
+ assert.equal(coordinator.claim(b,()=>events.push("b")),true);
+ assert.deepEqual(events,["a"]);
+ assert.equal(coordinator.release(a),false);
+ assert.equal(coordinator.release(b),true);
+ coordinator.stop();assert.deepEqual(events,["a"]);
+ coordinator.claim(b,()=>events.push("b"));coordinator.stop();
+ assert.deepEqual(events,["a","b"]);
+ coordinator.stop();assert.equal(events.length,2);
+ assert.equal(coordinator.claim(null,()=>{}),false);
+});
