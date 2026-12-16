@@ -4,6 +4,9 @@
 
 ## Current maintenance pass
 
+CI 49845268252 found 315/316 tests passed; distinct practice artwork failed (10 unique IDs for 11 topics). Corrected laundry mapping to the existing dedicated laundry basket artwork without changing the assertion. Browser and documentation stages were skipped by the failed unit stage; rerun verification required.
+
+
 Extract Calm route into a dedicated presentation component with preserved profile keys, DOM and visibility rules. Add shared multiple additional communication and sensory preferences while retaining primary legacy field and explicit request distinction. Add laundry, appointments and free-time practice topics with optional short prompts, plus bounded undo in picture play. Eight authored additional tests (target 316), browser coverage for undo, laundry and preference retention; CI pending. No new dependency, storage key, backend, clinical record change or measured optimization claim.
 
 ## Recovery and next work
