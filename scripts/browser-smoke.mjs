@@ -803,6 +803,48 @@ try {
     })()`),"change "+label);
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
   };
+  // Member-directed settings use the same profile-scoped values in Staff Mode.
+  const readAccessSettings=()=>evaluate(`(()=>{
+    const fields=[...document.querySelectorAll('.af-staff-content label')];
+    const read=name=>fields.find(e=>e.firstChild?.textContent.trim()===name)?.querySelector('select')?.value;
+    return {speed:read('Preferred scan speed'),partner:read('Communication partner preference')};
+  })()`);
+  await poll(async()=>{const p=await readAccessSettings();return p.speed==="4000"&&p.partner==="pictures";},"member preferences available to staff");
+  const originalAccessMember=await evaluate("document.querySelector('.af-member-picker select').value");
+  const otherAccessMember=await evaluate("Array.from(document.querySelector('.af-member-picker select').options).find(o=>o.value&&o.value!=="+JSON.stringify(originalAccessMember)+")?.value");
+  assert.ok(otherAccessMember,"second fictional profile for preference isolation");
+  const selectAccessMember=async id=>{
+    await evaluate("(()=>{const s=document.querySelector('.af-member-picker select');s.value="+JSON.stringify(id)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    await poll(()=>evaluate("document.querySelector('.af-member-picker select').value==="+JSON.stringify(id)),"select fictional access profile");
+    await evaluate("Array.from(document.querySelectorAll('.staff-tool-group')).forEach(e=>e.open=true)");
+  };
+  await selectAccessMember(otherAccessMember);
+  await poll(async()=>{const p=await readAccessSettings();return p.speed==="1500"&&p.partner==="unset";},"other profile has independent defaults");
+  await selectAccessMember(originalAccessMember);
+  await poll(async()=>{const p=await readAccessSettings();return p.speed==="4000"&&p.partner==="pictures";},"original profile preferences restored");
+  const setReduceMotion=async enabled=>{
+    await poll(()=>evaluate(`(()=>{
+      const input=[...document.querySelectorAll('.af-staff-content label')].find(e=>e.textContent.trim()==='Reduce motion')?.querySelector('input[type=checkbox]');
+      if(!input||!input.getClientRects().length)return false;
+      if(input.checked!==${enabled})input.click();
+      return true;
+    })()`),"set reduce motion "+enabled);
+  };
+  await setReduceMotion(true);
+  await click(".combined-toggle button","Member Mode");
+  await poll(()=>evaluate("Boolean(document.querySelector('.student-flow.student-reduce-motion'))"),"member reduced-motion setting applied");
+  await click(".workflow-tabs button","Calm");
+  await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-controls button')?.disabled===true"),"reduced motion disables automatic scanning");
+  await click(".switch-scanner-controls button","Next choice");
+  await poll(()=>evaluate("document.querySelector('.switch-scan-choice[aria-current=true]')?.getAttribute('aria-label')==='Break'"),"manual scanning remains available in reduced motion");
+  await click(".combined-toggle button","Staff Mode");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"return to staff settings");
+  await click(".af-staff-nav button","Members");
+  await poll(()=>evaluate("Boolean(document.querySelector('.staff-tool-group'))"),"reopen member settings");
+  await evaluate("Array.from(document.querySelectorAll('.staff-tool-group')).forEach(e=>e.open=true)");
+  await setReduceMotion(false);
+  console.log("PASS profile-isolated member preferences and reduced-motion manual scanning");
   await setPreference("Text and visual display","iconsOnly");
   await setPreference("Visual preference","labelsOnly");
   await setPreference("Touch size","extraLarge");

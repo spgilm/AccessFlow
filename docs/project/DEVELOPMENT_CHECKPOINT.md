@@ -4,7 +4,7 @@
 
 ## Current maintenance pass
 
-Add allowlisted member access preference updates by stable profile ID, reuse existing display settings storage, normalize saved scanning pace/manual mode, offer short communication guidance and a member-selected partner preference. Staff configuration uses same vocabulary. Separate pure settings rules and document contracts. Three authored tests (target 304), new browser manual-scanning/remount assertions and geometry audit, optional Chromium heap sample (not a leak test). Verify CI before claiming new baseline. Actual hardware, participant validation and workspace durable persistence not established.
+Add allowlisted member access preference updates by stable profile ID, reuse existing display settings storage, normalize saved scanning pace/manual mode, offer short communication guidance and a member-selected partner preference. Staff configuration uses same vocabulary. Separate pure settings rules and document contracts. Three authored tests (target 304), new browser manual-scanning/remount, staff profile-switch isolation and reduced-motion assertions and geometry audit, optional Chromium heap sample (not a leak test). Verify CI before claiming new baseline. Actual hardware, participant validation and workspace durable persistence not established.
 
 ## Recovery and next work
 
