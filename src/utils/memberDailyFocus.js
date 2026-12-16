@@ -11,3 +11,14 @@ export function memberFocusRoutes(tabs){
 }
 /** Decorative navigation cue; the existing plain-language route label is always retained. */
 export const memberRouteSymbols=Object.freeze({schedule:"📅",choose:"➕",make:"✏️",board:"💬",help:"🙋",relax:"🌿",games:"🎲",profile:"👤"});
+
+/** Read-only preview of the next unfinished instruction; never implies task
+ * completion or replaces the member's explicitly selected step. */
+export function dailyFocusInstruction(activity){
+ const steps=Array.isArray(activity?.steps)?activity.steps:[];
+ if(activity?.completed)return null;
+ const index=steps.findIndex(step=>step&&!step.completed);
+ if(index<0)return null;
+ const label=typeof steps[index].label==="string"?steps[index].label.trim():"";
+ return label?{label,number:index+1,total:steps.length}:null;
+}
