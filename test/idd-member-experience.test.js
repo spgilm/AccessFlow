@@ -204,3 +204,13 @@ test("fixed AAC order retains familiar positions when favorite flags change",()=
  assert.deepEqual(memberBoardChoices(rows.map(x=>({...x,isFavorite:x.id==="c"})),"core",false,true).map(x=>x.id),["a","b","c"]);
  assert.deepEqual(rows.map(x=>x.id),["a","b","c","d"]);
 });
+
+import {memberBoardCategories} from "../src/utils/memberExperience.js";
+test("configured AAC categories remain reachable with single and unfamiliar categories",()=>{
+ const definitions=[{id:"core",label:"Core"},{id:"needs",label:"Needs"}];
+ for(const [items,ids] of [[[{category:"core"},{category:"custom-x"}],["core","custom-x"]],[[{category:"custom-x"}],["custom-x"]],[[{}],["custom"]],[[],[]],[[{category:"needs"},{category:"core"},{category:"needs"}],["core","needs"]]]){
+  Object.freeze(items);
+  assert.deepEqual(memberBoardCategories(items,definitions).map(x=>x.id),ids);
+  for(const id of ids)assert.ok(memberBoardChoices(items,id,false,true).length);
+ }
+});
