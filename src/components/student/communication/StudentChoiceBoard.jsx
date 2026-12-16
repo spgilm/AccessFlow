@@ -127,7 +127,7 @@ export default function StudentChoiceBoard({
   function speak(text=sentenceText,system=allowSystemVoice,forceDefault=forceDefaultVoice){
     if(!text)return;
     stopSpeech();
-    memberAudioCoordinator.claim(audioOwner.current,stopSpeech);
+    memberAudioCoordinator.claim(audioOwner.current,()=>{stopSpeech();setSpeechStatus("Audio stopped.");});
     setSpeechStatus("Starting speech.");
     const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem:system,forceDefault,
       onOwned:utterance=>{speechRef.current=utterance;startTimer.current=setTimeout(()=>{if(speechRef.current===utterance){stopSpeech();setSpeechStatus("Speech did not start. Check media volume or try the browser default voice.");}},5000);},
@@ -140,7 +140,7 @@ export default function StudentChoiceBoard({
   function sayMessage(){if(preferRecording&&recording)playApprovedPhrase();else speak();}
   function playApprovedPhrase(){
     if(!recording)return;
-    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting approved recording.");
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,()=>{stopSpeech();setSpeechStatus("Audio stopped.");});setSpeechStatus("Starting approved recording.");
     try{
       const audio=new Audio(recording.dataUrl);testAudio.current=audio;
       audio.onplaying=()=>{if(testAudio.current===audio){clearStartTimer();setSpeechStatus("Playing approved recording.");}};
@@ -152,7 +152,7 @@ export default function StudentChoiceBoard({
     }catch{stopSpeech();setSpeechStatus("Recording unavailable.");}
   }
   function testSpeaker(){
-    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting speaker test.");
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,()=>{stopSpeech();setSpeechStatus("Audio stopped.");});setSpeechStatus("Starting speaker test.");
     try{
       const audio=new Audio(createDiagnosticTone());testAudio.current=audio;
       const fail=()=>{if(testAudio.current===audio){stopSpeech();setSpeechStatus("Speaker test could not start. Check media volume and browser audio permissions.");}};
