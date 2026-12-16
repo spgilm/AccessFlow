@@ -1,6 +1,6 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useEffect,useRef,useState } from "react";
-import {previewTaskSteps,suggestedTaskNames} from "../../../services/taskGenerator.js";
+import {previewTaskSteps,suggestedTaskNames,memberStarterTasks} from "../../../services/taskGenerator.js";
 import {memberTimedStepDrafts} from "../../../utils/activityHelpers.js";
 import MemberScene from "../MemberScene.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
@@ -175,6 +175,8 @@ export default function StudentMakeActivity({
       </div>
 
       <form className="student-step-builder" onSubmit={handleCustomSubmit}>
+        {!customTask.trim()&&stepMode==="automatic"?<div className="af-starter-activities" role="group" aria-label="Choose a familiar activity"><h3>Choose an activity</h3><div className="af-starter-grid">{memberStarterTasks(displaySettings?.reducedChoiceMode===true).map(task=><button type="button" key={task.taskText} aria-label={task.taskText} disabled={listeningTarget!==null} onClick={()=>setCustomTask(task.taskText)}>{shouldShowVisuals(displaySettings)?<MemberScene label={task.taskText} visual={task.emoji}/>:null}<span>{task.taskText}</span></button>)}</div></div>:null}
+
         <label>
           Activity
           <div className="speech-input-row">
