@@ -148,6 +148,10 @@ export const activityTemplates = {
   "pick my clothes": {"aliasOf":"choose my clothes"},
   "prepare for shopping": {"aliasOf":"get ready for a shopping trip"},
   "put things away": {"aliasOf":"put my belongings away"},
+  "prepare for a phone call": {"label":"PREPARE FOR A PHONE CALL","emoji":"📱","summary":"Get ready to communicate in your preferred way.","steps":[{"label":"Choose who to contact","emoji":"👤"},{"label":"Check your device","emoji":"📱"},{"label":"Choose what you want to say","emoji":"💬"},{"label":"Find a comfortable place","emoji":"🪑"},{"label":"Start when ready","emoji":"✅"}]},
+  "prepare my workspace": {"label":"PREPARE MY WORKSPACE","emoji":"🗂️","summary":"Set up a space for your chosen activity.","steps":[{"label":"Choose your space","emoji":"🪑"},{"label":"Move unneeded items aside","emoji":"📦"},{"label":"Get your materials","emoji":"📋"},{"label":"Adjust your space if needed","emoji":"👀"},{"label":"Start when ready","emoji":"✅"}]},
+  "get ready for a break": {"label":"GET READY FOR A BREAK","emoji":"⏸️","summary":"Choose how you want to take a break.","steps":[{"label":"Choose a break activity","emoji":"💭"},{"label":"Choose a comfortable place","emoji":"🪑"},{"label":"Get what you need","emoji":"👀"},{"label":"Ask for support if you want it","emoji":"🙋"},{"label":"Take your break","emoji":"⏸️"}]},
+  "prepare for a library visit": {"label":"PREPARE FOR A LIBRARY VISIT","emoji":"📚","summary":"Get ready for a familiar library visit.","steps":[{"label":"Check your plan","emoji":"📅"},{"label":"Choose what to bring","emoji":"🎒"},{"label":"Prepare your communication tools","emoji":"💬"},{"label":"Check your travel plan","emoji":"🚌"},{"label":"Get ready when you choose","emoji":"✅"}]},
   "speech therapy": {
     label: "SPEECH THERAPY",
     emoji: "💬",
