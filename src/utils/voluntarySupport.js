@@ -7,3 +7,10 @@ export function voluntarySupportEvent(action){
 }
 /** Select supported scan timing; reduced motion requires manual stepping, not auto scanning. */
 export function scannerCanAutoAdvance(isScanning,reduceMotion){return Boolean(isScanning&&!reduceMotion);}
+
+/** Move a highlight in either direction, wrapping without selecting or emitting an event. */
+export function stepScanIndex(index,direction,count){
+ if(!Number.isSafeInteger(count)||count<=0)return 0;
+ const current=Number.isSafeInteger(index)&&index>=0&&index<count?index:0;
+ return (current+(direction<0?-1:1)+count)%count;
+}

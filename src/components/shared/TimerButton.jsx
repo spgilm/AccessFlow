@@ -1,80 +1,38 @@
-/** Optional local timer control. Owns transient timing state and interval cleanup; expiration is not task completion or a clinical record. */
-import { useEffect, useMemo, useRef, useState } from "react";
+/** Optional local countdown. Owns the interval lifecycle, while pure transitions
+ * live in timerState. Expiration never completes an activity or records support.
+ */
+import {useEffect,useReducer,useRef} from "react";
+import {formatTimerSeconds,initialTimerState,timerActionLabel,timerDurationSeconds,timerTransition} from "../../utils/timerState.js";
 
-function formatSeconds(seconds) {
-  const safeSeconds = Math.max(0, seconds);
-  const minutes = Math.floor(safeSeconds / 60);
-  const remaining = safeSeconds % 60;
-  return `${minutes}:${String(remaining).padStart(2, "0")}`;
-}
+/** The optional startSignal restarts only on change, not on initial mount. */
+export default function TimerButton({minutes,label="Timer",startSignal=0}){
+ const totalSeconds=timerDurationSeconds(minutes);
+ const [state,dispatch]=useReducer(timerTransition,totalSeconds,initialTimerState);
+ const previousStartSignalRef=useRef(startSignal);
 
-export default function TimerButton({ minutes, label = "Timer", startSignal = 0 }) {
-  const totalSeconds = useMemo(() => Math.max(0, Number(minutes || 0) * 60), [minutes]);
-  const [remainingSeconds, setRemainingSeconds] = useState(totalSeconds);
-  const [isRunning, setIsRunning] = useState(false);
-  const previousStartSignalRef = useRef(startSignal);
+ useEffect(()=>{dispatch({type:"reset",duration:totalSeconds});},[totalSeconds]);
+ useEffect(()=>{
+  if(previousStartSignalRef.current===startSignal)return;
+  previousStartSignalRef.current=startSignal;
+  if(totalSeconds)dispatch({type:"restart"});
+ },[startSignal,totalSeconds]);
 
-  useEffect(() => {
-    setRemainingSeconds(totalSeconds);
-    setIsRunning(false);
-  }, [totalSeconds]);
+ // One interval per running period; ticking does not tear it down and recreate it.
+ useEffect(()=>{
+  if(!state.running)return undefined;
+  const id=window.setInterval(()=>dispatch({type:"tick"}),1000);
+  return ()=>window.clearInterval(id);
+ },[state.running,totalSeconds]);
 
-  useEffect(() => {
-    if (previousStartSignalRef.current === startSignal) {
-      return;
-    }
-
-    previousStartSignalRef.current = startSignal;
-
-    if (!totalSeconds) {
-      return;
-    }
-
-    setRemainingSeconds(totalSeconds);
-    setIsRunning(true);
-  }, [startSignal, totalSeconds]);
-
-  useEffect(() => {
-    if (!isRunning || remainingSeconds <= 0) {
-      return undefined;
-    }
-
-    const timerId = window.setInterval(() => {
-      setRemainingSeconds((current) => {
-        const next = Math.max(0, current - 1);
-
-        if (next === 0) {
-          setIsRunning(false);
-        }
-
-        return next;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(timerId);
-  }, [isRunning, remainingSeconds]);
-
-  if (!totalSeconds) {
-    return null;
-  }
-
-  return (
-    <button
-      type="button"
-      className={`timer-button ${isRunning ? "is-running" : ""}`}
-      onClick={() => {
-        if (remainingSeconds === 0) {
-          setRemainingSeconds(totalSeconds);
-          setIsRunning(true);
-          return;
-        }
-
-        setIsRunning((current) => !current);
-      }}
-      aria-label={`${label} timer ${formatSeconds(remainingSeconds)}. ${isRunning ? "Pause" : "Start"}`}
-    >
-      <span aria-hidden="true">⏱️</span>
-      <span>{formatSeconds(remainingSeconds)}</span>
-    </button>
-  );
+ if(!totalSeconds)return null;
+ const action=timerActionLabel(state);
+ const remaining=formatTimerSeconds(state.remaining);
+ return (
+  <button type="button" className={`timer-button ${state.running?"is-running":""}`}
+   onClick={()=>dispatch({type:"toggle"})}
+   aria-label={`${label} timer ${remaining}. ${action}`}>
+   <span aria-hidden="true">⏱️</span>
+   <span>{remaining} {action}</span>
+  </button>
+ );
 }

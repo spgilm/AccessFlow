@@ -724,6 +724,15 @@ try {
     const shot=await send("Page.captureScreenshot",{format:"png"});
     await writeFile(join(output,"expanded-task-"+width+"x"+height+".png"),Buffer.from(shot.data,"base64"));
   }
+  // Test real native timer interaction without a timing-dependent wait.
+  const timerAction=()=>evaluate("document.querySelector('.inline-steps-panel .timer-button').getAttribute('aria-label')");
+  assert.match(await timerAction(),/Start$/);
+  await evaluate("document.querySelector('.inline-steps-panel .timer-button').click()");
+  await poll(async()=>/Pause$/.test(await timerAction()),"timer running");
+  await evaluate("document.querySelector('.inline-steps-panel .timer-button').click()");
+  await poll(async()=>/(Start|Resume)$/.test(await timerAction()),"timer paused");
+  assert.equal(await evaluate("document.querySelector('.inline-steps-panel .timer-button').classList.contains('is-running')"),false);
+  console.log("PASS native timer visible and accessible actions");
   // Open once and resize while open, including landscape phone. Verify native
   // modal geometry, actual cell hit areas and no squished grid columns.
   await evaluate("document.querySelectorAll('.activity-card .emoji-picker-trigger')[1].click()");

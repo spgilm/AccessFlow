@@ -1,6 +1,5 @@
 /** Optional waiting support and coping choices. Local timing and member requests are separate from clinical documentation. */
 import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
-
 import TimerButton from "../../shared/TimerButton.jsx";
 
 export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest }) {

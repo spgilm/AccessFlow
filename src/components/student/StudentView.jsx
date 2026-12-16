@@ -668,6 +668,7 @@ useEffect(() => {
 
               {displaySettings?.showWaitingSupport !== false ? (
                 <StudentWaitingSupport
+                  key={profile?.id}
                   communicationSupportSettings={communicationSupportSettings}
                   onSupportRequest={onSupportRequest}
                 />

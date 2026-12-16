@@ -1,10 +1,10 @@
 # Current recovery checkpoint
 
-**Last verified CI baseline:** `286bc6d17cb7afa780e9ed7728f9fe583808c060`, [CI 49829638456](https://github.com/spgilm/AccessFlow/actions/runs/49829638456), job 153533833048: 295 tests passed, 726 populated geometry audits with zero overflow, no test failures/skips. 44/44 documents, 424/424 paths, 314 modules with no missing/generic headers. Workspace admission, demo build and Chromium smoke passed. Clean demo main JS 648.11 kB (190.22 gzip), CSS 232.39 kB (33.19 gzip), member 163.03 kB, staff 335.42 kB, care observation 167.16 kB. Synthetic projection medians 18.322765 ms direct / 0.063235 ms cached; route board 33.4 ms / choose 33.1 ms (click to second animation frame). Not real-world latency. Actual Render revision not checked.
+**Last verified CI baseline:** `1f7502c5b4d38c263ca72d2e10355248f58250e7`, [CI 49833564527](https://github.com/spgilm/AccessFlow/actions/runs/49833564527), job 153547791415: 297 passing tests, 726 populated geometry audits, zero failures/skips/overflow. 44/44 documents, 428/428 paths, 317 modules with no missing/generic headers. Clean demo JS 648.11 kB (190.23 gzip), CSS 232.39 kB, member 162.74 kB, staff 335.42 kB, care 167.16 kB. Synthetic projection median 16.139904 ms direct / 0.041313 ms cached, browser board/choose medians 33.5/33.0 ms. Not real-world latency. Actual Render revision not verified.
 
 ## Current maintenance pass
 
-Consolidate four communication panels into a shared native-button grid and pure event formatter; remove duplicate render and callback bodies while retaining previous event labels and classes. Add four optional communication repair phrases for time, slower speech, writing and pictures. Two authored unit tests, target 297; CI and browser verification pending. Continue oversized component decomposition and semantic documentation. Do not claim full cleanup or real assistive-device validation.
+Extract pure countdown state and retain one interval per running period; add visible action labels and validate duration. Add backward manual scanning, extra-slow pace and visible highlighted choice; disarm automatic scanning when reduced motion is enabled. Reuse the existing support event formatter and key waiting panel by member to avoid transient timer carryover. Four new unit tests (target 301), additional native timer smoke assertions; verify complete CI. No clinical interpretation, automatic recording, hardware integration or measured speed claim.
 
 ## Recovery and next work
 

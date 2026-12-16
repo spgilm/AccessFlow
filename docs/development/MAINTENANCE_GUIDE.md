@@ -60,3 +60,8 @@ Weekly progress formatting accepts an existing summary, so App does not repeat t
 ## Maintenance pass 6
 
 Pass 5 verified: CI 49829638456, 295 tests and 726 populated audits, zero failures/skips/overflow. Shared SupportChoiceGrid now renders the native choices previously repeated in waiting, repair, quick phrase and yes/no panels. Existing CSS, labels, item order and event category/prefix are retained; waiting keeps its text-derived accessible name. The pure supportChoiceEvent formatter is covered for all five existing event prefixes. Repair vocabulary is an immutable standalone module; four optional accommodation phrases extend existing IDs without interpreting messages as consent or automatically recording anything. Two authored tests; verify browser and CI before superseding baseline. No claimed runtime improvement or real-device validation.
+
+
+## Maintenance pass 7
+
+Pass 6 verified at CI 49833564527: 297 tests, 726 geometry audits, no failures/skips/overflow. Timer transitions are pure and the interval now depends on running state/duration rather than each remaining-second update; visible action labels match the native button name. Timing remains a best-effort UI countdown, not a clinical clock; background throttling may delay ticks. Manual scan movement wraps both directions, extra-slow timing is available, a text highlight indicates position without repetitive live announcements, and reduced motion disarms auto scanning. No selection is recorded merely by highlighting. Four authored tests and timer browser assertions require CI. No runtime gain measured.

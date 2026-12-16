@@ -511,6 +511,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/workspacePayloadHelpers.js`](../../src/utils/workspacePayloadHelpers.js)
 - [`src/utils/workspaceReview.js`](../../src/utils/workspaceReview.js)
 - [`src/utils/supportChoiceEvent.js`](../../src/utils/supportChoiceEvent.js)
+- [`src/utils/timerState.js`](../../src/utils/timerState.js)
 
 ### `test`
 
@@ -584,6 +585,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/weekly-progress-format.test.js`](../../test/weekly-progress-format.test.js)
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)
 - [`test/support-choice-event.test.js`](../../test/support-choice-event.test.js)
+- [`test/timer-state.test.js`](../../test/timer-state.test.js)
 
 ### `tests`
 

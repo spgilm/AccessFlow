@@ -1,14 +1,9 @@
 /** Alternative-access scanning prototype. Owns local scan selection and interval lifecycle; explicit activation is distinct from moving focus. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
-import {scannerCanAutoAdvance} from "../../../utils/voluntarySupport.js";
+import {scannerCanAutoAdvance,stepScanIndex} from "../../../utils/voluntarySupport.js";
+import {supportChoiceEvent} from "../../../utils/supportChoiceEvent.js";
 
-/**
- * StudentSwitchScannerPanel
- *
- * Prototype switch-scanning board. This is a front-end access-method demo,
- * not a hardware integration layer.
- */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const scannerItems = [
   { id: "help", label: "Help", emoji: "🙋", icon: "help" },
@@ -23,7 +18,11 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
   const [isScanning, setIsScanning] = useState(false);
   const [scanIndex, setScanIndex] = useState(0);
   const [scanSpeed, setScanSpeed] = useState(1500);
-  const items = useMemo(() => scannerItems, []);
+  const items = scannerItems;
+
+  // A reduced-motion preference change disarms automatic scanning; turning
+  // the preference off later must not silently resume a previous session.
+  useEffect(()=>{if(reduceMotion)setIsScanning(false);},[reduceMotion]);
 
   useEffect(() => {
     if (!scannerCanAutoAdvance(isScanning,reduceMotion)) {
@@ -31,7 +30,7 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
     }
 
     const timer = window.setInterval(() => {
-      setScanIndex((current) => (current + 1) % items.length);
+      setScanIndex((current) => stepScanIndex(current,1,items.length));
     }, scanSpeed);
 
     return () => window.clearInterval(timer);
@@ -39,12 +38,7 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
 
   /** Emit only an explicit choice; automatic or manual highlighting never records. */
   function selectItem(item = items[scanIndex]) {
-    onSupportRequest?.({
-      type: "switch-scan-select",
-      label: `Switch scan selected: ${item.label}`,
-      activityId: null,
-      activityLabel: null,
-    });
+    onSupportRequest?.(supportChoiceEvent("switch-scan-select","Switch scan selected",item));
   }
 
   return (
@@ -52,21 +46,24 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
       <div>
         <p className="eyebrow">Switch access</p>
         <h3 id="switch-scanner-heading">Scan choices</h3>
-        <p className="field-help">Prototype single-switch scanning. Use Start scan or Next choice, then Select highlighted.</p>
+        <p className="field-help">Use Start scan, Previous choice or Next choice. Choose Select highlighted when you are ready.</p>
       </div>
 
       <div className="switch-scanner-controls">
         <button type="button" className="secondary-button" disabled={reduceMotion} onClick={() => setIsScanning((current) => !current)}>
           {isScanning && !reduceMotion ? "Pause scan" : "Start scan"}
         </button>
-        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>(current+1)%items.length)}>Next choice</button>
-        {reduceMotion?<p className="field-help">Automatic scanning is off for reduced motion. Use Next choice.</p>:null}
+        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,-1,items.length))}>Previous choice</button>
+        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,1,items.length))}>Next choice</button>
+        <p className="field-help" aria-live="off">Highlighted: {items[scanIndex].label} ({scanIndex+1} of {items.length})</p>
+        {reduceMotion?<p className="field-help">Automatic scanning is off for reduced motion. Use Previous choice or Next choice.</p>:null}
         <button type="button" className="primary-wide-button" onClick={() => selectItem()}>
           Select highlighted
         </button>
         <label>
           Scan speed
           <select value={scanSpeed} onChange={(event) => setScanSpeed(Number(event.target.value))}>
+            <option value="4000">Extra slow</option>
             <option value="2200">Slow</option>
             <option value="1500">Medium</option>
             <option value="900">Fast</option>
