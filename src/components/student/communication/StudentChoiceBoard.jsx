@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Options } from "../games/PlayWorldControls.jsx";
 import {matchingPhraseAudio} from "../../../services/boardAudio.js";
-import {startExplicitSpeech,createDiagnosticTone} from "../../../utils/readAloudHelpers.js";
+import {startExplicitSpeech,createDiagnosticTone,memberAudioCoordinator} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
@@ -24,6 +24,8 @@ export default function StudentChoiceBoard({
   taskContext=null,
   sessionGridSize=0,
   onSessionGridSize,
+  sessionFixedPositions=true,
+  onSessionFixedPositions,
   sessionPreferRecording=false,
   onSessionPreferRecording,
 }) {
@@ -36,7 +38,9 @@ export default function StudentChoiceBoard({
   const uniqueHeadingId=useId(),headingId=taskContext?uniqueHeadingId:"choice-board-heading";
   const [messageParts, setMessageParts] = useState([]);
   const [favoritesOnly,setFavoritesOnly]=useState(false);
-  const [fixedPositions,setFixedPositions]=useState(true);
+  const [localFixedPositions,setLocalFixedPositions]=useState(true);
+  const fixedPositions=onSessionFixedPositions?sessionFixedPositions:localFixedPositions;
+  function setFixedPositions(value){if(onSessionFixedPositions)onSessionFixedPositions(value);else setLocalFixedPositions(value);}
   const [recentChoices, setRecentChoices] = useState([]);
   const [typedMessage,setTypedMessage]=useState("");
   const [scanIndex,setScanIndex]=useState(0),[scanEnabled,setScanEnabled]=useState(false),[keyboardScan,setKeyboardScan]=useState(false);
@@ -48,9 +52,9 @@ export default function StudentChoiceBoard({
   const [allowSystemVoice,setAllowSystemVoice]=useState(false),[forceDefaultVoice,setForceDefaultVoice]=useState(false);
   const [voiceCount,setVoiceCount]=useState(0);
   useEffect(()=>{const engine=globalThis.speechSynthesis;if(!engine)return;const refresh=()=>setVoiceCount(engine.getVoices().length);refresh();engine.addEventListener?.("voiceschanged",refresh);return ()=>engine.removeEventListener?.("voiceschanged",refresh);},[]);
-  const speechRef=useRef(null),startTimer=useRef(null),testAudio=useRef(null);
+  const speechRef=useRef(null),startTimer=useRef(null),testAudio=useRef(null),audioOwner=useRef({});
   function clearStartTimer(){if(startTimer.current!==null){clearTimeout(startTimer.current);startTimer.current=null;}}
-  function stopSpeech(){clearStartTimer();if(testAudio.current){testAudio.current.pause();testAudio.current=null;}if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
+  function stopSpeech(){memberAudioCoordinator.release(audioOwner.current);clearStartTimer();if(testAudio.current){testAudio.current.pause();testAudio.current=null;}if(speechRef.current){speechRef.current=null;globalThis.speechSynthesis?.cancel();}}
   useEffect(()=>()=>stopSpeech(),[]);
   const phraseStarters = [
     { label: "I want", phraseText: "I want" },
@@ -123,23 +127,24 @@ export default function StudentChoiceBoard({
   function speak(text=sentenceText,system=allowSystemVoice,forceDefault=forceDefaultVoice){
     if(!text)return;
     stopSpeech();
+    memberAudioCoordinator.claim(audioOwner.current,stopSpeech);
     setSpeechStatus("Starting speech.");
     const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem:system,forceDefault,
       onOwned:utterance=>{speechRef.current=utterance;startTimer.current=setTimeout(()=>{if(speechRef.current===utterance){stopSpeech();setSpeechStatus("Speech did not start. Check media volume or try the browser default voice.");}},5000);},
       onStart:utterance=>{if(speechRef.current===utterance){clearStartTimer();setSpeechStatus("Speaking.");}},
-      onEnd:utterance=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;setSpeechStatus("Finished speaking.");}},
-      onError:(utterance,error)=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not play ("+error+"). You can show your message or try the system voice.");}}});
-    if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or test the system voice.");
-    if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();speechRef.current=null;setSpeechStatus("Speech could not start. You can show your message.");}
+      onEnd:utterance=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Finished speaking.");}},
+      onError:(utterance,error)=>{if(speechRef.current===utterance){clearStartTimer();speechRef.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Speech could not play ("+error+"). You can show your message or try the system voice.");}}});
+    if(result.kind==="loading"||result.kind==="no-local"){memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("No local voice ready. Try again or test the system voice.");}
+    if(result.kind==="error"||result.kind==="unavailable"){stopSpeech();setSpeechStatus("Speech could not start. You can show your message.");}
   }
   function sayMessage(){if(preferRecording&&recording)playApprovedPhrase();else speak();}
   function playApprovedPhrase(){
     if(!recording)return;
-    stopSpeech();setSpeechStatus("Starting approved recording.");
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting approved recording.");
     try{
       const audio=new Audio(recording.dataUrl);testAudio.current=audio;
       audio.onplaying=()=>{if(testAudio.current===audio){clearStartTimer();setSpeechStatus("Playing approved recording.");}};
-      audio.onended=()=>{if(testAudio.current===audio){clearStartTimer();testAudio.current=null;setSpeechStatus("Finished playing recording.");}};
+      audio.onended=()=>{if(testAudio.current===audio){clearStartTimer();testAudio.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Finished playing recording.");}};
       const fail=()=>{if(testAudio.current===audio){stopSpeech();setSpeechStatus("Recording could not play. You can show your message.");}};
       audio.onerror=fail;
       startTimer.current=setTimeout(fail,5000);
@@ -147,8 +152,15 @@ export default function StudentChoiceBoard({
     }catch{stopSpeech();setSpeechStatus("Recording unavailable.");}
   }
   function testSpeaker(){
-    stopSpeech();setSpeechStatus("Starting speaker test.");
-    try{const audio=new Audio(createDiagnosticTone());testAudio.current=audio;audio.onended=()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test finished. Did you hear the tone?");}};audio.onerror=()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test could not play.");}};const playing=audio.play();playing?.catch(()=>{if(testAudio.current===audio){testAudio.current=null;setSpeechStatus("Speaker test blocked. Check media volume and browser audio permissions.");}});}catch{setSpeechStatus("Speaker test unavailable.");}
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting speaker test.");
+    try{
+      const audio=new Audio(createDiagnosticTone());testAudio.current=audio;
+      const fail=()=>{if(testAudio.current===audio){stopSpeech();setSpeechStatus("Speaker test could not start. Check media volume and browser audio permissions.");}};
+      audio.onplaying=()=>{if(testAudio.current===audio)clearStartTimer();};
+      audio.onended=()=>{if(testAudio.current===audio){stopSpeech();setSpeechStatus("Speaker test finished. Did you hear the tone?");}};
+      audio.onerror=fail;startTimer.current=setTimeout(fail,5000);
+      audio.play()?.catch(fail);
+    }catch{stopSpeech();setSpeechStatus("Speaker test unavailable.");}
   }
   function shareMessage(){
     if(!sentenceText||!onSupportRequest)return;
