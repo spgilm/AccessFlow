@@ -77,7 +77,7 @@ export default function StudentChoiceBoard({
   const usedCategories = useMemo(() => {
     const categoryIds = new Set(safeBoardItems.map((item) => item.category || "custom"));
 
-    return choiceBoardCategories.filter((category) => categoryIds.has(category.id));
+    return [...choiceBoardCategories.filter((category) => categoryIds.has(category.id)), ...[...categoryIds].filter(id=>!choiceBoardCategories.some(category=>category.id===id)).map(id=>({id,label:"Other"}))];
   }, [safeBoardItems]);
 
   useEffect(() => {
@@ -89,11 +89,13 @@ export default function StudentChoiceBoard({
   }, [activeCategory, usedCategories]);
 
   const hasFavorites=safeBoardItems.some(item=>item.isFavorite===true);
+  useEffect(()=>{if(!hasFavorites)setFavoritesOnly(false);},[hasFavorites]);
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites,fixedPositions);
   const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
   const nextWords=memberPhraseContinuations(safeBoardItems,sentenceText);
+  const visibleWordIds=JSON.stringify(boardPage.items.map(item=>item.id));
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
-  useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page,pageSize]);
+  useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page,pageSize,visibleWordIds]);
   const scanChoice=boardPage.items[memberScanIndex(scanIndex,boardPage.items.length,0)];
   function handleSwitchKey(event){const action=aacSwitchAction(event);if(!keyboardScan||!scanChoice||!action)return;event.preventDefault();if(action==="select")addMessagePart(scanChoice);else setScanIndex(i=>memberScanIndex(i,boardPage.items.length,action==="next"?1:-1));}
 
@@ -187,9 +189,9 @@ export default function StudentChoiceBoard({
 
 
       {hasFavorites?<div className="af-aac-view" role="group" aria-label="Word choices"><button type="button" className="secondary-button" aria-pressed={!favoritesOnly&&activeCategory==="all"} onClick={()=>{setFavoritesOnly(false);setActiveCategory("all");}}>All</button><button type="button" className="secondary-button" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(true)}>Favorites</button></div>:null}
-      {usedCategories.length > 1 && !(favoritesOnly&&hasFavorites) ? (
+      {usedCategories.length > 0 && !(favoritesOnly&&hasFavorites) ? (
         <div className="aac-category-tabs" role="group" aria-label="Communication categories">
-          {usedCategories.filter(category=>["core","needs","feelings"].includes(category.id)||category.id===activeCategory).map((category) => (
+          {usedCategories.filter(category=>["core","needs","feelings"].includes(category.id)||category.id===activeCategory||usedCategories.length===1).map((category) => (
             <button
               key={category.id}
               type="button"
