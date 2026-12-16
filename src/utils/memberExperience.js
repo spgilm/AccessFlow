@@ -87,3 +87,17 @@ export function memberBoardCategories(items,definitions){
  const knownIds=new Set(known.map(category=>category.id));
  return [...known,...[...ids].filter(id=>!knownIds.has(id)).map(id=>({id,label:"Other"}))];
 }
+
+/** Quick access projects only existing personalized vocabulary, never fabricates
+ * or changes a phrase. Fixed slots are ordered by communicative purpose. */
+export function memberEssentialChoices(items,reduced=false){
+ const rows=Array.isArray(items)?items:[];
+ const norm=value=>String(value??"").trim().toLowerCase().replace(/\s+/g," ");
+ const slots=[["help","i need help"],["no","no thank you"],["yes"],["stop","please stop"],["break","i need a break"],["all done","i am done"]];
+ const result=[];
+ for(const phrases of slots){
+  const row=rows.find(item=>item&&phrases.includes(norm(item.phraseText||item.label)));
+  if(row)result.push(row);
+ }
+ return result.slice(0,reduced===true?2:6);
+}
