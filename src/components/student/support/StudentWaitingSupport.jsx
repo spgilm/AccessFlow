@@ -1,26 +1,12 @@
 /** Optional waiting support and coping choices. Local timing and member requests are separate from clinical documentation. */
-import IconSymbol from "../../shared/IconSymbol.jsx";
+import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
 
-/**
- * StudentWaitingSupport
- *
- * Waiting support card for tolerating delays and choosing what to do while waiting.
- */
 import TimerButton from "../../shared/TimerButton.jsx";
 
 export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest }) {
   const waiting = communicationSupportSettings?.waitingSupport ?? {};
   const reasons = waiting.reasons ?? [];
   const whileWaiting = waiting.whileWaiting ?? [];
-
-  function recordWait(item, type) {
-    onSupportRequest?.({
-      type: "waiting-support",
-      label: `${type}: ${item.label}`,
-      activityId: null,
-      activityLabel: null,
-    });
-  }
 
   return (
     <section className="student-communication-panel waiting-support-panel" aria-labelledby="waiting-heading">
@@ -34,26 +20,12 @@ export default function StudentWaitingSupport({ communicationSupportSettings, on
 
       <div className="support-choice-group">
         <h4>Why?</h4>
-        <div className="support-choice-grid">
-          {reasons.map((item) => (
-            <button key={item.id} type="button" className="support-choice-button" onClick={() => recordWait(item, "Waiting reason")}>
-              <IconSymbol item={item} />
-              <strong>{item.label}</strong>
-            </button>
-          ))}
-        </div>
+        <SupportChoiceGrid items={reasons} eventType="waiting-support" labelPrefix="Waiting reason" onSupportRequest={onSupportRequest} explicitLabel={false} />
       </div>
 
       <div className="support-choice-group">
         <h4>While I wait, I can...</h4>
-        <div className="support-choice-grid">
-          {whileWaiting.map((item) => (
-            <button key={item.id} type="button" className="support-choice-button" onClick={() => recordWait(item, "Waiting activity")}>
-              <IconSymbol item={item} />
-              <strong>{item.label}</strong>
-            </button>
-          ))}
-        </div>
+        <SupportChoiceGrid items={whileWaiting} eventType="waiting-support" labelPrefix="Waiting activity" onSupportRequest={onSupportRequest} explicitLabel={false} />
       </div>
     </section>
   );

@@ -137,6 +137,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 ### `src/components/shared/WorkflowTabs.jsx`
 
 - [`src/components/shared/WorkflowTabs.jsx`](../../src/components/shared/WorkflowTabs.jsx)
+- [`src/components/shared/SupportChoiceGrid.jsx`](../../src/components/shared/SupportChoiceGrid.jsx)
 
 ### `src/components/staff/StaffNavigation.jsx`
 
@@ -382,6 +383,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/data/transitionSettings.js`](../../src/data/transitionSettings.js)
 - [`src/data/visualLibrary.js`](../../src/data/visualLibrary.js)
 - [`src/data/workspaceNavigation.js`](../../src/data/workspaceNavigation.js)
+- [`src/data/communicationRepairMessages.js`](../../src/data/communicationRepairMessages.js)
 
 ### `src/hooks`
 
@@ -508,6 +510,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/workspaceAdmission.js`](../../src/utils/workspaceAdmission.js)
 - [`src/utils/workspacePayloadHelpers.js`](../../src/utils/workspacePayloadHelpers.js)
 - [`src/utils/workspaceReview.js`](../../src/utils/workspaceReview.js)
+- [`src/utils/supportChoiceEvent.js`](../../src/utils/supportChoiceEvent.js)
 
 ### `test`
 
@@ -580,6 +583,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/unit-bed-checks.test.js`](../../test/unit-bed-checks.test.js)
 - [`test/weekly-progress-format.test.js`](../../test/weekly-progress-format.test.js)
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)
+- [`test/support-choice-event.test.js`](../../test/support-choice-event.test.js)
 
 ### `tests`
 

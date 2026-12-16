@@ -55,3 +55,8 @@ Address all 52 missing leading headers and 35 generic headers reported by the pr
 ## Maintenance pass 5
 
 Weekly progress formatting accepts an existing summary, so App does not repeat the same seven-day schedule derivation for its report. The compatibility API remains unchanged; the formatter does not mutate the supplied summary. Two regression tests check identical output, nullish names, event text and summary immutability. No historical schedule semantics, permissions, data shape or dependency changes. Runtime savings are not measured.
+
+
+## Maintenance pass 6
+
+Pass 5 verified: CI 49829638456, 295 tests and 726 populated audits, zero failures/skips/overflow. Shared SupportChoiceGrid now renders the native choices previously repeated in waiting, repair, quick phrase and yes/no panels. Existing CSS, labels, item order and event category/prefix are retained; waiting keeps its text-derived accessible name. The pure supportChoiceEvent formatter is covered for all five existing event prefixes. Repair vocabulary is an immutable standalone module; four optional accommodation phrases extend existing IDs without interpreting messages as consent or automatically recording anything. Two authored tests; verify browser and CI before superseding baseline. No claimed runtime improvement or real-device validation.

@@ -54,7 +54,7 @@ Read the [current system guide](docs/development/CURRENT_SYSTEM.md), [play-world
 
 ## Verified baseline
 
-Commit `5b1ead4ba866d8d1e76c98ee4a8e0a3c8e7613dc`: [CI 49389785996](https://github.com/spgilm/AccessFlow/actions/runs/49389785996), 291 passing unit tests and 726 populated geometry audits, zero failures/skips/overflow. The next revision has 293 authored tests; verify completed CI before superseding the baseline.
+Commit `286bc6d17cb7afa780e9ed7728f9fe583808c060`: [CI 49829638456](https://github.com/spgilm/AccessFlow/actions/runs/49829638456), 295 passing unit tests and 726 populated geometry audits, zero failures/skips/overflow. The next revision has 297 authored tests; verify completed CI before superseding the baseline.
 
 Main-only development, guarded fast-forward commits, no additional paid resources. The existing Render service automatically deploys main commits; check the actual deployed revision and CI independently.
 

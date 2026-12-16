@@ -1,14 +1,10 @@
 # Current recovery checkpoint
 
-**Last fully verified baseline:** `5b1ead4ba866d8d1e76c98ee4a8e0a3c8e7613dc`, CI [49389785996](https://github.com/spgilm/AccessFlow/actions/runs/49389785996), job 152010532785. 291 tests and 726 populated geometry audits, zero failures/skips/overflow; 44/44 documents and 420/420 paths indexed. Clean-demo main JS 648.12 kB (190.26 gzip), CSS 232.39 kB (33.19 gzip), member 163.11 kB, staff 335.35 kB, care observation 167.06 kB. Projection benchmark median 23.466260 ms direct / 0.040781 ms cached (synthetic unchanged input only).
-
-## Verified subsequent maintenance baseline
-
-Commit `5b79bb35df0e02a9af3252312cdde77538d0514f`, [CI 49391365651](https://github.com/spgilm/AccessFlow/actions/runs/49391365651), job 152016190405: 293 tests passed, zero failures/skips; 423 paths indexed, no missing or generic module headers. Build, admission and browser smoke succeeded. Synthetic projection medians 22.852603 ms direct / 0.074890 ms cached. Live deployment and exact geometry total not independently retrieved in this pass.
+**Last verified CI baseline:** `286bc6d17cb7afa780e9ed7728f9fe583808c060`, [CI 49829638456](https://github.com/spgilm/AccessFlow/actions/runs/49829638456), job 153533833048: 295 tests passed, 726 populated geometry audits with zero overflow, no test failures/skips. 44/44 documents, 424/424 paths, 314 modules with no missing/generic headers. Workspace admission, demo build and Chromium smoke passed. Clean demo main JS 648.11 kB (190.22 gzip), CSS 232.39 kB (33.19 gzip), member 163.03 kB, staff 335.42 kB, care observation 167.16 kB. Synthetic projection medians 18.322765 ms direct / 0.063235 ms cached; route board 33.4 ms / choose 33.1 ms (click to second animation frame). Not real-world latency. Actual Render revision not checked.
 
 ## Current maintenance pass
 
-Separate weekly report formatting from summary derivation and reuse App's existing memoized summary. Preserve legacy report API and text; add two regression tests (authored target: 295). Verify complete CI and geometry before claiming the new baseline; no measured runtime improvement yet. Continue semantic function documentation and only then expand member accessibility.
+Consolidate four communication panels into a shared native-button grid and pure event formatter; remove duplicate render and callback bodies while retaining previous event labels and classes. Add four optional communication repair phrases for time, slower speech, writing and pictures. Two authored unit tests, target 297; CI and browser verification pending. Continue oversized component decomposition and semantic documentation. Do not claim full cleanup or real assistive-device validation.
 
 ## Recovery and next work
 
