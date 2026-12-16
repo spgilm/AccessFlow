@@ -7,6 +7,7 @@
 import { getCompletionStats } from "./documentationHelpers.js";
 import { getScheduleForDate } from "./scheduleDateHelpers.js";
 
+/** Interpret a local calendar key without UTC conversion; preserve legacy fallback. */
 function parseDateKey(dateKey) {
   const [year, month, day] = String(dateKey || "").split("-").map(Number);
   return new Date(year || 1970, (month || 1) - 1, day || 1);
@@ -108,6 +109,7 @@ function summarizeGoals(goals, activitiesByDate, weekDateKeys) {
     });
 }
 
+/** Derive a seven-day summary from the existing schedule and goal semantics. */
 export function buildWeeklyProgressSummary(profile, anchorDateKey, goals = []) {
   const weekDateKeys = getWeekDateKeys(anchorDateKey);
   const activitiesByDate = Object.fromEntries(
@@ -150,9 +152,16 @@ export function buildWeeklyProgressSummary(profile, anchorDateKey, goals = []) {
   };
 }
 
+/** Compatibility entry point for callers without a precomputed summary. */
 export function buildWeeklyProgressReport(profile, anchorDateKey, goals = []) {
-  const summary = buildWeeklyProgressSummary(profile, anchorDateKey, goals);
-  const profileName = profile?.name ?? "Selected profile";
+  return formatWeeklyProgressReport(profile?.name, buildWeeklyProgressSummary(profile, anchorDateKey, goals));
+}
+
+/** Format an already-derived summary without re-reading or mutating the profile.
+ * The caller owns summary freshness; pass the same date/profile/goals snapshot.
+ */
+export function formatWeeklyProgressReport(name, summary) {
+  const profileName = name ?? "Selected profile";
 
   const supportLines =
     Object.keys(summary.supportCounts).length === 0

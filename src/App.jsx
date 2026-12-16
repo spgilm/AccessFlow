@@ -46,7 +46,7 @@ import { useFirstThenActions } from "./hooks/useFirstThenActions.js";
 import { getDailyNote, getTodayDateKey } from "./utils/documentationHelpers.js";
 import { updateProfileScheduleForDate } from "./utils/scheduleDateHelpers.js";
 import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
-import { buildWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
+import { formatWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
 import {appendCareScheduleRevision} from "./utils/careSchedule.js";
 import {appendCarePlanRevision} from "./utils/carePlanRegister.js";
@@ -166,8 +166,8 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
   );
 
   const weeklyProgressReport = useMemo(
-    () => buildWeeklyProgressReport(selectedProfile, documentationDate, progressGoals),
-    [selectedProfile, documentationDate, progressGoals]
+    () => formatWeeklyProgressReport(selectedProfile?.name, weeklyProgressSummary),
+    [selectedProfile?.name, weeklyProgressSummary]
   );
 
 /** Historical reports use the recorded day, not today's editable schedule. */

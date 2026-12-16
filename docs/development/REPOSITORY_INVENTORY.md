@@ -578,6 +578,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/speech-recognition.test.js`](../../test/speech-recognition.test.js)
 - [`test/timestamped-measurements.test.js`](../../test/timestamped-measurements.test.js)
 - [`test/unit-bed-checks.test.js`](../../test/unit-bed-checks.test.js)
+- [`test/weekly-progress-format.test.js`](../../test/weekly-progress-format.test.js)
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)
 
 ### `tests`
