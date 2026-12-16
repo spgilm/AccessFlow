@@ -24,3 +24,11 @@ export function nextUnfinishedStep(steps,completedId){
  const next=[...rows.slice(index+1),...rows.slice(0,index)].find(row=>!row.completed);
  return next?.id??null;
 }
+
+/** Presentation-only cursor scoped to a profile, calendar date and activity.
+ * Missing or removed step identities fall back to the first unfinished step. */
+export function memberSessionStepView(saved,profileId,scheduleDate,activity){
+ if(!profileId||!scheduleDate||!activity?.id||saved?.profileId!==profileId||saved?.scheduleDate!==scheduleDate||saved?.activityId!==activity.id||typeof saved.single!=="boolean")return null;
+ const stepId=activity.steps?.some(step=>step.id===saved.stepId)?saved.stepId:null;
+ return {activityId:activity.id,single:saved.single,stepId};
+}
