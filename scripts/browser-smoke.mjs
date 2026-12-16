@@ -801,6 +801,14 @@ try {
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
   await click(".af-schedule-custom summary","Make my own activity");
+  await setInput(".af-schedule-custom .speech-input-row input","pick my clo");
+  await poll(()=>evaluate("document.querySelector('.af-task-name-suggestions')?.textContent.includes('choose my clothes')"),"local activity name suggestions");
+  await click(".af-task-name-suggestions button","choose my clothes");
+  await poll(()=>evaluate("document.querySelector('.af-schedule-custom .speech-input-row input').value==='choose my clothes'&&document.querySelectorAll('.af-suggested-steps li').length===5"),"member explicitly selects familiar task");
+  assert.ok(await evaluate("!document.querySelector('.af-activity-time-options').open"));
+  await click(".af-activity-time-options summary","Set a time or timer (optional)");
+  assert.ok(await evaluate("document.querySelector('.af-activity-time-options').open"));
+  await click(".af-activity-time-options summary","Set a time or timer (optional)");
   await setInput(".af-schedule-custom .speech-input-row input","make a snack");
   await poll(()=>evaluate("document.querySelectorAll('.af-suggested-steps li').length===5"),"automatic snack task analysis");
   await click(".af-suggested-steps button","Edit suggested steps");
