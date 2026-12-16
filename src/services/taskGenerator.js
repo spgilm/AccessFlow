@@ -121,3 +121,13 @@ export function suggestedTaskNames(text,limit=4){
  }
  return result.slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
 }
+
+/** A small picture-first starter library, not a new permission or saved activity.
+ * Every item resolves through the same exact authored template generator. */
+export function memberStarterTasks(reduced=false){
+ const keys=["brush teeth","wash hands","get dressed","make a snack","pack backpack","prepare my communication device"];
+ return keys.slice(0,reduced===true?2:6).map(taskText=>{
+  const template=resolveTemplate(taskText);
+  return {taskText,emoji:template.emoji};
+ });
+}
