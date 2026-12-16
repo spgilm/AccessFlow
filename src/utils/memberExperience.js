@@ -79,3 +79,11 @@ export function aacSwitchAction(event){
  if(event.key==="Enter"||event.key===" ")return "select";
  return null;
 }
+
+/** Derive every configured category without discarding imported custom vocabulary. */
+export function memberBoardCategories(items,definitions){
+ const ids=new Set((Array.isArray(items)?items:[]).map(item=>item?.category||"custom"));
+ const known=(Array.isArray(definitions)?definitions:[]).filter(category=>ids.has(category.id));
+ const knownIds=new Set(known.map(category=>category.id));
+ return [...known,...[...ids].filter(id=>!knownIds.has(id)).map(id=>({id,label:"Other"}))];
+}
