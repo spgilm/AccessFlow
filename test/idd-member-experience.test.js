@@ -250,3 +250,12 @@ test("essential shortcuts preserve exact configured phrases and personalized vis
  assert.deepEqual(memberEssentialChoices([{label:"Help",phraseText:"Different"}]),[]);
  assert.equal(memberEssentialChoices(rows)[4],rows[1]);
 });
+
+test("additional preparation routines match their illustrated previews",async()=>{
+ for(const task of ["prepare for a phone call","prepare my workspace","get ready for a break","prepare for a library visit"]){
+  const p=previewTaskSteps(task),a=await generateActivityFromTask(task);
+  assert.equal(p.kind,"template");assert.equal(p.steps.length,5);
+  assert.deepEqual(a.steps.map(s=>s.label),p.steps.map(s=>s.label));
+  assert.ok(a.steps.every(s=>!s.completed&&s.visual?.value));
+ }
+});
