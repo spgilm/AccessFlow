@@ -49,6 +49,7 @@ import StudentQuickPhrasesPanel from "./communication/StudentQuickPhrasesPanel.j
 import StudentFeelingsIntensityPanel from "./communication/StudentFeelingsIntensityPanel.jsx";
 import StudentSocialScriptsPanel from "./communication/StudentSocialScriptsPanel.jsx";
 import StudentInlineSteps from "./schedule/StudentInlineSteps.jsx";
+import {memberSessionStepView} from "../../utils/memberStepView.js";
 import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
 import MemberPracticePanel from "./games/MemberPracticePanel.jsx";
@@ -120,6 +121,10 @@ export default function StudentView({
   onOpenStaffMode,
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
+  const [sessionStepCursor,setSessionStepCursor]=useState(null);
+  useEffect(()=>{setSessionStepCursor(null);},[profile?.id,scheduleDate]);
+  function stepCursor(activity){return memberSessionStepView(sessionStepCursor,profile?.id,scheduleDate,activity);}
+  function rememberStepCursor(view){if(profile?.id&&scheduleDate&&view)setSessionStepCursor({...view,profileId:profile.id,scheduleDate});}
   const [aacGridPreference,setAacGridPreference]=useState(null);
   const [aacRecordingPreference,setAacRecordingPreference]=useState(null);
   const [aacOrderPreference,setAacOrderPreference]=useState(null);
@@ -296,6 +301,7 @@ useEffect(() => {
                 onUpdateStepPrompt={onUpdateStepPrompt}
                 onSupportRequest={onSupportRequest}
                 taskBoard={taskBoard(selectedActivity)}
+                sessionStepView={stepCursor(selectedActivity)} onSessionStepView={rememberStepCursor}
               />
             </div>
           ) : (
@@ -351,6 +357,7 @@ useEffect(() => {
                             showStepNumbers={displaySettings?.showStepNumbers !== false}
                             showTimers={displaySettings?.showTimers !== false}
                             taskBoard={taskBoard(activity)}
+                            sessionStepView={stepCursor(activity)} onSessionStepView={rememberStepCursor}
                           />
                         ) : null}
 
