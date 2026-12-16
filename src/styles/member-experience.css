@@ -377,3 +377,10 @@
 .af-shell .student-flow .af-aac-grid-settings input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;min-inline-size:0;min-block-size:0;margin:.2rem 0;accent-color:var(--primary)}
 .af-shell .student-flow .af-aac-grid-settings select{width:100%}
 .af-shell .student-flow .af-aac-grid-settings p{margin-inline:0}
+
+/* Focused task support and guidance stay readable at phone widths. */
+.af-shell .student-flow :is(.af-step-options,.af-step-support-options){box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-step-options,.af-step-support-options) summary{min-height:44px;cursor:pointer;display:flex;align-items:center;white-space:normal}
+.af-shell .student-flow .af-step-support-options .prompt-select-label{max-width:100%;min-width:0}
+.af-shell .student-flow .af-step-support-options select{box-sizing:border-box;max-width:100%;min-width:0}
+.af-shell .student-flow .af-member-now-copy .af-now-instruction{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
