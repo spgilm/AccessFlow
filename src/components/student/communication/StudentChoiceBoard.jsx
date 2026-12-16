@@ -9,7 +9,7 @@ import { Options } from "../games/PlayWorldControls.jsx";
 import {matchingPhraseAudio} from "../../../services/boardAudio.js";
 import {startExplicitSpeech,createDiagnosticTone,memberAudioCoordinator} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction,memberBoardCategories} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction,memberBoardCategories,memberEssentialChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -89,6 +89,7 @@ export default function StudentChoiceBoard({
   const filteredBoardItems=memberBoardChoices(safeBoardItems,activeCategory,favoritesOnly&&hasFavorites,fixedPositions);
   const boardPage=memberAacPage(filteredBoardItems,displaySettings?.reducedChoiceMode===true,pageSize,wordPage);
   const nextWords=memberPhraseContinuations(safeBoardItems,sentenceText);
+  const essentials=memberEssentialChoices(safeBoardItems,displaySettings?.reducedChoiceMode===true);
   const visibleWordIds=JSON.stringify(boardPage.items.map(item=>item.id));
   useEffect(()=>setWordPage(0),[activeCategory,favoritesOnly,pageSize]);
   useEffect(()=>setScanIndex(0),[activeCategory,favoritesOnly,boardPage.page,pageSize,visibleWordIds]);
@@ -184,6 +185,7 @@ export default function StudentChoiceBoard({
 
 
 
+      {essentials.length>0?<details className="af-aac-essentials"><summary>Quick words</summary><div className="af-essential-grid">{essentials.map(choice=><button key={choice.id} type="button" aria-label={`Add ${choice.phraseText||choice.label} to message`} onClick={()=>addMessagePart(choice)}>{showVisuals?<MemberVisual visual={choice.visual??choice.emoji??"💬"}/>:null}{showWords?<span>{choice.label}</span>:null}</button>)}</div><p className="field-help">Choose a word, then Say or Share.</p></details>:null}
       {hasFavorites?<div className="af-aac-view" role="group" aria-label="Word choices"><button type="button" className="secondary-button" aria-pressed={!favoritesOnly&&activeCategory==="all"} onClick={()=>{setFavoritesOnly(false);setActiveCategory("all");}}>All</button><button type="button" className="secondary-button" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(true)}>Favorites</button></div>:null}
       {usedCategories.length > 0 && !(favoritesOnly&&hasFavorites) ? (
         <div className="aac-category-tabs" role="group" aria-label="Communication categories">
