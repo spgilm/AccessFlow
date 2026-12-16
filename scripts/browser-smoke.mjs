@@ -130,12 +130,21 @@ try {
       return {ms:performance.now()-start,elements:document.querySelectorAll('.student-flow *').length};
     }
     for(let i=0;i<2;i++){await transition("board");await transition("choose");}
-    const heapSamples=[];
-    const heap=()=>typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null;
-    heapSamples.push(heap());
-    for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));heapSamples.push(heap());}
-    const repeat={board:[],choose:[],heapSamples:[heap()]};
-    for(let i=0;i<7;i++){repeat.board.push(await transition("board"));repeat.choose.push(await transition("choose"));repeat.heapSamples.push(heap());}
+    const heap = () => typeof performance.memory?.usedJSHeapSize === "number"
+      ? performance.memory.usedJSHeapSize : null;
+    async function measurePairs(result) {
+      result.heapSamples = [heap()];
+      for (let i = 0; i < 7; i++) {
+        result.board.push(await transition("board"));
+        result.choose.push(await transition("choose"));
+        result.heapSamples.push(heap());
+      }
+      return result;
+    }
+    const first = await measurePairs(samples);
+    const heapSamples = first.heapSamples;
+    delete samples.heapSamples;
+    const repeat = await measurePairs({board: [], choose: []});
     return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSamples,repeat,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
   })()`);
   assert.equal(performanceSamples.samples.board.length,7);

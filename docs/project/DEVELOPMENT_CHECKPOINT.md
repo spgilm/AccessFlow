@@ -1,6 +1,6 @@
 # Current recovery checkpoint
 
-**Last verified CI baseline:** `6847f1edc91f2e926b8406e1b33de476727625d1`, [CI 49841810722](https://github.com/spgilm/AccessFlow/actions/runs/49841810722), job 153577179199: 308 tests, 732 populated geometry audits, zero failures/skips/overflow; dwell cancellation and touch guard passed. 44/44 docs, 436/436 paths, 322 modules, no missing/generic headers. Clean demo JS 649.97 kB (190.93 gzip), CSS 232.39 kB, member 166.65 kB, staff 336.33 kB, care 167.16 kB. Node v22.23.5 projection median 25.877274 ms direct / 0.074470 ms cached; browser route medians 33.3/33.2 ms. Eight same-session heap samples 5299409,6352417,5952221,5734489,6719733,6203589,7199129,6726597 bytes; not a controlled leak test. Render revision not verified.
+**Last verified CI baseline:** `7a21ec9d8cebe42a3bb927a6cf9b6c9dd5bd24a5`, [CI 49853602189](https://github.com/spgilm/AccessFlow/actions/runs/49853602189), job 153619281512: 316 passing tests, 738 geometry audits, no failures/skips/overflow. 44 docs, 438 inventoried paths, 324 modules. Clean demo JS 651.00 kB, member 168.72 kB, staff 336.37 kB, CSS 232.39 kB. Route medians 33.4/33.0 ms. Render not verified.
 
 ## Current maintenance pass
 
@@ -12,6 +12,10 @@ Extract Calm route into a dedicated presentation component with preserved profil
 ## Pass 11 interactive additions (pending CI)
 
 Repair commit `7a21ec9d8cebe42a3bb927a6cf9b6c9dd5bd24a5` corrects the dedicated laundry illustration. Extract the three original play worlds into CorePlayWorlds, retaining all prior controls and history. Add local Laundry room simulation with independent item stages, voluntary forward/back, undo and reset. Preserve all 12 previous worlds. Add four authored unit tests (target 320) and browser assertions for pretend washing, undo, re-entry reset and geometry. The existing seven paired performance samples remain unchanged; add a second seven-pair block and heap readings in the same viewport/session. No controlled leak or speed claim until logs are available.
+
+## Maintainability review
+
+At the start of this pass, CI 49853817539 was running for e880c63. The next revision reformats recent play and preference modules, makes preference validation explicit, clamps reduced-choice pagination, illustrates all laundry stages, and consolidates repeated profiling. The documentation audit emits a repository-wide readability report. No new tests or dependencies; retain the 320-test target and all browser assertions. Compare completed CI before updating the verified baseline.
 
 ## Recovery and next work
 

@@ -69,12 +69,48 @@ export function inventory(root=repositoryRoot){
  })].join("\n");
 }
 
+/** Rank readability hotspots across code, tests, scripts and current documentation.
+ * Long lines and file size are review signals, not defects or coverage metrics.
+ */
+export function maintainabilityReport(root = repositoryRoot) {
+  const groups = [
+    ["source", ["src"], /\.(js|jsx|css)$/],
+    ["tests", ["test", "tests"], /\.(js|mjs|jsx)$/],
+    ["scripts", ["scripts"], /\.(js|mjs)$/],
+    ["documentation", ["docs"], /\.md$/],
+  ];
+  return Object.fromEntries(groups.map(([name, folders, pattern]) => {
+    const files = folders.flatMap(folder => listFiles(root, folder))
+      .filter(path => pattern.test(path))
+      .map(path => {
+        const lines = readFileSync(resolve(root, path), "utf8").split(/\r?\n/);
+        return {
+          path,
+          lines: lines.length,
+          longLines: lines.filter(line => line.length > 160).length,
+          veryLongLines: lines.filter(line => line.length > 300).length,
+        };
+      });
+    const bySize = [...files].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
+    const byDensity = [...files].sort((a, b) => b.veryLongLines - a.veryLongLines || a.path.localeCompare(b.path));
+    return [name, {
+      files: files.length,
+      lines: files.reduce((total, file) => total + file.lines, 0),
+      longLines: files.reduce((total, file) => total + file.longLines, 0),
+      veryLongLines: files.reduce((total, file) => total + file.veryLongLines, 0),
+      largest: bySize.slice(0, 5),
+      densest: byDensity.slice(0, 5),
+    }];
+  }));
+}
+
 // Keep the module importable by Node tests without running the CLI.
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  if(process.argv.includes("--inventory"))console.log(inventory());
  else{
   const result=audit();
   console.log(JSON.stringify(result,null,2));
+  console.log("MAINTAINABILITY", JSON.stringify(maintainabilityReport()));
   if(result.unindexed.length||result.broken.length||result.repositoryInventory.missing.length||result.repositoryInventory.stale.length||result.withoutHeader.length||result.genericHeaders.length)process.exitCode=1;
  }
 }

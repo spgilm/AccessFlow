@@ -2,6 +2,9 @@
 
 ## Source organization
 
+Write code for the next maintainer: use two-space indentation, descriptive names, one statement per line, and readable JSX. Break complex conditions into named functions or ordinary control flow. Document contracts and constraints where they matter; avoid narrating obvious assignments, repeating module summaries, or using release-status language in source comments. Follow the existing style for surrounding code. Keep historical evidence in the checkpoint and archive rather than embedding it in implementation comments. Do not assert human authorship or remove required attribution.
+
+
 Keep one responsibility per module. Separate pure data and transformations from React effects and view state. Prefer small named components over deeply nested or single-line functions. Extract shared behavior only after confirming that its semantics are identical. Preserve stable IDs, callback contracts, accessible names and historical record shape.
 
 Every new or materially changed module should explain its responsibility and boundaries at the top. Document exported functions/components and non-obvious private logic: parameters, return values, state ownership, effects, cleanup, validation, source provenance, security assumptions and invariants. Explain why a guard exists, not merely what the next line does. Add concise comments to tricky JSX sections, CSS cascade order and accessibility workarounds. Avoid repetitive generic v15 banners and comments that falsely imply safety guarantees.
@@ -90,3 +93,7 @@ CI 49845268252 failed exactly one assertion (distinct practice artwork). Laundry
 
 
 Pass 11 interactive expansion: extract Shop/Garden/Mosaic from MemberPlayLab into CorePlayWorlds without changing markup or reducers. Add a thirteenth optional world, Laundry room, with bounded reversible local item state, accessible native controls and no time pressure or records. Browser smoke retains the earlier seven-pair route/heap sample and adds another seven-pair block under the same session and viewport. Four additional tests target 320; all existing assertions remain. New CI required; no hardware, paid resources or real data.
+
+## Readability review
+
+The documentation audit now reports file sizes and counts of lines longer than 160 and 300 characters across source, tests, scripts and documentation. These are review priorities, not a lint gate: SVG paths, URLs and embedded fixtures can legitimately be long. Inspect the five largest and densest files in each group before selecting the next refactor. The play hub, accommodation controls, laundry reducer and tests were reformatted; pagination now clamps its visible page when options shrink. The laundry scene depicts all item positions without introducing another storage or scoring path. Repeated route profiling shares one measurement loop with the original sample counts preserved.
