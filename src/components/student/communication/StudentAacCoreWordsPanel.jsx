@@ -1,12 +1,8 @@
 /** Member-facing core vocabulary choices for AAC. Explicit selections communicate through supplied callbacks; display preferences affect cues, not the meaning of a selected word. */
 import IconSymbol from "../../shared/IconSymbol.jsx";
+import MemberMessageRehearsal from "./MemberMessageRehearsal.jsx";
 
-/**
- * StudentAacCoreWordsPanel
- *
- * Student-facing core words board.
- */
-export default function StudentAacCoreWordsPanel({ aacExpansionSettings, onSupportRequest }) {
+export default function StudentAacCoreWordsPanel({ aacExpansionSettings, onSupportRequest, displaySettings }) {
   const items = aacExpansionSettings?.coreWords ?? [];
 
   function recordItem(item) {
@@ -34,6 +30,7 @@ export default function StudentAacCoreWordsPanel({ aacExpansionSettings, onSuppo
           </button>
         ))}
       </div>
+      <MemberMessageRehearsal aacExpansionSettings={aacExpansionSettings} displaySettings={displaySettings} />
     </section>
   );
 }

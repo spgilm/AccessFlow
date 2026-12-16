@@ -155,6 +155,33 @@ try {
   assert.equal(performanceSamples.repeat.heapSamples.length,8);
   console.log("PROFILE member-route-transitions",JSON.stringify(performanceSamples));
   await writeFile(join(output,"member-route-performance.json"),JSON.stringify(performanceSamples,null,2));
+  // Measure retained heap after explicit collection separately from the latency profile.
+  async function collectedHeap() {
+    await send("HeapProfiler.collectGarbage");
+    const usage = await send("Runtime.getHeapUsage");
+    assert.ok(Number.isFinite(usage.usedSize) && usage.usedSize > 0);
+    return { usedSize: usage.usedSize, totalSize: usage.totalSize };
+  }
+  const retainedHeap = [await collectedHeap()];
+  for (let block = 0; block < 2; block++) {
+    for (let pair = 0; pair < 7; pair++) {
+      for (const route of ["board", "choose"]) {
+        await evaluate(`(async () => {
+          const button = [...document.querySelectorAll('.af-member-navigation button[data-member-route]')]
+            .find(entry => entry.dataset.memberRoute === ${JSON.stringify(route)} && entry.getClientRects().length);
+          if (!button) throw Error("Missing heap profiling route");
+          button.click();
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          if (document.querySelector('.student-flow')?.dataset.memberPage !== ${JSON.stringify(route)}) {
+            throw Error("Heap profiling route did not commit");
+          }
+        })()`);
+      }
+    }
+    retainedHeap.push(await collectedHeap());
+  }
+  console.log("PROFILE retained-heap", JSON.stringify({ pairsPerBlock: 7, samples: retainedHeap }));
+  await writeFile(join(output, "member-retained-heap.json"), JSON.stringify(retainedHeap, null, 2));
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel after profiling");
   for(const theme of ["light","dark"]) {
     const current=await evaluate("document.documentElement.dataset.theme");
@@ -723,6 +750,20 @@ try {
   await poll(()=>evaluate("document.querySelector('.af-social-practice [role=status]')?.textContent==='You can say no to touch.'"),"non-graded rehearsal feedback");
   assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeRehearsal);
   await auditExpanded("member-social-practice",".af-social-practice",5);
+  await resize(1440,900);
+  await evaluate("document.querySelector('.af-message-rehearsal').open=true");
+  await click(".af-message-rehearsal .aac-grid button", "Help");
+  await click(".af-message-rehearsal .aac-grid button", "More");
+  await poll(() => evaluate("document.querySelector('.af-message-rehearsal .aac-message-display').textContent === 'Help More'"), "private message draft");
+  await click(".af-message-rehearsal button", "Undo practice word");
+  await click(".af-message-rehearsal button", "Show message");
+  await poll(() => evaluate("document.querySelector('.af-message-rehearsal .aac-message-display h3')?.textContent === 'Help'"), "show private message");
+  assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"), beforeRehearsal);
+  await click(".af-message-rehearsal button", "Edit message");
+  await auditExpanded("member-message-rehearsal", ".af-message-rehearsal", 6);
+  await click(".af-message-rehearsal button", "Stop message practice");
+  assert.equal(await evaluate("document.querySelector('.af-message-rehearsal .aac-message-display').textContent"), "Choose words");
+  await evaluate("document.querySelector('.af-message-rehearsal').open=false");
   await resize(1440,900);
   await click(".af-social-practice button","Stop practice");
   assert.equal(await evaluate("document.querySelector('.af-social-practice select').value"),"");

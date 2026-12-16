@@ -11,3 +11,7 @@ Add Plan an outing, a local four-stage rehearsal with optional packing and accom
 ## Maintenance priorities
 
 The verified readability report covers 327 source files, 99 tests, 3 scripts and 44 documents. Continue reviewing dense residential care/bed-check components, App.jsx, browser smoke and current guides. Long lines are review signals, not defects. Preserve all 397 catalog concepts, profile isolation, privacy, refusal and historical record integrity. Main-only guarded fast-forward; no backend or real data changes. See [maintenance](../development/MAINTENANCE_GUIDE.md), [current system](../development/CURRENT_SYSTEM.md), [inventory](../development/REPOSITORY_INVENTORY.md) and [history](../archive/DEVELOPMENT_HISTORY.md).
+
+## Current work
+
+Commit 804036e reached the browser stage of CI 49858828251 with earlier stages successful. Added private AAC message rehearsal, six unit tests (334 target), browser checks for local-only draft, editing and explicit display, and separate CDP collected-heap samples. Reformatted historical bed-check report presentation. Await completed CI for both revisions; no additional paid resources or dependencies.

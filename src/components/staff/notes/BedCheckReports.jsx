@@ -63,19 +63,68 @@ function TrendRows({ rows }) {
   );
 }
 
-/** Render read-only historical projections and cutoff controls. Parent owns period, cutoff and printing. */
-export function HistoryPanel({profiles,unit,date,now,period,setPeriod,onPrint,cutoffDate,setCutoffDate}){
- const trend=useMemo(()=>bedCheckNightTrend(profiles,unit,date,period,now),[profiles,unit,date,period,now]);
- const history=useMemo(()=>bedCheckHistory(profiles,unit,date,period,now),[profiles,unit,date,period,now]);
- return <details className="af-night-history"><summary>Historical sleep observations</summary>
-  <label>Reporting period<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="week">Seven nights ending selected date</option><option value="month">Month to selected date</option></select></label>
-  <label>Recorded through (UTC, optional)<input className="af-night-history-cutoff" type="date" value={cutoffDate} onChange={e=>setCutoffDate(e.target.value)}/></label>
-  {cutoffDate?<button type="button" className="secondary-button" onClick={()=>setCutoffDate("")}>Use latest recorded checks</button>:null}
-  <p>{history.start} through {history.end} · night-start dates</p><button type="button" className="secondary-button" onClick={onPrint}>Print historical report</button>
-  <p className="field-help">Counts are scheduled point observations, not continuous sleep duration. Suggested statuses never contribute to observed counts. LOA range coverage is separate. Historical corrections use the latest eligible recorded entry. A UTC recording cutoff excludes later-created charts and later-recorded entries; future slots are not classified as due before that cutoff.</p>
-  {history.members.length?<div className="af-night-history-grid">{history.members.map(m=><section key={m.memberId} className="af-night-history-card"><h4>{m.name}</h4><p>{m.nights} recorded night schedules · {m.scheduled} scheduled checks</p><dl>{Object.entries({asleep:"Asleep observations",awake:"Awake observations",toilet:"Toilet observations",other:"Other observations",loa:"LOA entries",unobserved:"Not observed entries",loaRangeDue:"Due LOA range slots",actionableDue:"Due without entry or range",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{m[k]}</dd></div>)}</dl></section>)}</div>:<p>No saved charts in this period.</p>}
-  {trend.length?<section className="af-night-trend-panel"><h3>Night-by-night observation trends</h3><TrendRows rows={trend}/></section>:null}
- </details>;
+/** Report filters are controlled by the parent; projections never write records. */
+export function HistoryPanel({
+  profiles, unit, date, now, period, setPeriod, onPrint, cutoffDate, setCutoffDate,
+}) {
+  const trend = useMemo(
+    () => bedCheckNightTrend(profiles, unit, date, period, now),
+    [profiles, unit, date, period, now]
+  );
+  const history = useMemo(
+    () => bedCheckHistory(profiles, unit, date, period, now),
+    [profiles, unit, date, period, now]
+  );
+  const labels = {
+    asleep: "Asleep observations", awake: "Awake observations", toilet: "Toilet observations",
+    other: "Other observations", loa: "LOA entries", unobserved: "Not observed entries",
+    loaRangeDue: "Due LOA range slots", actionableDue: "Due without entry or range", upcoming: "Upcoming",
+  };
+
+  return (
+    <details className="af-night-history">
+      <summary>Historical sleep observations</summary>
+      <label>
+        Reporting period
+        <select value={period} onChange={event => setPeriod(event.target.value)}>
+          <option value="week">Seven nights ending selected date</option>
+          <option value="month">Month to selected date</option>
+        </select>
+      </label>
+      <label>
+        Recorded through (UTC, optional)
+        <input className="af-night-history-cutoff" type="date" value={cutoffDate}
+          onChange={event => setCutoffDate(event.target.value)} />
+      </label>
+      {cutoffDate ? (
+        <button type="button" className="secondary-button" onClick={() => setCutoffDate("")}>Use latest recorded checks</button>
+      ) : null}
+      <p>{history.start} through {history.end} · night-start dates</p>
+      <button type="button" className="secondary-button" onClick={onPrint}>Print historical report</button>
+      <p className="field-help">Counts are scheduled point observations, not continuous sleep duration. Suggested statuses never contribute to observed counts. LOA range coverage is separate. Historical corrections use the latest eligible recorded entry. A UTC recording cutoff excludes later-created charts and later-recorded entries; future slots are not classified as due before that cutoff.</p>
+      {history.members.length ? (
+        <div className="af-night-history-grid">
+          {history.members.map(member => (
+            <section key={member.memberId} className="af-night-history-card">
+              <h4>{member.name}</h4>
+              <p>{member.nights} recorded night schedules · {member.scheduled} scheduled checks</p>
+              <dl>
+                {Object.entries(labels).map(([key, label]) => (
+                  <div key={key}><dt>{label}</dt><dd>{member[key]}</dd></div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      ) : <p>No saved charts in this period.</p>}
+      {trend.length ? (
+        <section className="af-night-trend-panel">
+          <h3>Night-by-night observation trends</h3>
+          <TrendRows rows={trend} />
+        </section>
+      ) : null}
+    </details>
+  );
 }
 
 /** Render the requested print projection from supplied chart or historical profiles; no recording side effects. */

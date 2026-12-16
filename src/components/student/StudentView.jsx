@@ -478,6 +478,8 @@ useEffect(() => {
             >
               {displaySettings?.showCoreWordsPanel !== false ? (
                 <StudentAacCoreWordsPanel
+                  key={profile?.id}
+                  displaySettings={displaySettings}
                   aacExpansionSettings={aacExpansionSettings}
                   onSupportRequest={onSupportRequest}
                 />

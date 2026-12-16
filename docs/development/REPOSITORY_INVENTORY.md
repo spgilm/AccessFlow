@@ -304,6 +304,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/student/communication/StudentStuckPathway.jsx`](../../src/components/student/communication/StudentStuckPathway.jsx)
 - [`src/components/student/communication/StudentVocationalTaskPanel.jsx`](../../src/components/student/communication/StudentVocationalTaskPanel.jsx)
 - [`src/components/student/communication/StudentYesNoPanel.jsx`](../../src/components/student/communication/StudentYesNoPanel.jsx)
+- [`src/components/student/communication/MemberMessageRehearsal.jsx`](../../src/components/student/communication/MemberMessageRehearsal.jsx)
 
 ### `src/components/student/games`
 
@@ -523,6 +524,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/dwellSelection.js`](../../src/utils/dwellSelection.js)
 - [`src/utils/laundryPlay.js`](../../src/utils/laundryPlay.js)
 - [`src/utils/outingPlay.js`](../../src/utils/outingPlay.js)
+- [`src/utils/messageRehearsal.js`](../../src/utils/messageRehearsal.js)
 
 ### `test`
 
@@ -601,6 +603,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/dwell-selection.test.js`](../../test/dwell-selection.test.js)
 - [`test/idd-laundry-play.test.js`](../../test/idd-laundry-play.test.js)
 - [`test/idd-outing-play.test.js`](../../test/idd-outing-play.test.js)
+- [`test/idd-message-rehearsal.test.js`](../../test/idd-message-rehearsal.test.js)
 
 ### `tests`
 
