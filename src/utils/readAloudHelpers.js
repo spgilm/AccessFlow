@@ -114,6 +114,7 @@ export function createMemberAudioCoordinator(){
    return true;
   },
   release(owner){if(active?.owner===owner){active=null;return true;}return false;},
+  isActive(){return active!==null;},
   stop(){const previous=active;active=null;previous?.stop();},
  };
 }
