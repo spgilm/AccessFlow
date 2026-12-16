@@ -512,6 +512,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/workspaceReview.js`](../../src/utils/workspaceReview.js)
 - [`src/utils/supportChoiceEvent.js`](../../src/utils/supportChoiceEvent.js)
 - [`src/utils/timerState.js`](../../src/utils/timerState.js)
+- [`src/utils/memberAccessPreferences.js`](../../src/utils/memberAccessPreferences.js)
 
 ### `test`
 
@@ -586,6 +587,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)
 - [`test/support-choice-event.test.js`](../../test/support-choice-event.test.js)
 - [`test/timer-state.test.js`](../../test/timer-state.test.js)
+- [`test/member-access-preferences.test.js`](../../test/member-access-preferences.test.js)
 
 ### `tests`
 

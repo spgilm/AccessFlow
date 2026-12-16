@@ -2,6 +2,7 @@
 import IconSymbol from "../../shared/IconSymbol.jsx";
 import {scannerCanAutoAdvance,stepScanIndex} from "../../../utils/voluntarySupport.js";
 import {supportChoiceEvent} from "../../../utils/supportChoiceEvent.js";
+import {memberAccessPreferences,scanSpeedOptions} from "../../../utils/memberAccessPreferences.js";
 
 import { useEffect, useState } from "react";
 
@@ -14,18 +15,19 @@ const scannerItems = [
   { id: "board", label: "Board", emoji: "💬", icon: "comment" },
 ];
 
-export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false }) {
+export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false, displaySettings, onAccessPreferenceChange }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanIndex, setScanIndex] = useState(0);
-  const [scanSpeed, setScanSpeed] = useState(1500);
+  const {switchScanSpeed:scanSpeed,switchManualOnly}=memberAccessPreferences(displaySettings);
+  const manualOnly=reduceMotion||switchManualOnly;
   const items = scannerItems;
 
   // A reduced-motion preference change disarms automatic scanning; turning
   // the preference off later must not silently resume a previous session.
-  useEffect(()=>{if(reduceMotion)setIsScanning(false);},[reduceMotion]);
+  useEffect(()=>{if(manualOnly)setIsScanning(false);},[manualOnly]);
 
   useEffect(() => {
-    if (!scannerCanAutoAdvance(isScanning,reduceMotion)) {
+    if (!scannerCanAutoAdvance(isScanning,manualOnly)) {
       return undefined;
     }
 
@@ -34,7 +36,7 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
     }, scanSpeed);
 
     return () => window.clearInterval(timer);
-  }, [isScanning, items.length, scanSpeed, reduceMotion]);
+  }, [isScanning, items.length, scanSpeed, manualOnly]);
 
   /** Emit only an explicit choice; automatic or manual highlighting never records. */
   function selectItem(item = items[scanIndex]) {
@@ -50,24 +52,25 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
       </div>
 
       <div className="switch-scanner-controls">
-        <button type="button" className="secondary-button" disabled={reduceMotion} onClick={() => setIsScanning((current) => !current)}>
-          {isScanning && !reduceMotion ? "Pause scan" : "Start scan"}
+        <button type="button" className="secondary-button" disabled={manualOnly} onClick={() => setIsScanning((current) => !current)}>
+          {isScanning && !manualOnly ? "Pause scan" : "Start scan"}
         </button>
         <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,-1,items.length))}>Previous choice</button>
         <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,1,items.length))}>Next choice</button>
         <p className="field-help" aria-live="off">Highlighted: {items[scanIndex].label} ({scanIndex+1} of {items.length})</p>
-        {reduceMotion?<p className="field-help">Automatic scanning is off for reduced motion. Use Previous choice or Next choice.</p>:null}
+        {manualOnly?<p className="field-help">Automatic scanning is off. Use Previous choice or Next choice.</p>:null}
         <button type="button" className="primary-wide-button" onClick={() => selectItem()}>
           Select highlighted
         </button>
         <label>
           Scan speed
-          <select value={scanSpeed} onChange={(event) => setScanSpeed(Number(event.target.value))}>
-            <option value="4000">Extra slow</option>
-            <option value="2200">Slow</option>
-            <option value="1500">Medium</option>
-            <option value="900">Fast</option>
+          <select value={scanSpeed} onChange={event=>onAccessPreferenceChange?.("switchScanSpeed",Number(event.target.value))}>
+            {scanSpeedOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
+        </label>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={switchManualOnly} onChange={event=>onAccessPreferenceChange?.("switchManualOnly",event.target.checked)}/>
+          <span>Manual scanning only</span>
         </label>
       </div>
 

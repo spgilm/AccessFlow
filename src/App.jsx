@@ -15,6 +15,7 @@ import { canOpenStaff, deploymentMode } from "./utils/deploymentMode.js";
 import { starterProfiles } from "./data/starterProfiles.js";
 import { getIndependenceSettings } from "./data/independenceSettings.js";
 import { getDisplaySettings } from "./data/displaySettings.js";
+import {updateMemberAccessPreference} from "./utils/memberAccessPreferences.js";
 import { getStaffSecurity } from "./data/securitySettings.js";
 import { getRolePermissions } from "./data/rolePermissions.js";
 import { buildHandoffReport } from "./utils/handoffReport.js";
@@ -627,6 +628,7 @@ const {
           choiceBoardItems={choiceBoardItems}
           independenceSettings={getIndependenceSettings(selectedProfile)}
           displaySettings={displaySettings}
+          onAccessPreferenceChange={(key,value)=>setProfiles(current=>updateMemberAccessPreference(current,selectedProfile?.id,key,value))}
           transitionSettings={transitionSettings}
           reinforcementSettings={reinforcementSettings}
           communicationSupportSettings={communicationSupportSettings}

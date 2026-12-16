@@ -131,7 +131,7 @@ try {
     }
     for(let i=0;i<2;i++){await transition("board");await transition("choose");}
     for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));}
-    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples};
+    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
   })()`);
   assert.equal(performanceSamples.samples.board.length,7);
   assert.equal(performanceSamples.samples.choose.length,7);
@@ -598,6 +598,35 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.regulation-pathway-panel [aria-label=\\\"Optional regulation responses\\\"] button').length"),3);
   assert.equal(await evaluate("Boolean(document.querySelector('.sensory-panel > button'))"),true);
   await auditExpanded("member-voluntary-regulation",".regulation-pathway-panel",3);
+  const scanRoot=".switch-scanner-panel";
+  const highlighted=()=>evaluate("document.querySelector('.switch-scan-choice[aria-current=true]')?.getAttribute('aria-label')");
+  await poll(()=>evaluate("Boolean(document.querySelector('.switch-scanner-panel select')?.getClientRects().length)"),"visible switch scanner");
+  const beforeScan=await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent");
+  assert.equal(await highlighted(),"Help");
+  await click(scanRoot+" button","Previous choice");
+  await poll(async()=>await highlighted()==="Board","scan wraps backward");
+  await click(scanRoot+" button","Next choice");
+  await poll(async()=>await highlighted()==="Help","scan wraps forward");
+  assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeScan);
+  await evaluate("(()=>{const s=document.querySelector('.switch-scanner-panel select');s.value='4000';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-panel select').value==='4000'"),"member preferred scan speed");
+  await click(scanRoot+" button","Start scan");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-controls button').textContent.trim()==='Pause scan'"),"automatic scanning armed");
+  await evaluate("document.querySelector('.switch-scanner-panel input[type=checkbox]').click()");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-controls button').disabled"),"manual preference disarms scanning");
+  await evaluate("document.querySelector('.switch-scanner-panel input[type=checkbox]').click()");
+  await poll(()=>evaluate("!document.querySelector('.switch-scanner-controls button').disabled&&document.querySelector('.switch-scanner-controls button').textContent.trim()==='Start scan'"),"manual preference removal does not resume scanning");
+  await evaluate("document.querySelector('.communication-repair-panel input[type=checkbox]').click()");
+  await evaluate("(()=>{const s=document.querySelector('.communication-repair-panel select');s.value='pictures';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.communication-repair-panel select').value==='pictures'&&document.querySelector('.communication-repair-panel').textContent.includes('Not understood?')"),"member communication preferences");
+  assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeScan);
+  await auditExpanded("member-scanner-controls",".switch-scanner-controls",5);
+  await click(".workflow-tabs button","Help");
+  await click(".workflow-tabs button","Calm");
+  await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-panel select')?.value==='4000'&&document.querySelector('.communication-repair-panel select')?.value==='pictures'"),"preferences retained after route remount");
+  assert.equal(await highlighted(),"Help");
+  console.log("PASS member scanner navigation, disarming and persistent communication preferences");
   console.log("PASS member autonomy and voluntary regulation controls");
   // Exercise real community cards and local-only social rehearsal on the member's Talk route.
   await resize(1440,900);

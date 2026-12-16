@@ -65,3 +65,8 @@ Pass 5 verified: CI 49829638456, 295 tests and 726 populated audits, zero failur
 ## Maintenance pass 7
 
 Pass 6 verified at CI 49833564527: 297 tests, 726 geometry audits, no failures/skips/overflow. Timer transitions are pure and the interval now depends on running state/duration rather than each remaining-second update; visible action labels match the native button name. Timing remains a best-effort UI countdown, not a clinical clock; background throttling may delay ticks. Manual scan movement wraps both directions, extra-slow timing is available, a text highlight indicates position without repetitive live announcements, and reduced motion disarms auto scanning. No selection is recorded merely by highlighting. Four authored tests and timer browser assertions require CI. No runtime gain measured.
+
+
+## Maintenance pass 8
+
+Pass 7 verified: CI 49834921478, 301 unit tests / 726 populated audits, zero failures/skips/overflow. Member access preference normalization and targeted updates are pure, allowlisted and use existing display settings storage, not new local storage keys. Member pace/manual-only, short repair instructions and partner preference are distinct from support events. Staff can view and edit the same bounded preferences; no diagnosis or consent is inferred. Guided scenarios retain settings only in their own session, public demo uses isolated browser persistence, workspace remains memory-only. A single optional browser heap sample is diagnostic only and cannot establish a leak or improvement. Three authored tests and new browser assertions need CI. No added dependencies or backend changes.

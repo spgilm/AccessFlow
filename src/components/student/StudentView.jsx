@@ -86,6 +86,7 @@ export default function StudentView({
   choiceBoardItems,
   independenceSettings,
   displaySettings,
+  onAccessPreferenceChange,
   transitionSettings,
   reinforcementSettings,
   communicationSupportSettings,
@@ -686,11 +687,11 @@ useEffect(() => {
 
 
               {displaySettings?.showCommunicationRepairPanel !== false ? (
-                <StudentCommunicationRepairPanel onSupportRequest={onSupportRequest} />
+                <StudentCommunicationRepairPanel onSupportRequest={onSupportRequest} displaySettings={displaySettings} onAccessPreferenceChange={onAccessPreferenceChange} />
               ) : null}
 
               {displaySettings?.showSwitchScannerPanel !== false ? (
-                <StudentSwitchScannerPanel key={profile?.id} onSupportRequest={onSupportRequest} reduceMotion={Boolean(displaySettings?.reduceMotion)} />
+                <StudentSwitchScannerPanel key={profile?.id} onSupportRequest={onSupportRequest} reduceMotion={Boolean(displaySettings?.reduceMotion)} displaySettings={displaySettings} onAccessPreferenceChange={onAccessPreferenceChange} />
               ) : null}
             </ToolGroup>
           ) : null}

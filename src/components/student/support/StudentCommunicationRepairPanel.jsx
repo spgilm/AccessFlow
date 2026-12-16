@@ -2,16 +2,29 @@
 import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
 
 import { repairMessages } from "../../../data/communicationRepairMessages.js";
+import {memberAccessPreferences,partnerOptions} from "../../../utils/memberAccessPreferences.js";
 
-export default function StudentCommunicationRepairPanel({ onSupportRequest }) {
+export default function StudentCommunicationRepairPanel({ onSupportRequest,displaySettings,onAccessPreferenceChange }) {
+  const {easyReadCommunication,communicationPartnerPreference}=memberAccessPreferences(displaySettings);
   return (
     <section className="student-communication-panel communication-repair-panel" aria-labelledby="communication-repair-heading">
       <div>
         <p className="eyebrow">Repair</p>
         <h3 id="communication-repair-heading">Help me say it</h3>
-        <p className="field-help">Use this when people do not understand the message.</p>
+        <p className="field-help">{easyReadCommunication?"Not understood? Choose what helps.":"Use this when people do not understand the message."}</p>
       </div>
 
+      <label className="checkbox-row">
+        <input type="checkbox" checked={easyReadCommunication} onChange={event=>onAccessPreferenceChange?.("easyReadCommunication",event.target.checked)}/>
+        <span>Use short instructions</span>
+      </label>
+      <label>
+        How I like people to communicate
+        <select value={communicationPartnerPreference} onChange={event=>onAccessPreferenceChange?.("communicationPartnerPreference",event.target.value)}>
+          {partnerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
+      <p className="field-help">This is a saved preference. Choose a message below to make a request now.</p>
       <SupportChoiceGrid items={repairMessages} eventType="communication-repair" labelPrefix="Communication repair" onSupportRequest={onSupportRequest} />
     </section>
   );

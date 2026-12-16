@@ -4,8 +4,10 @@
  */
 import {studentNavigationPresets} from "../../../data/displaySettings.js";
 import {visualPreferenceOptions} from "../../../utils/visualPreferences.js";
+import {memberAccessPreferences,scanSpeedOptions,partnerOptions} from "../../../utils/memberAccessPreferences.js";
 
 export default function MemberDisplaySettings({displaySettings,selectedProfile,onUpdateProfile,updateDisplaySetting}){
+ const access=memberAccessPreferences(displaySettings);
  return (
  <fieldset className="independence-settings display-settings">
   <legend>Student display and access settings</legend>
@@ -240,8 +242,22 @@ export default function MemberDisplaySettings({displaySettings,selectedProfile,o
     </small>
   </label>
 
+  <label>
+    Preferred scan speed
+    <select value={access.switchScanSpeed} onChange={event=>updateDisplaySetting("switchScanSpeed",Number(event.target.value))}>
+      {scanSpeedOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  </label>
+  <label>
+    Communication partner preference
+    <select value={access.communicationPartnerPreference} onChange={event=>updateDisplaySetting("communicationPartnerPreference",event.target.value)}>
+      {partnerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  </label>
   {[
     ["reduceMotion", "Reduce motion"],
+    ["switchManualOnly", "Manual scanning only"],
+    ["easyReadCommunication", "Use short communication instructions"],
     ["confirmBeforeMajorActions", "Confirm before major actions"],
     ["playAudioFeedback", "Play audio feedback"],
     ["showProgress", "Show progress bar"],

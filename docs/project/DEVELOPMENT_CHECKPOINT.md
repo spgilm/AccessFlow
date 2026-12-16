@@ -1,10 +1,10 @@
 # Current recovery checkpoint
 
-**Last verified CI baseline:** `1f7502c5b4d38c263ca72d2e10355248f58250e7`, [CI 49833564527](https://github.com/spgilm/AccessFlow/actions/runs/49833564527), job 153547791415: 297 passing tests, 726 populated geometry audits, zero failures/skips/overflow. 44/44 documents, 428/428 paths, 317 modules with no missing/generic headers. Clean demo JS 648.11 kB (190.23 gzip), CSS 232.39 kB, member 162.74 kB, staff 335.42 kB, care 167.16 kB. Synthetic projection median 16.139904 ms direct / 0.041313 ms cached, browser board/choose medians 33.5/33.0 ms. Not real-world latency. Actual Render revision not verified.
+**Last verified CI baseline:** `6895c27cd40f0f637aeb3b5dfb4192c128f681f7`, [CI 49834921478](https://github.com/spgilm/AccessFlow/actions/runs/49834921478), job 153552590158: 301 tests, 726 populated geometry audits, no failures/skips/overflow; native timer assertions passed. 44/44 docs, 430/430 paths, 318 modules and no missing/generic headers. Clean demo JS 648.11 kB (190.23 gzip), CSS 232.39 kB, member 163.76 kB, staff 335.42 kB, care 167.16 kB. Synthetic Node v22.24.0 projection median 19.909836 ms direct / 0.050633 ms cached; browser board/choose medians 33.4/33.2 ms, one board sample 125.1 ms. Actual Render revision not checked.
 
 ## Current maintenance pass
 
-Extract pure countdown state and retain one interval per running period; add visible action labels and validate duration. Add backward manual scanning, extra-slow pace and visible highlighted choice; disarm automatic scanning when reduced motion is enabled. Reuse the existing support event formatter and key waiting panel by member to avoid transient timer carryover. Four new unit tests (target 301), additional native timer smoke assertions; verify complete CI. No clinical interpretation, automatic recording, hardware integration or measured speed claim.
+Add allowlisted member access preference updates by stable profile ID, reuse existing display settings storage, normalize saved scanning pace/manual mode, offer short communication guidance and a member-selected partner preference. Staff configuration uses same vocabulary. Separate pure settings rules and document contracts. Three authored tests (target 304), new browser manual-scanning/remount assertions and geometry audit, optional Chromium heap sample (not a leak test). Verify CI before claiming new baseline. Actual hardware, participant validation and workspace durable persistence not established.
 
 ## Recovery and next work
 
