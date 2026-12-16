@@ -104,3 +104,20 @@ export async function generateActivityFromTask(taskText, options = {}) {
     })),
   };
 }
+
+/** Local discoverability for authored tasks. Never infers a procedure from partial text.
+ * Returns canonical task names, preserving the exact generator's fallback behavior. */
+export function suggestedTaskNames(text,limit=4){
+ const query=normalizeTaskText(String(text??"")).trim();
+ if(!query)return [];
+ const tokens=query.split(/\s+/).filter(Boolean);
+ const seen=new Set(),result=[];
+ for(const [key,row] of Object.entries(activityTemplates)){
+  const canonical=row.aliasOf??key;
+  if(seen.has(canonical)||!tokens.every(token=>key.split(" ").some(word=>word.startsWith(token))))continue;
+  if(!Object.hasOwn(activityTemplates,canonical))continue;
+  seen.add(canonical);
+  result.push({taskText:canonical,label:activityTemplates[canonical].label,emoji:activityTemplates[canonical].emoji});
+ }
+ return result.slice(0,Math.max(0,Math.min(8,Number.isInteger(limit)?limit:4)));
+}
