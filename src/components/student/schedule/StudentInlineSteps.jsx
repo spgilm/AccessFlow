@@ -5,7 +5,7 @@ import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
-import {startExplicitSpeech} from "../../../utils/readAloudHelpers.js";
+import {startExplicitSpeech,memberAudioCoordinator} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration from "../MemberIllustration.jsx";
 import MemberScene from "../MemberScene.jsx";
 
@@ -43,22 +43,23 @@ export default function StudentInlineSteps({
   const [taskMessage,setTaskMessage]=useState("");
   const [quickTalkOpen,setQuickTalkOpen]=useState(false);
   useEffect(()=>{setTaskMessage("");setQuickTalkOpen(false);},[activity?.id]);
-  const ownedSpeech=useRef(null),startTimer=useRef(null);
+  const ownedSpeech=useRef(null),startTimer=useRef(null),audioOwner=useRef({});
   function clearStartTimer(){if(startTimer.current!==null){clearTimeout(startTimer.current);startTimer.current=null;}}
   function stopSpeech(){
+    memberAudioCoordinator.release(audioOwner.current);
     clearStartTimer();
     if(ownedSpeech.current){ownedSpeech.current=null;globalThis.speechSynthesis?.cancel();}
   }
   useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech]);
   function speak(text=stepSpeechText(activity?.steps?.[index])){
     if(!text)return;
-    stopSpeech();setSpeechStatus("Starting speech.");
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting speech.");
     const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem,forceDefault,
       onOwned:u=>{ownedSpeech.current=u;startTimer.current=setTimeout(()=>{if(ownedSpeech.current===u){stopSpeech();setSpeechStatus("Speech did not start. Try the browser default voice or show the written instruction.");}},5000);},onStart:u=>{if(ownedSpeech.current===u){clearStartTimer();setSpeechStatus("Speaking.");}},
-      onEnd:u=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;setSpeechStatus("Finished reading.");}},
-      onError:(u,error)=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;setSpeechStatus("Speech could not play ("+error+").");}}});
-    if(result.kind==="loading"||result.kind==="no-local")setSpeechStatus("No local voice ready. Try again or allow the system voice.");
-    if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();ownedSpeech.current=null;setSpeechStatus("Speech could not start.");}
+      onEnd:u=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Finished reading.");}},
+      onError:(u,error)=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Speech could not play ("+error+").");}}});
+    if(result.kind==="loading"||result.kind==="no-local"){memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("No local voice ready. Try again or allow the system voice.");}
+    if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Speech could not start.");}
   }
   function speakStep(){speak();}
   useEffect(()=>{const hide=()=>{if(document.hidden){stopSpeech();setSpeechStatus("Audio stopped when the page became hidden.");}};document.addEventListener("visibilitychange",hide);return ()=>document.removeEventListener("visibilitychange",hide);},[]);
