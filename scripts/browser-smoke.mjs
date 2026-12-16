@@ -163,7 +163,7 @@ try {
     return { usedSize: usage.usedSize, totalSize: usage.totalSize };
   }
   const retainedHeap = [await collectedHeap()];
-  for (let block = 0; block < 2; block++) {
+  for (let block = 0; block < 4; block++) {
     for (let pair = 0; pair < 7; pair++) {
       for (const route of ["board", "choose"]) {
         await evaluate(`(async () => {
@@ -344,6 +344,27 @@ try {
   await click(".af-world-back", "Back");
   await click(".af-extra-world-picker button", "Plan an outing");
   await poll(() => evaluate("document.querySelector('.af-outing [role=status]').textContent === 'Plan · Choose a place'"), "outing resets on exit");
+  await click(".af-world-back", "Back");
+  await click(".af-extra-world-picker button", "Pack a lunch");
+  await poll(() => evaluate("document.querySelector('.af-lunch [role=status]')?.textContent === 'Choose what to pack'"), "fresh lunch");
+  await click(".af-lunch .af-world-tiles button", "Lunch bag");
+  await click(".af-lunch .af-world-tiles button", "Apple");
+  await click(".af-lunch .af-world-tiles button", "Water");
+  await poll(() => evaluate("document.querySelector('.af-lunch').textContent.includes('Inside: Apple, Water')"), "packed lunch");
+  await auditExpanded("extra-play-lunch", ".af-lunch", 10);
+  await click(".af-lunch .af-world-actions button", "Close lunch");
+  await poll(() => evaluate("document.querySelector('.af-lunch [role=status]').textContent === 'Lunch packed'"), "closed lunch");
+  await click(".af-lunch .af-world-actions button", "Take a break");
+  await poll(() => evaluate("document.querySelector('.af-lunch [role=status]').textContent === 'Resume when you want.'"), "lunch break");
+  await click(".af-lunch .af-world-actions button", "Resume");
+  await click(".af-lunch .af-world-actions button", "Open lunch");
+  await click(".af-lunch .af-world-tiles button", "Apple");
+  await poll(() => evaluate("document.querySelector('.af-lunch').textContent.includes('Inside: Water')"), "remove packed item");
+  await click(".af-lunch .af-world-actions button", "Undo last change");
+  await poll(() => evaluate("document.querySelector('.af-lunch').textContent.includes('Inside: Apple, Water')"), "undo lunch change");
+  await click(".af-world-back", "Back");
+  await click(".af-extra-world-picker button", "Pack a lunch");
+  await poll(() => evaluate("document.querySelector('.af-lunch').textContent.includes('Inside: Nothing packed')"), "fresh lunch on re-entry");
   await click(".af-world-back", "Back");
   await click(".af-more-worlds","Fewer worlds");
   await evaluate("document.querySelector('.af-member-practice').open=true");

@@ -192,6 +192,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/staff/notes/SubmittedForm.jsx`](../../src/components/staff/notes/SubmittedForm.jsx)
 - [`src/components/staff/notes/UnitBedChecks.jsx`](../../src/components/staff/notes/UnitBedChecks.jsx)
 - [`src/components/staff/notes/bedCheckLabels.js`](../../src/components/staff/notes/bedCheckLabels.js)
+- [`src/components/staff/notes/BedCheckRecordingCards.jsx`](../../src/components/staff/notes/BedCheckRecordingCards.jsx)
 
 ### `src/components/staff/operations`
 
@@ -322,6 +323,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/student/games/CorePlayWorlds.jsx`](../../src/components/student/games/CorePlayWorlds.jsx)
 - [`src/components/student/games/LaundryWorld.jsx`](../../src/components/student/games/LaundryWorld.jsx)
 - [`src/components/student/games/OutingWorld.jsx`](../../src/components/student/games/OutingWorld.jsx)
+- [`src/components/student/games/LunchWorld.jsx`](../../src/components/student/games/LunchWorld.jsx)
 
 ### `src/components/student/profile`
 
@@ -525,6 +527,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/laundryPlay.js`](../../src/utils/laundryPlay.js)
 - [`src/utils/outingPlay.js`](../../src/utils/outingPlay.js)
 - [`src/utils/messageRehearsal.js`](../../src/utils/messageRehearsal.js)
+- [`src/utils/lunchPlay.js`](../../src/utils/lunchPlay.js)
 
 ### `test`
 
@@ -604,6 +607,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/idd-laundry-play.test.js`](../../test/idd-laundry-play.test.js)
 - [`test/idd-outing-play.test.js`](../../test/idd-outing-play.test.js)
 - [`test/idd-message-rehearsal.test.js`](../../test/idd-message-rehearsal.test.js)
+- [`test/idd-lunch-play.test.js`](../../test/idd-lunch-play.test.js)
 
 ### `tests`
 

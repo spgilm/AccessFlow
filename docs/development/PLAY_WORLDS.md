@@ -1,6 +1,6 @@
 # Play worlds: member and developer reference
 
-Open **Play → Play worlds**. The first three worlds are visible immediately; **More play worlds** reveals eleven more. Reduced-choice profiles page through the extra worlds. Back exits a world and returns focus to its launcher. Switching worlds discards local play state. There is no automatic performance record, real purchase, clinical score or required educational outcome.
+Open **Play → Play worlds**. The first three worlds are visible immediately; **More play worlds** reveals twelve more. Reduced-choice profiles page through the extra worlds. Back exits a world and returns focus to its launcher. Switching worlds discards local play state. There is no automatic performance record, real purchase, clinical score or required educational outcome.
 
 | World | Member actions | State and scene |
 |---|---|---|
@@ -18,13 +18,15 @@ Open **Play → Play worlds**. The first three worlds are visible immediately; *
 | My town | Visit five destinations, choose an activity | Local place and activity; no location collection or real travel. |
 | Laundry room | Select clothes, move forward/back, undo, reset | Three independent items and four fictional stages. |
 | Plan an outing | Choose destination, pack optional items, select accommodations, pause, resume, visit, undo | Four local planning stages; no bookings or real-world travel. |
+| Pack a lunch | Choose a container, add/remove pretend food, close/reopen, pause, undo | Optional choices, local history, no food recommendations or saved records. |
 
 ## Source organization
 
 - `MemberPlayLab.jsx`: launcher, world selection, focus return.
 - `CorePlayWorlds.jsx`: shop, garden and picture-making.
 - `LaundryWorld.jsx` and `OutingWorld.jsx`: staged independent-living rehearsal; pure transitions in the corresponding utility modules.
-- `ExtraPlayWorld.jsx`: stable IDs and dispatcher for the additional eleven worlds.
+- `LunchWorld.jsx` and `src/utils/lunchPlay.js`: reversible packing practice and its local reducer.
+- `ExtraPlayWorld.jsx`: stable IDs and dispatcher for the additional twelve worlds.
 - `CreativePlayWorlds.jsx`: pizza, room, pairs and coloring.
 - `EverydayPlayWorlds.jsx`: pet, bus, café and town.
 - `MusicPlayWorld.jsx`: optional original tones, local note history and audio cleanup.

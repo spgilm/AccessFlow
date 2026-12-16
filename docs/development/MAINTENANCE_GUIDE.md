@@ -105,3 +105,7 @@ Treat substantial feature development and readable implementation as parallel re
 ## Private message rehearsal and retained heap
 
 The core-word panel now offers local message practice using the configured AAC words and enabled quick phrases. Drafts are capped at 12 parts, can be edited or cleared, and are discarded on closing, route exit or profile change. Showing a draft is a visual action; the practice panel never calls the support-event callback. The existing communication board retains its original recording behavior. The Chromium harness adds a separate collected-heap baseline and two seven-pair blocks after the existing latency samples. Compare used heap only within the same fixture and browser; forced collection is diagnostic, not proof of a leak or a runtime speed gain. Historical bed-check report controls were reformatted without altering projections or cutoff semantics.
+
+## Recording cards and lunch practice
+
+BedCheckRecordingCards contains the two due-slot action forms; RecordingView still owns queue selection, saved receipt identity and correction focus. The extraction preserves callback payloads, stale-slot guards and actual recording timestamps. LunchWorld uses a local reducer for optional packing, container changes, pause/resume, opening/closing and 20-step undo. No dietary advice, care events or storage is involved. The post-collection heap diagnostic now records four seven-pair blocks (28 pairs), preserving the original latency benchmark and first two collected-heap blocks. Compare the trend, not just the final value.

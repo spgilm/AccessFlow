@@ -1,17 +1,11 @@
 # Current recovery checkpoint
 
-**Last verified CI:** `ed0acfe87d42267c81fee3f5d35511e5c87c9bfa`, [49854635036](https://github.com/spgilm/AccessFlow/actions/runs/49854635036), job 153622919221. 320 passing tests, 744 geometry audits, zero failures/skips/overflow. 44 docs, 442 paths, 327 source modules. The repair and prior interactive release also passed (CI 49853602189 and 49853817539).
+**Last verified CI:** `4c0d6870bc8dfcf3a6902a696659612f1edc55b9`, [49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627), job 153639918418. 334 passing tests, 756 populated geometry audits, zero failures/skips/overflow, 44 docs, 448 paths, 331 source modules. AAC draft privacy and six viewport audits passed. Clean demo entry 651.07 kB, member 180.13 kB, staff 336.35 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 16.724972 ms direct / 0.053727 ms cached. Collected heap 3429784, 3470548, 3479884 bytes after 0, 7, 14 pairs; 1.46% increase. Not a definitive leak test. Render not independently verified.
 
-Clean demo: entry 651.07 kB, member 171.59 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Node v22.23.5 synthetic projection 18.8073 ms direct / 0.063065 ms cached. Two seven-pair route blocks, medians about 33 ms. Heap 5,306,708 bytes initially, 8,660,672 peak, 8,060,728 final; no controlled GC or leak conclusion. Render revision not verified.
+## Current changes (pending CI)
 
-## Current changes
-
-Add Plan an outing, a local four-stage rehearsal with optional packing and accommodations, pause/resume, backtracking and bounded undo. Consolidate the extra-world registry. Reformat bed-check handoff/trend components and early-LOA-return tests, retaining existing assertions and record semantics. Eight new unit tests target 328; browser exercises preparation, break, visit, undo and fresh re-entry, pending CI. No new dependencies or paid resources.
+Extract and format due-slot recording cards while preserving existing callback fields and native controls. Add Pack a lunch with two containers, four optional items, explicit open/close and breaks, reversible local state and fresh re-entry. Eight new unit tests target 342. Browser assertions cover packing, removal, pause, undo, re-entry and six viewport audits. Extend collected-heap profiling to four blocks of seven pairs; preserve existing latency sample counts. No dependencies, paid resources or backend changes.
 
 ## Maintenance priorities
 
-The verified readability report covers 327 source files, 99 tests, 3 scripts and 44 documents. Continue reviewing dense residential care/bed-check components, App.jsx, browser smoke and current guides. Long lines are review signals, not defects. Preserve all 397 catalog concepts, profile isolation, privacy, refusal and historical record integrity. Main-only guarded fast-forward; no backend or real data changes. See [maintenance](../development/MAINTENANCE_GUIDE.md), [current system](../development/CURRENT_SYSTEM.md), [inventory](../development/REPOSITORY_INVENTORY.md) and [history](../archive/DEVELOPMENT_HISTORY.md).
-
-## Current work
-
-Commit 804036e reached the browser stage of CI 49858828251 with earlier stages successful. Added private AAC message rehearsal, six unit tests (334 target), browser checks for local-only draft, editing and explicit display, and separate CDP collected-heap samples. Reformatted historical bed-check report presentation. Await completed CI for both revisions; no additional paid resources or dependencies.
+Continue readable source, tests and docs, substantial feature development and controlled profiling. Prioritize ResidentialCarePanel, UnitBedChecks, remaining RecordingView and NightPrint, App.jsx and the browser harness. Preserve all 397 catalog concepts, explicit choices and refusal, historical integrity, profile isolation and privacy. Main-only guarded fast-forward. See [maintenance](../development/MAINTENANCE_GUIDE.md), [inventory](../development/REPOSITORY_INVENTORY.md), [play worlds](../development/PLAY_WORLDS.md) and [history](../archive/DEVELOPMENT_HISTORY.md).

@@ -4,6 +4,7 @@ import { Pet, Bus, Cafe, Town } from "./EverydayPlayWorlds.jsx";
 import { Music } from "./MusicPlayWorld.jsx";
 import LaundryWorld from "./LaundryWorld.jsx";
 import OutingWorld from "./OutingWorld.jsx";
+import LunchWorld from "./LunchWorld.jsx";
 
 const worlds = [
   { id: "music", label: "Music maker", art: "music", Component: Music },
@@ -17,6 +18,7 @@ const worlds = [
   { id: "town", label: "My town", art: "home", Component: Town },
   { id: "laundry", label: "Laundry room", art: "laundry", Component: LaundryWorld },
   { id: "outing", label: "Plan an outing", art: "calendar", Component: OutingWorld },
+  { id: "lunch", label: "Pack a lunch", art: "food", Component: LunchWorld },
 ];
 export const extraWorlds = worlds.map(({ id, label, art }) => ({ id, label, art }));
 
