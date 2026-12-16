@@ -232,3 +232,21 @@ test("four new routines and their aliases preserve exact illustrated preview ord
   assert.ok(activity.steps.every(s=>!s.completed&&s.visual?.value));
  }
 });
+
+import {memberStarterTasks} from "../src/services/taskGenerator.js";
+import {memberEssentialChoices} from "../src/utils/memberExperience.js";
+test("picture-first starters resolve to authored tasks and honor reduced choices",()=>{
+ const rows=memberStarterTasks();
+ assert.equal(rows.length,6);
+ for(const row of rows){assert.equal(previewTaskSteps(row.taskText).kind,"template");assert.ok(row.emoji);}
+ assert.deepEqual(memberStarterTasks(true),rows.slice(0,2));
+});
+test("essential shortcuts preserve exact configured phrases and personalized visuals",()=>{
+ const rows=Object.freeze([{id:"a",label:"No",phraseText:"I want apples"},{id:"b",phraseText:"I need a break",visual:{type:"image",value:"test"}},{id:"c",phraseText:" YES "},{id:"d",phraseText:"help"},{id:"e",phraseText:"no"},{id:"f",phraseText:"stop"},{id:"g",phraseText:"all done"}].map(Object.freeze));
+ assert.deepEqual(memberEssentialChoices(rows).map(x=>x.id),["d","e","c","f","b","g"]);
+ assert.deepEqual(memberEssentialChoices(rows,true).map(x=>x.id),["d","e"]);
+ assert.deepEqual(memberEssentialChoices([]),[]);
+ assert.deepEqual(memberEssentialChoices(null),[]);
+ assert.deepEqual(memberEssentialChoices([{label:"Help",phraseText:"Different"}]),[]);
+ assert.equal(memberEssentialChoices(rows)[4],rows[1]);
+});
