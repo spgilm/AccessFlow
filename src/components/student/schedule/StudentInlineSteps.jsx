@@ -53,13 +53,13 @@ export default function StudentInlineSteps({
   useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech]);
   function speak(text=stepSpeechText(activity?.steps?.[index])){
     if(!text)return;
-    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,stopSpeech);setSpeechStatus("Starting speech.");
+    stopSpeech();memberAudioCoordinator.claim(audioOwner.current,()=>{stopSpeech();setSpeechStatus("Audio stopped.");});setSpeechStatus("Starting speech.");
     const result=startExplicitSpeech({engine:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,text,allowSystem,forceDefault,
       onOwned:u=>{ownedSpeech.current=u;startTimer.current=setTimeout(()=>{if(ownedSpeech.current===u){stopSpeech();setSpeechStatus("Speech did not start. Try the browser default voice or show the written instruction.");}},5000);},onStart:u=>{if(ownedSpeech.current===u){clearStartTimer();setSpeechStatus("Speaking.");}},
       onEnd:u=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Finished reading.");}},
       onError:(u,error)=>{if(ownedSpeech.current===u){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Speech could not play ("+error+").");}}});
     if(result.kind==="loading"||result.kind==="no-local"){memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("No local voice ready. Try again or allow the system voice.");}
-    if(result.kind==="error"||result.kind==="unavailable"){clearStartTimer();ownedSpeech.current=null;memberAudioCoordinator.release(audioOwner.current);setSpeechStatus("Speech could not start.");}
+    if(result.kind==="error"||result.kind==="unavailable"){stopSpeech();setSpeechStatus("Speech could not start.");}
   }
   function speakStep(){speak();}
   useEffect(()=>{const hide=()=>{if(document.hidden){stopSpeech();setSpeechStatus("Audio stopped when the page became hidden.");}};document.addEventListener("visibilitychange",hide);return ()=>document.removeEventListener("visibilitychange",hide);},[]);
@@ -82,6 +82,22 @@ export default function StudentInlineSteps({
     const event=taskRecoveryEvent(activity,action);
     if(event)onSupportRequest?.(event);
   }
+
+  function renderPromptControl(step){return (<label className="prompt-select-label">
+                Support used (not a verified observation)
+                <select
+                  value={step.promptLevel ?? ""}
+                  onChange={(event) => onUpdateStepPrompt?.(activity.id, step.id, event.target.value)}
+                >
+                  <option value="">Not recorded</option>
+                  {/* Preserve existing support level choices and stored values. */}
+                  {promptOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>);}
 
   return (
     <div
@@ -143,23 +159,7 @@ export default function StudentInlineSteps({
               <TimerButton minutes={step.timerMinutes} label={step.label} />
             ) : null}
 
-            {showPromptControls ? (
-              <details className="af-step-support-options" open={!single?true:undefined}><summary>Support used (optional)</summary><label className="prompt-select-label">
-                Support used (not a verified observation)
-                <select
-                  value={step.promptLevel ?? ""}
-                  onChange={(event) => onUpdateStepPrompt?.(activity.id, step.id, event.target.value)}
-                >
-                  <option value="">Not recorded</option>
-                  {/* Preserve existing support level choices and stored values. */}
-                  {promptOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label></details>
-            ) : null}
+            {showPromptControls ? (single?<details className="af-step-support-options"><summary>Support used (optional)</summary>{renderPromptControl(step)}</details>:renderPromptControl(step)) : null}
           </li>
         ))}
       </ol>
