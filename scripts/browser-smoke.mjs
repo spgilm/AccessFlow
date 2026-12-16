@@ -801,6 +801,10 @@ try {
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.choice-card-button'))"),"guided activity choices");
   await click(".af-schedule-custom summary","Make my own activity");
+  await poll(()=>evaluate("document.querySelectorAll('.af-starter-grid button').length===6"),"picture starter choices");
+  await auditExpanded("member-picture-starters",".af-starter-activities",6);
+  await poll(()=>evaluate("(()=>{const e=document.querySelector('.af-starter-grid button[aria-label=\"brush teeth\"]');if(!e||!e.getClientRects().length||e.disabled)return false;e.click();return true})()"),"choose toothbrush picture");
+  await poll(()=>evaluate("document.querySelector('.af-schedule-custom .speech-input-row input').value==='brush teeth'&&document.querySelectorAll('.af-suggested-steps li').length===5"),"picture choice produces editable preview");
   await setInput(".af-schedule-custom .speech-input-row input","pick my clo");
   await poll(()=>evaluate("document.querySelector('.af-task-name-suggestions')?.textContent.includes('choose my clothes')"),"local activity name suggestions");
   // Match the accessible name rather than including decorative aria-hidden emoji.
@@ -873,6 +877,13 @@ try {
   await click(".workflow-tabs button","Talk");
   await poll(()=>evaluate("Boolean(document.querySelector('.aac-message-actions .primary-wide-button')?.disabled)"),"empty AAC message cannot send unintended help");
   await auditExpanded("member-aac-composer",".aac-sentence-strip",3);
+  await click(".af-aac-essentials summary","Quick words");
+  await auditExpanded("member-essential-words",".af-aac-essentials",3);
+  await poll(()=>evaluate("(()=>{const e=[...document.querySelectorAll('.af-essential-grid button')].find(e=>e.getAttribute('aria-label')==='Add help to message'||e.getAttribute('aria-label')==='Add I need help to message');if(!e||!e.getClientRects().length)return false;e.click();return true})()"),"choose configured essential help");
+  assert.match(await evaluate("document.querySelector('.af-aac-exact-message').textContent"),/help/i);
+  await click(".aac-message-actions button","Clear");
+  assert.ok(await evaluate("document.querySelector('.aac-message-actions .primary-wide-button').disabled"));
+  await click(".af-aac-essentials summary","Quick words");
   assert.equal(await evaluate("Boolean(document.querySelector('.aac-sentence-strip .choice-board-grid').compareDocumentPosition(document.querySelector('.aac-message-actions')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"picture vocabulary precedes Say and Clear controls");
   assert.ok(await evaluate("Boolean(document.querySelector('.af-member-return-bar [data-member-route=board]'))"));
   await auditExpanded("member-illustrated-aac",".aac-board-screen",4);
