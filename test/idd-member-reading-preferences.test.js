@@ -73,3 +73,14 @@ test("exclusive member audio preempts previous owners and ignores stale cleanup"
  coordinator.stop();assert.equal(events.length,2);
  assert.equal(coordinator.claim(null,()=>{}),false);
 });
+
+test("audio activity state cannot be cleared by a non-owner",()=>{
+ const coordinator=createMemberAudioCoordinator(),owner={};
+ assert.equal(coordinator.isActive(),false);
+ assert.equal(coordinator.claim(owner,()=>{}),true);
+ assert.equal(coordinator.isActive(),true);
+ assert.equal(coordinator.release({}),false);
+ assert.equal(coordinator.isActive(),true);
+ assert.equal(coordinator.release(owner),true);
+ assert.equal(coordinator.isActive(),false);
+});
