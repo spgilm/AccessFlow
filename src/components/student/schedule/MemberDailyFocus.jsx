@@ -37,9 +37,10 @@ export function MemberScheduleReminders({activities,scheduleDate}){
  },[enabled]);
  const reminders=enabled?scheduledReminderRows(activities,scheduleDate,now,lead):[];
  if(!activities.some(a=>plannedActivityTime(a.plannedStartTime)))return null;
- return <details className="af-schedule-reminders"><summary>Activity reminders</summary><label><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Show upcoming activities here</label>
+ return <section className="af-schedule-reminder-region" aria-label="Activity reminders"><details className="af-schedule-reminders"><summary>Activity reminders</summary><label><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Show upcoming activities here</label>
  <label>Remind me before a planned activity<select value={lead} onChange={event=>setLead(Number(event.target.value))}><option value={0}>At the planned time</option><option value={5}>5 minutes before</option><option value={10}>10 minutes before</option><option value={15}>15 minutes before</option></select></label>
  <p className="field-help">Optional visual reminders only while AccessFlow is open. Your schedule and completion marks stay unchanged.</p>
- {enabled?<div aria-live="polite">{reminders.length?reminders.map(r=><p key={r.id}><strong>{r.label}</strong> · {r.time} {r.minutes?"(in "+r.minutes+" min)":"(planned now)"}</p>):<p>No timed activity coming up in this reminder window.</p>}</div>:null}
- </details>;
+ </details>
+ {enabled?<div className="af-reminder-status" aria-live="polite">{reminders.length?<><strong>Coming up</strong>{reminders.map(r=><p key={r.id}><strong>{r.label}</strong> · {r.time} {r.minutes?"(in "+r.minutes+" min)":"(planned now)"}</p>)}</>:<p>No timed activity coming up in this reminder window.</p>}</div>:null}
+ </section>;
 }
