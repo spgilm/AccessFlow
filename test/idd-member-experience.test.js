@@ -214,3 +214,21 @@ test("configured AAC categories remain reachable with single and unfamiliar cate
   for(const id of ids)assert.ok(memberBoardChoices(items,id,false,true).length);
  }
 });
+
+import {suggestedTaskNames} from "../src/services/taskGenerator.js";
+test("local task suggestions require deliberate selection and include familiar aliases",()=>{
+ for(const [query,expected] of [["charge my aac","prepare my communication device"],["pick my clo","choose my clothes"],["shopping","get ready for a shopping trip"],["put things","put my belongings away"]])assert.ok(suggestedTaskNames(query).some(x=>x.taskText===expected));
+ assert.deepEqual(suggestedTaskNames(""),[]);
+ assert.deepEqual(suggestedTaskNames("constructor"),[]);
+ assert.deepEqual(suggestedTaskNames("my",0),[]);
+ assert.ok(suggestedTaskNames("my",1).length<=1);
+ assert.equal(previewTaskSteps("pick my clo").kind,"fallback");
+});
+test("four new routines and their aliases preserve exact illustrated preview order",async()=>{
+ for(const name of ["prepare my communication device","choose my clothes","get ready for a shopping trip","put my belongings away","charge my aac device","pick my clothes","prepare for shopping","put things away"]){
+  const preview=previewTaskSteps(name),activity=await generateActivityFromTask(name);
+  assert.equal(preview.kind,"template");assert.equal(preview.steps.length,5);
+  assert.deepEqual(activity.steps.map(s=>s.label),preview.steps.map(s=>s.label));
+  assert.ok(activity.steps.every(s=>!s.completed&&s.visual?.value));
+ }
+});
