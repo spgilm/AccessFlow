@@ -32,8 +32,11 @@ export default function StudentInlineSteps({
   showTimers = true,
   showHelp = true,
   taskBoard=null,
+  sessionStepView=null,onSessionStepView,
 }) {
-  const [view,setView]=useState(null);
+  const [localView,setLocalView]=useState(null);
+  const view=onSessionStepView?sessionStepView:localView;
+  function setView(next){if(onSessionStepView)onSessionStepView(next);else setLocalView(next);}
   const preferences=memberStepPreferences(displaySettings);
   const activeView=view?.activityId===activity?.id?view:null;
   const single=Boolean(activity&&(activeView?.single??preferences.single));
