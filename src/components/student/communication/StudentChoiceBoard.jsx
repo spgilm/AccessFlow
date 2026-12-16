@@ -9,7 +9,7 @@ import { Options } from "../games/PlayWorldControls.jsx";
 import {matchingPhraseAudio} from "../../../services/boardAudio.js";
 import {startExplicitSpeech,createDiagnosticTone,memberAudioCoordinator} from "../../../utils/readAloudHelpers.js";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
-import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction} from "../../../utils/memberExperience.js";
+import {memberBoardChoices,memberWordSuggestions,memberScanIndex,memberAacPage,memberPhraseContinuations,aacSwitchAction,memberBoardCategories} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
@@ -74,11 +74,7 @@ export default function StudentChoiceBoard({
     return ()=>document.removeEventListener("visibilitychange",stopWhenHidden);
   },[]);
 
-  const usedCategories = useMemo(() => {
-    const categoryIds = new Set(safeBoardItems.map((item) => item.category || "custom"));
-
-    return [...choiceBoardCategories.filter((category) => categoryIds.has(category.id)), ...[...categoryIds].filter(id=>!choiceBoardCategories.some(category=>category.id===id)).map(id=>({id,label:"Other"}))];
-  }, [safeBoardItems]);
+  const usedCategories = useMemo(()=>memberBoardCategories(safeBoardItems,choiceBoardCategories),[safeBoardItems]);
 
   useEffect(() => {
     const categoryIds = usedCategories.map((category) => category.id);
