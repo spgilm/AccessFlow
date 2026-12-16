@@ -1,6 +1,6 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useEffect,useRef,useState } from "react";
-import {previewTaskSteps} from "../../../services/taskGenerator.js";
+import {previewTaskSteps,suggestedTaskNames} from "../../../services/taskGenerator.js";
 import {memberTimedStepDrafts} from "../../../utils/activityHelpers.js";
 import MemberScene from "../MemberScene.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
@@ -22,7 +22,8 @@ export default function StudentMakeActivity({
   const [reorderIndex,setReorderIndex]=useState(0);
   const selectedStepIndex=Math.min(reorderIndex,Math.max(0,customSteps.length-1));
   const suggestion=previewTaskSteps(customTask);
-  useEffect(()=>()=>{const recognition=recognitionRef.current;if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;try{recognition.abort();}catch{}}},[]);
+  const taskSuggestions=stepMode==="automatic"&&suggestion.kind==="fallback"?suggestedTaskNames(customTask):[];
+  useEffect(()=>()=>{const recognition=recognitionRef.current;recognitionRef.current=null;if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;recognition.onstart=null;try{recognition.abort();}catch{}}},[]);
   const [dictationError, setDictationError] = useState("");
   const [listeningTarget, setListeningTarget] = useState(null);
   const recognitionRef = useRef(null);
@@ -196,8 +197,9 @@ export default function StudentMakeActivity({
           </div>
         </label>
 
-        <label>Planned start time (optional)<input type="time" value={plannedStartTime} onChange={event=>setPlannedStartTime(event.target.value)}/></label>
-        <label>Activity timer (optional)<select value={timerMinutes} onChange={event=>setTimerMinutes(event.target.value)}><option value="">No timer</option>{[1,2,3,5,10,15,20,30,45,60,90,120].map(minutes=><option key={minutes} value={minutes}>{minutes} min</option>)}</select></label>
+        {taskSuggestions.length?<div className="af-task-name-suggestions" role="group" aria-label="Suggested activities"><p>Did you mean?</p><div className="row-actions">{taskSuggestions.map(task=><button key={task.taskText} type="button" disabled={listeningTarget!==null} onClick={()=>setCustomTask(task.taskText)}>{shouldShowVisuals(displaySettings)?<span aria-hidden="true">{task.emoji} </span>:null}{task.taskText}</button>)}</div></div>:null}
+        <details className="af-activity-time-options"><summary>Set a time or timer (optional)</summary><label>Planned start time (optional)<input type="time" value={plannedStartTime} onChange={event=>setPlannedStartTime(event.target.value)}/></label>
+        <label>Activity timer (optional)<select value={timerMinutes} onChange={event=>setTimerMinutes(event.target.value)}><option value="">No timer</option>{[1,2,3,5,10,15,20,30,45,60,90,120].map(minutes=><option key={minutes} value={minutes}>{minutes} min</option>)}</select></label></details>
         <div className="row-actions" role="group" aria-label="How to make smaller steps">
           <button type="button" disabled={listeningTarget!==null} aria-pressed={stepMode==="automatic"} onClick={()=>setStepMode("automatic")}>Suggest steps</button>
           <button type="button" disabled={listeningTarget!==null} aria-pressed={stepMode==="custom"} onClick={()=>setStepMode("custom")}>My own steps</button>
