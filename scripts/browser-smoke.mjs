@@ -931,6 +931,11 @@ try {
   await click(".af-step-view-controls button",direction===1?"Next step":"Previous step");
   await poll(()=>evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)==="+(startStep+direction)),"next step without completion");
   assert.equal(await evaluate("document.querySelector('.af-step-view-controls [aria-live]').textContent"),"Step "+(startStep+direction+1)+" of 3");
+  await click(".workflow-tabs button","Talk");
+  await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='board'"),"main AAC route");
+  await click(".workflow-tabs button","Schedule");
+  await poll(()=>evaluate("document.querySelector('.af-step-view-controls [aria-live]')?.textContent===" + JSON.stringify("Step "+(startStep+direction+1)+" of 3")),"return to same step after main AAC");
+
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
   await click(".af-step-view-controls button","Show all steps");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
