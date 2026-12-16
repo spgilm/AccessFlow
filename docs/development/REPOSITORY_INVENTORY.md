@@ -320,6 +320,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/student/games/choiceWheel.css`](../../src/components/student/games/choiceWheel.css)
 - [`src/components/student/games/CorePlayWorlds.jsx`](../../src/components/student/games/CorePlayWorlds.jsx)
 - [`src/components/student/games/LaundryWorld.jsx`](../../src/components/student/games/LaundryWorld.jsx)
+- [`src/components/student/games/OutingWorld.jsx`](../../src/components/student/games/OutingWorld.jsx)
 
 ### `src/components/student/profile`
 
@@ -521,6 +522,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/memberAccessPreferences.js`](../../src/utils/memberAccessPreferences.js)
 - [`src/utils/dwellSelection.js`](../../src/utils/dwellSelection.js)
 - [`src/utils/laundryPlay.js`](../../src/utils/laundryPlay.js)
+- [`src/utils/outingPlay.js`](../../src/utils/outingPlay.js)
 
 ### `test`
 
@@ -598,6 +600,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/member-access-preferences.test.js`](../../test/member-access-preferences.test.js)
 - [`test/dwell-selection.test.js`](../../test/dwell-selection.test.js)
 - [`test/idd-laundry-play.test.js`](../../test/idd-laundry-play.test.js)
+- [`test/idd-outing-play.test.js`](../../test/idd-outing-play.test.js)
 
 ### `tests`
 

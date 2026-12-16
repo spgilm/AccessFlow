@@ -1,16 +1,26 @@
-/** Route registry for additional worlds. Stable IDs preserve existing navigation. */
-import {Pizza,Room,Puzzle,Coloring} from "./CreativePlayWorlds.jsx";
-import {Pet,Bus,Cafe,Town} from "./EverydayPlayWorlds.jsx";
-import {Music} from "./MusicPlayWorld.jsx";
+/** Registry of the additional play worlds; IDs are used by navigation and browser tests. */
+import { Pizza, Room, Puzzle, Coloring } from "./CreativePlayWorlds.jsx";
+import { Pet, Bus, Cafe, Town } from "./EverydayPlayWorlds.jsx";
+import { Music } from "./MusicPlayWorld.jsx";
 import LaundryWorld from "./LaundryWorld.jsx";
+import OutingWorld from "./OutingWorld.jsx";
 
-export const extraWorlds=[{id:"music",label:"Music maker",art:"music"},{id:"pizza",label:"Pizza kitchen",art:"pizza"},{id:"pet",label:"My pet",art:"cat"},{id:"bus",label:"Bus adventure",art:"bus"},{id:"room",label:"My room",art:"sofa"},{id:"puzzle",label:"Picture pairs",art:"memory"},{id:"color",label:"Coloring studio",art:"mosaic"},{id:"cafe",label:"My café",art:"cup"},{id:"town",label:"My town",art:"home"},{id:"laundry",label:"Laundry room",art:"laundry"}];
+const worlds = [
+  { id: "music", label: "Music maker", art: "music", Component: Music },
+  { id: "pizza", label: "Pizza kitchen", art: "pizza", Component: Pizza },
+  { id: "pet", label: "My pet", art: "cat", Component: Pet },
+  { id: "bus", label: "Bus adventure", art: "bus", Component: Bus },
+  { id: "room", label: "My room", art: "sofa", Component: Room },
+  { id: "puzzle", label: "Picture pairs", art: "memory", Component: Puzzle },
+  { id: "color", label: "Coloring studio", art: "mosaic", Component: Coloring },
+  { id: "cafe", label: "My café", art: "cup", Component: Cafe },
+  { id: "town", label: "My town", art: "home", Component: Town },
+  { id: "laundry", label: "Laundry room", art: "laundry", Component: LaundryWorld },
+  { id: "outing", label: "Plan an outing", art: "calendar", Component: OutingWorld },
+];
+export const extraWorlds = worlds.map(({ id, label, art }) => ({ id, label, art }));
 
-// Each route has one component. A new world is mounted when the member changes route.
-const games=Object.freeze({music:Music,pizza:Pizza,pet:Pet,bus:Bus,room:Room,puzzle:Puzzle,color:Coloring,cafe:Cafe,town:Town,laundry:LaundryWorld});
-
-/** Render only a known world. No fallback route or automatic launch. */
-export function ExtraPlayWorld({world,...props}){
- const Game=Object.hasOwn(games,world)?games[world]:null;
- return Game?<Game {...props}/>:null;
+export function ExtraPlayWorld({ world, ...props }) {
+  const Game = worlds.find(entry => entry.id === world)?.Component;
+  return Game ? <Game {...props} /> : null;
 }

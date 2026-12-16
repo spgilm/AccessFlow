@@ -2,16 +2,65 @@
 import {useMemo} from "react";
 import {nightTimeLabel,currentCheck,checkStatuses,carriedCheck,unitHandoff,nightSlots,bedCheckHistory,bedCheckNightTrend} from "../../../utils/unitBedChecks.js";
 
-/** Render derived member and unit counts; reported ranges remain separate from observations. No writes. */
-export function HandoffSummary({chart,now}){
- const rows=unitHandoff(chart,now);
- const totals=rows.reduce((s,m)=>({scheduled:s.scheduled+m.summary.scheduled,observed:s.observed+m.summary.observed,loa:s.loa+m.summary.loa,range:s.range+m.range.loaRangeDue,unobserved:s.unobserved+m.summary.unobserved,outstanding:s.outstanding+m.range.actionableDue,upcoming:s.upcoming+m.summary.upcoming}),{scheduled:0,observed:0,loa:0,range:0,unobserved:0,outstanding:0,upcoming:0});
- return <div className="af-unit-handoff-report"><p>Unit totals: {totals.scheduled} scheduled · {totals.observed} direct observations · {totals.loa} LOA entries · {totals.range} due LOA range slots · {totals.unobserved} not observed · {totals.outstanding} outstanding · {totals.upcoming} upcoming.</p>{rows.map(m=><section className="af-unit-handoff-member" key={m.memberId}><h4>{m.name}</h4><p>{m.summary.observed} observed · {m.summary.loa} LOA entries · {m.range.loaRangeDue} due range slots · {m.summary.unobserved} not observed · {m.range.actionableDue} due/unrecorded · {m.summary.upcoming} upcoming (including {m.range.loaRangeUpcoming} range slots)</p></section>)}</div>;
+/** Display unit totals without combining reported absence with direct observations. */
+export function HandoffSummary({ chart, now }) {
+  const rows = unitHandoff(chart, now);
+  const totals = rows.reduce((sum, member) => ({
+    scheduled: sum.scheduled + member.summary.scheduled,
+    observed: sum.observed + member.summary.observed,
+    loa: sum.loa + member.summary.loa,
+    range: sum.range + member.range.loaRangeDue,
+    unobserved: sum.unobserved + member.summary.unobserved,
+    outstanding: sum.outstanding + member.range.actionableDue,
+    upcoming: sum.upcoming + member.summary.upcoming,
+  }), { scheduled: 0, observed: 0, loa: 0, range: 0, unobserved: 0, outstanding: 0, upcoming: 0 });
+
+  return (
+    <div className="af-unit-handoff-report">
+      <p>Unit totals: {totals.scheduled} scheduled · {totals.observed} direct observations · {totals.loa} LOA entries · {totals.range} due LOA range slots · {totals.unobserved} not observed · {totals.outstanding} outstanding · {totals.upcoming} upcoming.</p>
+      {rows.map(member => (
+        <section className="af-unit-handoff-member" key={member.memberId}>
+          <h4>{member.name}</h4>
+          <p>{member.summary.observed} observed · {member.summary.loa} LOA entries · {member.range.loaRangeDue} due range slots · {member.summary.unobserved} not observed · {member.range.actionableDue} due/unrecorded · {member.summary.upcoming} upcoming (including {member.range.loaRangeUpcoming} range slots)</p>
+        </section>
+      ))}
+    </div>
+  );
 }
 
-/** Render supplied daily count rows with accessible text equivalents; never infer sleep duration. */
-function TrendRows({rows}){
- return <div className="af-night-trends">{rows.map(r=><section key={r.date} className="af-night-trend-row"><h4>{r.date}</h4><p>{r.members} members · {r.scheduled} scheduled</p><div className="af-night-trend-bar" role="img" aria-label={r.awake+" awake, "+r.asleep+" asleep, "+(r.scheduled-r.awake-r.asleep)+" other scheduled slots"}>{[["awake",r.awake],["asleep",r.asleep],["remaining",r.scheduled-r.awake-r.asleep]].map(([k,n])=><span key={k} data-segment={k} style={{flexGrow:n,display:n?"block":"none"}}/>)}</div><p className="field-help">Awake {r.awake} · Asleep {r.asleep} · Other scheduled {r.scheduled-r.awake-r.asleep}</p><dl>{Object.entries({awake:"Awake",asleep:"Asleep",otherObserved:"Other observed",loaEntries:"LOA entries",loaRangeDue:"Due LOA range",notObserved:"Not observed",outstanding:"Outstanding",upcoming:"Upcoming"}).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{r[k]}</dd></div>)}</dl></section>)}</div>;
+const trendLabels = {
+  awake: "Awake", asleep: "Asleep", otherObserved: "Other observed", loaEntries: "LOA entries",
+  loaRangeDue: "Due LOA range", notObserved: "Not observed", outstanding: "Outstanding", upcoming: "Upcoming",
+};
+
+/** Counts are scheduled point observations, not hours of sleep. */
+function TrendRows({ rows }) {
+  return (
+    <div className="af-night-trends">
+      {rows.map(row => {
+        const remaining = row.scheduled - row.awake - row.asleep;
+        const segments = [["awake", row.awake], ["asleep", row.asleep], ["remaining", remaining]];
+        return (
+          <section key={row.date} className="af-night-trend-row">
+            <h4>{row.date}</h4>
+            <p>{row.members} members · {row.scheduled} scheduled</p>
+            <div className="af-night-trend-bar" role="img"
+              aria-label={row.awake + " awake, " + row.asleep + " asleep, " + remaining + " other scheduled slots"}>
+              {segments.map(([key, count]) => (
+                <span key={key} data-segment={key} style={{ flexGrow: count, display: count ? "block" : "none" }} />
+              ))}
+            </div>
+            <p className="field-help">Awake {row.awake} · Asleep {row.asleep} · Other scheduled {remaining}</p>
+            <dl>
+              {Object.entries(trendLabels).map(([key, label]) => (
+                <div key={key}><dt>{label}</dt><dd>{row[key]}</dd></div>
+              ))}
+            </dl>
+          </section>
+        );
+      })}
+    </div>
+  );
 }
 
 /** Render read-only historical projections and cutoff controls. Parent owns period, cutoff and printing. */

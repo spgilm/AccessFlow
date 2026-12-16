@@ -97,3 +97,7 @@ Pass 11 interactive expansion: extract Shop/Garden/Mosaic from MemberPlayLab int
 ## Readability review
 
 The documentation audit now reports file sizes and counts of lines longer than 160 and 300 characters across source, tests, scripts and documentation. These are review priorities, not a lint gate: SVG paths, URLs and embedded fixtures can legitimately be long. Inspect the five largest and densest files in each group before selecting the next refactor. The play hub, accommodation controls, laundry reducer and tests were reformatted; pagination now clamps its visible page when options shrink. The laundry scene depicts all item positions without introducing another storage or scoring path. Repeated route profiling shares one measurement loop with the original sample counts preserved.
+
+## Feature development and maintainability
+
+Treat substantial feature development and readable implementation as parallel requirements. Prefer complete voluntary interactions (choice, state, recovery, exit) over isolated UI additions. Document the domain contract, keep the state transitions testable, and verify the full existing regression suite. Keep the 397 catalog concepts and established record boundaries. The outing planner provides four practice stages, optional supplies and accommodations, reversible changes and explicit breaks. Bed-check handoff/trend presentation and early-return test fixtures were reformatted without altering their assertions or observation semantics.
