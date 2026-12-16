@@ -43,3 +43,17 @@ export function mosaicAction(cells,action){
  const shape=action.shape==="erase"?null:action.shape;
  return cells[action.index]===shape?cells:cells.map((c,i)=>i===action.index?shape:c);
 }
+
+/** Bounded local picture history; snapshots contain nine cells, never participant data. */
+export const MOSAIC_UNDO_LIMIT=20;
+export function initialMosaicHistory(){return {cells:initialMosaic(),past:[]};}
+/** Preserve the old paint/erase contract and ignore no-op edits. Undo also reverses a reset. */
+export function mosaicHistoryAction(state,action){
+ if(action.type==="undo"){
+  if(!state.past.length)return state;
+  return {cells:state.past[state.past.length-1],past:state.past.slice(0,-1)};
+ }
+ const cells=mosaicAction(state.cells,action);
+ if(cells===state.cells||cells.every((value,index)=>value===state.cells[index]))return state;
+ return {cells,past:[...state.past,state.cells].slice(-MOSAIC_UNDO_LIMIT)};
+}

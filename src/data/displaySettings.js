@@ -72,6 +72,7 @@ export const defaultDisplaySettings = {
   switchManualOnly: false,
   easyReadCommunication: false,
   communicationPartnerPreference: "unset",
+  additionalPartnerPreferences: [],
   confirmBeforeMajorActions: true,
   playAudioFeedback: false,
   defaultStudentView: "schedule",

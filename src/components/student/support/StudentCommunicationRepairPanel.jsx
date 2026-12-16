@@ -1,5 +1,6 @@
 /** Communication repair choices for misunderstood messages. Explicit selected phrases flow to the supplied support callback. */
 import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
+import AdditionalPartnerPreferences from "../../shared/AdditionalPartnerPreferences.jsx";
 
 import { repairMessages } from "../../../data/communicationRepairMessages.js";
 import {accommodationChoices} from "../../../data/accommodationChoices.js";
@@ -25,6 +26,7 @@ export default function StudentCommunicationRepairPanel({ onSupportRequest,displ
           {partnerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>
+      <AdditionalPartnerPreferences displaySettings={displaySettings} onChange={onAccessPreferenceChange}/>
       <p className="field-help">This is a saved preference. Choose a message below to make a request now.</p>
       <SupportChoiceGrid items={repairMessages} eventType="communication-repair" labelPrefix="Communication repair" onSupportRequest={onSupportRequest} />
       <div className="support-choice-group">

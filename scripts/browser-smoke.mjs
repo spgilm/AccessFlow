@@ -191,6 +191,10 @@ try {
   await evaluate("document.querySelector('.af-mosaic-board button').click()");
   assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"heart");
   await auditExpanded("play-world-mosaic",".af-mosaic",14);
+  await click(".af-mosaic .af-world-actions button","Undo last change");
+  assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"empty");
+  await evaluate("document.querySelector('.af-mosaic-board button').click()");
+  assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"heart");
   await click(".af-mosaic-palette button","Erase");
   await evaluate("document.querySelector('.af-mosaic-board button').click()");
   assert.equal(await evaluate("document.querySelector('.af-mosaic-board button').dataset.shape"),"empty");
@@ -280,6 +284,11 @@ try {
   await click(".af-practice-actions button","Stop practice");
   await click(".af-practice-topics button","Getting around");
   await auditExpanded("member-practice-community",".af-practice-question",7);
+  await click(".af-practice-actions button","Stop practice");
+  await click(".af-practice-topics button","Laundry");
+  await auditExpanded("member-practice-laundry",".af-practice-question",7);
+  await click(".af-practice-choices button","In a laundry basket");
+  await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('keep dirty clothes together')"),"laundry practice feedback");
   await click(".af-practice-actions button","Stop practice");
   await evaluate("document.querySelector('.af-member-practice').open=false");
   assert.equal(await evaluate("document.querySelectorAll('.game-picker-grid button .af-member-illustration svg').length"),8,"all game tiles have illustrations");
@@ -623,6 +632,8 @@ try {
   await evaluate("document.querySelector('.communication-repair-panel input[type=checkbox]').click()");
   await evaluate("(()=>{const s=document.querySelector('.communication-repair-panel select');s.value='pictures';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await poll(()=>evaluate("document.querySelector('.communication-repair-panel select').value==='pictures'&&document.querySelector('.communication-repair-panel').textContent.includes('Not understood?')"),"member communication preferences");
+  await evaluate("Array.from(document.querySelectorAll('.communication-repair-panel .af-partner-preferences label')).find(e=>e.textContent.trim()==='Less noise').querySelector('input').click()");
+  await poll(()=>evaluate("document.querySelector('.communication-repair-panel .af-partner-preferences').textContent.includes('Saved preferences: Use pictures; Less noise')"),"combined communication and sensory preferences");
   assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeScan);
   await auditExpanded("member-scanner-controls",".switch-scanner-controls",5);
   await click(".workflow-tabs button","Help");
@@ -630,6 +641,7 @@ try {
   await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
   await poll(()=>evaluate("document.querySelector('.switch-scanner-panel select')?.value==='4000'&&document.querySelector('.communication-repair-panel select')?.value==='pictures'"),"preferences retained after route remount");
   assert.equal(await highlighted(),"Help");
+  assert.ok(await evaluate("document.querySelector('.communication-repair-panel .af-partner-preferences').textContent.includes('Saved preferences: Use pictures; Less noise')"));
   // A hover only changes the highlight; a touch hover and cancelled hover must not.
   await evaluate("(()=>{const s=document.querySelector('.switch-scanner-panel label:nth-last-of-type(1) select');s.value='1000';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await poll(()=>evaluate("document.querySelector('.switch-scanner-panel label:nth-last-of-type(1) select')?.value==='1000'&&document.querySelector('.switch-scanner-controls button').disabled"),"dwell mode disables auto scanning");

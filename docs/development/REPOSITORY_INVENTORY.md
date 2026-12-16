@@ -138,6 +138,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 - [`src/components/shared/WorkflowTabs.jsx`](../../src/components/shared/WorkflowTabs.jsx)
 - [`src/components/shared/SupportChoiceGrid.jsx`](../../src/components/shared/SupportChoiceGrid.jsx)
+- [`src/components/shared/AdditionalPartnerPreferences.jsx`](../../src/components/shared/AdditionalPartnerPreferences.jsx)
 
 ### `src/components/staff/StaffNavigation.jsx`
 
@@ -351,6 +352,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/components/student/support/StudentTransitionPanel.jsx`](../../src/components/student/support/StudentTransitionPanel.jsx)
 - [`src/components/student/support/StudentTryAgainLaterPanel.jsx`](../../src/components/student/support/StudentTryAgainLaterPanel.jsx)
 - [`src/components/student/support/StudentWaitingSupport.jsx`](../../src/components/student/support/StudentWaitingSupport.jsx)
+- [`src/components/student/support/MemberCalmRoute.jsx`](../../src/components/student/support/MemberCalmRoute.jsx)
 
 ### `src/data`
 

@@ -111,7 +111,54 @@ export const practiceTopics=Object.freeze([
     "answer": 1,
     "hint": "People can choose when to talk.",
     "explain": "Giving space respects their choice."
+  },
+  {
+    "id": "laundry",
+    "title": "Laundry",
+    "symbol": "👕",
+    "prompt": "Your clothes are dirty. Where could you put them until wash time?",
+    "choices": [
+      "In a laundry basket",
+      "In the food cupboard",
+      "On a clean plate"
+    ],
+    "answer": 0,
+    "hint": "Think of a place for dirty clothes.",
+    "explain": "A laundry basket can keep dirty clothes together.",
+    "shortPrompt": "Dirty clothes. Where can they go?"
+  },
+  {
+    "id": "appointments",
+    "title": "Appointments",
+    "symbol": "📅",
+    "prompt": "You have an appointment tomorrow. What could help you remember?",
+    "choices": [
+      "Throw away the reminder",
+      "Check your calendar",
+      "Guess the time"
+    ],
+    "answer": 1,
+    "hint": "Look for the day and time.",
+    "explain": "A calendar or reminder can help you plan.",
+    "shortPrompt": "Appointment tomorrow. What helps you remember?"
+  },
+  {
+    "id": "leisure",
+    "title": "Free time",
+    "symbol": "🎨",
+    "prompt": "You have free time and want to choose something fun. What could you do?",
+    "choices": [
+      "Wait for someone to choose everything",
+      "Keep doing something you dislike",
+      "Choose music, art, or another activity you enjoy"
+    ],
+    "answer": 2,
+    "hint": "Think about what you enjoy.",
+    "explain": "You can choose an activity you enjoy or decide to rest.",
+    "shortPrompt": "Free time. What would you like to do?"
   }
 ].map(t=>Object.freeze({...t,choices:Object.freeze(t.choices)})));
+/** Return source-indexed answers; reduced mode preserves the useful answer and a retry option. */
 export function practiceChoices(topic,reduced=false){if(!topic)return [];return topic.choices.map((label,index)=>({label,index})).filter(c=>!reduced||c.index===topic.answer||c.index===(topic.answer+1)%topic.choices.length);}
+/** Local feedback only, with no saved score or evaluation of the member. */
 export function practiceFeedback(topic,index){if(!topic||!Number.isInteger(index)||index<0||index>=topic.choices.length)return null;return index===topic.answer?{correct:true,text:topic.explain}:{correct:false,text:topic.hint};}

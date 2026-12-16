@@ -77,3 +77,8 @@ The follow-up browser coverage switches between two fictional profiles using the
 ## Maintenance pass 9
 
 Pass 8 verified at CI 49839070473 and 49839203893: 304 unit tests, 732 populated audits, zero failures/skips/overflow. Dwell controller has an injected scheduler, invalidates stale callbacks, and only highlights; explicit native activation is still required. Dwell defaults off, pauses automatic scanning when enabled, and stores a bounded profile setting. The sensory panel now reuses SupportChoiceGrid with unchanged event category, prefix and order. Four additional accommodation messages use existing communication-repair events, not a new historical schema. Short instruction variants preserve the full choices. Browser heap sampling now logs eight readings around seven paired routes; these are diagnostic Chromium estimates without forced garbage collection, not a leak test. Four authored tests and new browser assertions await CI.
+
+
+## Maintenance pass 10
+
+Pass 9 verified at CI 49841810722: 308 unit tests, 732 populated geometry audits, zero failures/skips/overflow, repeated browser heap samples recorded. Extracted MemberCalmRoute preserves existing DOM and conditional tools while moving their composition out of StudentView. Shared additional partner preference controls retain the primary legacy choice and allow multiple validated communication and sensory accommodations; explicit support requests remain separate. Three new local practice topics (laundry, appointments, free time), short prompt variants, and 20-snapshot bounded picture undo allow voluntary practice and error recovery without scores or records. Eight authored tests and new browser assertions await CI. No new dependencies or backend changes.

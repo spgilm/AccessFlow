@@ -3,7 +3,7 @@ import {useEffect,useReducer,useRef,useState} from "react";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {ExtraPlayWorld,extraWorlds} from "./ExtraPlayWorld.jsx";
 import MemberIllustration from "../MemberIllustration.jsx";
-import {SHOP_BUDGET,shopItems,initialShop,shopTotal,shopAction,initialGarden,gardenAction,plants,initialMosaic,mosaicAction,mosaicShapes} from "../../../utils/memberPlayLab.js";
+import {SHOP_BUDGET,shopItems,initialShop,shopTotal,shopAction,initialGarden,gardenAction,plants,initialMosaicHistory,mosaicHistoryAction,mosaicShapes} from "../../../utils/memberPlayLab.js";
 const worlds=[{id:"shop",label:"My shop",art:"shopping"},{id:"garden",label:"My garden",art:"sunflower"},{id:"mosaic",label:"Make a picture",art:"mosaic"}];
 const names={sunflower:"Sunflower",tulip:"Tulip",star:"Star",heart:"Heart",circle:"Circle",erase:"Erase"};
 const bedName=bed=>!bed.plant?"Empty pot":bed.stage===1?"Seed":bed.stage===2?"Sprout":names[bed.plant];
@@ -41,14 +41,14 @@ function Garden({visuals}){
 }
 /** Paint or erase one of nine cells; no score, timing or required pattern. */
 function Mosaic({visuals,reduced}){
- const [cells,dispatch]=useReducer(mosaicAction,undefined,initialMosaic),[shape,setShape]=useState("star"),[page,setPage]=useState(0);
+ const [{cells,past},dispatch]=useReducer(mosaicHistoryAction,undefined,initialMosaicHistory),[shape,setShape]=useState("star"),[page,setPage]=useState(0);
  const palette=reduced?mosaicShapes.slice(page*2,page*2+2):mosaicShapes;
  return <div className="af-world-game af-mosaic">
  <div className="af-world-tiles af-mosaic-palette" role="group" aria-label="Picture tools">{palette.map(s=><Action key={s} art={s==="erase"?"clear":s} visuals={visuals} label={names[s]} pressed={shape===s} onClick={()=>setShape(s)}/>)}</div>
  {reduced?<button type="button" onClick={()=>setPage(p=>1-p)}>More shapes</button>:null}
  <p role="status">{names[shape]} selected</p>
  <div className="af-mosaic-board" role="group" aria-label="Picture board">{cells.map((s,i)=><button key={i} type="button" aria-label={"Tile "+(i+1)+": "+(s?names[s]:"Empty")+". Add "+names[shape]} data-shape={s??"empty"} onClick={()=>dispatch({type:"paint",shape,index:i})}>{s?<><Picture art={s} visuals={visuals}/><span className={visuals?"sr-only":""}>{names[s]}</span></>:<span aria-hidden="true">+</span>}</button>)}</div>
- <div className="af-world-actions"><Action art="undo" visuals={visuals} label="New picture" onClick={()=>dispatch({type:"reset"})}/></div>
+ <div className="af-world-actions"><Action art="undo" visuals={visuals} label="Undo last change" disabled={!past.length} onClick={()=>dispatch({type:"undo"})}/><Action art="undo" visuals={visuals} label="New picture" onClick={()=>dispatch({type:"reset"})}/></div>
  </div>;
 }
 /** Own the selected world and restore focus to the launch control on voluntary exit. */

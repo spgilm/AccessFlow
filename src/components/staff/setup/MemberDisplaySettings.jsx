@@ -3,6 +3,7 @@
  * they do not reset unrelated individualized preferences or alter historical data.
  */
 import {studentNavigationPresets} from "../../../data/displaySettings.js";
+import AdditionalPartnerPreferences from "../../shared/AdditionalPartnerPreferences.jsx";
 import {visualPreferenceOptions} from "../../../utils/visualPreferences.js";
 import {memberAccessPreferences,scanSpeedOptions,partnerOptions} from "../../../utils/memberAccessPreferences.js";
 import {dwellDelay,dwellOptions} from "../../../utils/dwellSelection.js";
@@ -261,6 +262,7 @@ export default function MemberDisplaySettings({displaySettings,selectedProfile,o
       {partnerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
   </label>
+  <AdditionalPartnerPreferences displaySettings={displaySettings} onChange={updateDisplaySetting}/>
   {[
     ["reduceMotion", "Reduce motion"],
     ["switchManualOnly", "Manual scanning only"],
