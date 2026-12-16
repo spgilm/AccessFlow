@@ -35,7 +35,7 @@ export function useBoardActions({
 
   function handleUpdateBoardItem(itemId, patch) {
     updateSelectedProfileChoiceBoard((currentItems) =>
-      Object.hasOwn(patch,"recordedAudio")&&!canSaveBoardAudio(currentItems,itemId,patch.recordedAudio)?currentItems:currentItems.map((item) =>
+      Object.hasOwn(patch,"recordedAudio")&&(Object.keys(patch).some(key=>key!=="recordedAudio")||!canSaveBoardAudio(currentItems,itemId,patch.recordedAudio))?currentItems:currentItems.map((item) =>
         item.id === itemId
           ? {
               ...item,
