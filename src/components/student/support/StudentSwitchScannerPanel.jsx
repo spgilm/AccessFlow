@@ -3,6 +3,8 @@ import IconSymbol from "../../shared/IconSymbol.jsx";
 import {scannerCanAutoAdvance,stepScanIndex} from "../../../utils/voluntarySupport.js";
 import {supportChoiceEvent} from "../../../utils/supportChoiceEvent.js";
 import {memberAccessPreferences,scanSpeedOptions} from "../../../utils/memberAccessPreferences.js";
+import {dwellDelay,dwellOptions} from "../../../utils/dwellSelection.js";
+import {useDwellHighlight} from "../../../hooks/useDwellHighlight.js";
 
 import { useEffect, useState } from "react";
 
@@ -18,8 +20,10 @@ const scannerItems = [
 export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false, displaySettings, onAccessPreferenceChange }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanIndex, setScanIndex] = useState(0);
-  const {switchScanSpeed:scanSpeed,switchManualOnly}=memberAccessPreferences(displaySettings);
-  const manualOnly=reduceMotion||switchManualOnly;
+  const {switchScanSpeed:scanSpeed,switchManualOnly,easyReadCommunication}=memberAccessPreferences(displaySettings);
+  const dwellMs=dwellDelay(displaySettings);
+  const manualOnly=reduceMotion||switchManualOnly||dwellMs>0;
+  const dwell=useDwellHighlight(dwellMs,setScanIndex);
   const items = scannerItems;
 
   // A reduced-motion preference change disarms automatic scanning; turning
@@ -40,6 +44,7 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
 
   /** Emit only an explicit choice; automatic or manual highlighting never records. */
   function selectItem(item = items[scanIndex]) {
+    dwell.clear();
     onSupportRequest?.(supportChoiceEvent("switch-scan-select","Switch scan selected",item));
   }
 
@@ -48,15 +53,15 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
       <div>
         <p className="eyebrow">Switch access</p>
         <h3 id="switch-scanner-heading">Scan choices</h3>
-        <p className="field-help">Use Start scan, Previous choice or Next choice. Choose Select highlighted when you are ready.</p>
+        <p className="field-help">{easyReadCommunication?"Move to a choice. Select it when ready.":"Use Start scan, Previous choice or Next choice. Choose Select highlighted when you are ready."}</p>
       </div>
 
       <div className="switch-scanner-controls">
         <button type="button" className="secondary-button" disabled={manualOnly} onClick={() => setIsScanning((current) => !current)}>
           {isScanning && !manualOnly ? "Pause scan" : "Start scan"}
         </button>
-        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,-1,items.length))}>Previous choice</button>
-        <button type="button" className="secondary-button" onClick={()=>setScanIndex(current=>stepScanIndex(current,1,items.length))}>Next choice</button>
+        <button type="button" className="secondary-button" onClick={()=>{dwell.clear();setScanIndex(current=>stepScanIndex(current,-1,items.length));}}>Previous choice</button>
+        <button type="button" className="secondary-button" onClick={()=>{dwell.clear();setScanIndex(current=>stepScanIndex(current,1,items.length));}}>Next choice</button>
         <p className="field-help" aria-live="off">Highlighted: {items[scanIndex].label} ({scanIndex+1} of {items.length})</p>
         {manualOnly?<p className="field-help">Automatic scanning is off. Use Previous choice or Next choice.</p>:null}
         <button type="button" className="primary-wide-button" onClick={() => selectItem()}>
@@ -72,6 +77,13 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
           <input type="checkbox" checked={switchManualOnly} onChange={event=>onAccessPreferenceChange?.("switchManualOnly",event.target.checked)}/>
           <span>Manual scanning only</span>
         </label>
+        <label>
+          Hover to highlight (dwell)
+          <select value={dwellMs} onChange={event=>{dwell.clear();onAccessPreferenceChange?.("switchDwellMs",Number(event.target.value));}}>
+            {dwellOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+        {dwellMs>0?<p className="field-help">Rest the pointer on a choice to highlight it. Select highlighted to send it. Automatic scanning is paused.</p>:null}
       </div>
 
       <div className="switch-scan-grid" role="group" aria-label="Switch scanning choices">
@@ -81,6 +93,11 @@ export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMoti
             key={item.id}
             type="button"
             className={index === scanIndex ? "switch-scan-choice is-scanning" : "switch-scan-choice"}
+            onPointerEnter={event=>dwell.arm(event,index)}
+            onPointerLeave={dwell.clear}
+            onPointerDown={dwell.clear}
+            onPointerCancel={dwell.clear}
+            onBlur={dwell.clear}
             onClick={() => {
               setScanIndex(index);
               selectItem(item);

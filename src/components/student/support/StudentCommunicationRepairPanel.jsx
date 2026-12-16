@@ -2,6 +2,7 @@
 import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
 
 import { repairMessages } from "../../../data/communicationRepairMessages.js";
+import {accommodationChoices} from "../../../data/accommodationChoices.js";
 import {memberAccessPreferences,partnerOptions} from "../../../utils/memberAccessPreferences.js";
 
 export default function StudentCommunicationRepairPanel({ onSupportRequest,displaySettings,onAccessPreferenceChange }) {
@@ -26,6 +27,10 @@ export default function StudentCommunicationRepairPanel({ onSupportRequest,displ
       </label>
       <p className="field-help">This is a saved preference. Choose a message below to make a request now.</p>
       <SupportChoiceGrid items={repairMessages} eventType="communication-repair" labelPrefix="Communication repair" onSupportRequest={onSupportRequest} />
+      <div className="support-choice-group">
+        <h4>Other things that help me</h4>
+        <SupportChoiceGrid items={accommodationChoices} eventType="communication-repair" labelPrefix="Communication repair" onSupportRequest={onSupportRequest} />
+      </div>
     </section>
   );
 }

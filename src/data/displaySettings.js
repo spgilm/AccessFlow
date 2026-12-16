@@ -68,6 +68,7 @@ export const defaultDisplaySettings = {
   showStudentToolSummary: true,
   reduceMotion: false,
   switchScanSpeed: 1500,
+  switchDwellMs: 0,
   switchManualOnly: false,
   easyReadCommunication: false,
   communicationPartnerPreference: "unset",

@@ -130,11 +130,15 @@ try {
       return {ms:performance.now()-start,elements:document.querySelectorAll('.student-flow *').length};
     }
     for(let i=0;i<2;i++){await transition("board");await transition("choose");}
-    for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));}
-    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
+    const heapSamples=[];
+    const heap=()=>typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null;
+    heapSamples.push(heap());
+    for(let i=0;i<7;i++){samples.board.push(await transition("board"));samples.choose.push(await transition("choose"));heapSamples.push(heap());}
+    return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme??null,measurement:"programmatic native click to second animation frame",warmupPairs:2,samples,heapSamples,heapSampleBytes:typeof performance.memory?.usedJSHeapSize==="number"?performance.memory.usedJSHeapSize:null};
   })()`);
   assert.equal(performanceSamples.samples.board.length,7);
   assert.equal(performanceSamples.samples.choose.length,7);
+  assert.equal(performanceSamples.heapSamples.length,8);
   console.log("PROFILE member-route-transitions",JSON.stringify(performanceSamples));
   await writeFile(join(output,"member-route-performance.json"),JSON.stringify(performanceSamples,null,2));
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel after profiling");
@@ -626,6 +630,26 @@ try {
   await evaluate("Array.from(document.querySelectorAll('.student-relax-screen details')).forEach(e=>e.open=true)");
   await poll(()=>evaluate("document.querySelector('.switch-scanner-panel select')?.value==='4000'&&document.querySelector('.communication-repair-panel select')?.value==='pictures'"),"preferences retained after route remount");
   assert.equal(await highlighted(),"Help");
+  // A hover only changes the highlight; a touch hover and cancelled hover must not.
+  await evaluate("(()=>{const s=document.querySelector('.switch-scanner-panel label:nth-last-of-type(1) select');s.value='1000';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("document.querySelector('.switch-scanner-panel label:nth-last-of-type(1) select')?.value==='1000'&&document.querySelector('.switch-scanner-controls button').disabled"),"dwell mode disables auto scanning");
+  const dwellHover=async(pointerType,index)=>evaluate(`(()=>{
+    const target=document.querySelectorAll('.switch-scan-choice')[${index}];
+    target.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:${JSON.stringify(pointerType)},buttons:0}));
+  })()`);
+  await dwellHover("touch",1);
+  await delay(1200);
+  assert.equal(await highlighted(),"Help");
+  await dwellHover("mouse",1);
+  await evaluate("document.querySelectorAll('.switch-scan-choice')[1].dispatchEvent(new PointerEvent('pointerout',{bubbles:true,pointerType:'mouse',relatedTarget:document.body}))");
+  await delay(1200);
+  assert.equal(await highlighted(),"Help");
+  await dwellHover("mouse",1);
+  await poll(async()=>await highlighted()==="Break","dwell highlights without sending");
+  assert.equal(await evaluate("document.querySelector('.sr-only[aria-live=polite]').textContent"),beforeScan);
+  await evaluate("(()=>{const s=document.querySelector('.switch-scanner-panel label:nth-last-of-type(1) select');s.value='0';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await poll(()=>evaluate("!document.querySelector('.switch-scanner-controls button').disabled"),"dwell disabled");
+  console.log("PASS opt-in dwell highlight, cancellation and touch guard");
   console.log("PASS member scanner navigation, disarming and persistent communication preferences");
   console.log("PASS member autonomy and voluntary regulation controls");
   // Exercise real community cards and local-only social rehearsal on the member's Talk route.

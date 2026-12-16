@@ -1,6 +1,7 @@
 /** Picture-led support request choices. Native controls emit the explicitly selected message; navigation or visual preference never implies a request. */
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {MemberVisual} from "../MemberIllustration.jsx";
+import {memberAccessPreferences} from "../../../utils/memberAccessPreferences.js";
 const supportButtons = [
   { type: "help", label: "Help", phrase: "I need help", emoji: "🙋" },
   { type: "break", label: "Break", phrase: "I need a break", emoji: "🧘" },
@@ -15,7 +16,7 @@ export default function StudentSupportPanel({ currentActivity, onSupportRequest,
     <section className="panel support-panel" aria-labelledby="support-heading">
       <div className="focus-header">
         <h2 id="support-heading">What do you need?</h2>
-        <p>Choose a message to share with staff.</p>
+        <p>{memberAccessPreferences(displaySettings).easyReadCommunication?"Choose what you need.":"Choose a message to share with staff."}</p>
       </div>
 
       <div className="support-button-grid">

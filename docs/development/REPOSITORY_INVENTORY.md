@@ -384,6 +384,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/data/visualLibrary.js`](../../src/data/visualLibrary.js)
 - [`src/data/workspaceNavigation.js`](../../src/data/workspaceNavigation.js)
 - [`src/data/communicationRepairMessages.js`](../../src/data/communicationRepairMessages.js)
+- [`src/data/accommodationChoices.js`](../../src/data/accommodationChoices.js)
 
 ### `src/hooks`
 
@@ -410,6 +411,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/hooks/useThemeEffect.js`](../../src/hooks/useThemeEffect.js)
 - [`src/hooks/useVisualLibraryActions.js`](../../src/hooks/useVisualLibraryActions.js)
 - [`src/hooks/useWorkspaceDirtyState.js`](../../src/hooks/useWorkspaceDirtyState.js)
+- [`src/hooks/useDwellHighlight.js`](../../src/hooks/useDwellHighlight.js)
 
 ### `src/services`
 
@@ -513,6 +515,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`src/utils/supportChoiceEvent.js`](../../src/utils/supportChoiceEvent.js)
 - [`src/utils/timerState.js`](../../src/utils/timerState.js)
 - [`src/utils/memberAccessPreferences.js`](../../src/utils/memberAccessPreferences.js)
+- [`src/utils/dwellSelection.js`](../../src/utils/dwellSelection.js)
 
 ### `test`
 
@@ -588,6 +591,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/support-choice-event.test.js`](../../test/support-choice-event.test.js)
 - [`test/timer-state.test.js`](../../test/timer-state.test.js)
 - [`test/member-access-preferences.test.js`](../../test/member-access-preferences.test.js)
+- [`test/dwell-selection.test.js`](../../test/dwell-selection.test.js)
 
 ### `tests`
 

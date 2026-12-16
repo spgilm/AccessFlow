@@ -654,6 +654,7 @@ useEffect(() => {
 
               {displaySettings?.showSensoryPanel !== false ? (
                 <StudentSensoryPanel
+                  displaySettings={displaySettings}
                   communicationSupportSettings={communicationSupportSettings}
                   onSupportRequest={onSupportRequest}
                 />
@@ -669,6 +670,7 @@ useEffect(() => {
 
               {displaySettings?.showWaitingSupport !== false ? (
                 <StudentWaitingSupport
+                  displaySettings={displaySettings}
                   key={profile?.id}
                   communicationSupportSettings={communicationSupportSettings}
                   onSupportRequest={onSupportRequest}

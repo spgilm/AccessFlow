@@ -1,8 +1,9 @@
 /** Optional waiting support and coping choices. Local timing and member requests are separate from clinical documentation. */
 import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
+import {memberAccessPreferences} from "../../../utils/memberAccessPreferences.js";
 
-export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest }) {
+export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest,displaySettings }) {
   const waiting = communicationSupportSettings?.waitingSupport ?? {};
   const reasons = waiting.reasons ?? [];
   const whileWaiting = waiting.whileWaiting ?? [];
@@ -23,7 +24,7 @@ export default function StudentWaitingSupport({ communicationSupportSettings, on
       </div>
 
       <div className="support-choice-group">
-        <h4>While I wait, I can...</h4>
+        <h4>{memberAccessPreferences(displaySettings).easyReadCommunication?"What can I do?":"While I wait, I can..."}</h4>
         <SupportChoiceGrid items={whileWaiting} eventType="waiting-support" labelPrefix="Waiting activity" onSupportRequest={onSupportRequest} explicitLabel={false} />
       </div>
     </section>

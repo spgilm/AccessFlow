@@ -5,6 +5,7 @@
 import {studentNavigationPresets} from "../../../data/displaySettings.js";
 import {visualPreferenceOptions} from "../../../utils/visualPreferences.js";
 import {memberAccessPreferences,scanSpeedOptions,partnerOptions} from "../../../utils/memberAccessPreferences.js";
+import {dwellDelay,dwellOptions} from "../../../utils/dwellSelection.js";
 
 export default function MemberDisplaySettings({displaySettings,selectedProfile,onUpdateProfile,updateDisplaySetting}){
  const access=memberAccessPreferences(displaySettings);
@@ -246,6 +247,12 @@ export default function MemberDisplaySettings({displaySettings,selectedProfile,o
     Preferred scan speed
     <select value={access.switchScanSpeed} onChange={event=>updateDisplaySetting("switchScanSpeed",Number(event.target.value))}>
       {scanSpeedOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  </label>
+  <label>
+    Hover to highlight (dwell)
+    <select value={dwellDelay(displaySettings)} onChange={event=>updateDisplaySetting("switchDwellMs",Number(event.target.value))}>
+      {dwellOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
   </label>
   <label>

@@ -1,6 +1,7 @@
 /** Bounded member-directed access preferences. These are presentation choices,
  * not consent, diagnoses, support observations, or historical record edits.
  */
+import {validDwellDelay} from "./dwellSelection.js";
 export const scanSpeedOptions=Object.freeze([
  {value:4000,label:"Extra slow"},{value:2200,label:"Slow"},{value:1500,label:"Medium"},{value:900,label:"Fast"}
 ].map(Object.freeze));
@@ -24,7 +25,7 @@ export function memberAccessPreferences(settings){
  * Unrelated records and other member identities remain untouched.
  */
 export function updateMemberAccessPreference(profiles,profileId,key,value){
- const valid=key==="switchScanSpeed"?scanSpeedOptions.some(x=>x.value===value):
+ const valid=key==="switchDwellMs"?validDwellDelay(value):key==="switchScanSpeed"?scanSpeedOptions.some(x=>x.value===value):
   key==="communicationPartnerPreference"?partnerOptions.some(x=>x.value===value):
   (key==="switchManualOnly"||key==="easyReadCommunication")&&typeof value==="boolean";
  if(!valid||!profileId)return profiles;
