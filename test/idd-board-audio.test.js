@@ -59,3 +59,18 @@ test("encoded size budget fails closed without altering imported or malformed cl
  assert.equal(canSaveBoardAudio(rows,"new",{...clip,phrase:"Different"}),false);
  assert.equal(rows[0].recordedAudio,large.recordedAudio);
 });
+
+import {useBoardActions} from "../src/hooks/useBoardActions.js";
+test("profile audio mutation rejects mixed phrase and recording edits without changing vocabulary",()=>{
+ let profile={id:"p",choiceBoardItems:[{id:"help",label:"Help",phraseText:phrase}]};
+ const actions=useBoardActions({updateSelectedProfile:fn=>profile=fn(profile),clearPortableStatuses:()=>{},setAnnouncement:()=>{}});
+ actions.handleUpdateBoardItem("help",{phraseText:"No",recordedAudio:clip});
+ assert.equal(profile.choiceBoardItems[0].phraseText,phrase);
+ assert.equal(profile.choiceBoardItems[0].recordedAudio,undefined);
+ actions.handleUpdateBoardItem("help",{recordedAudio:clip});
+ assert.equal(approvedPhraseAudio(profile.choiceBoardItems[0]),clip);
+ actions.handleUpdateBoardItem("help",{phraseText:"No"});
+ assert.equal(approvedPhraseAudio(profile.choiceBoardItems[0]),null);
+ actions.handleUpdateBoardItem("help",{recordedAudio:null});
+ assert.equal(profile.choiceBoardItems[0].recordedAudio,null);
+});
