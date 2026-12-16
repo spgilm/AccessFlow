@@ -1,6 +1,7 @@
 /** Controlled staff activity and step editor. Parent owns schedule state and applies explicit changes; stable IDs preserve activity and step relationships. */
 import { useState } from "react";
 import { createId } from "../../../utils/formatters.js";
+import {plannedActivityTime} from "../../../utils/activityHelpers.js";
 import VisualEditor from "../../shared/VisualEditor.jsx";
 
 export default function StaffActivityEditor({
@@ -79,6 +80,7 @@ export default function StaffActivityEditor({
           />
         </label>
 
+        <label>Planned start time<input type="time" value={plannedActivityTime(activity.plannedStartTime)} onChange={event=>handleActivityFieldChange("plannedStartTime",plannedActivityTime(event.target.value))}/></label>
         <label>
           Timer minutes
           <input

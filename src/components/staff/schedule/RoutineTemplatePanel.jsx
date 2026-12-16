@@ -1,11 +1,13 @@
 /**
  * Profile/routine template shortcuts.
  */
+import {useState} from "react";
 export default function RoutineTemplatePanel({
   onApplyDailyTemplate,
   onApplyCurrentScheduleToTomorrow,
   onApplyCurrentScheduleToWeek,
 }) {
+  const [appendRoutineId,setAppendRoutineId]=useState("morning");
   const routines = [
     {
       id: "morning",
@@ -60,6 +62,11 @@ export default function RoutineTemplatePanel({
         ))}
       </div>
 
+      <details className="af-append-routine"><summary>Add a routine without replacing today's activities</summary>
+        <label>Choose a routine<select value={appendRoutineId} onChange={event=>setAppendRoutineId(event.target.value)}>{routines.map(routine=><option key={routine.id} value={routine.id}>{routine.label}</option>)}</select></label>
+        <button type="button" onClick={()=>{const routine=routines.find(item=>item.id===appendRoutineId);if(routine)onApplyDailyTemplate({...routine,appendToSchedule:true});}}>Add routine to schedule</button>
+        <p className="field-help">Existing activities stay in place. New activities are added at the end.</p>
+      </details>
       <div className="routine-copy-actions">
         <button type="button" className="secondary-button" onClick={onApplyCurrentScheduleToTomorrow}>
           Copy current schedule to tomorrow

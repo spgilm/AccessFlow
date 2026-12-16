@@ -30,6 +30,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`scripts/benchmark-projection.mjs`](../../scripts/benchmark-projection.mjs)
 - [`scripts/browser-smoke.mjs`](../../scripts/browser-smoke.mjs)
 - [`scripts/docs-audit.mjs`](../../scripts/docs-audit.mjs)
+- [`scripts/prototype-offline-aac.mjs`](../../scripts/prototype-offline-aac.mjs)
 
 ### `src`
 
@@ -411,6 +412,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 ### `src/services`
 
+- [`src/services/boardAudio.js`](../../src/services/boardAudio.js)
 - [`src/services/imageProvider.js`](../../src/services/imageProvider.js)
 - [`src/services/supabaseWorkspace.js`](../../src/services/supabaseWorkspace.js)
 - [`src/services/taskGenerator.js`](../../src/services/taskGenerator.js)
@@ -532,6 +534,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 - [`test/draft-protection.test.js`](../../test/draft-protection.test.js)
 - [`test/form-submission-provenance.test.js`](../../test/form-submission-provenance.test.js)
 - [`test/idd-backup-review-summary.test.js`](../../test/idd-backup-review-summary.test.js)
+- [`test/idd-board-audio.test.js`](../../test/idd-board-audio.test.js)
 - [`test/idd-care-plan-register.test.js`](../../test/idd-care-plan-register.test.js)
 - [`test/idd-community-context.test.js`](../../test/idd-community-context.test.js)
 - [`test/idd-community-participation.test.js`](../../test/idd-community-participation.test.js)

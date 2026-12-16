@@ -1,5 +1,5 @@
 /** Member-facing First/Then visual sequence. Explicit task actions flow to callbacks; configured visuals and access preferences govern presentation. */
-import { getFirstThenActivities } from "../../../utils/activityHelpers.js";
+import { getFirstThenActivities,plannedActivityTime } from "../../../utils/activityHelpers.js";
 import EmptyState from "../../shared/EmptyState.jsx";
 import MemberScene from "../MemberScene.jsx";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
@@ -29,6 +29,7 @@ function FirstThenCard({ label, activity, variant, onSelectActivity, onToggleAct
           className="first-then-visual"
         />:null}
         <span className="first-then-title">{activity.label}</span>
+        {plannedActivityTime(activity.plannedStartTime)?<time dateTime={activity.plannedStartTime}>{activity.plannedStartTime}</time>:null}
         <span className="first-then-summary">{activity.summary}</span>
       </button>
       {variant === "first" ? (

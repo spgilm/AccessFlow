@@ -22,3 +22,15 @@ test("member shortcuts respect custom routes, board-only and first-then-only acc
  assert.equal(shouldShowText({visualPreference:"labelsOnly",showWords:false,textDisplay:"iconsOnly"}),true);
  assert.equal(shouldShowVisuals({visualPreference:"labelsOnly",showWords:false,textDisplay:"iconsOnly"}),false);
 });
+
+import {dailyFocusInstruction} from "../src/utils/memberDailyFocus.js";
+test("daily focus instruction is read-only and respects all five-step completion combinations",()=>{
+ for(let mask=0;mask<32;mask++){
+  const steps=Object.freeze(Array.from({length:5},(_,i)=>Object.freeze({id:String(i),label:"Step "+(i+1),completed:Boolean(mask&(1<<i))})));
+  const activity=Object.freeze({steps,completed:false});
+  const first=steps.findIndex(s=>!s.completed);
+  assert.deepEqual(dailyFocusInstruction(activity),first<0?null:{label:steps[first].label,number:first+1,total:5});
+  assert.equal(dailyFocusInstruction({...activity,completed:true}),null);
+ }
+ for(const value of [null,{}, {steps:[{label:"  ",completed:false}]}])assert.equal(dailyFocusInstruction(value),null);
+});

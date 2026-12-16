@@ -9,6 +9,8 @@ import {
   getChoiceBoardItems,
 } from "../data/choiceBoardItems.js";
 
+import {canSaveBoardAudio} from "../services/boardAudio.js";
+
 export function useBoardActions({
   updateSelectedProfile,
   clearPortableStatuses,
@@ -33,7 +35,7 @@ export function useBoardActions({
 
   function handleUpdateBoardItem(itemId, patch) {
     updateSelectedProfileChoiceBoard((currentItems) =>
-      currentItems.map((item) =>
+      Object.hasOwn(patch,"recordedAudio")&&(Object.keys(patch).some(key=>key!=="recordedAudio")||!canSaveBoardAudio(currentItems,itemId,patch.recordedAudio))?currentItems:currentItems.map((item) =>
         item.id === itemId
           ? {
               ...item,

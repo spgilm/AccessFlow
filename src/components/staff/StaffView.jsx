@@ -450,6 +450,7 @@ export default function StaffView({
       description="Communication board buttons and quick First / Then setup"
     >
       <StaffChoiceBoardManager
+        key={selectedProfile?.id}
         boardItems={choiceBoardItems}
         onAddBoardItem={onAddBoardItem}
         onUpdateBoardItem={onUpdateBoardItem}

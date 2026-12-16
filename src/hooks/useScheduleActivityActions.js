@@ -4,6 +4,8 @@ import { generateActivityFromTask } from "../services/taskGenerator.js";
 import { cloneBankChoiceForSchedule } from "../utils/templateHelpers.js";
 import {
   areAllStepsComplete,
+  plannedActivityTime,
+  memberActivityTimerMinutes,
   moveItemById,
   updateActivityById,
 } from "../utils/activityHelpers.js";
@@ -76,10 +78,23 @@ async function handleStudentAddActivity(request) {
 
     activity = cloneBankChoiceForSchedule(choice);
   } else if (request?.type === "custom") {
+    if(!settings.studentCanAddCustomActivities){setAnnouncement("Staff support is required to create custom activities for this profile.");return;}
     activity = await generateActivityFromTask(request.taskText, {
       customSteps: request.stepLabels,
+      preserveSuggestedVisuals:request.preserveSuggestedVisuals===true,
     });
+    // Timers apply only to explicit nonblank custom steps, not automatic suggestions.
+    if(Array.isArray(request.stepLabels)&&request.stepLabels.length&&Array.isArray(request.stepTimers)&&request.stepLabels.length===activity.steps.length&&request.stepTimers.length===activity.steps.length){
+      activity.steps=activity.steps.map((step,index)=>{
+        const minutes=memberActivityTimerMinutes(request.stepTimers[index]);
+        return minutes?{...step,timerMinutes:minutes}:step;
+      });
+    }
     activity.pendingReview = true;
+    const time=plannedActivityTime(request.plannedStartTime);
+    if(time)activity.plannedStartTime=time;
+    const minutes=memberActivityTimerMinutes(request.timerMinutes);
+    if(minutes)activity.timerMinutes=minutes;
   }
 
   if (!activity) {
@@ -106,10 +121,11 @@ async function handleApplyDailyTemplate(template) {
     generatedActivities.push(await generateActivityFromTask(task));
   }
 
-  updateSelectedProfileActivities(() => generatedActivities);
+  const append=template.appendToSchedule===true;
+  updateSelectedProfileActivities(current=>append?[...current,...generatedActivities]:generatedActivities);
   setSelectedActivityId(generatedActivities[0]?.id ?? null);
   clearPortableStatuses();
-  setAnnouncement(`${template.label} applied to ${scheduleDate}.`);
+  setAnnouncement(`${template.label} ${append?"added to":"applied to"} ${scheduleDate}.`);
 }
 
   /** Set the current activity selection; do not record completion. */

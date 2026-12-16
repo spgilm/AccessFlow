@@ -51,3 +51,46 @@ export function getFirstThenActivities(activities) {
     allDone: false,
   };
 }
+
+/** Optional wall-clock plan, not a timestamp or a claim that a task occurred. */
+export function plannedActivityTime(value){
+ return typeof value==="string"&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)?value:"";
+}
+/** Explicit local countdown; no completion or observation is inferred. */
+export function remainingTimerSeconds(deadline,now){
+ if(!Number.isFinite(deadline)||!Number.isFinite(now))return 0;
+ return Math.max(0,Math.ceil((deadline-now)/1000));
+}
+
+/** In-app reminders compare a local calendar date and wall-clock minutes. They
+ * never infer completion, dispatch support records, or fire on other dates. */
+export function scheduledReminderRows(activities,scheduleDate,now,leadMinutes=5){
+ if(!(now instanceof Date)||!Number.isFinite(now.getTime()))return [];
+ const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+ if(scheduleDate!==date)return [];
+ const current=now.getHours()*60+now.getMinutes();
+ return (Array.isArray(activities)?activities:[]).flatMap(activity=>{
+  const time=plannedActivityTime(activity.plannedStartTime);
+  if(activity.completed||!time)return [];
+  const [h,m]=time.split(":").map(Number),delta=h*60+m-current;
+  return delta>=0&&delta<=leadMinutes?[{id:activity.id,label:activity.label,time,minutes:delta}]:[];
+ });
+}
+
+/** New member-authored timers use bounded whole minutes. Existing saved timers are
+ * not normalized or rewritten by this helper. */
+export function memberActivityTimerMinutes(value){
+ if(typeof value!=="number"&&typeof value!=="string")return 0;
+ if(typeof value==="string"&&!/^\d{1,3}$/.test(value.trim()))return 0;
+ const minutes=Number(value);
+ return Number.isInteger(minutes)&&minutes>=1&&minutes<=120?minutes:0;
+}
+
+/** Filter empty draft rows together with their timers, retaining exact row pairing. */
+export function memberTimedStepDrafts(labels,timers){
+ if(!Array.isArray(labels))return [];
+ return labels.flatMap((label,index)=>{
+  const text=String(label??"").trim();
+  return text?[{label:text,timerMinutes:memberActivityTimerMinutes(Array.isArray(timers)?timers[index]:null)}]:[];
+ });
+}

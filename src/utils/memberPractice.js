@@ -115,3 +115,11 @@ export const practiceTopics=Object.freeze([
 ].map(t=>Object.freeze({...t,choices:Object.freeze(t.choices)})));
 export function practiceChoices(topic,reduced=false){if(!topic)return [];return topic.choices.map((label,index)=>({label,index})).filter(c=>!reduced||c.index===topic.answer||c.index===(topic.answer+1)%topic.choices.length);}
 export function practiceFeedback(topic,index){if(!topic||!Number.isInteger(index)||index<0||index>=topic.choices.length)return null;return index===topic.answer?{correct:true,text:topic.explain}:{correct:false,text:topic.hint};}
+
+/** Keep every topic reachable with two choices per page in reduced-choice mode. */
+export function practiceTopicPage(topics, reduced=false, requestedPage=0) {
+  const size=reduced?2:Math.max(1,topics.length);
+  const pageCount=Math.max(1,Math.ceil(topics.length/size));
+  const page=Math.min(pageCount-1,Math.max(0,Number.isInteger(requestedPage)?requestedPage:0));
+  return {page,pageCount,items:topics.slice(page*size,(page+1)*size)};
+}

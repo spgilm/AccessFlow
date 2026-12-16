@@ -1,7 +1,7 @@
 /** Member Mode composition root (historical student naming retained). Props supply profile, schedule, preferences and domain callbacks. Owns route, activity disclosure and focus, not persistent records. Members may refuse, defer or leave tools. */
-import MemberPersonalSpace from "./profile/MemberPersonalSpace.jsx";
+import MemberPersonalSpace, {MyPlace} from "./profile/MemberPersonalSpace.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
-import MemberDailyFocus from "./schedule/MemberDailyFocus.jsx";
+import MemberDailyFocus,{MemberScheduleReminders} from "./schedule/MemberDailyFocus.jsx";
 import {memberDailyFocus,memberRouteSymbols} from "../../utils/memberDailyFocus.js";
 import MemberNavigation from "./MemberNavigation.jsx";
 import MemberIllustration from "./MemberIllustration.jsx";
@@ -19,7 +19,7 @@ import StudentActivityDetail from "./schedule/StudentActivityDetail.jsx";
 import StudentChoiceBank from "./schedule/StudentChoiceBank.jsx";
 import StudentScheduleChoiceLauncher from "./schedule/StudentScheduleChoiceLauncher.jsx";
 import StudentGuidedScheduleBuilder from "./schedule/StudentGuidedScheduleBuilder.jsx";
-import StudentChoiceBoard from "./communication/StudentChoiceBoard.jsx";
+import StudentChoiceBoard,{TaskChoiceBoard} from "./communication/StudentChoiceBoard.jsx";
 import StudentSupportPanel from "./support/StudentSupportPanel.jsx";
 import StudentTransitionPanel from "./support/StudentTransitionPanel.jsx";
 import StudentCheckInPanel from "./profile/StudentCheckInPanel.jsx";
@@ -49,6 +49,7 @@ import StudentQuickPhrasesPanel from "./communication/StudentQuickPhrasesPanel.j
 import StudentFeelingsIntensityPanel from "./communication/StudentFeelingsIntensityPanel.jsx";
 import StudentSocialScriptsPanel from "./communication/StudentSocialScriptsPanel.jsx";
 import StudentInlineSteps from "./schedule/StudentInlineSteps.jsx";
+import {memberSessionStepView} from "../../utils/memberStepView.js";
 import StudentMakeActivity from "./schedule/StudentMakeActivity.jsx";
 import StudentGamesPanel from "./games/StudentGamesPanel.jsx";
 import MemberPracticePanel from "./games/MemberPracticePanel.jsx";
@@ -120,6 +121,22 @@ export default function StudentView({
   onOpenStaffMode,
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
+  const [sessionStepCursor,setSessionStepCursor]=useState(null);
+  useEffect(()=>{setSessionStepCursor(null);},[profile?.id,scheduleDate]);
+  function stepCursor(activity){return memberSessionStepView(sessionStepCursor,profile?.id,scheduleDate,activity);}
+  function rememberStepCursor(view){if(profile?.id&&scheduleDate&&view)setSessionStepCursor({...view,profileId:profile.id,scheduleDate});}
+  const [aacGridPreference,setAacGridPreference]=useState(null);
+  const [aacRecordingPreference,setAacRecordingPreference]=useState(null);
+  const [aacOrderPreference,setAacOrderPreference]=useState(null);
+  const sessionFixedPositions=aacOrderPreference?.profileId===profile?.id?aacOrderPreference?.fixed!==false:true;
+  function setSessionFixedPositions(fixed){if(profile?.id)setAacOrderPreference({profileId:profile.id,fixed:fixed===true});}
+  useEffect(()=>{setAacOrderPreference(null);},[profile?.id]);
+  const sessionPreferRecording=aacRecordingPreference?.profileId===profile?.id&&aacRecordingPreference?.enabled===true;
+  function setSessionPreferRecording(enabled){if(profile?.id)setAacRecordingPreference({profileId:profile.id,enabled:enabled===true});}
+  useEffect(()=>{setAacRecordingPreference(null);},[profile?.id]);
+  const sessionGridSize=aacGridPreference?.profileId===profile?.id?aacGridPreference?.size??0:0;
+  function setSessionGridSize(size){if(profile?.id&&[0,4,8,12].includes(size))setAacGridPreference({profileId:profile.id,size});}
+  useEffect(()=>{setAacGridPreference(null);},[profile?.id]);
   const [todayView, setTodayView] = useState(
     displaySettings?.studentModeLayout === "firstThenOnly" ? "firstThen" : "schedule"
   );
@@ -191,6 +208,7 @@ useEffect(() => {
     onSelectActivity(activityId);
   }
 
+  function taskBoard(activity){return activity&&studentTabs.some(tab=>tab.id==="board")?<TaskChoiceBoard key={JSON.stringify([profile?.id,activity.id])} activity={activity} sessionGridSize={sessionGridSize} onSessionGridSize={setSessionGridSize} sessionFixedPositions={sessionFixedPositions} onSessionFixedPositions={setSessionFixedPositions} sessionPreferRecording={sessionPreferRecording} onSessionPreferRecording={setSessionPreferRecording} boardItems={choiceBoardItems} coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]} quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]} displaySettings={displaySettings} onSupportRequest={onSupportRequest}/>:null;}
   const navigation=(studentTabs.length > 1 ? (
         <MemberNavigation
           key={profile?.id}
@@ -241,6 +259,7 @@ useEffect(() => {
             />
           ) : null}
 
+          <MemberScheduleReminders key={JSON.stringify([profile?.id,scheduleDate])} activities={activities} scheduleDate={scheduleDate}/>
           {!isFirstThenOnly ? (
           <div className="view-mini-toggle" role="group" aria-label="Schedule view">
             <button
@@ -281,6 +300,8 @@ useEffect(() => {
                 onUpdateStepVisual={onUpdateStepVisual}
                 onUpdateStepPrompt={onUpdateStepPrompt}
                 onSupportRequest={onSupportRequest}
+                taskBoard={taskBoard(selectedActivity)}
+                sessionStepView={stepCursor(selectedActivity)} onSessionStepView={rememberStepCursor}
               />
             </div>
           ) : (
@@ -335,6 +356,8 @@ useEffect(() => {
                             showPromptControls={displaySettings?.showPromptControls !== false}
                             showStepNumbers={displaySettings?.showStepNumbers !== false}
                             showTimers={displaySettings?.showTimers !== false}
+                            taskBoard={taskBoard(activity)}
+                            sessionStepView={stepCursor(activity)} onSessionStepView={rememberStepCursor}
                           />
                         ) : null}
 
@@ -440,6 +463,8 @@ useEffect(() => {
             />
           ) : null}
 
+          {independenceSettings.studentCanBuildSchedule&&independenceSettings.studentCanAddCustomActivities?<details className="af-schedule-custom"><summary>Make my own activity</summary><StudentMakeActivity key={profile?.id} independenceSettings={independenceSettings} displaySettings={displaySettings} onAddActivity={onStudentAddActivity}/></details>:null}
+
           <StudentChoiceBank
             profile={profile}
             libraryItems={studentActivityLibrary}
@@ -468,6 +493,14 @@ useEffect(() => {
           <StudentChoiceBoard
             key={profile?.id}
             boardItems={choiceBoardItems}
+            sessionGridSize={sessionGridSize}
+            sessionFixedPositions={sessionFixedPositions}
+            onSessionFixedPositions={setSessionFixedPositions}
+            sessionPreferRecording={sessionPreferRecording}
+            onSessionPreferRecording={setSessionPreferRecording}
+            onSessionGridSize={setSessionGridSize}
+            coreWords={displaySettings?.showCoreWordsPanel!==false?aacExpansionSettings.coreWords:[]}
+            quickPhrases={displaySettings?.showQuickPhrasesPanel!==false?aacExpansionSettings.quickPhrases:[]}
             libraryItems={displaySettings?.showBoardActivitySection === false ? [] : studentActivityLibrary}
             displaySettings={displaySettings}
             onAddActivity={onStudentAddActivity}
@@ -707,6 +740,7 @@ useEffect(() => {
           {displaySettings?.showMemberPlayLab!==false?<MemberPlayLab key={profile?.id} displaySettings={displaySettings}/>:null}
           {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
           <StudentGamesPanel key={profile?.id} displaySettings={displaySettings}/>
+          {displaySettings?.showMemberPlayLab!==false&&displaySettings?.showAboutMePanel!==false?<MyPlace key={profile?.id} displaySettings={displaySettings}/>:null}
         </section>
       ) : null}
 

@@ -1,6 +1,7 @@
 /** Visual activity card with distinct selection, explicit completion and optional timer/visual controls. Parent owns schedule records; preserve configured imagery and accessible labels. */
 import EmojiPickerButton from "./EmojiPickerButton.jsx";
 import TimerButton from "./TimerButton.jsx";
+import {plannedActivityTime} from "../../utils/activityHelpers.js";
 import MemberScene from "../student/MemberScene.jsx";
 import MemberIllustration from "../student/MemberIllustration.jsx";
 import { shouldShowText, shouldShowVisuals } from "../../data/displaySettings.js";
@@ -13,6 +14,7 @@ export default function ActivityCard({
   onUpdateVisual,
   displaySettings,
 }) {
+  const plannedTime=plannedActivityTime(activity.plannedStartTime);
   const showText = shouldShowText(displaySettings);
   const showVisuals = shouldShowVisuals(displaySettings);
   const statusText = activity.completed ? "Complete" : "Not complete";
@@ -40,12 +42,13 @@ export default function ActivityCard({
           type="button"
           onClick={() => onSelect(activity.id)}
           aria-pressed={isSelected}
-          aria-label={`${actionText} for ${activity.label}. Status: ${statusText}.`}
+          aria-label={`${actionText} for ${activity.label}. ${plannedTime?`Planned time ${plannedTime}. `:""}Status: ${statusText}.`}
         >
           {showVisuals?<MemberScene label={activity.label} visual={activity.visual??activity.emoji} className="af-activity-picture"/>:null}
           {showText ? (
             <span className="activity-text">
               <span className="activity-label">{activity.label}</span>
+              {plannedTime?<span className="af-planned-time"><time dateTime={plannedTime}>{plannedTime}</time></span>:null}
               <span className="activity-status">{isSelected ? "Steps open" : statusText}</span>
             </span>
           ) : (

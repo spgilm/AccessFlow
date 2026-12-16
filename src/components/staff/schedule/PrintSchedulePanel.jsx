@@ -2,6 +2,7 @@
  * Print-friendly visual schedule helper.
  */
 import VisualSupport from "../../shared/VisualSupport.jsx";
+import {plannedActivityTime} from "../../../utils/activityHelpers.js";
 
 export default function PrintSchedulePanel({ activities }) {
   return (
@@ -25,6 +26,7 @@ export default function PrintSchedulePanel({ activities }) {
             <span>{index + 1}</span>
             <VisualSupport visual={activity.visual ?? activity.emoji ?? "⭐"} />
             <strong>{activity.label}</strong>
+            {plannedActivityTime(activity.plannedStartTime)?<time dateTime={activity.plannedStartTime}>{activity.plannedStartTime}</time>:null}
           </article>
         ))}
       </div>

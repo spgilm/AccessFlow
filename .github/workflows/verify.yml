@@ -1,6 +1,8 @@
 name: AccessFlow verification
 on:
   push:
+    branches: [main, member-first-practice-accessibility]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:

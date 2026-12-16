@@ -339,3 +339,61 @@
 .af-shell .af-staff-content .dashboard-action-grid button {display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:15px}
 @media print{.af-shell.af-mode-staff .app-header,.af-shell .af-staff-content :is(.panel,.staff-tool-group,.dashboard-card,.af-task-section){background:white!important;box-shadow:none!important}}
 
+
+/* Core schedule and AAC controls must fit the narrowest supported viewport. */
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-aac-compose-more,.af-schedule-custom,.af-task-communication){box-sizing:border-box;min-width:0;max-width:100%;width:100%;overflow-wrap:anywhere;white-space:normal}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-aac-compose-more,.af-task-communication) :is(summary,button,label,p){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-aac-audio,.af-task-communication,.af-step-speech) label:has(input[type=checkbox]),.af-shell .student-flow .inline-steps-panel label:has(input[type=checkbox]){display:flex;align-items:flex-start;flex-wrap:nowrap;gap:.45rem;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-aac-audio,.af-task-communication,.inline-steps-panel) input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;min-inline-size:0;min-block-size:0;margin:.2rem 0;accent-color:var(--primary)}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-task-communication,.af-aac-compose-more) summary{min-height:44px;cursor:pointer}
+.af-shell .student-flow :is(.af-aac-audio,.af-aac-scan,.af-task-communication,.af-aac-compose-more) button{min-height:48px}
+.af-shell .student-flow .af-aac-audio p{margin-inline:0}
+.af-shell .student-flow .af-schedule-custom .student-made-step-row{min-width:0}
+.af-shell .student-flow .af-schedule-custom input{min-width:0;max-width:100%}
+
+/* Keep the in-task composer inside the task card, not as a second competing workspace. */
+.af-shell .student-flow :is(.af-task-full-aac,.af-aac-grid-settings){box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-task-full-aac,.af-aac-grid-settings) summary{min-height:44px;cursor:pointer;white-space:normal}
+.af-shell .student-flow .af-aac-grid-settings :is(label,select){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal}
+.af-shell .student-flow .af-task-full-aac .aac-board-screen{padding:.35rem;min-width:0;max-width:100%}
+.af-shell .student-flow .af-task-full-aac .choice-board-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr))}
+
+/* Scanning stays within an explicit focus target; suggested steps retain local visuals. */
+.af-shell .student-flow .af-aac-switch-target{border:2px solid currentColor;border-radius:12px;padding:.75rem;min-width:0;overflow-wrap:anywhere}
+.af-shell .student-flow .af-aac-switch-target:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.af-shell .student-flow .af-aac-scan label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.45rem;white-space:normal}
+.af-shell .student-flow .af-aac-scan input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;margin:.2rem 0}
+.af-shell .student-flow .af-suggested-step{display:flex;align-items:center;gap:.5rem;min-width:0;overflow-wrap:anywhere;margin-block:.3rem}
+.af-shell .student-flow .af-suggested-step-art{flex:0 0 2.5rem;width:2.5rem;height:2.5rem;display:grid;place-items:center}
+.af-shell .student-flow .af-suggested-step-art :is(svg,img){max-width:100%;max-height:100%;object-fit:contain}
+
+/* A timer is a full-width optional setting, not another narrow action column. */
+.af-shell .student-flow .af-step-timer-draft{grid-column:1/-1;min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;white-space:normal}
+.af-shell .student-flow .af-step-timer-draft select{box-sizing:border-box;min-width:0;max-width:100%;min-height:44px}
+
+/* Match the already verified AAC audio settings geometry at 320px. */
+.af-shell .student-flow .af-aac-grid-settings :is(summary,label,p,select){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow .af-aac-grid-settings label:has(input[type=checkbox]){display:flex;align-items:flex-start;flex-wrap:nowrap;gap:.45rem;width:100%}
+.af-shell .student-flow .af-aac-grid-settings input[type=checkbox]{flex:0 0 auto;inline-size:1.3rem;block-size:1.3rem;min-inline-size:0;min-block-size:0;margin:.2rem 0;accent-color:var(--primary)}
+.af-shell .student-flow .af-aac-grid-settings select{width:100%}
+.af-shell .student-flow .af-aac-grid-settings p{margin-inline:0}
+
+/* Focused task support and guidance stay readable at phone widths. */
+.af-shell .student-flow :is(.af-step-options,.af-step-support-options){box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-step-options,.af-step-support-options) summary{min-height:44px;cursor:pointer;display:flex;align-items:center;white-space:normal}
+.af-shell .student-flow .af-step-support-options .prompt-select-label{max-width:100%;min-width:0}
+.af-shell .student-flow .af-step-support-options select{box-sizing:border-box;max-width:100%;min-width:0}
+.af-shell .student-flow .af-member-now-copy .af-now-instruction{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+
+/* Suggested activities and optional timing remain readable without extra columns. */
+.af-shell .student-flow :is(.af-task-name-suggestions,.af-activity-time-options){box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow .af-task-name-suggestions button{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow .af-activity-time-options summary{min-height:44px;cursor:pointer;white-space:normal}
+.af-shell .student-flow .af-activity-time-options :is(input,select,label){box-sizing:border-box;min-width:0;max-width:100%}
+
+/* Picture-first entry and essential words retain native, labelled buttons. */
+.af-shell .student-flow :is(.af-starter-activities,.af-aac-essentials){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-starter-grid,.af-essential-grid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.af-shell .student-flow :is(.af-starter-grid,.af-essential-grid) button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;min-width:0;min-height:64px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;padding:.55rem}
+.af-shell .student-flow :is(.af-starter-grid,.af-essential-grid) button :is(img,svg){width:3rem;height:3rem;max-width:100%;object-fit:contain}
+.af-shell .student-flow .af-aac-essentials summary{min-height:44px;cursor:pointer;white-space:normal}
