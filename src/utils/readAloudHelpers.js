@@ -99,3 +99,22 @@ export function createDiagnosticTone(){
  for(let i=0;i<bytes.length;i+=3){const bits=(bytes[i]<<16)|((bytes[i+1]??0)<<8)|(bytes[i+2]??0);encoded+=alphabet[(bits>>18)&63]+alphabet[(bits>>12)&63]+(i+1<bytes.length?alphabet[(bits>>6)&63]:"=")+(i+2<bytes.length?alphabet[bits&63]:"=");}
  return "data:audio/wav;base64,"+encoded;
 }
+
+/** Coordinate explicit member playback. A new user activation stops the previous
+ * owner before starting; stale cleanup cannot release a newer owner. No message
+ * text or member identity is retained. */
+export function createMemberAudioCoordinator(){
+ let active=null;
+ return {
+  claim(owner,stop){
+   if(!owner||typeof stop!=="function")return false;
+   const previous=active;
+   active={owner,stop};
+   if(previous&&previous.owner!==owner)previous.stop();
+   return true;
+  },
+  release(owner){if(active?.owner===owner){active=null;return true;}return false;},
+  stop(){const previous=active;active=null;previous?.stop();},
+ };
+}
+export const memberAudioCoordinator=createMemberAudioCoordinator();
