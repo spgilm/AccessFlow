@@ -761,7 +761,7 @@ const {
           onUpdateFirstThenBoard={handleUpdateFirstThenBoard}
           onAddFirstThenToSchedule={handleAddFirstThenToSchedule}
           onApplyDailyTemplate={handleApplyDailyTemplate}
-          onOpenStudentMode={() => handleModeChange("student")}
+          onOpenStudentMode={() => changeWorkspaceMode("student")}
           onSaveCurrentScheduleAsTemplate={handleSaveCurrentScheduleAsTemplate}
           onApplyTemplateToProfile={handleApplyTemplateToProfile}
           onDeleteTemplate={handleDeleteTemplate}
@@ -890,7 +890,7 @@ const {
           onSignUp={handleSignUp}
           onGoogleSignIn={ENABLE_GOOGLE_AUTH ? handleGoogleSignIn : null}
           onSignOut={handleSignOut}
-          onOpenStudentMode={() => handleModeChange("student")}
+          onOpenStudentMode={() => changeWorkspaceMode("student")}
         />
       )}
       </Suspense>

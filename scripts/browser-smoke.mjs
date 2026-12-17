@@ -76,7 +76,7 @@ try {
   }
   async function keyboardActivate(selector,label){
     await poll(()=>evaluate(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>e.getClientRects().length&&!e.disabled&&e.textContent.trim()===${JSON.stringify(label)});if(!b)return false;b.focus();return document.activeElement===b;})()`),"focus "+label);
-    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",text:"\r",unmodifiedText:"\r",windowsVirtualKeyCode:13});
     await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
   }
   const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
@@ -253,7 +253,8 @@ try {
   await click(".af-member-settings-page button","Back to my activity");
   await poll(()=>evaluate("document.querySelector('.student-flow').dataset.memberPage==='board'&&document.querySelector('.aac-message-display').textContent.includes('No')"),"draft kept through settings");
   await keyboardActivate(".aac-message-actions button","Clear");
-  await poll(()=>evaluate("document.querySelector('.aac-message-display').textContent==='Choose words'&&document.activeElement.classList.contains('choice-board-button')"),"clear restores AAC vocabulary focus");
+  await poll(()=>evaluate("document.querySelector('.aac-message-display').textContent==='Choose words'"),"keyboard Clear empties message");
+  await poll(()=>evaluate("document.activeElement.classList.contains('choice-board-button')"),"clear restores AAC vocabulary focus");
   assert.deepEqual(await sandboxSupportEvents(),originalSupport);
   await evaluate("Array.from(document.querySelectorAll('.choice-board-grid button')).find(b=>b.getAttribute('aria-label').toLowerCase()==='add no to message').click()");
   await click(".aac-message-actions button","Say");
