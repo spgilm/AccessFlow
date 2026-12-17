@@ -764,6 +764,8 @@ try {
     await writeFile(join(output,"visual-cards-"+name+"-"+width+".png"),Buffer.from(shot.data,"base64"));
   };
   const chooseScenario=async id=>{
+    if(await evaluate("Boolean(document.querySelector('.student-flow'))"))await openMemberSettings();
+    await poll(()=>evaluate("Boolean(document.querySelector('.af-presentation select')?.getClientRects().length)"),"visible guided scenario chooser");
     await evaluate("(()=>{const s=document.querySelector('.af-presentation select');s.value="+JSON.stringify(id)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
     await click(".af-presentation button","Start selected scenario");
   };
