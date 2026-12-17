@@ -2,11 +2,27 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 2 candidate on non-deploy branch
+## Phase 2 validated on non-deploy branch (December 17, 2026)
 
-Member Settings exposes the existing one-step and spoken-step preferences without changing defaults. Member and staff see a read-only preview, and optional support annotation is progressively disclosed in single-step view, and keyboard focus recovers when step navigation reaches a disabled endpoint. An illustrated, fictional snack plan adds reversible, skippable local practice without recording care or a score. Coloring region art now matches its labels; desktop staff member selection remains visible during sidebar scrolling. No new backend or paid services. Fifteen play worlds, eight games, eleven existing practice topics and all Phase 1 boundaries remain.
+Member Settings exposes existing one-step and spoken-step preferences without changing defaults. Member and staff see a read-only preview, and optional support annotation is progressively disclosed in single-step view. Focus recovers to the current step when the keyboard-operated previous/next button becomes disabled at an endpoint. An illustrated, fictional snack plan adds reversible, skippable local practice without recording care or a score. Coloring region art matches its labels; desktop staff member selection remains visible during sidebar scrolling. No new backend or paid services. Fifteen play worlds, eight games, eleven existing practice topics and all Phase 1 boundaries remain. This is a focused increment: richer visuals in additional activities and further staff workflow simplification remain future work.
 
-Local Node v24.24.0 verification: 352 unit tests, seven React render tests (including parent), zero failures or skips. Documentation audit reports 44 indexed docs, 461 indexed paths and 340 source modules with no missing entries or headers. Workspace, fixture demo and clean demo builds passed. Clean-demo entry 652.49 kB, member 192.01 kB, staff 336.43 kB, care 169.96 kB and CSS 236.85 kB locally; the existing >500 kB warning remains. Browser and same-runner performance verification are pending CI: local Chromium binary is absent. These local bundle figures are informational, not yet a matched Node 22 comparison.
+**Verified source:** `4270ea0dfbf1b264ff43993663bc62900a697ea8`, [CI 50117427924](https://github.com/spgilm/AccessFlow/actions/runs/50117427924), job 154530279539, on Node 22.24.0. 352 unit tests and seven React render tests (including parent), zero failures or skips; 846 populated Chromium geometry audits with zero overflow or offending controls at six viewport sizes, plus 12 preset and 18 member-page audits. Browser assertions include dark preference preview, one-step settings applied while an activity is open, keyboard step-boundary recovery without completing steps, optional snack choices/skip/back/change/exit with unchanged browser storage, staff selector visibility, all 15 play worlds and eight game samples. 44 indexed documents, 461 indexed paths and 340 source modules; no missing/stale entries or missing headers. Workspace, fixture demo and clean demo builds passed. The validation artifact upload was deliberately skipped. Earlier Phase 2 candidate `25dbb4021cdb1f1090cd130a8bb296ebee187918` also passed [CI 50116803567](https://github.com/spgilm/AccessFlow/actions/runs/50116803567) with 840 geometry audits.
+
+| Measurement, same CI procedure | Phase 1 | Phase 2 |
+| --- | ---: | ---: |
+| Board route median, first/repeat, ms | 33.2 / 33.2 | 33.3 / 33.2 |
+| Add route median, first/repeat, ms | 33.2 / 33.2 | 33.2 / 33.2 |
+| Collected heap before transitions, bytes | 3,641,940 | 3,896,104 |
+| Collected heap after 28 pairs, bytes | 3,718,584 | 3,959,552 |
+| Relative heap growth within run | 2.10% | 1.63% |
+| Synthetic direct/cached projection median, ms | 13.544004 / 0.057997 | 17.353841 / 0.049120 |
+| Clean demo entry, kB | 652.43 | 652.49 |
+| Member chunk, kB | 188.50 | 192.01 |
+| Staff chunk, kB | 336.39 | 336.43 |
+| Care chunk, kB | 168.05 | 169.96 |
+| CSS, kB | 234.29 | 236.85 |
+
+Collected heap sequence: 3896104, 3932612, 3940148, 3952676, 3959552 bytes. End heap is approximately 6.48% higher than Phase 1; within-run growth is lower in this sample. These small synthetic samples do not establish a memory leak or improvement. Route timings are frame-bound. Projection code was unchanged and CI's Node patch version changed from 22.23.5 to 22.24.0, so the measurements do not establish an application speedup or regression. The existing >500 kB warning remains. Automated Chromium is not a formal accessibility audit or real-device test; no screen-reader, physical switch, audible-output or participant-led usability test was performed, and validation screenshots were not retained for visual review. No deployment, real member data or production compliance claim.
 
 ## Phase 1 validated on non-deploy branch (December 17, 2026)
 
