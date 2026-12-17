@@ -2,15 +2,29 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 1 candidate (December 17, 2026)
+## Phase 1 validated on non-deploy branch (December 17, 2026)
 
 Live audit follow-up: dedicated member Settings screen (retain mounted, hidden/inert activity), top larger-text/theme/read-aloud toggles, scoped sticky Home/Talk/Help/Calm navigation, private AAC composition and explicit Say records, and focused replacement controls. Timed games/automatic scanner stop while Settings is open; no automatic restart. Existing historical board selection events are not rewritten, and only intentional board messages enter the AAC communication-history category. Staff access still uses the existing mode/PIN/admission gates. All 15 play worlds and eight game selectors remain, and no new dependencies or data collection were introduced.
 
-Local evidence on Node 24.24.0 (CI uses Node 22): 349 unit tests and five component-render checks passed, documentation inventory and all three build modes passed. Render smoke verifies real JSX controls in all 15 worlds with visuals and words-only, plus eight game choices. Chromium could not launch locally because the system executable target is missing; actual mobile/desktop/keyboard and browser performance remain pending the non-deploying validation CI. Same-mode local fixture bundle: entry 651.14 → 652.50 kB, member 184.29 → 188.50 kB, CSS 232.39 → 234.78 kB before final CSS cleanup. Synthetic projection on the same local runtime: 50.52 → 28.87 ms direct and 0.070 → 0.082 ms cached, informational only with no changed projection algorithm or speed claim. Existing >500 kB build warning remains.
+**Verified Phase 1 source:** `cca7f2c6717f08b6f5c7e05b149378638f01da69`, [CI 50059715810](https://github.com/spgilm/AccessFlow/actions/runs/50059715810), job 154327008677, completed successfully on Node 22.23.5. 349 unit tests + 5 React render checks, no failures/skips; 816 populated Chromium geometry audits (all zero panel/document overflow, no offending controls) at six viewport sizes, plus 12 preset and 18 member page audits. Verified dedicated settings, private AAC, focus recovery, all 15 play worlds and eight representative game interactions, mobile touch, alternate profile presets, guided scenario isolation, staff documentation and all three build modes. 44 indexed docs, 457 indexed paths, 337 source modules; no missing/stale entries or missing header comments. Validation artifact upload intentionally skipped.
 
-Validation attempt [50058762316](https://github.com/spgilm/AccessFlow/actions/runs/50058762316) passed unit, render, admission and initial six-size Settings audits; the first native Enter AAC Clear check timed out. The subsequent candidate uses the established CDP Enter payload (including carriage return text) and separately checks clearing and focus. No assertion removed. Attempt [50059298882](https://github.com/spgilm/AccessFlow/actions/runs/50059298882) passed the new Settings, private AAC, focused world actions, eight game, mobile touch and preset checks (246 populated audits before stopping); the legacy guided scenario helper still expected an always-mounted footer. Updated that helper to open Settings when in Member Mode before choosing the next scenario.
+| Measurement (same CI procedure) | Verified main | Phase 1 |
+| --- | ---: | ---: |
+| Board route median, first/repeat, ms | 33.4 / 33.4 | 33.2 / 33.2 |
+| Add route median, first/repeat, ms | 33.0 / 33.1 | 33.2 / 33.2 |
+| Collected heap before transitions, bytes | 3,429,036 | 3,641,940 |
+| Collected heap after 28 pairs, bytes | 3,498,316 | 3,718,584 |
+| Relative heap growth within run | 2.02% | 2.10% |
+| Synthetic direct/cached projection median, ms | 18.335821 / 0.062814 | 13.544004 / 0.057997 |
+| Clean demo entry, kB | 651.07 | 652.43 |
+| Member chunk, kB | 184.29 | 188.50 |
+| CSS, kB | 232.39 | 234.29 |
 
-**Release boundary:** `validation/accessflow-phase-1` is a candidate branch, not a deployment branch. Standard public GitHub CI only; no validation artifact upload, no Render changes, no merge into main. Record actual CI outcomes before promoting. Previous dirty local checkout is left intact.
+Heap sequence: 3641940, 3682532, 3690132, 3711808, 3718584 bytes. The observed end heap is about 6.3% higher than main, with nearly unchanged within-run growth. This is an informational retained-heap sample, not a definitive leak test. Route latencies are frame-bound and broadly unchanged; projection code was not changed and no speedup is claimed. Added UI and tests increase bundle size modestly; the existing >500 kB warning remains. Real browser verification used CI because the local Chromium installation was missing its executable. No physical switch device, actual audible output, real member data, production compliance claim or deployed-site change.
+
+Validation attempt [50058762316](https://github.com/spgilm/AccessFlow/actions/runs/50058762316) passed unit, render, admission and initial six-size Settings audits; the first native Enter AAC Clear check timed out. The subsequent candidate uses the established CDP Enter payload (including carriage return text) and separately checks clearing and focus. No assertion removed. Attempt [50059298882](https://github.com/spgilm/AccessFlow/actions/runs/50059298882) passed the new Settings, private AAC, focused world actions, eight game, mobile touch and preset checks (246 populated audits before stopping); the legacy guided scenario helper still expected an always-mounted footer. Updated that helper to open Settings when in Member Mode before choosing the next scenario. Run 50059715810 then passed the complete unchanged regression and expanded assertions.
+
+**Release boundary:** `validation/accessflow-phase-1` is a candidate branch, not a deployment branch. Standard public GitHub CI only; no validation artifact upload, no Render changes, no merge into main. Full validation is recorded above. This is not release authorization; main remains the verified prior revision. Previous dirty local checkout is left intact.
 
 ## Maintenance priorities
 

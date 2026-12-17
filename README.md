@@ -56,7 +56,7 @@ Read the [current system guide](docs/development/CURRENT_SYSTEM.md), [play-world
 
 ## Verified baseline
 
-Commit `71c01ea860c9a1bc5a814278c58d1753491e1895`: [CI 49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), 342 passing tests and 762 populated geometry audits, zero failures/skips. The Phase 1 candidate is validated independently before release. See the [checkpoint](docs/project/DEVELOPMENT_CHECKPOINT.md) for local and browser evidence.
+Commit `71c01ea860c9a1bc5a814278c58d1753491e1895`: [CI 49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), 342 passing tests and 762 populated geometry audits, zero failures/skips. Phase 1 source `cca7f2c6717f08b6f5c7e05b149378638f01da69` passed [CI 50059715810](https://github.com/spgilm/AccessFlow/actions/runs/50059715810) on a non-deploy branch: 349 unit tests, five render tests, 816 populated geometry audits, zero failures/skips/overflow. See the [checkpoint](docs/project/DEVELOPMENT_CHECKPOINT.md) for local and browser evidence.
 
 Main is the deployment branch, and the existing Render service automatically deploys main after checks pass. A dedicated validation branch runs the same standard public CI without artifact uploads; no merging, deployment or paid resources are authorized by a validation run.
 
