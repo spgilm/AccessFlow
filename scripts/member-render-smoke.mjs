@@ -36,6 +36,29 @@ test("actual member components render dedicated settings, reversible header cont
    assert.match(full,/aria-label="Guided demonstrations"/);
    assert.match(full,/Fictional|Prototype only/);
   });
+  await t.test("preference previews reflect individual modes without interactive sample controls",async()=>{
+   const {default:Preview}=await server.ssrLoadModule("/src/components/shared/PreferencePreview.jsx");
+   const normal=render(Preview,{displaySettings:{}});
+   assert.match(normal,/data-single-step="false"/);
+   assert.match(normal,/Read the book/);
+   assert.match(normal,/data-art="book"/);
+   const changed=render(Preview,{displaySettings:{singleStepByDefault:true,memberLargeText:true,memberSpaciousLayout:true,textDisplay:"wordsOnly"}});
+   assert.match(changed,/is-large is-spacious/);
+   assert.match(changed,/data-single-step="true" data-pictures="false"/);
+   assert.doesNotMatch(changed,/Read the book|<button|<svg/);
+  });
+  await t.test("snack planning begins as an optional, accessible single-step activity",async()=>{
+   const {default:Snack}=await server.ssrLoadModule("/src/components/student/games/SnackPractice.jsx");
+   const withArt=render(Snack,{visuals:true});
+   assert.match(withArt,/Choose a snack/);
+   assert.match(withArt,/aria-label="Choose a snack"/);
+   assert.match(withArt,/data-art="food"/);
+   assert.match(withArt,/Stop practice/);
+   assert.doesNotMatch(withArt,/Choose a drink/);
+   const withoutArt=render(Snack,{visuals:false});
+   assert.doesNotMatch(withoutArt,/<svg/);
+   assert.match(withoutArt,/Apple/);
+  });
   const core=await server.ssrLoadModule("/src/components/student/games/CorePlayWorlds.jsx");
   const {extraWorlds,ExtraPlayWorld}=await server.ssrLoadModule("/src/components/student/games/ExtraPlayWorld.jsx");
   const {default:StudentGamesPanel}=await server.ssrLoadModule("/src/components/student/games/StudentGamesPanel.jsx");

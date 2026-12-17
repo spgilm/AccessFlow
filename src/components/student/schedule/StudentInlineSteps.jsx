@@ -36,6 +36,8 @@ export default function StudentInlineSteps({
   const activeView=view?.activityId===activity?.id?view:null;
   const single=Boolean(activity&&(activeView?.single??preferences.single));
   const index=stepViewIndex(activity?.steps,single?activeView?.stepId:null);
+  // A changed saved preference takes effect even after a temporary local view override.
+  useEffect(()=>setView(null),[preferences.single]);
   const [speechStatus,setSpeechStatus]=useState("");
   const ownedSpeech=useRef(null);
   function stopSpeech(){
@@ -128,6 +130,8 @@ export default function StudentInlineSteps({
             ) : null}
 
             {showPromptControls ? (
+              <details className="af-step-support-details" open={!single}>
+                <summary>Support details</summary>
               <label className="prompt-select-label">
                 Support used (not a verified observation)
                 <select
@@ -143,6 +147,7 @@ export default function StudentInlineSteps({
                   ))}
                 </select>
               </label>
+              </details>
             ) : null}
           </li>
         ))}

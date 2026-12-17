@@ -34,7 +34,7 @@ const art={
 };
 /** Render an aria-hidden decorative SVG; the owning control supplies its accessible name. */
 export default function MemberIllustration({name,className=""}){
- return <span className={"af-member-illustration "+className} aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="#203958" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">{(Object.hasOwn(sitewideArt,name)?sitewideArt[name]:art[name])??art.star}</svg></span>;
+ return <span className={"af-member-illustration "+className} data-art={name} aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="#203958" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">{(Object.hasOwn(sitewideArt,name)?sitewideArt[name]:art[name])??art.star}</svg></span>;
 }
 /** Resolve known local art, otherwise defer to the original visual-support renderer. */
 export function MemberVisual({visual,className="",fallback}){

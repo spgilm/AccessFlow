@@ -2,6 +2,7 @@
 import {useReducer,useState} from "react";
 import {Pic,Tile,Options,title} from "./PlayWorldControls.jsx";
 import {PizzaScene,ColorScene,RoomBackdrop} from "./PlayScenes.jsx";
+import MemberIllustration from "../MemberIllustration.jsx";
 import {roomThemes,paintParts} from "../../../utils/playScene.js";
 import {toppings,initialPizza,pizzaAction,furnishings,initialRoom,roomAction,puzzleDeck,initialPuzzle,puzzleAction,colors,initialColor,colorAction} from "../../../utils/extraPlayWorlds.js";
 
@@ -26,5 +27,5 @@ export function Puzzle({visuals}){
 /** Apply a selected color to named regions using native buttons, with an optional SVG preview. */
 export function Coloring({visuals,reduced}){
  const [s,d]=useReducer(colorAction,undefined,initialColor),[color,setColor]=useState("blue");
- return <div className="af-world-game af-coloring"><Options items={[...colors,"erase"]} reduced={reduced} render={v=><button type="button" key={v} data-paint={v} aria-pressed={color===v} onClick={()=>setColor(v)}>{visuals?<span className="af-paint-swatch" aria-hidden="true"/>:null}{v==="erase"?"Erase":title(v)}</button>}/>{visuals?<ColorScene cells={s}/>:null}<div className="af-color-board" role="group" aria-label="Coloring picture">{s.map((v,i)=><button type="button" key={i} data-paint={v??"empty"} aria-label={paintParts[i]+": "+(v?title(v):"Uncolored")} onClick={()=>d({type:"paint",index:i,color:color==="erase"?null:color})}>{visuals?<span aria-hidden="true">{["☁","☀","♡","⌂","✿","♧"][i]}</span>:null}<span>{paintParts[i]}{v?" · "+title(v):""}</span></button>)}</div><button type="button" onClick={()=>d({type:"reset"})}>New picture</button></div>;
+ return <div className="af-world-game af-coloring"><Options items={[...colors,"erase"]} reduced={reduced} render={v=><button type="button" key={v} data-paint={v} aria-pressed={color===v} onClick={()=>setColor(v)}>{visuals?<span className="af-paint-swatch" aria-hidden="true"/>:null}{v==="erase"?"Erase":title(v)}</button>}/>{visuals?<ColorScene cells={s}/>:null}<div className="af-color-board" role="group" aria-label="Coloring picture">{s.map((v,i)=><button type="button" key={i} data-paint={v??"empty"} aria-label={paintParts[i]+": "+(v?title(v):"Uncolored")} onClick={()=>d({type:"paint",index:i,color:color==="erase"?null:color})}>{visuals?<MemberIllustration name={["cloud","sun","kite","home","sunflower","tree"][i]}/>:null}<span>{paintParts[i]}{v?" · "+title(v):""}</span></button>)}</div><button type="button" onClick={()=>d({type:"reset"})}>New picture</button></div>;
 }

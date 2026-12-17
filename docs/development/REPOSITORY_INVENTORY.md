@@ -1,6 +1,6 @@
 # Repository inventory
 
-Complete source and supporting paths for the member Phase 1 candidate. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
+Complete source and supporting paths for the member Phase 2 candidate. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -140,6 +140,7 @@ Complete source and supporting paths for the member Phase 1 candidate. Run `npm 
 - [`src/components/shared/WorkflowTabs.jsx`](../../src/components/shared/WorkflowTabs.jsx)
 - [`src/components/shared/SupportChoiceGrid.jsx`](../../src/components/shared/SupportChoiceGrid.jsx)
 - [`src/components/shared/AdditionalPartnerPreferences.jsx`](../../src/components/shared/AdditionalPartnerPreferences.jsx)
+- [`src/components/shared/PreferencePreview.jsx`](../../src/components/shared/PreferencePreview.jsx)
 
 ### `src/components/staff/StaffNavigation.jsx`
 
@@ -320,6 +321,7 @@ Complete source and supporting paths for the member Phase 1 candidate. Run `npm 
 - [`src/components/student/games/ExtraPlayWorld.jsx`](../../src/components/student/games/ExtraPlayWorld.jsx)
 - [`src/components/student/games/MemberPlayLab.jsx`](../../src/components/student/games/MemberPlayLab.jsx)
 - [`src/components/student/games/MemberPracticePanel.jsx`](../../src/components/student/games/MemberPracticePanel.jsx)
+- [`src/components/student/games/SnackPractice.jsx`](../../src/components/student/games/SnackPractice.jsx)
 - [`src/components/student/games/MusicPlayWorld.jsx`](../../src/components/student/games/MusicPlayWorld.jsx)
 - [`src/components/student/games/PlayScenes.jsx`](../../src/components/student/games/PlayScenes.jsx)
 - [`src/components/student/games/PlayWorldControls.jsx`](../../src/components/student/games/PlayWorldControls.jsx)
@@ -492,6 +494,7 @@ Complete source and supporting paths for the member Phase 1 candidate. Run `npm 
 - [`src/utils/memberNavigationLayout.js`](../../src/utils/memberNavigationLayout.js)
 - [`src/utils/memberPlayLab.js`](../../src/utils/memberPlayLab.js)
 - [`src/utils/memberPractice.js`](../../src/utils/memberPractice.js)
+- [`src/utils/snackPractice.js`](../../src/utils/snackPractice.js)
 - [`src/utils/memberPresentation.js`](../../src/utils/memberPresentation.js)
 - [`src/utils/memberReadingPreferences.js`](../../src/utils/memberReadingPreferences.js)
 - [`src/utils/memberScene.js`](../../src/utils/memberScene.js)
@@ -584,6 +587,7 @@ Complete source and supporting paths for the member Phase 1 candidate. Run `npm 
 - [`test/idd-member-scene.test.js`](../../test/idd-member-scene.test.js)
 - [`test/idd-member-step-preferences.test.js`](../../test/idd-member-step-preferences.test.js)
 - [`test/idd-member-step-view.test.js`](../../test/idd-member-step-view.test.js)
+- [`test/idd-snack-practice.test.js`](../../test/idd-snack-practice.test.js)
 - [`test/idd-observation-drafts.test.js`](../../test/idd-observation-drafts.test.js)
 - [`test/idd-play-scenes.test.js`](../../test/idd-play-scenes.test.js)
 - [`test/idd-presentation-projection.test.js`](../../test/idd-presentation-projection.test.js)

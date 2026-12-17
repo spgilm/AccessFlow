@@ -7,6 +7,8 @@ Baseline 9398cd8, CI 49384713266, job 151992516858: 283 unit tests, 726 populate
 ---
 
 
+Phase 2 checks: switch single-step on and off in Settings while a task is open; verify the preview and unchanged completion/support values. Check labels-only and larger-text previews, optional support disclosure, snack selection/skip/back/restart/exit and unsaved storage, keyboard focus, matching coloring pictures and sticky staff member selection. Run these at desktop, tablet and mobile sizes; repeat with dark mode and reduced-motion/words-only preferences. Physical access devices and member-led testing require separate validation.
+
 Use this checklist before adding more features.
 
 ## Student Mode

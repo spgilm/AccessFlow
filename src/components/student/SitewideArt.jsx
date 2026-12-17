@@ -1,5 +1,9 @@
 /** Original local decorative SVG artwork registry. Shapes are presentation-only; the enclosing native control supplies its accessible name. */
 export const sitewideArt={
+ cloud:<path d="M21 68Q7 67 9 53q2-12 15-13 3-18 21-18 17 0 21 16 19-2 21 15 1 15-14 15Z" fill="#E9F7FF"/>,
+ sun:<><circle cx="48" cy="48" r="22" fill="#F9D16E"/><path d="M48 5v13m0 60v13M5 48h13m60 0h13M17 17l9 9m44 44 9 9m0-62-9 9M26 70l-9 9" stroke="#D99D49" strokeWidth="5"/></>,
+ kite:<><path d="M48 8 76 38 48 68 20 38Z" fill="#A8CEF6"/><path d="M48 8v60M20 38h56M48 68q18 7 4 20" fill="none"/><path d="m48 79-7-4v8zm8 7 7-4v8z" fill="#F2A2B5" strokeWidth="2"/></>,
+ tree:<><path d="M40 55h16v30H40z" fill="#B68967"/><path d="M17 59q-12-16 3-27-1-18 18-19 15-10 26 6 19 1 18 18 10 18-6 23Z" fill="#91D2AB"/></>,
  batteryLow:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="17" height="28" rx="3" fill="#F2AA75" stroke="none"/></>,
  batteryMid:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="36" height="28" rx="3" fill="#F8D56E" stroke="none"/></>,
  batteryFull:<><rect x="11" y="28" width="67" height="40" rx="8" fill="#fff"/><path d="M79 40h7v16h-7" fill="#A0B3CA"/><rect x="17" y="34" width="55" height="28" rx="3" fill="#83D6A4" stroke="none"/></>,

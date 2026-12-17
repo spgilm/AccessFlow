@@ -3,6 +3,7 @@
  * they do not reset unrelated individualized preferences or alter historical data.
  */
 import {studentNavigationPresets} from "../../../data/displaySettings.js";
+import PreferencePreview from "../../shared/PreferencePreview.jsx";
 import AdditionalPartnerPreferences from "../../shared/AdditionalPartnerPreferences.jsx";
 import {visualPreferenceOptions} from "../../../utils/visualPreferences.js";
 import {memberAccessPreferences,scanSpeedOptions,partnerOptions} from "../../../utils/memberAccessPreferences.js";
@@ -16,6 +17,8 @@ export default function MemberDisplaySettings({displaySettings,selectedProfile,o
   <p className="field-help">
     These options control what the student/client sees and how large/simple the interface feels.
   </p>
+
+  <PreferencePreview displaySettings={displaySettings}/>
 
   <label>
     Student experience level

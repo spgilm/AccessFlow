@@ -1,6 +1,7 @@
 /** Dedicated member preferences screen. Only validated display preferences are
  * writable here. Staff configuration and demo scenarios are separate actions. */
 import {memberAccessPreferences} from "../../utils/memberAccessPreferences.js";
+import PreferencePreview from "../shared/PreferencePreview.jsx";
 import PrototypeSafetyFooter from "../app/PrototypeSafetyFooter.jsx";
 
 export default function MemberSettings({displaySettings,onAccessPreferenceChange,onBack,
@@ -9,6 +10,8 @@ export default function MemberSettings({displaySettings,onAccessPreferenceChange
   const options=[
     ["memberLargeText","Larger text",displaySettings?.memberLargeText===true],
     ["memberSpaciousLayout","More space between controls",displaySettings?.memberSpaciousLayout===true],
+    ["singleStepByDefault","Show one step at a time",displaySettings?.singleStepByDefault===true],
+    ["showSpokenStepInstructions","Offer read step button",displaySettings?.showSpokenStepInstructions===true],
     ["easyReadCommunication","Simpler communication wording",access.easyReadCommunication],
     ["switchManualOnly","Manual switch scanning",access.switchManualOnly],
   ];
@@ -27,6 +30,7 @@ export default function MemberSettings({displaySettings,onAccessPreferenceChange
           <strong>{label}</strong><span>{enabled?"On":"Off"}</span>
         </button>)}
       </div>
+      <PreferencePreview displaySettings={displaySettings}/>
       <p>Other individualized communication and switch choices are available in your enabled tools.</p>
     </section>
     {!hideStaffAccess?<section className="af-settings-group" aria-label="Staff workspace">

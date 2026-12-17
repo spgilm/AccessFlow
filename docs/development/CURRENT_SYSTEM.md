@@ -21,7 +21,11 @@ This guide supersedes older version-specific architecture descriptions. The app 
 | Support and regulation | StudentSupportPanel, StudentYesNoPanel, StudentBreakPlan, StudentCalmScreenPanel, StudentRegulationPathway, StudentSwitchScannerPanel | Voluntary help, pause, refusal, calm options and alternative access. No forced participation. |
 | Personal space | StudentAboutMePanel, MemberGoalsPanel, StudentCheckInPanel, StudentRewardPanel | Preferences and member-visible goals; reward tools are optional; self-report and staff observation remain distinct. |
 | Community and independence | StudentCommunityAccessPanel, StudentVocationalTaskPanel, StudentActivityPrepPanel, StudentActivityReflectionPanel | Individualized preparation and voluntary activities/reflection; no requirement to participate or disclose private information. |
-| Recreation and learning | MemberPlayLab, ExtraPlayWorld, MemberPracticePanel, StudentGamesPanel | Twelve local play worlds, eight existing games, separate practice. See [play-world guide](PLAY_WORLDS.md). |
+| Recreation and learning | MemberPlayLab, ExtraPlayWorld, MemberPracticePanel, StudentGamesPanel | Fifteen local play worlds, eight existing games, separate practice. See [play-world guide](PLAY_WORLDS.md). |
+
+Member Settings includes individually reversible one-step and spoken-step preferences alongside larger text, spacing and other access options. Defaults for existing profiles are unchanged. A shared read-only example previews step layout, size, spacing and image/word mode in member and staff settings. In one-step presentation, optional support annotations are under a disclosure; they do not become verified observations. Settings changes do not complete steps or change recorded support levels.
+
+Practice includes an optional two-choice-at-a-time pretend snack plan. Both selections can be skipped or changed, and stopping discards the component's local state. It does not document food, fluid intake, assistance, an outcome, or a score. All eleven existing practice topics remain. Staff desktop navigation keeps the selected member selector in view while its sidebar scrolls; unit-wide bed-check scope remains explicit.
 
 The nine approved IDD expansion areas are communication/AAC, sensory support, individualized health, independent living skills, adaptive accessibility, emotional wellness, community participation, social skill development, and self-advocacy/consent. The catalog is an inventory of ideas/statuses, not a validated clinical feature list.
 

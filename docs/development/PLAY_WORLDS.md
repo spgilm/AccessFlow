@@ -13,16 +13,21 @@ Open **Play → Play worlds**. The first three worlds are visible immediately; *
 | Bus adventure | Next/previous stop, go home | Five fictional destinations; reversible wrapping route. |
 | My room | Choose furnishings, place/erase in four spaces, wall color | Local layout and theme; native placement buttons above a decorative backdrop. |
 | Picture pairs | Reveal two cards, turn a mismatch back, restart | Deterministic deck; matches remain revealed; no timer. |
-| Coloring studio | Choose color, tap six named regions, erase, reset | Landscape preview reflects each region's value. |
+| Coloring studio | Choose color, tap six named regions, erase, reset | Landscape preview reflects each region's value; each control uses a matching cloud, sun, kite, house, flower or tree pictogram. |
 | My café | Build up to four items, undo, serve, restart | Pretend tray only, no purchases or saved work assessment. |
 | My town | Visit five destinations, choose an activity | Local place and activity; no location collection or real travel. |
 | Laundry room | Select clothes, move forward/back, undo, reset | Three independent items and four fictional stages. |
 | Plan an outing | Choose destination, pack optional items, select accommodations, pause, resume, visit, undo | Four local planning stages; no bookings or real-world travel. |
 | Pack a lunch | Choose a container, add/remove pretend food, close/reopen, pause, undo | Optional choices, local history, no food recommendations or saved records. |
 
+## Everyday practice
+
+Outside the fifteen worlds, **Practice everyday skills → Plan a snack** is an optional fictional two-step planning exercise. Each screen shows only one choice group; both steps can be skipped, changed or revisited. Stop discards the plan and returns focus to its launcher. No selection becomes a meal, drink, assessment or saved record. The eleven earlier practice topics remain available.
+
 ## Source organization
 
 - `MemberPlayLab.jsx`: launcher, world selection, focus return.
+- `SnackPractice.jsx` and `src/utils/snackPractice.js`: unsaved two-step pretend planning and bounded transitions.
 - `CorePlayWorlds.jsx`: shop, garden and picture-making.
 - `LaundryWorld.jsx` and `OutingWorld.jsx`: staged independent-living rehearsal; pure transitions in the corresponding utility modules.
 - `LunchWorld.jsx` and `src/utils/lunchPlay.js`: reversible packing practice and its local reducer.

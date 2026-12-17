@@ -84,6 +84,8 @@ function isValidPreference(key, value) {
       return scanSpeedOptions.some(option => option.value === value);
     case "communicationPartnerPreference":
       return partnerOptions.some(option => option.value === value);
+    case "singleStepByDefault":
+    case "showSpokenStepInstructions":
     case "memberLargeText":
     case "memberSpaciousLayout":
     case "switchManualOnly":
