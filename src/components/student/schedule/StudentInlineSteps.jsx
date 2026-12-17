@@ -32,12 +32,22 @@ export default function StudentInlineSteps({
   showHelp = true,
 }) {
   const [view,setView]=useState(null);
+  const panelRef=useRef(null),boundaryFocus=useRef(null);
   const preferences=memberStepPreferences(displaySettings);
   const activeView=view?.activityId===activity?.id?view:null;
   const single=Boolean(activity&&(activeView?.single??preferences.single));
   const index=stepViewIndex(activity?.steps,single?activeView?.stepId:null);
   // A changed saved preference takes effect even after a temporary local view override.
   useEffect(()=>setView(null),[preferences.single]);
+  useEffect(()=>{
+    const previous=boundaryFocus.current;
+    boundaryFocus.current=null;
+    if(!previous || (previous.isConnected&&!previous.disabled))return;
+    const doc=previous.ownerDocument,active=doc.activeElement;
+    if(active===previous||active===doc.body||active===doc.documentElement){
+      panelRef.current?.querySelector('.step-list li:not([hidden]) .step-button')?.focus();
+    }
+  },[index,single,activity?.id]);
   const [speechStatus,setSpeechStatus]=useState("");
   const ownedSpeech=useRef(null);
   function stopSpeech(){
@@ -56,7 +66,12 @@ export default function StudentInlineSteps({
       setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);
     }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
   }
-  function move(delta){setView({activityId:activity.id,single:true,stepId:moveStepView(activity.steps,index,delta)});}
+  function move(delta,button){
+    const stepId=moveStepView(activity.steps,index,delta);
+    const nextIndex=activity.steps.findIndex(step=>step.id===stepId);
+    if(button?.ownerDocument.activeElement===button&&((delta<0&&nextIndex===0)||(delta>0&&nextIndex===activity.steps.length-1)))boundaryFocus.current=button;
+    setView({activityId:activity.id,single:true,stepId});
+  }
   if (!activity) {
     return null;
   }
@@ -73,6 +88,7 @@ export default function StudentInlineSteps({
 
   return (
     <div
+      ref={panelRef}
       className={`inline-steps-panel${single?" af-single-step-active":""}`}
       aria-label={`${activity.label} smaller steps`}
     >
@@ -89,7 +105,7 @@ export default function StudentInlineSteps({
       <p className="field-help">Choose Done when you finish a step. You can undo it. Checklist marks do not confirm independent performance.</p>
       {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
         <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
-        {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={()=>move(-1)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={()=>move(1)}>Next step</button></>:null}
+        {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={event=>move(-1,event.currentTarget)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={event=>move(1,event.currentTarget)}>Next step</button></>:null}
       </div>:null}
       {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
         <button type="button" className="secondary-button" onClick={speakStep}>Read step / repeat</button>

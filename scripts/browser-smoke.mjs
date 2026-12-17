@@ -136,6 +136,11 @@ try {
   await poll(()=>evaluate("document.querySelector('.af-member-settings-page .af-preference-preview').dataset.singleStep==='true'"),"member one-step preference preview");
   assert.equal(await evaluate("document.querySelectorAll('.af-member-settings-page .af-preview-step').length"),1);
   await auditExpanded("member-preference-preview-one-step",".af-member-settings-page",9);
+  await evaluate("document.querySelector('.af-member-quick-display .theme-segment-button').click()");
+  await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark settings preview");
+  await auditExpanded("member-preference-preview-dark",".af-member-settings-page",9);
+  await evaluate("document.querySelector('.af-member-quick-display .theme-segment-button').click()");
+  await poll(()=>evaluate("document.documentElement.dataset.theme==='light'"),"light settings restored");
   await evaluate("[...document.querySelectorAll('.af-settings-options button')].find(b=>b.textContent.includes('Show one step at a time')).click()");
   await poll(()=>evaluate("document.querySelectorAll('.af-member-settings-page .af-preview-step').length===2"),"member preference restored");
   await evaluate("document.querySelector('.af-member-quick-display button[aria-label=\"Larger text\"]').click()");
@@ -1008,6 +1013,11 @@ try {
   await click(".af-step-view-controls button",direction===1?"Next step":"Previous step");
   await poll(()=>evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)==="+(startStep+direction)),"next step without completion");
   assert.equal(await evaluate("document.querySelector('.af-step-view-controls [aria-live]').textContent"),"Step "+(startStep+direction+1)+" of 3");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
+  const movedIndex=startStep+direction;
+  const boundaryDirection=movedIndex===0?1:-1;
+  for(let n=0;n<(boundaryDirection===1?2-movedIndex:movedIndex);n++)await keyboardActivate(".af-step-view-controls button",boundaryDirection===1?"Next step":"Previous step");
+  await poll(()=>evaluate("document.activeElement?.classList.contains('step-button')&&Boolean(document.activeElement.closest('li:not([hidden])'))"),"focus moves to current step when navigation becomes disabled");
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
   await click(".af-step-view-controls button","Show all steps");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
