@@ -2,9 +2,29 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 3 candidate (December 17, 2026)
+## Phase 3 validated on non-deploy branch (December 17, 2026)
 
-Derived from the exact Phase 2 verified tree. Three additional illustrated, session-only independent living plans (appointment, shopping, work) use two-option steps and explicit skip with editable summaries; all eleven previous practice topics and snack remain. Staff Overview links directly to dated reports; the weekly jump opens the relevant disclosure and focuses the heading. Weekly totals, linked-goal denominators and prompt-level CSV no longer substitute an editable schedule for missing days. The latest saved records through the selected report date are used, not an immutable as-of history; later days remain visible but excluded. Missing days and saved empty days are distinct. The editor and records themselves are unchanged. No production deployment is authorized. Validation evidence will be recorded after CI finishes.
+Derived from the exact Phase 2 verified tree. Three additional illustrated, session-only independent living plans (appointment, shopping, work) use two-option steps and explicit skip with editable summaries; all eleven previous practice topics and snack remain. Staff Overview links directly to dated reports; the weekly jump opens the relevant disclosure and focuses the heading. Weekly totals, linked-goal denominators and prompt-level CSV no longer substitute an editable schedule for missing days. The latest saved records through the selected report date are used, not an immutable as-of history; later days remain visible but excluded. Missing days and saved empty days are distinct. The editor and records themselves are unchanged. No production deployment is authorized.
+
+**Verified source:** `ef42203533ddae7b21290a8ddf8c040bfacf985d`, [CI 50120241350](https://github.com/spgilm/AccessFlow/actions/runs/50120241350), job 154540187420, on Node 22.23.5. Source tree `33f8a9433a4cdbb84fcc36219e5036ebe749187a` matches the locally tested commit. All 363 unit tests and nine React render tests (including parent) passed, with zero failures or skips. Compared by test name with Phase 2 CI: all 359 existing test names retained, 13 added. All 846 previous populated browser audit keys (state + width + height) retained; 54 added, for 900 (150 states at six viewport sizes), with zero panel/document overflow and zero offending controls. Twelve preset and 18 member-page audits also passed. All 15 worlds, eight games and 397 ordered catalog concepts retained. New browser checks exercise one-step planning, private local choices, explicit skip even after selection, back/change/reset/re-entry, heading/launcher focus, dark presentation, direct staff review navigation, reopening a closed report disclosure, selected report date changes, and no false totals for missing dates. Words-only presentation and prompt CSV scope are covered by render/unit tests. Documentation audit: 44 indexed docs, 464 indexed paths, 342 source modules, no missing/stale paths or missing headers. Workspace admission, fixture demo, and clean demo builds all passed; validation screenshot artifact upload intentionally skipped.
+
+| Measurement, same CI procedure | Phase 2 | Phase 3 |
+| --- | ---: | ---: |
+| Board route median, first/repeat, ms | 33.3 / 33.2 | 33.2 / 33.3 |
+| Add route median, first/repeat, ms | 33.2 / 33.2 | 33.2 / 33.3 |
+| Collected heap before transitions, bytes | 3,896,104 | 3,914,792 |
+| Collected heap after 28 pairs, bytes | 3,959,552 | 3,979,160 |
+| Relative heap growth within run | 1.63% | 1.64% |
+| Synthetic direct/cached projection median, ms | 17.353841 / 0.049120 | 23.530633 / 0.064425 |
+| Clean demo entry, kB | 652.49 | 653.68 |
+| Member chunk, kB | 192.01 | 195.55 |
+| Staff chunk, kB | 336.43 | 337.62 |
+| Care chunk, kB | 169.96 | 169.96 |
+| CSS, kB | 236.85 | 237.59 |
+
+Collected heap sequence: 3914792, 3953276, 3959708, 3970968, 3979160 bytes. End retained heap is 0.50% higher than Phase 2; within-run growth is comparable. Route medians remain frame-bound near 33 ms. The synthetic direct projection sample is 35.6% slower and cached sample is 31.2% slower than Phase 2. Projection code was unchanged; runner differences and Node patch version (22.24.0 → 22.23.5) prevent attribution, so repeat under fixed conditions before optimizing. Added UI modestly increases bundle size; the existing >500 kB warning remains. These measurements are informational, not proof of no leak or end-to-end speedup. Headless Chromium at emulated viewport sizes is not physical switch/device, screen-reader, audible-output, actual participant or formal accessibility validation. No live-site edits, real member data, new paid services, merge or deployment. The validation branch remains separate from main.
+
+**Next priorities:** continue Phase 4 with consistent illustrated activity instructions and preference-aware member interaction, simplify staff documentation without altering source records, add report/export reconciliation and explicit date context, and repeat projection/route profiling under fixed Node and consistent sampling. Keep all current tests and the complete geometry suite.
 
 ## Phase 2 validated on non-deploy branch (December 17, 2026)
 
