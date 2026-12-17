@@ -1,6 +1,6 @@
 # Play worlds: member and developer reference
 
-Open **Play → Play worlds**. The first three worlds are visible immediately; **More play worlds** reveals twelve more. Reduced-choice profiles page through the extra worlds. Back exits a world and returns focus to its launcher. Switching worlds discards local play state. There is no automatic performance record, real purchase, clinical score or required educational outcome.
+Open **Play → Play worlds**. The first three worlds are visible immediately; **More play worlds** reveals twelve more. Reduced-choice profiles page through the extra worlds. Back exits a world and returns focus to its launcher. Switching worlds discards local play state. Opening Settings retains the current world; the timed Snake, Dino Jump and Float Bird games pause and require an explicit restart. Keyboard focus recovers to a logical replacement when a focused world action disappears or becomes disabled. There is no automatic performance record, real purchase, clinical score or required educational outcome.
 
 | World | Member actions | State and scene |
 |---|---|---|

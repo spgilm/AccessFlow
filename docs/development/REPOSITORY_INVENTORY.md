@@ -1,6 +1,6 @@
 # Repository inventory
 
-Complete source and supporting paths at maintenance pass 4. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
+Complete source and supporting paths for the member Phase 1 candidate. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -27,6 +27,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 ### `scripts`
 
+- [`scripts/member-render-smoke.mjs`](../../scripts/member-render-smoke.mjs)
 - [`scripts/benchmark-projection.mjs`](../../scripts/benchmark-projection.mjs)
 - [`scripts/browser-smoke.mjs`](../../scripts/browser-smoke.mjs)
 - [`scripts/docs-audit.mjs`](../../scripts/docs-audit.mjs)
@@ -273,6 +274,10 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 - [`src/components/student/MemberNavigation.jsx`](../../src/components/student/MemberNavigation.jsx)
 
+### `src/components/student/MemberSettings.jsx`
+
+- [`src/components/student/MemberSettings.jsx`](../../src/components/student/MemberSettings.jsx)
+
 ### `src/components/student/MemberScene.jsx`
 
 - [`src/components/student/MemberScene.jsx`](../../src/components/student/MemberScene.jsx)
@@ -437,6 +442,8 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 ### `src/utils`
 
+- [`src/utils/memberActionFocus.js`](../../src/utils/memberActionFocus.js)
+- [`src/utils/aacMessage.js`](../../src/utils/aacMessage.js)
 - [`src/utils/activityHelpers.js`](../../src/utils/activityHelpers.js)
 - [`src/utils/activityReadiness.js`](../../src/utils/activityReadiness.js)
 - [`src/utils/assignmentPlanning.js`](../../src/utils/assignmentPlanning.js)
@@ -531,6 +538,7 @@ Complete source and supporting paths at maintenance pass 4. Run `npm run docs:in
 
 ### `test`
 
+- [`test/idd-member-phase-one.test.js`](../../test/idd-member-phase-one.test.js)
 - [`test/backup-field-fidelity.test.js`](../../test/backup-field-fidelity.test.js)
 - [`test/backup-field-policy.test.js`](../../test/backup-field-policy.test.js)
 - [`test/backup-import-review.test.js`](../../test/backup-import-review.test.js)

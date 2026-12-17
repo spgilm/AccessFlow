@@ -1,7 +1,7 @@
 name: AccessFlow verification
 on:
   push:
-    branches: [main]
+    branches: [main, validation/accessflow-phase-1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
       - run: npm run benchmark:projection
       - run: npm ci --registry=https://registry.npmjs.org/
       - run: npm ls --depth=0
+      - run: npm run test:render
       - run: npm run build
       - name: Chromium workspace admission smoke test
         run: npm run test:browser
@@ -36,7 +37,8 @@ jobs:
         env:
           VITE_ACCESSFLOW_DEMO: 'true'
       - name: Upload visual regression screenshots
-        if: always()
+        # Validation branch runs locally within the public standard runner; no additional stored artifacts.
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
         uses: actions/upload-artifact@v4
         with:
           name: accessflow-browser-screenshots

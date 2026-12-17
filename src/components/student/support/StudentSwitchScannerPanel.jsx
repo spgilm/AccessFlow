@@ -17,12 +17,12 @@ const scannerItems = [
   { id: "board", label: "Board", emoji: "💬", icon: "comment" },
 ];
 
-export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false, displaySettings, onAccessPreferenceChange }) {
+export default function StudentSwitchScannerPanel({ onSupportRequest, reduceMotion=false, suspended=false, displaySettings, onAccessPreferenceChange }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanIndex, setScanIndex] = useState(0);
   const {switchScanSpeed:scanSpeed,switchManualOnly,easyReadCommunication}=memberAccessPreferences(displaySettings);
   const dwellMs=dwellDelay(displaySettings);
-  const manualOnly=reduceMotion||switchManualOnly||dwellMs>0;
+  const manualOnly=suspended||reduceMotion||switchManualOnly||dwellMs>0;
   const dwell=useDwellHighlight(dwellMs,setScanIndex);
   const items = scannerItems;
 

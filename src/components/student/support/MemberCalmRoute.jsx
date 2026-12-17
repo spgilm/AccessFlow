@@ -12,7 +12,7 @@ import StudentSwitchScannerPanel from "./StudentSwitchScannerPanel.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 
 /** Render the configured, voluntary calm and communication tools for one member. */
-export default function MemberCalmRoute({profileId,displaySettings,aboutMeProfile,communicationSupportSettings,onSupportRequest,onAccessPreferenceChange,hasCommunicationTools,hasAlternativeAccessTools,studentPanelLayout}){
+export default function MemberCalmRoute({profileId,displaySettings,aboutMeProfile,communicationSupportSettings,onSupportRequest,onAccessPreferenceChange,hasCommunicationTools,hasAlternativeAccessTools,studentPanelLayout,suspended=false}){
  return (
  <section className="student-tab-screen student-relax-screen" aria-labelledby="student-relax-heading">
           <div className="focus-header compact-focus-header">
@@ -80,7 +80,7 @@ export default function MemberCalmRoute({profileId,displaySettings,aboutMeProfil
               ) : null}
 
               {displaySettings?.showSwitchScannerPanel !== false ? (
-                <StudentSwitchScannerPanel key={profileId} onSupportRequest={onSupportRequest} reduceMotion={Boolean(displaySettings?.reduceMotion)} displaySettings={displaySettings} onAccessPreferenceChange={onAccessPreferenceChange} />
+                <StudentSwitchScannerPanel key={profileId} onSupportRequest={onSupportRequest} suspended={suspended} reduceMotion={Boolean(displaySettings?.reduceMotion)} displaySettings={displaySettings} onAccessPreferenceChange={onAccessPreferenceChange} />
               ) : null}
             </ToolGroup>
           ) : null}

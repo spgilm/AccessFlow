@@ -640,3 +640,11 @@ Last green 290/726 (CI 49388175123). New inventory coverage test brings authored
 ## Maintenance pass 4
 
 Last green 291/726 (CI 49389785996). Two additional tests enforce meaningful leading module headers (heuristic) and speech constructor fallback. Keep all geometry and interaction assertions. Browser profile records warm-up and seven paired Talk/Add route transitions with DOM counts; inspect logs and artifact separately from correctness. Compare matching fixture and viewport. Do not infer human usability from frame times.
+
+## Phase 1 audit regression pass
+
+- Open Settings from schedule, AAC and an active game. Verify the previous route is hidden/inert, keyboard focus enters the heading, quick support navigation stays available, and Back preserves the previous draft/activity. Check focus after returning.
+- Test larger text, light/dark and read aloud on/off from the header. Verify profile-isolated text/spacing and safe staff gating, and inspect 320×568, 390×844, 844×390, 768×1024, 1080×1872 and 1440×900.
+- Compose, undo and clear an AAC message before Say; inspect persisted support records (unchanged), then Say and verify precisely one new board-message event without altering history. Test explicit Help separately.
+- Activate Pay, Plant, Bake, Serve and Take a break with keyboard Enter and verify the logical replacement receives focus. Check that returning to a world still focuses its launcher.
+- Run `npm test`, `npm run test:render`, `npm run docs:audit`, `npm run benchmark:projection` and all workspace/fixture/clean builds and Chromium smoke tests. All 15 worlds and eight games have smoke coverage. Component render checks are not equivalent to browser geometry, voice output or physical switch testing.

@@ -25,6 +25,7 @@ const communicationTypeLabels = {
 };
 
 const priorityTypes = new Set([
+  "board-message",
   "community-access",
   "aac-social-script",
   "pain-body-message",

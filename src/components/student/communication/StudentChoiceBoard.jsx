@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
+import {aacMessageText,commitAacMessage} from "../../../utils/aacMessage.js";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
@@ -42,7 +43,7 @@ export default function StudentChoiceBoard({
   ];
   const showWords = shouldShowText(displaySettings);
   const showVisuals = shouldShowVisuals(displaySettings);
-  const sentenceText = messageParts.map((part) => part.phraseText || part.label).join(" ").replace(/\s+/g, " ").trim();
+  const sentenceText = aacMessageText(messageParts);
 
   const usedCategories = useMemo(() => {
     const categoryIds = new Set(safeBoardItems.map((item) => item.category || "custom"));
@@ -85,27 +86,12 @@ export default function StudentChoiceBoard({
       ...current.filter((item) => item.id !== choice.id),
     ].slice(0, 6));
 
-    onSupportRequest({
-      type: `board-select-${choice.category ?? "choice"}`,
-      label: choice.phraseText || choice.label,
-      activityId: null,
-      activityLabel: null,
-    });
+    // Composition is private, including recent choices, undo and clear.
+    // Only the explicit Say action creates a support record.
   }
 
   function sayMessage() {
-    // An empty message is not a request for help. Only speak or log selected words.
-    if(!sentenceText)return;
-    const message = sentenceText;
-
-    speakMessage(message);
-
-    onSupportRequest({
-      type: "board-message",
-      label: message,
-      activityId: null,
-      activityLabel: null,
-    });
+    commitAacMessage(messageParts,speakMessage,onSupportRequest);
   }
 
   return (
@@ -114,7 +100,7 @@ export default function StudentChoiceBoard({
         <h2 id="choice-board-heading">My message</h2>
         {showWords ? (
           <p className="field-help">
-            Choose words, then say your message.
+            Choose words privately. Say speaks your message and records it for staff.
           </p>
         ) : null}
       </div>
@@ -152,13 +138,14 @@ export default function StudentChoiceBoard({
         </div>
       ) : (
         <div className="choice-board-grid">
-          {filteredBoardItems.map((choice) => (
+          {filteredBoardItems.map((choice, index) => (
             <button
               key={choice.id}
               type="button"
               className="choice-board-button af-picture-word"
               onClick={() => addMessagePart(choice)}
               aria-label={`Add ${choice.phraseText || choice.label} to message`}
+              data-focus-recovery-target={index===0?true:undefined}
             >
               {showVisuals ? <MemberVisual visual={choice.visual ?? choice.emoji ?? "⭐"} className="choice-board-visual" /> : null}
               {showWords ? <span className="af-choice-label">{choice.label}</span> : null}

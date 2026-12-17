@@ -65,6 +65,20 @@ try {
     const expression="(()=>{const el=[...document.querySelectorAll("+JSON.stringify(selector)+")].find(e=>e.textContent.trim()==="+JSON.stringify(text)+"&&e.getClientRects().length);if(!el)return false;el.click();return true})()";
     await poll(()=>evaluate(expression),"Click "+text);
   }
+  async function openMemberSettings() {
+    if(await evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='settings'"))return;
+    await evaluate("document.querySelector('#af-member-settings-button').click()");
+    await poll(()=>evaluate("document.querySelector('.student-flow')?.dataset.memberPage==='settings'"),"member settings screen");
+  }
+  async function switchToStaff(){
+    if(await evaluate("Boolean(document.querySelector('.student-flow'))"))await openMemberSettings();
+    await click(".combined-toggle button","Staff Mode");
+  }
+  async function keyboardActivate(selector,label){
+    await poll(()=>evaluate(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>e.getClientRects().length&&!e.disabled&&e.textContent.trim()===${JSON.stringify(label)});if(!b)return false;b.focus();return document.activeElement===b;})()`),"focus "+label);
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+    await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  }
   const sizes=[[320,568],[390,844],[844,390],[768,1024],[1080,1872],[1440,900]];
   const resize=async(width,height)=>{
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false,screenOrientation:{type:height>width?"portraitPrimary":"landscapePrimary",angle:height>width?0:90}});
@@ -103,13 +117,30 @@ try {
     console.log("PASS non-demo admission denies unconfigured access and preserves existing storage");
   } else {
   await poll(()=>evaluate("Boolean(document.querySelector('.student-flow'))"),"member workspace");
-  assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('.af-member-demo-settings')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"member workspace precedes demonstration settings");
+  assert.equal(await evaluate("Boolean(document.querySelector('.af-member-demo-settings,.af-member-settings-page'))"),false,"administrative controls are absent from ordinary member routes");
   assert.ok(await evaluate("document.querySelectorAll('.af-member-primary-routes button .af-member-illustration svg').length>=4"));
-  assert.equal(await evaluate("Boolean(document.querySelector('#accessflow-content').compareDocumentPosition(document.querySelector('#af-member-display-controls')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,"display and staff mode controls follow member workspace");
+  await auditExpanded("member-header-display",".af-member-quick-display",3);
+  await auditExpanded("member-persistent-support",".af-member-return-bar",4);
+  await resize(390,844);
+  await evaluate("window.scrollTo(0,document.documentElement.scrollHeight)");
+  const support=await evaluate("(()=>{const r=document.querySelector('.af-member-return-bar').getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight,position:getComputedStyle(document.querySelector('.af-member-return-bar')).position}})()");
+  assert.equal(support.position,"sticky");assert.ok(support.top>=-1&&support.bottom<=support.height,JSON.stringify(support));
+  await openMemberSettings();
+  await poll(()=>evaluate("document.activeElement.id==='af-member-settings-heading'"),"settings heading focus");
+  assert.equal(await evaluate("document.querySelector('.af-member-route-content').hidden&&document.querySelector('.af-member-route-content').inert"),true);
+  await auditExpanded("member-dedicated-settings",".af-member-settings-page",7);
+  await auditExpanded("member-demo-settings",".af-member-demo-settings",2);
+  await evaluate("document.querySelector('.af-member-quick-display button[aria-label=\"Larger text\"]').click()");
+  await poll(()=>evaluate("document.querySelector('.student-flow').classList.contains('af-member-reading-large')"),"larger text applied");
+  await auditExpanded("member-settings-large-text",".af-member-settings-page",7);
+  await evaluate("document.querySelector('.af-member-quick-display button[aria-label=\"Larger text\"]').click()");
+  await poll(()=>evaluate("!document.querySelector('.student-flow').classList.contains('af-member-reading-large')"),"larger text reversed");
+  await click(".af-member-settings-page button","Back to my activity");
+  await poll(()=>evaluate("document.activeElement.id==='af-member-settings-button'&&!document.querySelector('.af-member-route-content').hidden"),"settings return focus");
+  console.log("PASS dedicated settings, quick display and persistent navigation");
   await auditExpanded("member-primary-navigation",".af-member-primary-routes",4);
   await auditExpanded("member-illustrated-home-navigation",".af-member-navigation",6);
   await auditExpanded("member-secondary-navigation",".af-member-extra-routes",2);
-  await auditExpanded("member-demo-settings",".af-member-demo-settings",2);
   assert.equal(await evaluate("document.querySelectorAll('.af-member-navigation button[data-member-route][aria-pressed=true]').length"),1);
   await click(".workflow-tabs button","Add");
   await poll(()=>evaluate("Boolean(document.querySelector('.student-choice-screen .small-empty-state'))"),"empty activity choice panel");
@@ -210,6 +241,30 @@ try {
       console.log("PASS member Add geometry",theme,width,JSON.stringify(geometry));
     }
   }
+  // Inspect persisted fictional support history, not just visual feedback.
+  const sandboxSupportEvents=()=>evaluate("JSON.parse(localStorage.getItem('accessflow.public-demo.v1:accessflow.profiles.v5'))[0].supportEvents??[]");
+  const originalSupport=await sandboxSupportEvents();
+  await click(".workflow-tabs button","Talk");
+  await poll(()=>evaluate("Boolean(document.querySelector('.choice-board-grid button'))"),"AAC draft privacy");
+  await evaluate("Array.from(document.querySelectorAll('.choice-board-grid button')).find(b=>b.getAttribute('aria-label').toLowerCase()==='add no to message').click()");
+  await poll(()=>evaluate("document.querySelector('.aac-message-display').textContent.includes('No')"),"private draft word");
+  assert.deepEqual(await sandboxSupportEvents(),originalSupport);
+  await openMemberSettings();
+  await click(".af-member-settings-page button","Back to my activity");
+  await poll(()=>evaluate("document.querySelector('.student-flow').dataset.memberPage==='board'&&document.querySelector('.aac-message-display').textContent.includes('No')"),"draft kept through settings");
+  await keyboardActivate(".aac-message-actions button","Clear");
+  await poll(()=>evaluate("document.querySelector('.aac-message-display').textContent==='Choose words'&&document.activeElement.classList.contains('choice-board-button')"),"clear restores AAC vocabulary focus");
+  assert.deepEqual(await sandboxSupportEvents(),originalSupport);
+  await evaluate("Array.from(document.querySelectorAll('.choice-board-grid button')).find(b=>b.getAttribute('aria-label').toLowerCase()==='add no to message').click()");
+  await click(".aac-message-actions button","Say");
+  await poll(async()=> (await sandboxSupportEvents()).length===originalSupport.length+1,"one intentional AAC message");
+  const communicated=await sandboxSupportEvents();
+  assert.deepEqual(communicated.slice(0,-1),originalSupport);
+  assert.equal(communicated.at(-1).type,"board-message");
+  assert.equal(communicated.at(-1).label.toLowerCase(),"no");
+  await click(".aac-message-actions button","Clear");
+  assert.deepEqual(await sandboxSupportEvents(),communicated);
+  console.log("PASS private AAC draft, settings return, explicit communication and retained history");
   await click(".workflow-tabs button","Play");
   await auditExpanded("play-world-picker",".af-world-picker",3);
   await click(".af-world-picker button","My shop");
@@ -217,11 +272,13 @@ try {
   await click(".af-shop-items button","Bread $3");
   assert.ok(await evaluate("document.querySelector('.af-world-balance').textContent.includes('$5')"));
   await auditExpanded("play-world-shop",".af-shop",8);
-  await click(".af-world-actions button","Pay");
+  await keyboardActivate(".af-world-actions button","Pay");
+  await poll(()=>evaluate("document.activeElement.textContent.trim()==='Shop again'"),"shop checkout focus");
   await poll(()=>evaluate("document.querySelector('.af-world-result').textContent.includes('Change: $5')"),"pretend shop change");
   await click(".af-world-back","Back");
   await click(".af-world-picker button","My garden");
-  await click(".af-garden-tools button","Plant Sunflower");
+  await keyboardActivate(".af-garden-tools button","Plant Sunflower");
+  await poll(()=>evaluate("document.activeElement.getAttribute('aria-label')==='Water'"),"garden planting focus");
   await click(".af-garden-tools button","Water");
   await click(".af-garden-tools button","Water");
   await poll(()=>evaluate("document.querySelector('.af-garden .af-world-result')?.textContent.includes('Your flower grew')"),"pretend flower grows");
@@ -248,7 +305,8 @@ try {
   assert.ok(await evaluate("document.querySelector('.af-pizza-preview').getAttribute('aria-label').includes('Cheese, Tomato')"));
   assert.equal(await evaluate("document.querySelectorAll('.af-pizza-preview [data-topping]').length"),10,"pizza toppings appear in actual illustrated scene");
   await auditExpanded("extra-play-pizza",".af-pizza",6);
-  await click(".af-pizza .af-world-actions button","Bake");
+  await keyboardActivate(".af-pizza .af-world-actions button","Bake");
+  await poll(()=>evaluate("document.activeElement.textContent.trim()==='New pizza'"),"pizza bake focus");
   await poll(()=>evaluate("document.querySelector('.af-pizza [role=status]').textContent.includes('Pizza ready')"),"pizza baked");
   await click(".af-world-back","Back");
   await click(".af-extra-world-picker button","Music maker");
@@ -299,7 +357,8 @@ try {
   await click(".af-cafe .af-world-tiles button","Drink");
   await click(".af-cafe .af-world-tiles button","Toast");
   await auditExpanded("extra-play-cafe",".af-cafe",6);
-  await click(".af-cafe .af-world-actions button","Serve");
+  await keyboardActivate(".af-cafe .af-world-actions button","Serve");
+  await poll(()=>evaluate("document.activeElement.textContent.trim()==='New order'"),"cafe serve focus");
   assert.equal(await evaluate("document.querySelector('.af-cafe [role=status]').textContent"),"Order served!");
   await click(".af-world-back","Back");
   await click(".af-extra-world-picker button","My town");
@@ -334,7 +393,8 @@ try {
   await click(".af-outing .af-world-tiles button", "Quiet space");
   await poll(() => evaluate("document.querySelector('.af-outing-summary').textContent.includes('Quiet space')"), "outing accommodation");
   await auditExpanded("extra-play-outing-preparation", ".af-outing", 9);
-  await click(".af-outing .af-world-actions button", "Take a break");
+  await keyboardActivate(".af-outing .af-world-actions button","Take a break");
+  await poll(()=>evaluate("document.activeElement.getAttribute('aria-label')==='Resume'"),"outing break focus");
   await poll(() => evaluate("document.querySelector('.af-outing [role=status]').textContent === 'Resume when you want.'"), "voluntary outing break");
   await click(".af-outing .af-world-actions button", "Resume");
   await click(".af-outing .af-world-actions button", "Next step");
@@ -452,6 +512,28 @@ try {
   await delay(900);
   assert.equal(await evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length"),12);
   console.log("PASS Tic Tac Toe labels/reset and Memory Match reset during reveal");
+  await click(".game-picker-grid button","Rock Paper Scissors");
+  await click(".student-game-card button strong","Rock");
+  await poll(()=>evaluate("document.querySelector('.student-game-card [role=status]').textContent.includes('You picked')"),"Rock Paper Scissors result");
+  await auditExpanded("game-rock-paper-scissors",".student-game-card",3);
+  await click(".game-picker-grid button","Word Rescue");
+  await click(".letter-grid button","A");
+  assert.ok(await evaluate("document.querySelector('.letter-grid button').disabled"));
+  await click(".student-game-card button","New word");
+  await poll(()=>evaluate("!document.querySelector('.letter-grid button').disabled"),"word reset");
+  await auditExpanded("game-word-rescue",".student-game-card",27);
+  for(const [game,stage] of [["Snake",".snake-board"],["Dino Jump",".dino-game-stage"],["Float Bird",".float-bird-stage"]]){
+    await click(".game-picker-grid button",game);
+    await poll(()=>evaluate("Boolean(document.querySelector("+JSON.stringify(stage)+"))"),game+" stage");
+    await auditExpanded("game-"+game.toLowerCase().replaceAll(" ","-"),".student-game-card",3);
+    await click(".student-game-card button","Start");
+    await poll(()=>evaluate("[...document.querySelectorAll('.student-game-card button')].some(b=>b.textContent.trim()==='Pause')"),game+" running");
+    await openMemberSettings();
+    await click(".af-member-settings-page button","Back to my activity");
+    await poll(()=>evaluate("[...document.querySelectorAll('.student-game-card button')].some(b=>b.textContent.trim()==='Start'&&!b.disabled)"),game+" paused by settings");
+    await click(".student-game-card button","Reset");
+  }
+  console.log("PASS representatives of all eight games including timed-game settings pause");
   // Visit every primary member page exposed by the current preset in phone and portrait layouts.
   const memberPages=await evaluate("Array.from(document.querySelectorAll('.workflow-tabs button')).map(b=>b.textContent.trim())");
   for(const [width,height] of [[390,844],[1080,1872],[1440,900]]){
@@ -468,7 +550,7 @@ try {
   }
   await click(".af-member-shortcuts button","How to use");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center'))"),"member FAQ");
-  await click(".combined-toggle button","Staff Mode");
+  await switchToStaff();
   await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"staff navigation");
   assert.equal(await evaluate("document.querySelectorAll('.af-staff-nav button .af-member-illustration svg').length"),14,"all staff routes use the shared visual language");
   await auditExpanded("sitewide-staff-navigation",".af-staff-sidebar",2);
@@ -628,7 +710,7 @@ try {
       const shot=await send("Page.captureScreenshot",{format:"png"});
       await writeFile(join(output,"preset-"+preset.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+width+".png"),Buffer.from(shot.data,"base64"));
     }
-    await click(".combined-toggle button","Staff Mode");
+    await switchToStaff();
     await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"return to staff");
   }
   console.log("PASS alternate member preset layout and navigation");
@@ -935,7 +1017,7 @@ try {
   // Apply conflicting preferences through real staff profile controls; verify
   // that the member still sees labels and has no empty icon-picker targets.
   await resize(1440,900);
-  await click(".combined-toggle button","Staff Mode");
+  await switchToStaff();
   await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"guided staff settings");
   await click(".af-staff-nav button","Members");
   await poll(()=>evaluate("Boolean(document.querySelector('.staff-tool-group'))"),"guided member settings");
@@ -983,7 +1065,7 @@ try {
   await poll(()=>evaluate("document.querySelector('.switch-scanner-controls button')?.disabled===true"),"reduced motion disables automatic scanning");
   await click(".switch-scanner-controls button","Next choice");
   await poll(()=>evaluate("document.querySelector('.switch-scan-choice[aria-current=true]')?.getAttribute('aria-label')==='Break'"),"manual scanning remains available in reduced motion");
-  await click(".combined-toggle button","Staff Mode");
+  await switchToStaff();
   await poll(()=>evaluate("Boolean(document.querySelector('.af-staff-sidebar'))"),"return to staff settings");
   await click(".af-staff-nav button","Members");
   await poll(()=>evaluate("Boolean(document.querySelector('.staff-tool-group'))"),"reopen member settings");

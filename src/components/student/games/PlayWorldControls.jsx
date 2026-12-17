@@ -17,9 +17,9 @@ export function Pic({ id, visuals }) {
   return visuals ? <MemberIllustration name={illustration} /> : null;
 }
 
-export function Tile({ id, label, visuals, onClick, pressed, disabled, ariaLabel }) {
+export function Tile({ id, label, visuals, onClick, pressed, disabled, ariaLabel, focusTarget=false }) {
   return (
-    <button type="button" onClick={onClick} aria-label={ariaLabel ?? label} aria-pressed={pressed} disabled={disabled}>
+    <button type="button" onClick={onClick} aria-label={ariaLabel ?? label} aria-pressed={pressed} disabled={disabled} data-focus-recovery-target={focusTarget?true:undefined}>
       <Pic id={id} visuals={visuals} />
       <span>{label}</span>
     </button>

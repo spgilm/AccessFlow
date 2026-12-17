@@ -9,9 +9,10 @@ A member-first visual independence, communication, daily living and play platfor
 ## What it does
 
 - **My day:** visual Now/Next, daily schedule, First/Then, selectable activities and optional single-step instructions.
-- **Talk and Help:** picture-based AAC, favorites, voluntary support requests, communication repair, yes/no and refusal.
+- **Talk and Help:** picture-based AAC, private composition until explicit Say, favorites, voluntary support requests, communication repair, yes/no and refusal.
+- **My settings:** dedicated member page, reversible larger text, spacing and access preferences; quick light/dark and read-aloud controls remain in the member header.
 - **Calm and Me:** sensory choices, breaks, preferences, check-ins, member-visible goals and individualized accessibility.
-- **Play:** twelve interactive play worlds, eight existing games, and optional everyday practice. Play is for enjoyment, never a compulsory assessment.
+- **Play:** fifteen interactive play worlds, eight existing games, and optional everyday practice. Play is for enjoyment, never a compulsory assessment.
 - **Staff:** profile setup, individualized plans, activity and AAC libraries, residential documentation, conditional forms, bed checks, care-plan revisions, review, handoff, reporting and backup tools.
 
 The [397-concept product catalog](docs/project/PRODUCT_CATALOG.md) includes implemented, proposed and partially supported ideas; it is not a claim that every concept is complete.
@@ -32,6 +33,7 @@ To run the fictional demo, set `VITE_ACCESSFLOW_DEMO=true` in a local environmen
 npm run build
 npm run docs:audit
 npm run docs:inventory
+npm run test:render
 ```
 
 Browser smoke tests use Chromium and the build output. Follow the [QA guide](docs/development/QA_CHECKLIST.md) and [deployment guide](docs/deployment/FRESH_DEPLOYMENT.md) for separate workspace-admission, test-fixture demo and clean public builds.
@@ -54,9 +56,9 @@ Read the [current system guide](docs/development/CURRENT_SYSTEM.md), [play-world
 
 ## Verified baseline
 
-Commit `4c0d6870bc8dfcf3a6902a696659612f1edc55b9`: [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627), 334 passing tests and 756 geometry audits, zero failures/skips/overflow. The next revision targets 342 tests; verify completed CI before superseding the baseline.
+Commit `71c01ea860c9a1bc5a814278c58d1753491e1895`: [CI 49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), 342 passing tests and 762 populated geometry audits, zero failures/skips. The Phase 1 candidate is validated independently before release. See the [checkpoint](docs/project/DEVELOPMENT_CHECKPOINT.md) for local and browser evidence.
 
-Main-only development, guarded fast-forward commits, no additional paid resources. The existing Render service automatically deploys main commits; check the actual deployed revision and CI independently.
+Main is the deployment branch, and the existing Render service automatically deploys main after checks pass. A dedicated validation branch runs the same standard public CI without artifact uploads; no merging, deployment or paid resources are authorized by a validation run.
 
 ## History
 

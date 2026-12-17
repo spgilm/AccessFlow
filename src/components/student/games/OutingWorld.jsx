@@ -67,13 +67,13 @@ export default function OutingWorld({ visuals, reduced }) {
             <Tile id="yes" label="Next step" visuals={visuals}
               disabled={!plan.destination || plan.stage === outingStages.length - 1}
               onClick={() => dispatch({ type: "next" })} />
-            <Tile id="calm" label="Take a break" visuals={visuals} onClick={() => dispatch({ type: "pause" })} />
+            <Tile id="calm" label="Take a break" focusTarget visuals={visuals} onClick={() => dispatch({ type: "pause" })} />
           </div>
         </>
       )}
 
       <div className="af-world-actions">
-        {plan.paused && <Tile id="play" label="Resume" visuals={visuals} onClick={() => dispatch({ type: "resume" })} />}
+        {plan.paused && <Tile id="play" label="Resume" focusTarget visuals={visuals} onClick={() => dispatch({ type: "resume" })} />}
         <Tile id="undo" label="Undo last change" visuals={visuals} disabled={!history.length}
           onClick={() => dispatch({ type: "undo" })} />
         <Tile id="clear" label="Start over" visuals={visuals} onClick={() => dispatch({ type: "reset" })} />

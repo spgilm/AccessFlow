@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
+    "test:render": "node --test scripts/member-render-smoke.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
     "docs:audit": "node scripts/docs-audit.mjs",
     "docs:inventory": "node scripts/docs-audit.mjs --inventory",

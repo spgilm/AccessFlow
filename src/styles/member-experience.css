@@ -52,7 +52,6 @@
 @media(max-width:600px){.af-shell .student-flow .game-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Screenshot-led refresh: member content before demo setup, clearer action hierarchy. */
-.af-shell.af-mode-student .af-member-demo-settings {margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
 .af-shell.af-mode-student .app-header .app-kicker {font-weight:650;letter-spacing:.07em}
 .af-shell.af-mode-student .prototype-warning {margin-bottom:.75rem}
 .af-shell .student-flow .inline-steps-panel {background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--af-radius);padding:var(--af-member-pad);box-shadow:none}
@@ -164,10 +163,6 @@
 .af-shell.af-mode-student .prototype-warning strong {font-size:.875rem}
 .af-shell.af-mode-student .prototype-warning p {font-size:.78rem;line-height:1.35;margin:0}
 :root:not([data-theme=dark]) .af-shell.af-mode-student .prototype-warning {background:#FFE9D9;color:#6B2A17;border-color:#D9A18B}
-.af-member-display-controls {margin:1rem 0;padding:.75rem;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
-.af-member-display-controls h2 {font-size:1.1rem;margin:0 0 .5rem}
-.af-member-display-controls .combined-toggle {width:100%;max-width:100%;display:flex;flex-wrap:wrap;gap:.3rem}
-.af-member-display-controls .combined-toggle button {min-height:44px}
 .af-shell .student-flow {gap:.6rem}
 .af-shell .student-flow .af-member-header {border:0;background:transparent;padding:.25rem 0}
 .af-shell .student-flow .af-member-daily-focus {border:2px solid var(--border);box-shadow:0 4px 14px #1C315A18;padding:.55rem;gap:.5rem;border-radius:26px}
@@ -339,3 +334,39 @@
 .af-shell .af-staff-content .dashboard-action-grid button {display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:15px}
 @media print{.af-shell.af-mode-staff .app-header,.af-shell .af-staff-content :is(.panel,.staff-tool-group,.dashboard-card,.af-task-section){background:white!important;box-shadow:none!important}}
 
+
+/* Dedicated preferences and persistent support navigation. Route content stays
+   mounted for reversible settings visits, but hidden/inert while offscreen. */
+.af-member-route-content {display:contents}
+.af-member-route-content[hidden] {display:none!important}
+.af-shell.af-mode-student .af-member-quick-display {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;min-width:0
+}
+.af-shell.af-mode-student .af-member-quick-display button,
+.af-shell.af-mode-student .af-member-settings-link {
+  min-height:44px;min-width:0;padding:.45rem .35rem;border:1px solid var(--border-strong);
+  border-radius:14px;background:var(--surface);color:var(--text);font-weight:750;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.25
+}
+.af-shell.af-mode-student .af-member-quick-display button[aria-pressed=true] {
+  background:var(--primary-soft);outline:2px solid var(--primary);outline-offset:-3px
+}
+.af-shell .student-flow .af-member-return-bar {
+  position:sticky;top:0;z-index:12;background:var(--surface);border:1px solid var(--border-strong);
+  padding:.3rem;border-radius:16px;box-shadow:0 3px 8px #182b4d24;
+  grid-template-columns:repeat(auto-fit,minmax(0,1fr))
+}
+.af-shell .student-flow .af-member-return-bar button {min-height:max(48px,var(--student-tap-target,44px))}
+.af-shell .student-flow .af-member-return-bar button span {overflow-wrap:anywhere}
+.af-shell .student-flow :is(button,input,select,textarea,summary,[tabindex="-1"]) {scroll-margin-top:7rem}
+.af-shell .student-flow.af-member-reading-large .af-member-return-bar button {font-size:1rem}
+.af-member-settings-page {display:grid;gap:1rem;min-width:0;background:var(--surface)}
+.af-member-settings-page h2,.af-member-settings-page h3,.af-member-settings-page p {margin:0;overflow-wrap:anywhere}
+.af-settings-group {display:grid;gap:.65rem;border:1px solid var(--border);border-radius:18px;padding:.85rem;min-width:0}
+.af-settings-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}
+.af-settings-options button {display:grid;gap:.25rem;min-height:max(64px,var(--student-tap-target,44px));min-width:0;
+  background:var(--surface-strong);color:var(--text);border:1px solid var(--border-strong);
+  border-radius:14px;padding:.65rem;overflow-wrap:anywhere;white-space:normal}
+.af-settings-options button[aria-pressed=true] {background:var(--primary-soft);outline:2px solid var(--primary);outline-offset:-3px}
+.af-member-reading-large .af-member-settings-page {font-size:1.15rem}
+@media(max-width:360px){.af-shell.af-mode-student .af-member-quick-display button{font-size:.85rem}}

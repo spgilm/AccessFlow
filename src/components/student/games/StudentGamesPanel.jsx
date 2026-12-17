@@ -273,7 +273,7 @@ function TicTacToeGame() {
   );
 }
 
-function SnakeGame() {
+function SnakeGame({suspended=false}) {
   const initialSnake = useMemo(() => makeSnakeStart(), []);
   const [snake, setSnake] = useState(initialSnake);
   const [food, setFood] = useState(() => getRandomSnakeFood(initialSnake));
@@ -283,7 +283,7 @@ function SnakeGame() {
   const [score, setScore] = useState(0);
 
   useEffect(() => {
-    if (!running || gameOver) {
+    if (suspended || !running || gameOver) {
       return undefined;
     }
 
@@ -325,7 +325,8 @@ function SnakeGame() {
     }, 430);
 
     return () => window.clearInterval(interval);
-  }, [direction, food, gameOver, running]);
+  }, [direction, food, gameOver, running, suspended]);
+  useEffect(()=>{if(suspended)setRunning(false);},[suspended]);
 
   function reset() {
     const nextSnake = makeSnakeStart();
@@ -402,7 +403,7 @@ function SnakeGame() {
   );
 }
 
-function DinoJumpGame() {
+function DinoJumpGame({suspended=false}) {
   const [running, setRunning] = useState(false);
   const [jumping, setJumping] = useState(false);
   const jumpTimer = useRef(null);
@@ -412,7 +413,7 @@ function DinoJumpGame() {
   const [gameOver, setGameOver] = useState(false);
 
   useEffect(() => {
-    if (!running || gameOver) {
+    if (suspended || !running || gameOver) {
       return undefined;
     }
 
@@ -436,7 +437,8 @@ function DinoJumpGame() {
     }, 110);
 
     return () => window.clearInterval(interval);
-  }, [gameOver, jumping, running]);
+  }, [gameOver, jumping, running, suspended]);
+  useEffect(()=>{if(suspended){setRunning(false);clearTimeout(jumpTimer.current);setJumping(false);}},[suspended]);
 
   function jump() {
     if (gameOver) {
@@ -565,7 +567,7 @@ function MemoryMatchGame() {
   );
 }
 
-function FloatBirdGame() {
+function FloatBirdGame({suspended=false}) {
   const [running, setRunning] = useState(false);
   const [birdY, setBirdY] = useState(48);
   const [pipeX, setPipeX] = useState(100);
@@ -574,7 +576,7 @@ function FloatBirdGame() {
   const [gameOver, setGameOver] = useState(false);
 
   useEffect(() => {
-    if (!running || gameOver) {
+    if (suspended || !running || gameOver) {
       return undefined;
     }
 
@@ -593,10 +595,11 @@ function FloatBirdGame() {
     }, 150);
 
     return () => window.clearInterval(interval);
-  }, [gameOver, running]);
+  }, [gameOver, running, suspended]);
+  useEffect(()=>{if(suspended)setRunning(false);},[suspended]);
 
   useEffect(() => {
-    if (!running || gameOver) {
+    if (suspended || !running || gameOver) {
       return;
     }
 
@@ -608,7 +611,7 @@ function FloatBirdGame() {
       setRunning(false);
       setGameOver(true);
     }
-  }, [birdY, gameOver, gapY, pipeX, running]);
+  }, [birdY, gameOver, gapY, pipeX, running, suspended]);
 
   function flap() {
     if (gameOver) {
@@ -671,7 +674,7 @@ function FloatBirdGame() {
   );
 }
 
-export default function StudentGamesPanel({displaySettings}) {
+export default function StudentGamesPanel({displaySettings,suspended=false}) {
   const [activeGame, setActiveGame] = useState("rps");
 
   const games = [
@@ -679,10 +682,10 @@ export default function StudentGamesPanel({displaySettings}) {
     { id: "wheel", label: "Choice Wheel", component: <ChoiceWheelGame /> },
     { id: "word", label: "Word Rescue", component: <WordRescueGame /> },
     { id: "ttt", label: "Tic Tac Toe", component: <TicTacToeGame /> },
-    { id: "snake", label: "Snake", component: <SnakeGame /> },
-    { id: "dino", label: "Dino Jump", component: <DinoJumpGame /> },
+    { id: "snake", label: "Snake", component: <SnakeGame suspended={suspended} /> },
+    { id: "dino", label: "Dino Jump", component: <DinoJumpGame suspended={suspended} /> },
     { id: "memory", label: "Memory Match", component: <MemoryMatchGame /> },
-    { id: "float", label: "Float Bird", component: <FloatBirdGame /> },
+    { id: "float", label: "Float Bird", component: <FloatBirdGame suspended={suspended} /> },
   ];
 
   const currentGame = games.find((game) => game.id === activeGame) ?? games[0];

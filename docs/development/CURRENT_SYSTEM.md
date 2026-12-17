@@ -66,3 +66,9 @@ App delegates its shared heading to `components/app/WorkspaceHeader.jsx`; Member
 ## Maintenance pass 4
 
 `MemberIndependenceSettings.jsx` owns controlled presentation of the schedule-independence fieldset; ProfileManager retains the parent patch callback. The optional browser speech-recognition constructor lookup is shared in `src/utils/speechRecognition.js` by three activity-entry forms. Resolving availability does not activate recognition; the respective form still owns its explicit activation, errors and stopping behavior. The existing browser speech engine may use its own service; this refactor does not establish local-only speech processing. No new speech integration or permissions are requested.
+
+## Member navigation, display preferences and intentional AAC
+
+The member header exposes Settings, Larger text, Light/Dark and Read aloud (both on and off). `MemberSettings.jsx` is a dedicated page within the existing member workspace, not an anchor to footer controls. An open Settings page leaves the current route mounted but hidden and inert; exiting restores focus, and the sticky quick navigation only contains profile-enabled Home/Talk/Help/Calm routes. Running timed games and automatic switch scanning stop without silently resuming. Staff mode still passes through the existing PIN/admission guards. Member large text and spacing use the validated profile preference updater, retaining other preferences and historical records.
+
+AAC composition and recently chosen vocabulary stay transient in the member board; clear and undo never append support events. Say explicitly speaks and records a board message with no implication of verified delivery. Existing direct requests remain explicit records and historical board selections are kept in their original records, not reclassified as intentional communication.

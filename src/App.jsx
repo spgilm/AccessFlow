@@ -103,6 +103,7 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     initialProfiles.find(p=>p.id===(demoSeed?.scenario.memberId??initialProfiles[0]?.id))?.activities[0]?.id??null
   );
   const [announcement, setAnnouncement] = useState("");
+  const [memberSettingsOpen, setMemberSettingsOpen] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [exportStatus, setExportStatus] = useState("");
   const [importStatus, setImportStatus] = useState("");
@@ -584,23 +585,41 @@ const {
   setAnnouncement,
 });
 
+  // Member display preferences are profile-scoped; administrative settings still use the staff gate.
+  const changeMemberPreference = (key, value) =>
+    setProfiles(current => updateMemberAccessPreference(current, selectedProfile?.id, key, value));
+  function changeReadAloud(enabled) {
+    if (!enabled && typeof window !== "undefined") window.speechSynthesis?.cancel();
+    setTextToSpeechEnabled(enabled);
+    setAnnouncement(enabled ? "Read aloud on." : "Read aloud off.");
+  }
+  function changeWorkspaceMode(nextMode) {
+    if (nextMode === "student") setMemberSettingsOpen(false);
+    handleModeChange(nextMode);
+  }
+  function closeMemberSettings() {
+    setMemberSettingsOpen(false);
+  }
+
   const modeControls=(<ModeToggle
           mode={mode}
-          onModeChange={handleModeChange}
+          onModeChange={changeWorkspaceMode}
           theme={theme}
           onThemeChange={handleThemeChange}
           textToSpeechEnabled={textToSpeechEnabled}
-          onTextToSpeechChange={(enabled) => {
-            setTextToSpeechEnabled(enabled);
-            setAnnouncement(enabled ? "Read aloud on." : "Read aloud off.");
-          }}
+          onTextToSpeechChange={changeReadAloud}
           textToSpeechAvailable={typeof window !== "undefined" && Boolean(window.speechSynthesis)}
           hideStaffSwitch={mode === "student" && safeStaffSecurity.hideStaffSwitchInStudentMode}
         />);
   return (
     <main id="accessflow-main" className={`app-shell af-shell af-mode-${mode}`}>
       <a className="skip-link" href="#accessflow-content">Skip to main content</a>
-      <WorkspaceHeader mode={mode} selectedProfile={selectedProfile} modeControls={modeControls}/>
+      <WorkspaceHeader mode={mode} selectedProfile={selectedProfile} modeControls={modeControls}
+        settingsOpen={memberSettingsOpen} onOpenSettings={() => setMemberSettingsOpen(open=>!open)}
+        displaySettings={displaySettings} onAccessPreferenceChange={changeMemberPreference}
+        theme={theme} onThemeChange={handleThemeChange} textToSpeechEnabled={textToSpeechEnabled}
+        onTextToSpeechChange={changeReadAloud}
+        textToSpeechAvailable={typeof window !== "undefined" && Boolean(window.speechSynthesis)}/>
 
       {deploymentMode === "demo" ? (
         <aside className="prototype-warning" role="note">
@@ -628,7 +647,9 @@ const {
           choiceBoardItems={choiceBoardItems}
           independenceSettings={getIndependenceSettings(selectedProfile)}
           displaySettings={displaySettings}
-          onAccessPreferenceChange={(key,value)=>setProfiles(current=>updateMemberAccessPreference(current,selectedProfile?.id,key,value))}
+          onAccessPreferenceChange={changeMemberPreference}
+          settingsOpen={memberSettingsOpen} onCloseSettings={closeMemberSettings}
+          presentationControl={deploymentMode === "demo" ? presentationControl : null}
           transitionSettings={transitionSettings}
           reinforcementSettings={reinforcementSettings}
           communicationSupportSettings={communicationSupportSettings}
@@ -664,7 +685,7 @@ const {
           onSignUp={handleSignUp}
           onGoogleSignIn={ENABLE_GOOGLE_AUTH ? handleGoogleSignIn : null}
           onSignOut={handleSignOut}
-          onOpenStaffMode={() => handleModeChange("staff")}
+          onOpenStaffMode={() => changeWorkspaceMode("staff")}
         />
       ) : canOpenStaff(deploymentMode, session, workspaceMembership) ? (
         <StaffView
@@ -874,8 +895,6 @@ const {
       )}
       </Suspense>
       </div>
-      {mode==="student"?<section id="af-member-display-controls" className="af-member-display-controls" aria-label="Member display and mode settings"><h2>Settings</h2>{modeControls}</section>:null}
-      {deploymentMode==="demo"&&mode==="student"?<div className="af-member-demo-settings">{presentationControl}</div>:null}
     </main>
   );
 }
