@@ -1,7 +1,7 @@
 name: AccessFlow verification
 on:
   push:
-    branches: [main, validation/accessflow-phase-1, validation/accessflow-phase-2]
+    branches: [main, validation/accessflow-phase-1, validation/accessflow-phase-2, validation/accessflow-phase-3]
   workflow_dispatch:
 permissions:
   contents: read

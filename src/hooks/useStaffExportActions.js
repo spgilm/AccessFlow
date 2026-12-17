@@ -8,11 +8,10 @@ import {
   buildSafeFilename,
   downloadTextFile,
 } from "../utils/exportHelpers.js";
-import { getScheduleForDate } from "../utils/scheduleDateHelpers.js";
 import { buildNormalizedWorkspaceExport } from "../utils/normalizedExport.js";
 import {
   buildGoalCsv,
-  buildPromptLevelCsv,
+  buildWeeklyPromptLevelCsv,
   buildSingleProfileExportPayload,
   buildSingleProfileFilename,
   buildSupportEventCsv,
@@ -33,7 +32,7 @@ export function useStaffExportActions({
 }) {
   function handleDownloadWeeklyReport() {
     const filename = buildSafeFilename(
-      `accessflow-weekly-${selectedProfile?.name ?? "profile"}-${weeklyProgressSummary.weekDateKeys[0]}`
+      `accessflow-weekly-${selectedProfile?.name ?? "profile"}-${weeklyProgressSummary.weekDateKeys[0]}-through-${weeklyProgressSummary.throughDate}`
     );
 
     downloadTextFile(`${filename}.txt`, weeklyProgressReport, "text/plain");
@@ -75,8 +74,8 @@ export function useStaffExportActions({
   }
 
   function handleDownloadPromptCsv() {
-    const csv = buildPromptLevelCsv(weeklyProgressSummary.weekDateKeys, selectedProfile, getScheduleForDate);
-    downloadTextFile(`${buildSafeFilename(selectedProfile?.name ?? "profile")}-prompt-levels.csv`, csv, "text/csv");
+    const csv = buildWeeklyPromptLevelCsv(weeklyProgressSummary);
+    downloadTextFile(`${buildSafeFilename(selectedProfile?.name ?? "profile")}-prompt-levels-through-${weeklyProgressSummary.throughDate}.csv`, csv, "text/csv");
     setCopyStatus("Prompt-level CSV downloaded.");
   }
 

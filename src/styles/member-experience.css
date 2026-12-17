@@ -382,16 +382,20 @@
 .af-shell .af-preference-preview.is-spacious .af-preview-steps {gap:.9rem}
 .af-shell .af-preference-preview.is-spacious .af-preview-step {padding:1rem}
 .af-shell .student-flow .af-step-support-details summary {min-height:44px;display:flex;align-items:center;cursor:pointer}
-.af-shell .student-flow .af-snack-practice {display:grid;gap:.75rem;padding:1rem;min-width:0;border:1px solid var(--border-strong);border-radius:18px;background:var(--surface)}
-.af-shell .student-flow .af-snack-practice :is(h3,p,dl,dd) {margin:0}
-.af-shell .student-flow .af-snack-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
-.af-shell .student-flow .af-snack-choices button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-height:max(90px,var(--tap-target));min-width:0;white-space:normal;overflow-wrap:anywhere}
-.af-shell .student-flow .af-snack-choices button[aria-pressed=true] {background:var(--primary-soft);outline:2px solid var(--primary);outline-offset:-3px}
-.af-shell .student-flow .af-snack-result {display:grid;gap:.5rem}
-.af-shell .student-flow .af-snack-result div {padding:.65rem;border-radius:12px;background:var(--surface-strong)}
-.af-shell .student-flow .af-snack-result dt {font-weight:700}
-.af-shell .student-flow.af-member-reading-large :is(.af-snack-practice p,.af-snack-practice button,.af-snack-result) {font-size:1.15rem;line-height:1.4}
-.af-shell .student-flow.af-member-density-spacious .af-snack-choices {gap:.9rem}
+.af-shell .student-flow :is(.af-snack-practice,.af-plan-practice) {display:grid;gap:.75rem;padding:1rem;min-width:0;border:1px solid var(--border-strong);border-radius:18px;background:var(--surface)}
+.af-shell .student-flow :is(.af-snack-practice,.af-plan-practice) :is(h3,p,dl,dd) {margin:0}
+.af-shell .student-flow :is(.af-snack-choices,.af-plan-choices) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
+.af-shell .student-flow :is(.af-snack-choices,.af-plan-choices) button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-height:max(90px,var(--tap-target));min-width:0;white-space:normal;overflow-wrap:anywhere}
+.af-shell .student-flow :is(.af-snack-choices,.af-plan-choices) button[aria-pressed=true] {background:var(--primary-soft);outline:2px solid var(--primary);outline-offset:-3px}
+.af-shell .student-flow :is(.af-snack-result,.af-plan-result) {display:grid;gap:.5rem}
+.af-shell .student-flow :is(.af-snack-result,.af-plan-result) div {padding:.65rem;border-radius:12px;background:var(--surface-strong)}
+.af-shell .student-flow :is(.af-snack-result,.af-plan-result) dt {font-weight:700}
+.af-shell .student-flow.af-member-reading-large :is(:is(.af-snack-practice,.af-plan-practice) p,:is(.af-snack-practice,.af-plan-practice) button,:is(.af-snack-result,.af-plan-result)) {font-size:1.15rem;line-height:1.4}
+.af-shell .student-flow.af-member-density-spacious :is(.af-snack-choices,.af-plan-choices) {gap:.9rem}
 @media screen and (min-width:900px) and (orientation:landscape), screen and (min-width:1201px) {
  .af-shell .af-staff-sidebar .af-member-picker {position:sticky;top:-1rem;z-index:2;background:var(--surface);padding:.5rem;margin:-.5rem -.5rem .5rem;border-bottom:1px solid var(--border)}
 }
+
+/* Practice plans and snack share touch targets, spacing and picture/text treatment. */
+.af-shell .student-flow .af-plan-result dd {display:flex;align-items:center;gap:.65rem;overflow-wrap:anywhere}
+.af-shell .student-flow .af-plan-result dd .af-member-illustration {width:2.6rem;height:2.6rem;flex:none}

@@ -1,6 +1,6 @@
 # Repository inventory
 
-Complete source and supporting paths for the member Phase 2 candidate. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
+Complete source and supporting paths for the member Phase 3 candidate. Run `npm run docs:inventory` for live declarations/imports and `npm run docs:audit` for index, path coverage and header gaps. Clean checkout expected. Header checks are heuristic and do not certify semantic review. See [current system](CURRENT_SYSTEM.md) and [maintenance](MAINTENANCE_GUIDE.md).
 
 ### `.github/workflows`
 
@@ -321,6 +321,7 @@ Complete source and supporting paths for the member Phase 2 candidate. Run `npm 
 - [`src/components/student/games/ExtraPlayWorld.jsx`](../../src/components/student/games/ExtraPlayWorld.jsx)
 - [`src/components/student/games/MemberPlayLab.jsx`](../../src/components/student/games/MemberPlayLab.jsx)
 - [`src/components/student/games/MemberPracticePanel.jsx`](../../src/components/student/games/MemberPracticePanel.jsx)
+- [`src/components/student/games/PracticePlan.jsx`](../../src/components/student/games/PracticePlan.jsx)
 - [`src/components/student/games/SnackPractice.jsx`](../../src/components/student/games/SnackPractice.jsx)
 - [`src/components/student/games/MusicPlayWorld.jsx`](../../src/components/student/games/MusicPlayWorld.jsx)
 - [`src/components/student/games/PlayScenes.jsx`](../../src/components/student/games/PlayScenes.jsx)
@@ -495,6 +496,7 @@ Complete source and supporting paths for the member Phase 2 candidate. Run `npm 
 - [`src/utils/memberPlayLab.js`](../../src/utils/memberPlayLab.js)
 - [`src/utils/memberPractice.js`](../../src/utils/memberPractice.js)
 - [`src/utils/snackPractice.js`](../../src/utils/snackPractice.js)
+- [`src/utils/practicePlans.js`](../../src/utils/practicePlans.js)
 - [`src/utils/memberPresentation.js`](../../src/utils/memberPresentation.js)
 - [`src/utils/memberReadingPreferences.js`](../../src/utils/memberReadingPreferences.js)
 - [`src/utils/memberScene.js`](../../src/utils/memberScene.js)
@@ -611,6 +613,7 @@ Complete source and supporting paths for the member Phase 2 candidate. Run `npm 
 - [`test/timestamped-measurements.test.js`](../../test/timestamped-measurements.test.js)
 - [`test/unit-bed-checks.test.js`](../../test/unit-bed-checks.test.js)
 - [`test/weekly-progress-format.test.js`](../../test/weekly-progress-format.test.js)
+- [`test/practice-plans.test.js`](../../test/practice-plans.test.js)
 - [`test/zoned-care-schedule.test.js`](../../test/zoned-care-schedule.test.js)
 - [`test/support-choice-event.test.js`](../../test/support-choice-event.test.js)
 - [`test/timer-state.test.js`](../../test/timer-state.test.js)

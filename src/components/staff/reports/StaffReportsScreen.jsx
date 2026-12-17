@@ -20,6 +20,7 @@ export default function StaffReportsScreen({documentationDate,onDocumentationDat
       <p className="eyebrow">Reports</p>
       <h2 id="staff-reports-heading">Patterns and handoffs</h2>
       <p>Review weekly progress, support patterns, readiness, communication history, and handoff summaries.</p>
+      <button type="button" className="secondary-button" onClick={()=>{const heading=document.getElementById("weekly-progress-heading"); if(heading){heading.closest("details")?.setAttribute("open",""); heading.focus();}}}>Go to weekly progress</button>
     </div>
 
     <ToolGroup staff

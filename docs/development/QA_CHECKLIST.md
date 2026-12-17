@@ -7,6 +7,8 @@ Baseline 9398cd8, CI 49384713266, job 151992516858: 283 unit tests, 726 populate
 ---
 
 
+Phase 3 checks: open each added appointment, shopping and work plan by keyboard; verify one choice group, accessible pressed state, explicit skip (including clearing a previous choice), previous/next, restart, summary, stop and launcher focus. Check words-only rendering and dark geometry, and compare browser storage before and after every plan. From Staff Overview, open Reports via the review list; collapse the first report disclosure and verify the weekly jump reopens it and focuses the heading. Verify only dated saved schedule days through the report date count, missing and empty days differ, later saved days are disclosed but excluded, and prompt CSV, text report and visible totals agree. Check that dated editing and full-profile export remain unchanged.
+
 Phase 2 checks: switch single-step on and off in Settings while a task is open; verify the preview and unchanged completion/support values. Check labels-only and larger-text previews, optional support disclosure, snack selection/skip/back/restart/exit and unsaved storage, keyboard focus, matching coloring pictures and sticky staff member selection. Run these at desktop, tablet and mobile sizes; repeat with dark mode and reduced-motion/words-only preferences. Physical access devices and member-led testing require separate validation.
 
 Use this checklist before adding more features.

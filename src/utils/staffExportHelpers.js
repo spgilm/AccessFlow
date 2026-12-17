@@ -56,6 +56,11 @@ export function buildPromptLevelCsv(weekDateKeys, selectedProfile, getScheduleFo
   return rowsToCsv(rows);
 }
 
+/** Export exactly the recorded prompt rows represented by the weekly summary. */
+export function buildWeeklyPromptLevelCsv(summary) {
+  return buildPromptLevelCsv(summary.includedDateKeys, null, (_profile, date) => summary.activitiesByDate[date]);
+}
+
 export function buildSingleProfileExportPayload(selectedProfile) {
   return {
     schemaVersion: 20,

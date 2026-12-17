@@ -22,11 +22,12 @@ Open **Play → Play worlds**. The first three worlds are visible immediately; *
 
 ## Everyday practice
 
-Outside the fifteen worlds, **Practice everyday skills → Plan a snack** is an optional fictional two-step planning exercise. Each screen shows only one choice group; both steps can be skipped, changed or revisited. Stop discards the plan and returns focus to its launcher. No selection becomes a meal, drink, assessment or saved record. The eleven earlier practice topics remain available.
+Outside the fifteen worlds, **Practice everyday skills → Plan a snack** is an optional fictional two-step planning exercise. Each screen shows only one choice group; both steps can be skipped, changed or revisited. Stop discards the plan and returns focus to its launcher. No selection becomes a meal, drink, assessment or saved record. The eleven earlier practice topics remain available. **Plan an appointment**, **Make a shopping plan**, and **Get ready for work** extend the same local practice model: two choices per step, explicit skip, deselect, back, restart and stop. Illustrations use the shared original registry (words-only mode hides them); choices and fictional summaries are not records. Each stops with focus returned to the launcher.
 
 ## Source organization
 
 - `MemberPlayLab.jsx`: launcher, world selection, focus return.
+- `PracticePlan.jsx` and `src/utils/practicePlans.js`: shared optional independent living plans, single-step focus and illustrated summaries.
 - `SnackPractice.jsx` and `src/utils/snackPractice.js`: unsaved two-step pretend planning and bounded transitions.
 - `CorePlayWorlds.jsx`: shop, garden and picture-making.
 - `LaundryWorld.jsx` and `OutingWorld.jsx`: staged independent-living rehearsal; pure transitions in the corresponding utility modules.

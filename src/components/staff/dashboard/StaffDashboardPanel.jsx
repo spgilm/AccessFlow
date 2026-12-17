@@ -38,6 +38,7 @@ export default function StaffDashboardPanel({
         <button type="button" onClick={()=>onGoToTab("schedule")}><span><strong>Schedule</strong><small>{scheduleDate} · {review.remainingActivities} of {review.totalActivities} activities remaining</small></span><span aria-hidden="true">›</span></button>
         <button type="button" onClick={()=>onGoToTab("notes")}><span><strong>Daily note</strong><small>{documentationDate} · {review.noteState}</small></span><span aria-hidden="true">›</span></button>
         <button type="button" onClick={()=>onGoToTab("forms")}><span><strong>Unfinished forms</strong><small>{review.formDrafts} response drafts{review.designerDraft?" · 1 designer draft":""} · all dates</small></span><span aria-hidden="true">›</span></button>
+        <button type="button" onClick={()=>onGoToTab("reports")}><span><strong>Weekly progress &amp; handoff</strong><small>{documentationDate} · {weeklyProgressSummary.recordedDays}/{weeklyProgressSummary.includedDateKeys.length} saved schedule days</small></span><span aria-hidden="true">›</span></button>
         </div></section>:null}
       <div className="dashboard-card-grid">
         <article className="dashboard-card">
@@ -49,7 +50,7 @@ export default function StaffDashboardPanel({
         <article className="dashboard-card">
           <MemberIllustration name="goal"/><span>Weekly goals</span>
           <strong>{weeklyProgressSummary.goalSummaries.filter((goal) => goal.isMet).length}/{weeklyProgressSummary.goalSummaries.length}</strong>
-          <small>targets met</small>
+          <small>targets met through {weeklyProgressSummary.throughDate} · {weeklyProgressSummary.goalSummaries.filter(goal=>goal.percent===null).length} with no linked days recorded</small>
         </article>
 
         <article className="dashboard-card">

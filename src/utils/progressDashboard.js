@@ -5,7 +5,7 @@
  * support/choice events, and profile goals.
  */
 import { getCompletionStats } from "./documentationHelpers.js";
-import { getScheduleForDate } from "./scheduleDateHelpers.js";
+import { recordedSchedule } from "./datedReview.js";
 
 /** Interpret a local calendar key without UTC conversion; preserve legacy fallback. */
 function parseDateKey(dateKey) {
@@ -34,8 +34,8 @@ export function getWeekDateKeys(anchorDateKey) {
   });
 }
 
-function getEventsForWeek(supportEvents, weekDateKeys) {
-  const dateSet = new Set(weekDateKeys);
+function getEventsForWeek(supportEvents, includedDateKeys) {
+  const dateSet = new Set(includedDateKeys);
 
   return (supportEvents ?? []).filter((event) => {
     if (event.date) {
@@ -93,10 +93,10 @@ function summarizeGoals(goals, activitiesByDate, weekDateKeys) {
 
       const percent =
         daysWithActivity.length === 0
-          ? 0
+          ? null
           : Math.round((daysCompleted.length / daysWithActivity.length) * 100);
       const targetDaysMet = Number(goal.targetDays || 0) > 0 && daysCompleted.length >= Number(goal.targetDays);
-      const targetPercentMet = Number(goal.targetPercent || 0) > 0 && percent >= Number(goal.targetPercent);
+      const targetPercentMet = percent !== null && Number(goal.targetPercent || 0) > 0 && percent >= Number(goal.targetPercent);
       const isMet = targetDaysMet || targetPercentMet;
 
       return {
@@ -109,16 +109,27 @@ function summarizeGoals(goals, activitiesByDate, weekDateKeys) {
     });
 }
 
-/** Derive a seven-day summary from the existing schedule and goal semantics. */
+/** Summarize explicitly saved schedule dates through the selected report date.
+ * Later dates are disclosed separately; editable schedule fallback is never evidence.
+ * This is a current saved-record projection, not an immutable as-of snapshot.
+ */
 export function buildWeeklyProgressSummary(profile, anchorDateKey, goals = []) {
   const weekDateKeys = getWeekDateKeys(anchorDateKey);
+  const throughDate = toDateKey(parseDateKey(anchorDateKey));
+  const includedDateKeys = weekDateKeys.filter(dateKey => dateKey <= throughDate);
+  const schedules = Object.fromEntries(weekDateKeys.map(dateKey => [dateKey, recordedSchedule(profile, dateKey)]));
   const activitiesByDate = Object.fromEntries(
-    weekDateKeys.map((dateKey) => [dateKey, getScheduleForDate(profile, dateKey)])
+    includedDateKeys.map(dateKey => [dateKey, schedules[dateKey].activities])
   );
-  const dailyStats = weekDateKeys.map((dateKey) => ({
-    dateKey,
-    stats: getCompletionStats(activitiesByDate[dateKey]),
-  }));
+  const dailyStats = weekDateKeys.map(dateKey => {
+    const {recorded, activities} = schedules[dateKey];
+    const included = dateKey <= throughDate;
+    return {dateKey, recorded, included,
+      savedActivityCount: activities.length,
+      stats: getCompletionStats(included ? activities : [])};
+  });
+  const recordedDays = dailyStats.filter(day => day.included && day.recorded).length;
+  const laterSavedDays = dailyStats.filter(day => !day.included && day.recorded).length;
   const totals = dailyStats.reduce(
     (summary, item) => ({
       activities: summary.activities + item.stats.totalActivities,
@@ -128,28 +139,44 @@ export function buildWeeklyProgressSummary(profile, anchorDateKey, goals = []) {
     }),
     { activities: 0, completedActivities: 0, steps: 0, completedSteps: 0 }
   );
-  const supportEvents = getEventsForWeek(profile?.supportEvents ?? [], weekDateKeys);
+  const supportEvents = getEventsForWeek(profile?.supportEvents ?? [], includedDateKeys);
   const supportCounts = supportEvents.reduce((counts, event) => {
     const label = event.label || event.type || "Event";
     counts[label] = (counts[label] ?? 0) + 1;
     return counts;
   }, {});
   const promptCounts = summarizePromptLevels(activitiesByDate);
-  const goalSummaries = summarizeGoals(goals, activitiesByDate, weekDateKeys);
+  const goalSummaries = summarizeGoals(goals, activitiesByDate, includedDateKeys);
 
   return {
     weekDateKeys,
+    throughDate,
+    includedDateKeys,
+    recordedDays,
+    laterSavedDays,
     activitiesByDate,
     dailyStats,
     totals,
     activityPercent:
-      totals.activities === 0 ? 0 : Math.round((totals.completedActivities / totals.activities) * 100),
-    stepPercent: totals.steps === 0 ? 0 : Math.round((totals.completedSteps / totals.steps) * 100),
+      totals.activities === 0 ? null : Math.round((totals.completedActivities / totals.activities) * 100),
+    stepPercent: totals.steps === 0 ? null : Math.round((totals.completedSteps / totals.steps) * 100),
     supportEvents,
     supportCounts,
     promptCounts,
     goalSummaries,
   };
+}
+
+/** Use one status vocabulary across screen and exported report. */
+export function weeklyDayStatus(day) {
+  if (!day.included) return day.recorded ? `Later saved schedule (${day.savedActivityCount} activities); excluded` : "Later date; excluded";
+  if (!day.recorded) return "No saved schedule";
+  if (!day.stats.totalActivities) return "Saved empty schedule";
+  return `${day.stats.completedActivities}/${day.stats.totalActivities} activities; ${day.stats.completedSteps}/${day.stats.totalSteps} steps`;
+}
+
+export function weeklyGoalStatus(goal) {
+  return goal.percent === null ? "No linked days recorded" : goal.isMet ? "Target met" : "Target not met yet";
 }
 
 /** Compatibility entry point for callers without a precomputed summary. */
@@ -165,34 +192,34 @@ export function formatWeeklyProgressReport(name, summary) {
 
   const supportLines =
     Object.keys(summary.supportCounts).length === 0
-      ? ["No support or choice events recorded this week."]
+      ? ["No support or choice events recorded through the selected report date."]
       : Object.entries(summary.supportCounts).map(([label, count]) => `- ${label}: ${count}`);
 
   const promptLines =
     Object.keys(summary.promptCounts).length === 0
-      ? ["No step-level prompt/support data recorded this week."]
+      ? ["No step-level prompt/support data recorded through the selected report date."]
       : Object.entries(summary.promptCounts).map(([level, count]) => `- ${level}: ${count}`);
 
   const goalLines =
     summary.goalSummaries.length === 0
       ? ["No active goals configured."]
       : summary.goalSummaries.map((goal) =>
-          `- ${goal.title}: ${goal.daysCompleted.length}/${goal.daysWithActivity.length} scheduled days complete (${goal.percent}%). ${goal.isMet ? "Target met." : "Target not met yet."}`
+          `- ${goal.title}: ${goal.daysCompleted.length}/${goal.daysWithActivity.length} recorded linked days complete (${goal.percent === null ? "no percentage" : goal.percent + "%"}). ${weeklyGoalStatus(goal)}.`
         );
 
-  const dailyLines = summary.dailyStats.map(
-    ({ dateKey, stats }) =>
-      `- ${dateKey}: ${stats.completedActivities}/${stats.totalActivities} activities; ${stats.completedSteps}/${stats.totalSteps} steps.`
-  );
+  const dailyLines = summary.dailyStats.map(day => `- ${day.dateKey}: ${weeklyDayStatus(day)}.`);
 
   return [
     "AccessFlow Weekly Progress Summary",
     `Student/Client: ${profileName}`,
     `Week: ${summary.weekDateKeys[0]} to ${summary.weekDateKeys[6]}`,
     "",
+    `Records through: ${summary.throughDate} (current saved records, not an as-of snapshot).`,
+    `Saved schedule days: ${summary.recordedDays}/${summary.includedDateKeys.length}. Later saved schedule days excluded: ${summary.laterSavedDays}.`,
+    "",
     "Weekly Completion:",
-    `${summary.totals.completedActivities}/${summary.totals.activities} activities complete (${summary.activityPercent}%).`,
-    `${summary.totals.completedSteps}/${summary.totals.steps} steps complete (${summary.stepPercent}%).`,
+    `${summary.totals.completedActivities}/${summary.totals.activities} activities complete (${summary.activityPercent === null ? "no recorded activities" : summary.activityPercent + "%"}).`,
+    `${summary.totals.completedSteps}/${summary.totals.steps} steps complete (${summary.stepPercent === null ? "no recorded steps" : summary.stepPercent + "%"}).`,
     "",
     "Daily Breakdown:",
     ...dailyLines,

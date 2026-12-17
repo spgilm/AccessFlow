@@ -14,7 +14,7 @@ export default function ExportUpgradePanel({
           <p className="eyebrow">Exports</p>
           <h2 id="export-upgrade-heading">Advanced exports</h2>
           <p className="field-help">
-            Download structured data for goals, support events, prompt levels, or one profile.
+            Download structured data for goals, support events, prompt levels, or one profile. Prompt-level CSV uses saved schedules from the selected report week through the report date; other exports retain their existing full-profile scope.
           </p>
         </div>
       </div>

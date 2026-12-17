@@ -59,6 +59,37 @@ test("actual member components render dedicated settings, reversible header cont
    assert.doesNotMatch(withoutArt,/<svg/);
    assert.match(withoutArt,/Apple/);
   });
+  await t.test("all three new practice plans use one illustrated choice group and optional exit",async()=>{
+   const {default:Plan}=await server.ssrLoadModule("/src/components/student/games/PracticePlan.jsx");
+   const {practicePlans}=await server.ssrLoadModule("/src/utils/practicePlans.js");
+   const {default:Panel}=await server.ssrLoadModule("/src/components/student/games/MemberPracticePanel.jsx");
+   const launchers=render(Panel,{displaySettings:{}});
+   for(const plan of practicePlans){
+    assert.ok(launchers.includes(plan.title));
+    const html=render(Plan,{plan,visuals:true});
+    assert.ok(html.includes(plan.steps[0].label));
+    assert.ok(!html.includes(plan.steps[1].label));
+    assert.equal((html.match(/aria-pressed="false"/g)||[]).length,2);
+    assert.match(html,/Skip this step/);
+    assert.match(html,/Stop practice/);
+    assert.match(html,/data-art=/);
+    const words=render(Plan,{plan,visuals:false});
+    assert.doesNotMatch(words,/<svg/);
+    for(const option of plan.steps[0].options)assert.ok(words.includes(option.label));
+   }
+  });
+  await t.test("weekly progress renders missing evidence and shared report scope",async()=>{
+   const {default:Weekly}=await server.ssrLoadModule("/src/components/staff/reports/WeeklyProgressPanel.jsx");
+   const {buildWeeklyProgressSummary,formatWeeklyProgressReport}=await server.ssrLoadModule("/src/utils/progressDashboard.js");
+   const summary=buildWeeklyProgressSummary(null,"2026-12-17",[{id:1,title:"Example",linkedActivityName:"Example"}]);
+   const html=render(Weekly,{summary,report:formatWeeklyProgressReport(null,summary)});
+   assert.match(html,/No recorded activities/);
+   assert.match(html,/No recorded steps/);
+   assert.match(html,/No saved schedule/);
+   assert.match(html,/No linked days recorded/);
+   assert.match(html,/Saved schedule days: 0\/4/);
+   assert.doesNotMatch(html,/0% complete|Target not met yet/);
+  });
   const core=await server.ssrLoadModule("/src/components/student/games/CorePlayWorlds.jsx");
   const {extraWorlds,ExtraPlayWorld}=await server.ssrLoadModule("/src/components/student/games/ExtraPlayWorld.jsx");
   const {default:StudentGamesPanel}=await server.ssrLoadModule("/src/components/student/games/StudentGamesPanel.jsx");

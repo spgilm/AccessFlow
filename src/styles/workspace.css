@@ -810,3 +810,8 @@
 .af-shell .student-flow .af-member-practice button {min-height:max(64px,var(--student-tap-target,44px));min-width:0;white-space:normal;overflow-wrap:anywhere}
 .af-shell .student-flow .af-member-practice button[aria-pressed=true] {outline:3px solid var(--primary);outline-offset:-3px}
 
+
+/* Weekly daily rows include evidence status, not just a numeric total. */
+.af-shell .weekly-progress-panel .compact-data-list li {flex-wrap:wrap;align-items:baseline}
+.af-shell .weekly-progress-panel .compact-data-list li > * {min-width:0;overflow-wrap:anywhere}
+.af-shell .weekly-progress-panel .compact-data-list li > strong {flex:1 1 10rem;text-align:end}

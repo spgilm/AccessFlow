@@ -473,11 +473,56 @@ try {
   await click(".af-snack-practice button","Next step");
   assert.equal(await evaluate("document.querySelectorAll('.af-snack-result dd')[0].textContent"),"Not chosen");
   await click(".af-snack-practice button","Stop practice");
-  await click(".af-practice-topics button","Money");
+  // Every added pretend plan is keyboard reachable, reversible and session-local.
+  const beforePlansStorage=await evaluate("JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))");
+  for(const [title,first,option,second,other,result] of [
+    ["Plan an appointment","Choose a reminder","Use a calendar","Choose what to bring","Notes","Your pretend appointment plan"],
+    ["Make a shopping plan","Choose an item","Bread","Choose shopping support","Ask for help","Your pretend shopping plan"],
+    ["Get ready for work","Choose how to get ready","Check the schedule","Choose what to pack","Water","Your pretend work plan"],
+  ]){
+    const tag=title.toLowerCase().replaceAll(" ","-");
+    await keyboardActivate(".af-practice-topics button",title);
+    await poll(()=>evaluate(`document.activeElement?.textContent===${JSON.stringify(first)}`),"plan opening focus "+title);
+    assert.equal(await evaluate("document.querySelectorAll('.af-plan-choices button').length"),2);
+    assert.equal(await evaluate("document.querySelectorAll('.af-plan-choices button svg').length"),2);
+    await auditExpanded("practice-"+tag+"-first",".af-plan-practice",6);
+    await keyboardActivate(".af-plan-choices button",option);
+    await poll(()=>evaluate(`document.querySelector('.af-plan-choices button[aria-pressed=true]')?.textContent.trim()===${JSON.stringify(option)}`),"selected plan choice");
+    await keyboardActivate(".af-plan-practice button","Next step");
+    await poll(()=>evaluate(`document.activeElement?.textContent===${JSON.stringify(second)}`),"plan next step focus");
+    await keyboardActivate(".af-plan-choices button",other);
+    await keyboardActivate(".af-plan-practice button","Skip this step");
+    await poll(()=>evaluate(`document.activeElement?.textContent===${JSON.stringify(result)}`),"plan summary focus");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.af-plan-result dd')].map(e=>e.textContent.trim())"),[option,"Not chosen"]);
+    await auditExpanded("practice-"+tag+"-summary",".af-plan-practice",3);
+    await keyboardActivate(".af-plan-practice button","Previous step");
+    await keyboardActivate(".af-plan-choices button",other);
+    await keyboardActivate(".af-plan-practice button","Next step");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.af-plan-result dd')].map(e=>e.textContent.trim())"),[option,other]);
+    await keyboardActivate(".af-plan-practice button","Start over");
+    await poll(()=>evaluate(`document.activeElement?.textContent===${JSON.stringify(first)}`),"plan restart focus");
+    assert.equal(await evaluate("document.querySelectorAll('.af-plan-choices button[aria-pressed=true]').length"),0);
+    await keyboardActivate(".af-plan-practice button","Stop practice");
+    await poll(()=>evaluate(`document.activeElement?.textContent.trim()===${JSON.stringify(title)}`),"plan return focus");
+    await click(".af-practice-topics button",title);
+    assert.equal(await evaluate("document.querySelectorAll('.af-plan-choices button[aria-pressed=true]').length"),0);
+    await click(".af-plan-practice button","Stop practice");
+  }
+  assert.equal(await evaluate("JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))"),beforePlansStorage,"all practice plans remain private");
+  const planTheme=await evaluate("document.documentElement.dataset.theme");
+  if(planTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate("document.documentElement.dataset.theme==='dark'"),"dark practice");}
+  await click(".af-practice-topics button","Plan an appointment");
+  await auditExpanded("practice-appointment-dark",".af-plan-practice",6);
+  await click(".af-plan-practice button","Stop practice");
+  if(planTheme!=="dark"){await evaluate("document.querySelector('.theme-segment-button').click()");await poll(()=>evaluate(`document.documentElement.dataset.theme===${JSON.stringify(planTheme)}`),"restore practice theme");}
+  console.log("PASS three illustrated plans with private choices, skip, back, reset and focus recovery");
+  await keyboardActivate(".af-practice-topics button","Money");
+  await poll(()=>evaluate("document.activeElement?.textContent==='Money'"),"practice quiz opening focus");
   await auditExpanded("member-practice-money",".af-practice-question",7);
   await click(".af-practice-choices button","$2");
   await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('leaves $2')"),"fictional money practice feedback");
-  await click(".af-practice-actions button","Choose another topic");
+  await keyboardActivate(".af-practice-actions button","Choose another topic");
+  await poll(()=>evaluate("document.activeElement?.textContent.trim()==='Money'"),"practice quiz exit focus");
   await click(".af-practice-topics button","My boundaries");
   await auditExpanded("member-practice-boundaries",".af-practice-question",7);
   await click(".af-practice-actions button","Stop practice");
@@ -603,6 +648,16 @@ try {
   assert.equal(stickyMember.position,"sticky");
   assert.ok(stickyMember.scroll>0&&stickyMember.top>=-18,JSON.stringify(stickyMember));
   await evaluate("document.querySelector('.af-staff-sidebar').scrollTop=0");
+  await resize(1440,900);
+  await click(".af-staff-nav button","Overview");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-review-list button'))"),"staff review list");
+  const weeklyShortcut=await evaluate("[...document.querySelectorAll('.af-review-list button')].find(b=>b.querySelector('strong')?.textContent==='Weekly progress & handoff').textContent.trim()");
+  await keyboardActivate(".af-review-list button",weeklyShortcut);
+  await poll(()=>evaluate("Boolean(document.querySelector('.weekly-progress-panel'))"),"weekly dashboard shortcut");
+  await evaluate("document.querySelector('.weekly-progress-panel').closest('details').open=false");
+  await keyboardActivate(".staff-tab-screen .focus-header button","Go to weekly progress");
+  await poll(()=>evaluate("document.activeElement?.id==='weekly-progress-heading'&&document.querySelector('.weekly-progress-panel').closest('details').open"),"weekly report focus after closed disclosure");
+  await auditExpanded("staff-weekly-progress",".weekly-progress-panel",2);
   await resize(1440,900);
   await click(".af-staff-nav button","Help & FAQ");
   await poll(()=>evaluate("Boolean(document.querySelector('.af-help-center input[type=search]'))"),"staff FAQ search");
@@ -1443,6 +1498,19 @@ try {
   assert.match(await evaluate("document.querySelector('.af-care-dashboard').textContent"),/Clarification: fictional breakfast context/);
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"return to handoff");
+  const reportDate=await evaluate("document.querySelector('.staff-tool-group-body input[type=date]').value");
+  await setInput(".staff-tool-group-body input[type=date]","2000-01-05");
+  await poll(()=>evaluate("document.querySelector('.weekly-progress-panel pre')?.textContent.includes('Records through: 2000-01-05')"),"historical weekly scope");
+  const missingWeek=await evaluate("document.querySelector('.weekly-progress-panel').textContent");
+  assert.match(missingWeek,/Saved schedule days: 0\/3/);
+  assert.match(missingWeek,/No recorded activities/);
+  assert.match(missingWeek,/No recorded steps/);
+  assert.match(missingWeek,/No saved schedule/);
+  assert.doesNotMatch(missingWeek,/0% complete/);
+  await auditExpanded("staff-weekly-progress-no-records",".weekly-progress-panel",2);
+  await setInput(".staff-tool-group-body input[type=date]",reportDate);
+  await poll(()=>evaluate(`document.querySelector('.weekly-progress-panel pre')?.textContent.includes(${JSON.stringify("Records through: "+reportDate)})`),"restore selected report date");
+  console.log("PASS weekly report cutoff and missing evidence without editable schedule fallback");
   await auditExpanded("handoff",".handoff-report-panel",1);
   await resize(390,844);
   const selectedResidentialMember=await evaluate("document.querySelector('.af-member-picker select').value");
