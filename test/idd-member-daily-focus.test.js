@@ -47,3 +47,25 @@ test("schedule projections preserve both historical successor policies for every
   }
   assert.deepEqual(memberDailyFocus(null), {current: null, next: null, status: "empty"});
 });
+
+import { useScheduleActivityActions } from "../src/hooks/useScheduleActivityActions.js";
+
+test("step completion reuses the preview but applies queued changes to the latest row", () => {
+  const row = {id:"a", steps:[{id:"s",label:"Pack",completed:false}],completed:false};
+  let update, selected="a";
+  const actions = useScheduleActivityActions({
+    activities:[row], selectedActivityId:selected,
+    setSelectedActivityId:value=>{selected=value;},
+    updateSelectedProfileActivities:fn=>{update=fn;},
+    clearPortableStatuses(){}, setAnnouncement(){}, playStudentAudioFeedback(){}
+  });
+  actions.handleToggleStep("a","s");
+  assert.equal(selected,null);
+  assert.equal(update([row])[0].completed,true);
+  const newer = {...row,steps:[...row.steps,{id:"extra",completed:false}]};
+  const [result] = update([newer]);
+  assert.equal(result.completed,false);
+  assert.equal(result.steps[0].completed,true);
+  assert.equal(result.steps[1],newer.steps[1]);
+  assert.equal(row.steps[0].completed,false);
+});
