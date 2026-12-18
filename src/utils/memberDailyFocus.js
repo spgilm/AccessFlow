@@ -1,3 +1,4 @@
+/** Project the current schedule and available shortcuts without changing member data. */
 import { getFirstThenActivities } from "./activityHelpers.js";
 
 /** Read-only member-facing view of the selected day's activities, in original schedule order. */
