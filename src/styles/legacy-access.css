@@ -1095,6 +1095,12 @@
   font-size: clamp(1.8rem, 10vw, 3rem);
 }
 
+.memory-grid.is-words-only button {
+  font-size: clamp(.8rem, 3vw, 1.05rem);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
 .memory-grid button.is-shown {
   background: var(--primary-soft);
   color: var(--primary-strong);

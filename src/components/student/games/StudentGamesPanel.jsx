@@ -5,6 +5,7 @@
  * Games are intentionally simple, touch-friendly, and label-first.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import {usePresentationSuspended} from "../../../hooks/usePresentationSuspended.js";
 import ChoiceWheel from "./ChoiceWheel.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {memberGameDetails} from "../../../utils/memberExperience.js";
@@ -36,6 +37,7 @@ const emptyTicTacToeBoard = Array.from({ length: 9 }, () => "");
 
 const snakeGridSize = 8;
 
+const memoryLabel=symbol=>({"⭐":"Star","❤️":"Heart","☀️":"Sun","🌙":"Moon","🎵":"Music","🍎":"Apple"})[symbol]??"Picture";
 const memorySymbols = ["⭐", "❤️", "☀️", "🌙", "🎵", "🍎"];
 
 function chooseRandom(items) {
@@ -115,7 +117,7 @@ function GameCard({ title, description, children }) {
   );
 }
 
-function RockPaperScissorsGame() {
+function RockPaperScissorsGame({visuals=true}) {
   const [result, setResult] = useState("Choose rock, paper, or scissors.");
   const [lastRound, setLastRound] = useState(null);
 
@@ -142,7 +144,7 @@ function RockPaperScissorsGame() {
       <div className="game-choice-grid three-choice-grid">
         {rpsChoices.map((choice) => (
           <button key={choice.id} type="button" className="game-choice-button" onClick={() => play(choice)}>
-            <span aria-hidden="true">{choice.visual}</span>
+            {visuals?<span aria-hidden="true">{choice.visual}</span>:null}
             <strong>{choice.label}</strong>
           </button>
         ))}
@@ -161,10 +163,10 @@ function RockPaperScissorsGame() {
   );
 }
 
-function ChoiceWheelGame() {
+function ChoiceWheelGame({suspended,visuals}) {
   return (
     <GameCard title="Choice Wheel" description="Add your choices. Spin to get an idea, or choose for yourself.">
-      <ChoiceWheel />
+      <ChoiceWheel suspended={suspended} visuals={visuals}/>
     </GameCard>
   );
 }
@@ -489,28 +491,33 @@ function DinoJumpGame({suspended=false}) {
   );
 }
 
-function MemoryMatchGame() {
+function MemoryMatchGame({suspended=false,visuals=true}) {
   const [cards, setCards] = useState(() => makeMemoryCards());
   const [selectedCardIds, setSelectedCardIds] = useState([]);
   const [moves, setMoves] = useState(0);
   const revealTimer = useRef(null);
-  useEffect(() => () => clearTimeout(revealTimer.current), []);
+  const generation=useRef(0);
+  const [interrupted,setInterrupted]=useState(false);
+  function cancelReveal(){generation.current++;clearTimeout(revealTimer.current);revealTimer.current=null;}
+  useEffect(() => () => cancelReveal(), []);
+  useEffect(()=>{if(suspended){cancelReveal();setSelectedCardIds([]);setInterrupted(true);}},[suspended]);
 
   const matchedCount = cards.filter((card) => card.matched).length;
   const finished = matchedCount === cards.length;
 
   function reset() {
-    clearTimeout(revealTimer.current);
+    cancelReveal();setInterrupted(false);
     setCards(makeMemoryCards());
     setSelectedCardIds([]);
     setMoves(0);
   }
 
   function selectCard(card) {
-    if (card.matched || selectedCardIds.includes(card.id) || selectedCardIds.length >= 2) {
+    if (suspended || card.matched || selectedCardIds.includes(card.id) || selectedCardIds.length >= 2) {
       return;
     }
 
+    setInterrupted(false);
     const nextSelected = [...selectedCardIds, card.id];
     setSelectedCardIds(nextSelected);
 
@@ -518,8 +525,10 @@ function MemoryMatchGame() {
       setMoves((current) => current + 1);
       const [first, second] = nextSelected.map((id) => cards.find((item) => item.id === id));
 
+      const token=++generation.current;
       if (first?.symbol === second?.symbol) {
         revealTimer.current = window.setTimeout(() => {
+          if(token!==generation.current)return;
           setCards((currentCards) =>
             currentCards.map((item) =>
               item.id === first.id || item.id === second.id ? { ...item, matched: true } : item
@@ -528,7 +537,7 @@ function MemoryMatchGame() {
           setSelectedCardIds([]);
         }, 350);
       } else {
-        revealTimer.current = window.setTimeout(() => setSelectedCardIds([]), 800);
+        revealTimer.current = window.setTimeout(() => {if(token===generation.current)setSelectedCardIds([]);}, 800);
       }
     }
   }
@@ -538,10 +547,10 @@ function MemoryMatchGame() {
       <div className="game-status-card" role="status">
         <span>Moves</span>
         <strong>{moves}</strong>
-        {finished ? <p>All matches found.</p> : <p>Find two that match.</p>}
+        {finished ? <p>All matches found.</p> : <p>{interrupted?"Reveal cleared. Choose two cards when ready.":"Find two that match."}</p>}
       </div>
 
-      <div className="memory-grid" aria-label="Memory card grid">
+      <div className={"memory-grid"+(!visuals?" is-words-only":"")} aria-label="Memory card grid">
         {cards.map((card, index) => {
           const isShown = card.matched || selectedCardIds.includes(card.id);
 
@@ -551,10 +560,10 @@ function MemoryMatchGame() {
               type="button"
               className={card.matched ? "is-matched" : isShown ? "is-shown" : ""}
               onClick={() => selectCard(card)}
-              disabled={card.matched || isShown || selectedCardIds.length >= 2}
-              aria-label={`Card ${index + 1}: ${card.matched ? "matched " : ""}${isShown ? card.symbol : "hidden"}`}
+              disabled={suspended || card.matched || isShown || selectedCardIds.length >= 2}
+              aria-label={`Card ${index + 1}: ${card.matched ? "matched " : ""}${isShown ? memoryLabel(card.symbol) : "hidden"}`}
             >
-              {isShown ? card.symbol : "?"}
+              {isShown ? (visuals?card.symbol:memoryLabel(card.symbol)) : "?"}
             </button>
           );
         })}
@@ -676,22 +685,25 @@ function FloatBirdGame({suspended=false}) {
 
 export default function StudentGamesPanel({displaySettings,suspended=false}) {
   const [activeGame, setActiveGame] = useState("rps");
+  const root=useRef(null);
+  const blocked=usePresentationSuspended(root,suspended);
+  const visuals=shouldShowVisuals(displaySettings);
 
   const games = [
-    { id: "rps", label: "Rock Paper Scissors", component: <RockPaperScissorsGame /> },
-    { id: "wheel", label: "Choice Wheel", component: <ChoiceWheelGame /> },
+    { id: "rps", label: "Rock Paper Scissors", component: <RockPaperScissorsGame visuals={visuals}/> },
+    { id: "wheel", label: "Choice Wheel", component: <ChoiceWheelGame suspended={blocked} visuals={visuals}/> },
     { id: "word", label: "Word Rescue", component: <WordRescueGame /> },
     { id: "ttt", label: "Tic Tac Toe", component: <TicTacToeGame /> },
-    { id: "snake", label: "Snake", component: <SnakeGame suspended={suspended} /> },
-    { id: "dino", label: "Dino Jump", component: <DinoJumpGame suspended={suspended} /> },
-    { id: "memory", label: "Memory Match", component: <MemoryMatchGame /> },
-    { id: "float", label: "Float Bird", component: <FloatBirdGame suspended={suspended} /> },
+    { id: "snake", label: "Snake", component: <SnakeGame suspended={blocked} /> },
+    { id: "dino", label: "Dino Jump", component: <DinoJumpGame suspended={blocked} /> },
+    { id: "memory", label: "Memory Match", component: <MemoryMatchGame suspended={blocked} visuals={visuals}/> },
+    { id: "float", label: "Float Bird", component: <FloatBirdGame suspended={blocked} /> },
   ];
 
   const currentGame = games.find((game) => game.id === activeGame) ?? games[0];
 
   return (
-    <section className="student-games-panel" aria-labelledby="student-games-panel-heading">
+    <section ref={root} className="student-games-panel" aria-labelledby="student-games-panel-heading">
       <div className="section-heading-row">
         <div>
           <h3 id="student-games-panel-heading">Choose a game</h3>

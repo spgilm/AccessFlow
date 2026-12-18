@@ -61,6 +61,7 @@ export default function DocumentationPanel({
       </div>
 
       <p className="af-documentation-evidence" data-schedule-state={scheduleState} role="status">{scheduleLabel}. Checklist marks do not establish independent performance.</p>
+      <p className="field-help">{projection.noteProvenance}.</p>
       <div className="documentation-summary-grid">
         <label>
           Documentation date

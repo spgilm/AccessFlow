@@ -1,4 +1,5 @@
 /** Play world navigation. Leaving a world unmounts its local activity state. */
+import {usePresentationSuspended} from "../../../hooks/usePresentationSuspended.js";
 import { useEffect, useRef, useState } from "react";
 import { shouldShowVisuals } from "../../../data/displaySettings.js";
 import { ExtraPlayWorld, extraWorlds } from "./ExtraPlayWorld.jsx";
@@ -22,10 +23,12 @@ function WorldButton({ world, visuals, onOpen }) {
 }
 
 /** Select a world and return keyboard focus to its launch button on exit. */
-export default function MemberPlayLab({ displaySettings }) {
+export default function MemberPlayLab({ displaySettings,suspended=false }) {
   const [world, setWorld] = useState(null);
   const [more, setMore] = useState(false);
   const [page, setPage] = useState(0);
+  const root=useRef(null);
+  const blocked=usePresentationSuspended(root,suspended);
   const heading = useRef(null);
   const launch = useRef(null);
   const returnId = useRef(null);
@@ -49,7 +52,7 @@ export default function MemberPlayLab({ displaySettings }) {
   const visibleExtraWorlds = reduced ? extraWorlds.slice(page * 2, page * 2 + 2) : extraWorlds;
 
   return (
-    <section className="af-play-lab" aria-label="Play worlds" data-active-world={world ?? "none"}>
+    <section ref={root} className="af-play-lab" aria-label="Play worlds" data-active-world={world ?? "none"}>
       {!world ? (
         <div ref={launch} className="af-world-launch">
           <h3>Play worlds</h3>
@@ -86,7 +89,7 @@ export default function MemberPlayLab({ displaySettings }) {
           {world === "shop" ? <Shop visuals={visuals} reduced={reduced} />
             : world === "garden" ? <Garden visuals={visuals} />
             : world === "mosaic" ? <Mosaic visuals={visuals} reduced={reduced} />
-            : <ExtraPlayWorld key={world} world={world} visuals={visuals} reduced={reduced} />}
+            : <ExtraPlayWorld key={world} world={world} visuals={visuals} reduced={reduced} suspended={blocked}/>}
         </>
       )}
     </section>

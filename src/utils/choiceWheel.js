@@ -2,6 +2,8 @@
 export const wheelColors = ["#b4233a","#175ba3","#f3c74e","#17784e","#7550a9","#c14e13","#087f87","#cc6389"];
 export const initialWheelLabels = ["Music","Walk","Draw","Read","Puzzle","Break"];
 export const wheelDuration = 2100;
+/** Known labels alone receive an illustration; custom choices retain their own text. */
+export function wheelChoiceArt(label){const art={music:"music",walk:"shoe",draw:"mosaic",read:"book",puzzle:"memory",break:"calm"};const key=typeof label==="string"?label.trim().toLowerCase():"";return Object.hasOwn(art,key)?art[key]:null;}
 export function normalizeAngle(angle) {
   return ((angle % 360) + 360) % 360;
 }

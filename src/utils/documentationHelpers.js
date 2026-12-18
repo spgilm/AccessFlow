@@ -100,6 +100,7 @@ export function buildDailyProgressNote(profile, activities, dailyNote, supportEv
     `Date: ${dailyNote.date}`,
     `Student/Client: ${profileName}`,
     ...(evidence?[`Schedule evidence: ${evidence.scheduleLabel}.`, "Current saved records; checklist marks do not confirm independent performance. Recording times, when available, are UTC."]:[]),
+    ...(evidence?.noteProvenance?[`Note evidence: ${evidence.noteProvenance}.`]:[]),
     ``,
     `Completion Summary:`,
     `${stats.completedActivities}/${stats.totalActivities} activities complete (${stats.totalActivities===0&&evidence?"no recorded activities":stats.activityPercent+"%"}).`,

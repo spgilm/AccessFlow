@@ -75,3 +75,20 @@ test("dated support CSV reconciles complete event scope with explicit recording 
  assert.match(handoff,/Recording time: 2026-12-18T12:00:00.000Z: Declined/);
  assert.doesNotMatch(handoff,/Editable fallback|Later|Invalid/);
 });
+
+test("daily note provenance distinguishes missing, saved blank, and unknown update times without mutating records",()=>{
+ const profile=fixture();
+ for(const [saved,recorded,time] of [[undefined,false,null],[{},true,null],[{updatedAt:"invalid"},true,null],[{updatedAt:"2026-12-18T12:00:00Z"},true,"2026-12-18T12:00:00.000Z"]]){
+  profile.documentationByDate[date]=saved;
+  const before=JSON.stringify(profile),p=projectDailyDocumentation(profile,date);
+  assert.equal(p.noteRecorded,recorded);
+  assert.equal(p.noteUpdatedAt,time);
+  assert.equal(p.dailyNote.updatedAt,time);
+  assert.match(p.noteProvenance,recorded?/Saved daily note; last recorded update:/:/No saved daily note/);
+  if(recorded)assert.ok(p.noteProvenance.endsWith(time??"not available"));
+  const handoff=buildHandoffReport({profile,activities:p.schedule.activities,scheduleRecorded:true,dailyNote:p.dailyNote,dailyEvidence:p,supportEvents:p.events});
+  assert.ok(p.text.includes(p.noteProvenance));
+  assert.ok(handoff.includes(p.noteProvenance));
+  assert.equal(JSON.stringify(profile),before);
+ }
+});

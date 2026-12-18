@@ -121,7 +121,11 @@ export default function StudentView({
   presentationControl,
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
-  useEffect(()=>()=>{memberSpeech.stop(feedbackSpeechOwner);},[activeStudentTab,settingsOpen,profile?.id]);
+  useEffect(()=>{
+    const stopHidden=()=>{if(document.hidden)memberSpeech.stop(feedbackSpeechOwner);};
+    document.addEventListener("visibilitychange",stopHidden);
+    return ()=>{document.removeEventListener("visibilitychange",stopHidden);memberSpeech.stop(feedbackSpeechOwner);};
+  },[activeStudentTab,settingsOpen,profile?.id]);
   const [todayView, setTodayView] = useState(
     displaySettings?.studentModeLayout === "firstThenOnly" ? "firstThen" : "schedule"
   );
@@ -694,7 +698,7 @@ useEffect(() => {
             <p>Choose something you enjoy. You can stop whenever you want.</p>
           </div>
 
-          {displaySettings?.showMemberPlayLab!==false?<MemberPlayLab key={profile?.id} displaySettings={displaySettings}/>:null}
+          {displaySettings?.showMemberPlayLab!==false?<MemberPlayLab key={profile?.id} displaySettings={displaySettings} suspended={settingsOpen}/>:null}
           {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings} suspended={settingsOpen}/>:null}
           <StudentGamesPanel key={profile?.id} displaySettings={displaySettings} suspended={settingsOpen}/>
         </section>

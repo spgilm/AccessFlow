@@ -1,24 +1,31 @@
 /** Voluntary recreational choice-wheel interaction. Local play state is not a member assessment or persisted outcome. */
 import { useEffect, useRef, useState } from "react";
 import { initialWheelLabels, wheelColors, wheelDuration, wheelPoint, wheelSector, nextWheelRotation, wheelLabelLines } from "../../../utils/choiceWheel.js";
+import MemberIllustration from "../MemberIllustration.jsx";
+import {wheelChoiceArt} from "../../../utils/choiceWheel.js";
 import "./choiceWheel.css";
 
 function freshChoices() {
   return initialWheelLabels.map((label,index)=>({id:index+1,label}));
 }
-export default function ChoiceWheel() {
+export default function ChoiceWheel({suspended=false,visuals=true}) {
   const [choices,setChoices]=useState(freshChoices);
   const [rotation,setRotation]=useState(0);
   const [selected,setSelected]=useState(null);
   const [spinning,setSpinning]=useState(false);
   const timer=useRef(null);
   const busy=useRef(false);
+  const generation=useRef(0);
+  const [method,setMethod]=useState(null);
   const nextId=useRef(initialWheelLabels.length+1);
-  useEffect(()=>()=>{clearTimeout(timer.current);busy.current=false;},[]);
+  function cancelSpin(){generation.current++;clearTimeout(timer.current);timer.current=null;busy.current=false;}
+  useEffect(()=>()=>cancelSpin(),[]);
+  useEffect(()=>{if(suspended&&busy.current){cancelSpin();setSpinning(false);setSelected(null);setRotation(0);setMethod(null);}},[suspended]);
   const valid=choices.every(choice=>choice.label.trim());
   const result=selected===null?null:choices[selected];
   function clearResult() {
     setSelected(null);
+    setMethod(null);
     setRotation(0);
   }
   function editChoice(id,label) {
@@ -26,17 +33,19 @@ export default function ChoiceWheel() {
     clearResult();
   }
   function spin() {
-    if(busy.current||!valid)return;
+    if(suspended||busy.current||!valid)return;
     busy.current=true;
+    const token=++generation.current;
     const index=Math.floor(Math.random()*choices.length);
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finish=()=>{setSelected(index);setSpinning(false);busy.current=false;timer.current=null;};
+    const finish=()=>{if(token!==generation.current)return;setMethod("spin");setSelected(index);setSpinning(false);busy.current=false;timer.current=null;};
     setSelected(null);
     setRotation(current=>nextWheelRotation(current,index,choices.length,reduced?0:4));
     if(reduced){finish();return;}
     setSpinning(true);
     timer.current=window.setTimeout(finish,wheelDuration);
   }
+  function choose(index){if(suspended||busy.current||!valid)return;setSelected(index);setMethod("direct");setRotation(current=>nextWheelRotation(current,index,choices.length,0));}
   return (
     <div className="af-choice-wheel">
       <div className="af-wheel-layout">
@@ -67,14 +76,15 @@ export default function ChoiceWheel() {
         <div className="af-wheel-controls">
           <p className="af-wheel-caption">{choices.length} equal chances</p>
           <div className="af-wheel-result" role="status" aria-live="polite">
-            <span>{spinning?"Picking a choice…":result?"Your choice":"Ready to spin"}</span>
+            <span>{spinning?"Picking a choice…":result?(method==="direct"?"You chose":"Your choice"):"Ready to spin"}</span>
             <strong data-wheel-result-index={result?selected:undefined}>{result?result.label:"What will you pick?"}</strong>
-            <p>{result?"You can use this idea or choose something else.":"Spin for a random idea."}</p>
+            <p>{result?"You can use this idea or choose something else.":"Spin for a random idea or choose one below."}</p>
           </div>
-          <button type="button" className="primary-wide-button af-wheel-spin" disabled={spinning||!valid} onClick={spin}>{spinning?"Spinning…":"Spin the wheel"}</button>
+          <button type="button" className="primary-wide-button af-wheel-spin" disabled={suspended||spinning||!valid} onClick={spin}>{spinning?"Spinning…":"Spin the wheel"}</button>
+          {spinning?<button type="button" className="secondary-button" onClick={()=>{cancelSpin();setSpinning(false);clearResult();}}>Stop spin</button>:null}
           {!valid?<p className="field-help">Give every choice a name before spinning.</p>:null}
           <ol className="af-wheel-legend" aria-label="Wheel choices">
-            {choices.map((choice,index)=><li key={choice.id}><span style={{background:wheelColors[index],color:index===2||index===7?"#17212e":"#fff"}}>{index+1}</span><span>{choice.label||"Unnamed choice"}</span></li>)}
+            {choices.map((choice,index)=><li key={choice.id}><span style={{background:wheelColors[index],color:index===2||index===7?"#17212e":"#fff"}}>{index+1}</span><button type="button" className="af-wheel-direct-choice" disabled={suspended||spinning||!valid} onClick={()=>choose(index)} aria-label={"Choose "+(choice.label||"unnamed choice")}>{visuals&&wheelChoiceArt(choice.label)?<MemberIllustration name={wheelChoiceArt(choice.label)}/>:null}<span>{choice.label||"Unnamed choice"}</span></button></li>)}
           </ol>
         </div>
       </div>

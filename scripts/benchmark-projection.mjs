@@ -33,4 +33,10 @@ for(let i=0;i<5;i++){
  directSamples.push(a.ms);cachedSamples.push(b.ms);
 }
 const median=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
-console.log(JSON.stringify({node:process.version,iterations,samples:5,choices:100,directMedianMs:median(directSamples),cachedMedianMs:median(cachedSamples),scope:"synthetic unchanged-input projection only; not React or end-to-end latency"}));
+const repeatDirect=[],repeatCached=[];
+for(let i=0;i<5;i++){
+ const a=run(direct,iterations),b=run(cached,iterations);
+ assert.equal(a.checksum,b.checksum);
+ repeatDirect.push(a.ms);repeatCached.push(b.ms);
+}
+console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,iterations,samples:5,choices:100,directMedianMs:median(directSamples),cachedMedianMs:median(cachedSamples),directSamples,cachedSamples,repeatDirect,repeatCached,repeatDirectMedianMs:median(repeatDirect),repeatCachedMedianMs:median(repeatCached),scope:"synthetic unchanged-input projection only; not React or end-to-end latency"}));

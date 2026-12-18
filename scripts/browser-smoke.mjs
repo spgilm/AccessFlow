@@ -328,6 +328,11 @@ try {
   await click(".af-note-keys button","G");
   assert.equal(await evaluate("document.querySelector('.af-note-sequence').textContent"),"CG");
   await auditExpanded("extra-play-music",".af-music",6);
+  await click(".af-music button","Sound off");
+  await openMemberSettings();
+  await click(".af-member-settings-page button","Back to my activity");
+  await poll(()=>evaluate("[...document.querySelectorAll('.af-music button')].some(b=>b.textContent==='Sound off'&&b.getAttribute('aria-pressed')==='false')"),"music muted after settings");
+  assert.equal(await evaluate("document.querySelector('.af-note-sequence').textContent"),"CG");
   await click(".af-world-back","Back");
   await click(".af-extra-world-picker button","My pet");
   await click(".af-pet button","Feed");
@@ -622,6 +627,16 @@ try {
   await click(".af-wheel-editor button","Reset choices");
   assert.equal(await evaluate("document.querySelectorAll('.af-wheel-legend li').length"),6);
   await send("Emulation.setEmulatedMedia",{features:[]});
+  await keyboardActivate(".af-wheel-direct-choice","Read");
+  await poll(()=>evaluate("document.querySelector('[data-wheel-result-index]')?.textContent==='Read'"),"direct wheel choice");
+  await verifyWheelResult();
+  await auditExpanded("wheel-direct-choice",".af-choice-wheel",7);
+  await click(".af-wheel-spin","Spin the wheel");
+  await openMemberSettings();
+  await click(".af-member-settings-page button","Back to my activity");
+  await delay(2200);
+  assert.equal(await evaluate("document.querySelector('[data-wheel-result-index]')===null"),true);
+  assert.equal(await evaluate("document.querySelector('.af-wheel-spin').disabled"),false);
   console.log("PASS choice wheel animation, pointer alignment, reduced motion, add/reset");
   // Lightweight interaction checks for existing games, not a full game engine suite.
   await click(".game-picker-grid button","Tic Tac Toe");
@@ -637,6 +652,13 @@ try {
   await click(".student-game-card button","New cards");
   await delay(900);
   assert.equal(await evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length"),12);
+  await evaluate("document.querySelectorAll('.memory-grid button')[0].click()");
+  await poll(()=>evaluate("document.querySelectorAll('.memory-grid button')[0].disabled"),"memory first reveal");
+  assert.match(await evaluate("document.querySelectorAll('.memory-grid button')[0].getAttribute('aria-label')"),/Card 1: (Star|Heart|Sun|Moon|Music|Apple)/);
+  await openMemberSettings();
+  await click(".af-member-settings-page button","Back to my activity");
+  await poll(()=>evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length===12"),"memory reveal cleared");
+  await auditExpanded("memory-resumed",".student-game-card",12);
   console.log("PASS Tic Tac Toe labels/reset and Memory Match reset during reveal");
   await click(".game-picker-grid button","Rock Paper Scissors");
   await click(".student-game-card button strong","Rock");

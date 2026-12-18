@@ -51,6 +51,7 @@ export function buildHandoffReport({
     "",
     "Review before handoff:",
     "Daily note: "+dailyNoteState(dailyNote),
+    ...(dailyEvidence?.noteProvenance?["Note evidence: "+dailyEvidence.noteProvenance+"."]:[]),
     "Unfinished response drafts (all dates): "+review.formDrafts,
     "Reporting schedule: "+(()=>{const {revision,schedule}=careScheduleAt(profile,dailyNote?.date);return revision?"Version "+revision.version+"; effective "+revision.effectiveDate+"; zone "+(schedule.zone??"device-local (legacy)"):"Unversioned baseline; zone "+(schedule.zone??"device-local (legacy)");})(),
     "Care records for this calendar day, by source:",

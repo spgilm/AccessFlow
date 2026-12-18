@@ -13,7 +13,11 @@ export function projectDailyDocumentation(profile,date) {
   const schedule=recordedSchedule(profile,date);
   const activities=schedule.activities;
   const events=recordsForDay(profile?.supportEvents,date);
-  const dailyNote={...getDailyNote(profile,date),date};
+  const savedNote=profile?.documentationByDate?.[date];
+  const noteRecorded=Boolean(savedNote&&typeof savedNote==="object");
+  const noteUpdatedAt=noteRecorded?recordingTimeUtc({createdAt:savedNote.updatedAt}):null;
+  const dailyNote={...getDailyNote(profile,date),date,updatedAt:noteUpdatedAt};
+  const noteProvenance=noteRecorded?"Saved daily note; last recorded update: "+(noteUpdatedAt??"not available"):"No saved daily note for this date";
   const stats=getCompletionStats(activities);
   const scheduleState=!schedule.recorded?"missing":activities.length?"recorded":"empty";
   const scheduleLabel={
@@ -22,7 +26,7 @@ export function projectDailyDocumentation(profile,date) {
     recorded:"Saved schedule for this date",
   }[scheduleState];
   const supportText=formatDailySupportEvents(events);
-  const text=buildDailyProgressNote(profile,activities,dailyNote,events,{stats,scheduleLabel,supportText});
+  const text=buildDailyProgressNote(profile,activities,dailyNote,events,{stats,scheduleLabel,supportText,noteProvenance});
   const activityCsv=buildActivityCsv(profile,activities,dailyNote,{unavailablePercent:true});
   const evidenceCsv=rowsToCsv([
     ["date","profile","schedule_state","activities","completed_activities","activity_percent","steps","completed_steps","step_percent","support_events"],
@@ -33,5 +37,5 @@ export function projectDailyDocumentation(profile,date) {
     ["selected_date","recording_time_utc","type","label","activity"],
     ...events.map(event=>[date,recordingTimeUtc(event)??"",event.type??"",event.label||event.type||"Event",event.activityLabel??""]),
   ]);
-  return {supportCsv,date,schedule,events,dailyNote,stats,scheduleState,scheduleLabel,supportText,breakdown:buildActivityBreakdown(activities),text,activityCsv,evidenceCsv};
+  return {noteProvenance,noteRecorded,noteUpdatedAt,supportCsv,date,schedule,events,dailyNote,stats,scheduleState,scheduleLabel,supportText,breakdown:buildActivityBreakdown(activities),text,activityCsv,evidenceCsv};
 }
