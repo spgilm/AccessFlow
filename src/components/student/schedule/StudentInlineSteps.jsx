@@ -128,6 +128,8 @@ export default function StudentInlineSteps({
             ) : null}
 
             {showPromptControls ? (
+              <details className="student-tool-group compact-details af-step-support-details">
+                <summary>Support details</summary>
               <label className="prompt-select-label">
                 Support used (not a verified observation)
                 <select
@@ -143,6 +145,7 @@ export default function StudentInlineSteps({
                   ))}
                 </select>
               </label>
+              </details>
             ) : null}
           </li>
         ))}
