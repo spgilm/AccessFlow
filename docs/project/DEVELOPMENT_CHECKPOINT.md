@@ -2,9 +2,27 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 4 candidate (December 18, 2026)
+## Phase 4 validated on non-deploy branch (December 18, 2026)
 
-Pending GitHub Actions verification. Daily note fields, preview, copy and downloads use one selected-date projection; the new date-summary CSV distinguishes absent and saved-empty schedules and reconciles activity/step totals and support-event counts. Existing activity CSV columns remain; zero-step percentages are unavailable instead of implying 0% completion. Staff can jump directly to note fields or download controls. Recording timestamps are explicitly identified as UTC, not occurrence times. Single-step completion stays on the selected step for immediate undo; local illustrations respect selected cues and words-only settings, with speech cleanup when member settings suspend the activity. All records remain editable current saved evidence, not immutable as-of reports. Phase 4 uses the exact Phase 3 Node patch for more comparable informational measurements; no performance improvement is claimed. No local full regression duplicate, merge or deployment.
+Daily note fields, preview, copy and downloads use one selected-date projection; the new date-summary CSV distinguishes absent and saved-empty schedules and reconciles activity/step totals and support-event counts. Existing activity CSV columns remain; zero-step percentages are unavailable instead of implying 0% completion. Staff can jump directly to note fields or download controls. Recording timestamps are explicitly identified as UTC, not occurrence times. Single-step completion stays on the selected step for immediate undo; local illustrations respect selected cues and words-only settings, with speech cleanup when member settings suspend the activity. All records remain editable current saved evidence, not immutable as-of reports. Phase 4 uses the exact Phase 3 Node patch for more comparable informational measurements; no performance improvement is claimed. No local full regression duplicate, merge or deployment.
+
+**Verified source:** `8eb8b9f8e7c2263fb1500a76b75eae73450c8f75`, [CI 50297143039](https://github.com/spgilm/AccessFlow/actions/runs/50297143039), job 155141636305. Node 22.23.5. 369 unit + nine React render tests, zero failures or skips. Compared by name against Phase 3: all 372 names retained, six added. All 900 prior populated browser audit keys retained; 12 added, yielding 912 unique audits across six viewport sizes, zero panel/document overflow or offending controls. Twelve preset and 18 member-page audits passed. All 15 play worlds, eight games and 397 ordered catalog concepts retained. Workspace admission, fixture demo, clean demo builds and docs audit passed (44 docs, 466 paths, 343 source modules). Validation screenshot upload skipped. No duplicated local full regression; 12 targeted local checks also passed.
+
+| Measurement (same CI procedure, Node 22.23.5) | Phase 3 | Phase 4 |
+| --- | ---: | ---: |
+| Board route median first/repeat, ms | 33.2 / 33.3 | 33.3 / 33.2 |
+| Add route median first/repeat, ms | 33.2 / 33.3 | 33.2 / 33.2 |
+| Collected heap initial, bytes | 3,914,792 | 3,937,812 |
+| Collected heap after 28 pairs, bytes | 3,979,160 | 4,006,516 |
+| Within-run retained heap growth | 1.64% | 1.74% |
+| Synthetic direct/cached projection median, ms | 23.530633 / 0.064425 | 12.835769 / 0.049145 |
+| Clean demo entry, kB | 653.68 | 655.58 |
+| Member chunk, kB | 195.55 | 195.93 |
+| Staff chunk, kB | 337.62 | 338.34 |
+| Care chunk, kB | 169.96 | 173.27 |
+| CSS, kB | 237.59 | 238.45 |
+
+Collected heap sequence: 3937812, 3976856, 3986336, 3997664, 4006516 bytes. End heap grew 0.69% between candidates; route medians remain frame-bound. Synthetic projection was faster in this sample, but code was unchanged and one runner sample cannot establish a speedup. The existing entry chunk warning remains. No physical device, actual participant, screen-reader, audible-output or manual visual verification is claimed. No merge, deployment, paid service, or live data use. Next: review member timer/speech lifecycle, streamline staff handoff and documentation further, extend exact export reconciliation and test keyboard/assistive-device behavior; continue with standard public GitHub CI as the single full regression source.
 
 ## Phase 3 validated on non-deploy branch (December 17, 2026)
 
