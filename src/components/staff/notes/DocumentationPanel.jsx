@@ -33,6 +33,7 @@ export default function DocumentationPanel({
   onDownloadDailyNote,
   onDownloadActivityCsv,
   onDownloadDailyEvidenceCsv,
+  onDownloadDailySupportCsv,
 }) {
   const {stats,dailyNote,scheduleState,scheduleLabel,supportText,breakdown,text}=projection;
   const fields=useRef(null),exportHeading=useRef(null);
@@ -176,10 +177,11 @@ export default function DocumentationPanel({
             <button type="button" className="secondary-button" onClick={onDownloadDailyEvidenceCsv}>
               Download date summary CSV
             </button>
+            <button type="button" className="secondary-button" onClick={onDownloadDailySupportCsv}>Download dated support CSV</button>
           </div>
         </div>
 
-        <p className="field-help">The activity CSV keeps one row per recorded activity. The date summary CSV includes the date, schedule evidence state, totals and support event count even without activity rows.</p>
+        <p className="field-help">The activity CSV keeps one row per recorded activity. The date summary CSV includes the date, schedule evidence state, totals and support event count even without activity rows. The dated support CSV includes all selected-date support events and available UTC recording times.</p>
         {copyStatus ? (
           <p className="copy-status" role="status">
             {copyStatus}

@@ -57,6 +57,7 @@ export default function MemberCalmRoute({profileId,displaySettings,aboutMeProfil
 
               {displaySettings?.showWaitingSupport !== false ? (
                 <StudentWaitingSupport
+                  suspended={suspended}
                   displaySettings={displaySettings}
                   key={profileId}
                   communicationSupportSettings={communicationSupportSettings}

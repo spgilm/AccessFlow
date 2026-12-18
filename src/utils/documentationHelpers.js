@@ -78,14 +78,15 @@ export function buildActivityBreakdown(activities) {
     .join("\n");
 }
 
+/** Format recording time as UTC without inventing an occurrence timestamp. */
+export function recordingTimeUtc(event) {
+  const raw=typeof event?.createdAt==="string"?Date.parse(event.createdAt):event?.createdAt;
+  return Number.isFinite(raw)&&Number.isFinite(new Date(raw).getTime())?new Date(raw).toISOString():null;
+}
 /** Label recording time explicitly; do not invent an occurrence time. */
 export function formatDailySupportEvents(events) {
   if(!events.length)return "No support or choice events recorded.";
-  return events.map(event=>{
-    const raw=typeof event.createdAt==="string"?Date.parse(event.createdAt):event.createdAt;
-    const time=Number.isFinite(raw)&&Number.isFinite(new Date(raw).getTime())?new Date(raw).toISOString():"not available";
-    return `- Recording time: ${time}: ${event.label||event.type||"Event"}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`;
-  }).join("\n");
+  return events.map(event=>`- Recording time: ${recordingTimeUtc(event)??"not available"}: ${event.label||event.type||"Event"}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`).join("\n");
 }
 
 /** Generate narrative from supplied notes, activities and support events.

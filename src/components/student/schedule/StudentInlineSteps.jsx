@@ -6,6 +6,7 @@ import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
 import MemberIllustration from "../MemberIllustration.jsx";
+import {memberSpeech} from "../../../utils/memberSpeech.js";
 import MemberScene from "../MemberScene.jsx";
 
 const promptOptions = [
@@ -50,23 +51,15 @@ export default function StudentInlineSteps({
     }
   },[index,single,activity?.id]);
   const [speechStatus,setSpeechStatus]=useState("");
-  const ownedSpeech=useRef(null);
-  function stopSpeech(){
-    if(ownedSpeech.current){ownedSpeech.current=null;globalThis.speechSynthesis?.cancel();}
-  }
+  const ownedSpeech=useRef(Symbol("step instructions"));
+  function stopSpeech(){memberSpeech.stop(ownedSpeech.current);}
   useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech,suspended]);
   function speakStep(){
     if(suspended)return;
     const text=stepSpeechText(activity?.steps?.[index]);
-    if(!text||!globalThis.speechSynthesis||typeof globalThis.SpeechSynthesisUtterance!=="function"){setSpeechStatus("Spoken instructions are unavailable. You can read the step or ask for help.");return;}
-    stopSpeech();
-    try{
-      const utterance=new globalThis.SpeechSynthesisUtterance(text);
-      ownedSpeech.current=utterance;
-      utterance.onend=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Finished reading.");}};
-      utterance.onerror=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Could not read this step. You can try again or ask for help.");}};
-      setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);
-    }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
+    const status={reading:"Reading step.",finished:"Finished reading.",interrupted:"Reading interrupted. You can repeat the step.",error:"Could not read this step. You can try again or ask for help."};
+    if(!memberSpeech.speak(ownedSpeech.current,text,{onStatus:value=>setSpeechStatus(status[value])}))
+      setSpeechStatus("Spoken instructions are unavailable. You can read the step or ask for help.");
   }
   // Explicit checklist changes never select a new step, hide the button
   // that the member just used, or prevent immediately undoing the mark.
@@ -116,8 +109,8 @@ export default function StudentInlineSteps({
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={event=>move(-1,event.currentTarget)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={event=>move(1,event.currentTarget)}>Next step</button></>:null}
       </div>:null}
       {single&&preferences.speech&&totalSteps>0?<div className="af-step-speech" role="group" aria-label="Spoken step instructions">
-        <button type="button" className="secondary-button" onClick={speakStep}>Read step / repeat</button>
-        <button type="button" className="secondary-button" onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
+        <button type="button" className="secondary-button" data-explicit-speech onClick={speakStep}>Read step / repeat</button>
+        <button type="button" className="secondary-button" data-explicit-speech onClick={()=>{stopSpeech();setSpeechStatus("Stopped reading.");}}>Stop reading</button>
         <p role="status">{speechStatus}</p>
       </div>:null}
       <ol className="step-list inline-step-list">
@@ -150,7 +143,7 @@ export default function StudentInlineSteps({
             </div>
 
             {showTimers && step.timerMinutes ? (
-              <TimerButton minutes={step.timerMinutes} label={step.label} />
+              <TimerButton suspended={suspended||(single&&stepIndex!==index)} minutes={step.timerMinutes} label={step.label} />
             ) : null}
 
             {showPromptControls ? (

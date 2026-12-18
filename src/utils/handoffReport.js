@@ -1,7 +1,7 @@
 /**
  * Handoff report helpers.
  */
-import { getCompletionStats } from "./documentationHelpers.js";
+import { getCompletionStats,formatDailySupportEvents } from "./documentationHelpers.js";
 import {careReviewActivityCounts,quantitativeAmendmentCount} from "./careReviewEvents.js";
 import {normalizeBedCheckNights,nightSummary,nightRangeSummary,precedingNightDate} from "./unitBedChecks.js";
 import {careScheduleAt} from "./careSchedule.js";
@@ -15,6 +15,7 @@ export function buildHandoffReport({
   profile,
   activities,
   scheduleRecorded=true,
+  dailyEvidence=null,
   dailyNote,
   supportEvents,
   progressGoals,
@@ -22,7 +23,7 @@ export function buildHandoffReport({
   regulationPlan,
   descriptiveAsOf=Date.now(),
 }) {
-  const stats = getCompletionStats(activities);
+  const stats = dailyEvidence?.stats??getCompletionStats(activities);
   const name = profile?.name ?? "Selected profile";
   const latestCheckIn = Array.isArray(checkIns) ? checkIns[checkIns.length - 1] : null;
   const counts=careReviewCounts(careTimeline(profile),dailyNote?.date,careScheduleAt(profile,dailyNote?.date).schedule);
@@ -44,6 +45,7 @@ export function buildHandoffReport({
     `Date: ${dailyNote?.date ?? ""}`,
     "",
     "Schedule:",
+    ...(dailyEvidence?[dailyEvidence.scheduleLabel+". Checklist marks do not establish independent performance. Current saved records, not immutable as-of history."]:[]),
     scheduleRecorded?`${stats.completedActivities}/${stats.totalActivities} activities complete.`:"No saved schedule for this date; undated legacy activities excluded.",
     scheduleRecorded?`${stats.completedSteps}/${stats.totalSteps} steps complete.`:"",
     "",
@@ -75,11 +77,9 @@ export function buildHandoffReport({
       : "No check-in recorded.",
     "",
     "Support / Choice Events:",
+    `Selected-date support events: ${supportEvents?.length??0}; showing up to the last 8 in saved order.`,
     supportEvents?.length
-      ? supportEvents
-          .slice(-8)
-          .map((event) => `- ${event.label}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`)
-          .join("\n")
+      ? formatDailySupportEvents(supportEvents.slice(-8))
       : "No support events recorded.",
     "",
     "Active Goals:",
@@ -93,6 +93,8 @@ export function buildHandoffReport({
     `Staff response: ${regulationPlan?.staffResponse || "Not recorded"}`,
     "",
     "Daily Note:",
+    "Prompt level: "+(dailyNote?.promptLevel||"Not recorded"),
+    "Engagement: "+(dailyNote?.engagement||"Not recorded"),
     dailyNote?.observation?.trim() || "No daily observation recorded.",
     "Support strategies: "+(dailyNote?.supportStrategies?.trim()||"Not recorded"),
     "Next steps: "+(dailyNote?.nextSteps?.trim()||"Not recorded"),

@@ -9,6 +9,7 @@ import {memberRouteArt} from "../../utils/memberIllustration.js";
 import HelpCenter from "../shared/HelpCenter.jsx";
 import {resolveMemberRoute} from "../../data/workspaceNavigation.js";
 import ToolGroup from "../shared/ToolGroup.jsx";
+import {memberSpeech,feedbackSpeechOwner} from "../../utils/memberSpeech.js";
 import ActivityCard from "../shared/ActivityCard.jsx";
 import EmptyState from "../shared/EmptyState.jsx";
 import FirstThenView from "./schedule/FirstThenView.jsx";
@@ -120,6 +121,7 @@ export default function StudentView({
   presentationControl,
 }) {
   const [activeStudentTab, setActiveStudentTab] = useState(resolveInitialStudentTab(displaySettings));
+  useEffect(()=>()=>{memberSpeech.stop(feedbackSpeechOwner);},[activeStudentTab,settingsOpen,profile?.id]);
   const [todayView, setTodayView] = useState(
     displaySettings?.studentModeLayout === "firstThenOnly" ? "firstThen" : "schedule"
   );
@@ -311,6 +313,7 @@ useEffect(() => {
               />
 
               <StudentActivityDetail
+                key={profile?.id+":"+scheduleDate+":"+selectedActivity?.id}
                 suspended={settingsOpen}
                 displaySettings={displaySettings}
                 activity={selectedActivity}
@@ -351,11 +354,12 @@ useEffect(() => {
 
                     return (
                       <div
-                        key={activity.id}
+                        key={profile?.id+":"+scheduleDate+":"+activity.id}
                         data-member-activity-id={activity.id}
                         className={`student-schedule-item ${isExpanded ? "is-expanded" : ""}`}
                       >
                         <ActivityCard
+                          suspended={settingsOpen}
                           activity={activity}
                           isSelected={isExpanded}
                           onSelect={handleScheduleCardSelect}
@@ -507,6 +511,7 @@ useEffect(() => {
           </div>
 
           <StudentChoiceBoard
+            suspended={settingsOpen}
             key={profile?.id}
             boardItems={choiceBoardItems}
             libraryItems={displaySettings?.showBoardActivitySection === false ? [] : studentActivityLibrary}
@@ -601,6 +606,9 @@ useEffect(() => {
 
               {displaySettings?.showBreakPlan !== false ? (
                 <StudentBreakPlan
+                  displaySettings={displaySettings}
+                  key={profile?.id}
+                  suspended={settingsOpen}
                   currentActivity={currentActivity}
                   onSupportRequest={onSupportRequest}
                 />
@@ -616,6 +624,9 @@ useEffect(() => {
             >
               {displaySettings?.showTransitionSupports !== false ? (
                 <StudentTransitionPanel
+                  displaySettings={displaySettings}
+                  key={profile?.id}
+                  suspended={settingsOpen}
                   currentActivity={currentActivity}
                   nextActivity={nextActivity}
                   transitionSettings={transitionSettings}

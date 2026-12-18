@@ -31,3 +31,12 @@ test("duration reset stops and explicit restart uses current duration",()=>{
  assert.equal(timerTransition(disabled,{type:"restart"}),disabled);
  assert.equal(timerTransition(disabled,{type:"toggle"}),disabled);
 });
+test("suspension pauses once, ignores queued ticks and never restarts automatically",()=>{
+ const running=timerTransition(timerTransition(initialTimerState(5),{type:"restart"}),{type:"tick"});
+ const paused=timerTransition(running,{type:"pause"});
+ assert.deepEqual(paused,{duration:5,remaining:4,running:false});
+ assert.equal(timerTransition(paused,{type:"pause"}),paused);
+ assert.equal(timerTransition(paused,{type:"tick"}),paused);
+ assert.equal(timerActionLabel(paused),"Resume");
+ assert.deepEqual(timerTransition(paused,{type:"toggle"}),running);
+});

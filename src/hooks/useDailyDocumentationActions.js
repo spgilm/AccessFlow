@@ -77,7 +77,14 @@ export function useDailyDocumentationActions({
     setCopyStatus("Date summary CSV downloaded.");
   }
 
+  function handleDownloadDailySupportCsv(){
+    const filename=`${documentationDate}-${buildSafeFilename(selectedProfile?.name)}-dated-support-events.csv`;
+    downloadTextFile(filename,dailyDocumentation.supportCsv,"text/csv");
+    setCopyStatus("Selected-date support CSV downloaded.");
+  }
+
   return {
+    handleDownloadDailySupportCsv,
     handleUpdateDailyNote,
     handleCopyDailyNote,
     handleDownloadDailyNote,

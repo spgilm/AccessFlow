@@ -60,3 +60,18 @@ test("weekly counts safely preserve labels that coincide with object prototype k
  assert.equal(summary.promptCounts.constructor,1);
  assert.equal(Object.getPrototypeOf(summary.supportCounts),Object.prototype);
 });
+
+import {buildHandoffReport} from "../src/utils/handoffReport.js";
+test("dated support CSV reconciles complete event scope with explicit recording time and handoff count",()=>{
+ const profile=fixture(),p=projectDailyDocumentation(profile,date);
+ assert.equal(p.supportCsv.split("\n").length,p.events.length+1);
+ assert.match(p.supportCsv,/"2026-12-17","2026-12-18T12:00:00.000Z","","Declined",""/);
+ assert.match(p.supportCsv,/"2026-12-17","","","Asked for help",""/);
+ assert.doesNotMatch(p.supportCsv,/Later|Invalid/);
+ const handoff=buildHandoffReport({profile,activities:p.schedule.activities,scheduleRecorded:p.schedule.recorded,dailyNote:p.dailyNote,dailyEvidence:p,supportEvents:p.events});
+ assert.match(handoff,/1\/2 activities complete/);
+ assert.match(handoff,/1\/2 steps complete/);
+ assert.match(handoff,/Selected-date support events: 3/);
+ assert.match(handoff,/Recording time: 2026-12-18T12:00:00.000Z: Declined/);
+ assert.doesNotMatch(handoff,/Editable fallback|Later|Invalid/);
+});

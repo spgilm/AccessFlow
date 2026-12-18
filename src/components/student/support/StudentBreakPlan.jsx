@@ -1,5 +1,7 @@
 /** Optional break-plan presentation and timer. Member-selected support requests are separate from activity completion. */
 import { useState } from "react";
+import {MemberVisual} from "../MemberIllustration.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import TimerButton from "../../shared/TimerButton.jsx";
 
 /**
@@ -19,7 +21,7 @@ const breakTypes = [
 
 const durations = [2, 5, 10];
 
-export default function StudentBreakPlan({ currentActivity, onSupportRequest }) {
+export default function StudentBreakPlan({ currentActivity, onSupportRequest, suspended=false,displaySettings }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedBreak, setSelectedBreak] = useState(breakTypes[0]);
   const [selectedMinutes, setSelectedMinutes] = useState(5);
@@ -28,6 +30,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
 
   /** Start a member-selected break timer and emit a request, not proof of readiness. */
   function startBreak() {
+    if(suspended)return;
     onSupportRequest({
       type: "break-plan",
       label: `${selectedBreak.label} break for ${selectedMinutes} minutes`,
@@ -47,7 +50,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
         onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
       >
-        <span aria-hidden="true">🧘</span>
+        {shouldShowVisuals(displaySettings)?<MemberVisual visual="🧘" className="af-break-cue"/>:null}
         <span>
           <strong id="break-plan-heading">Break plan</strong>
           <small>{isOpen ? "Close break choices" : "Open break choices"}</small>
@@ -66,7 +69,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
                 onClick={() => setSelectedBreak(breakType)}
                 aria-pressed={selectedBreak.id === breakType.id}
               >
-                <span aria-hidden="true">{breakType.emoji}</span>
+                {shouldShowVisuals(displaySettings)?<MemberVisual visual={breakType.emoji} className="af-break-cue"/>:null}
                 <strong>{breakType.label}</strong>
               </button>
             ))}
@@ -98,6 +101,7 @@ export default function StudentBreakPlan({ currentActivity, onSupportRequest }) 
           ) : null}
 
           <TimerButton
+            suspended={suspended}
             minutes={selectedMinutes}
             label={`${selectedBreak.label} break`}
             startSignal={timerStartSignal}

@@ -3,7 +3,7 @@
  * Exports describe current saved records, not immutable historical snapshots.
  */
 import {recordedSchedule,recordsForDay} from "./datedReview.js";
-import {getDailyNote,getCompletionStats,buildActivityBreakdown,buildDailyProgressNote,formatDailySupportEvents} from "./documentationHelpers.js";
+import {getDailyNote,getCompletionStats,buildActivityBreakdown,buildDailyProgressNote,formatDailySupportEvents,recordingTimeUtc} from "./documentationHelpers.js";
 import {buildActivityCsv} from "./exportHelpers.js";
 import {rowsToCsv} from "./staffExportHelpers.js";
 
@@ -29,5 +29,9 @@ export function projectDailyDocumentation(profile,date) {
     [date,profile?.name??"Selected profile",scheduleState,stats.totalActivities,stats.completedActivities,
       stats.totalActivities?stats.activityPercent:"",stats.totalSteps,stats.completedSteps,stats.totalSteps?stats.stepPercent:"",events.length],
   ]);
-  return {date,schedule,events,dailyNote,stats,scheduleState,scheduleLabel,supportText,breakdown:buildActivityBreakdown(activities),text,activityCsv,evidenceCsv};
+  const supportCsv=rowsToCsv([
+    ["selected_date","recording_time_utc","type","label","activity"],
+    ...events.map(event=>[date,recordingTimeUtc(event)??"",event.type??"",event.label||event.type||"Event",event.activityLabel??""]),
+  ]);
+  return {supportCsv,date,schedule,events,dailyNote,stats,scheduleState,scheduleLabel,supportText,breakdown:buildActivityBreakdown(activities),text,activityCsv,evidenceCsv};
 }

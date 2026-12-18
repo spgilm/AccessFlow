@@ -182,13 +182,14 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
         profile: selectedProfile,
         activities:datedSchedule.activities,
         scheduleRecorded:datedSchedule.recorded,
+        dailyEvidence:dailyDocumentation,
         dailyNote,
         supportEvents:datedEvents,
         progressGoals,
         checkIns:datedCheckIns,
         regulationPlan,
       }),
-    [selectedProfile, datedSchedule, dailyNote, datedEvents, progressGoals, datedCheckIns, regulationPlan]
+    [selectedProfile, datedSchedule, dailyNote, datedEvents, dailyDocumentation, progressGoals, datedCheckIns, regulationPlan]
   );
 
 /** Portable projection excludes ephemeral messages and credentials. */
@@ -218,7 +219,7 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
 
   useLegacyStudentViewMigration(studentViewMode, setStudentViewMode);
   useThemeEffect(theme);
-  useReadAloudEffect(textToSpeechEnabled);
+  useReadAloudEffect(textToSpeechEnabled,mode+":"+selectedProfileId+":"+memberSettingsOpen);
 
   const {
     hasUnsavedCloudChanges,
@@ -348,6 +349,7 @@ function playStudentAudioFeedback(message) {
     handleDownloadDailyNote,
     handleDownloadActivityCsv,
     handleDownloadDailyEvidenceCsv,
+    handleDownloadDailySupportCsv,
   } = useDailyDocumentationActions({
     selectedProfile,
     dailyDocumentation,
@@ -588,7 +590,6 @@ const {
   const changeMemberPreference = (key, value) =>
     setProfiles(current => updateMemberAccessPreference(current, selectedProfile?.id, key, value));
   function changeReadAloud(enabled) {
-    if (!enabled && typeof window !== "undefined") window.speechSynthesis?.cancel();
     setTextToSpeechEnabled(enabled);
     setAnnouncement(enabled ? "Read aloud on." : "Read aloud off.");
   }
@@ -635,6 +636,7 @@ const {
       <Suspense fallback={<p role="status" className="panel">Loading workspace…</p>}>
       {mode === "student" ? (
         <StudentView
+          key={selectedProfile?.id}
           profile={selectedProfile}
           activities={activities}
           selectedActivity={selectedActivity}
@@ -747,6 +749,7 @@ const {
           onDownloadDailyNote={handleDownloadDailyNote}
           onDownloadActivityCsv={handleDownloadActivityCsv}
           onDownloadDailyEvidenceCsv={handleDownloadDailyEvidenceCsv}
+          onDownloadDailySupportCsv={handleDownloadDailySupportCsv}
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
           importPreview={importPreview} onCancelImport={cancelImport} onConfirmImport={confirmImport}

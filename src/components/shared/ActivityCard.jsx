@@ -12,6 +12,7 @@ export default function ActivityCard({
   onToggleComplete,
   onUpdateVisual,
   displaySettings,
+  suspended=false,
 }) {
   const showText = shouldShowText(displaySettings);
   const showVisuals = shouldShowVisuals(displaySettings);
@@ -58,7 +59,7 @@ export default function ActivityCard({
       </div>
 
       <div className="activity-card-actions">
-      {displaySettings?.showTimers !== false ? <TimerButton minutes={activity.timerMinutes} label={activity.label} /> : null}
+      {displaySettings?.showTimers !== false ? <TimerButton suspended={suspended} minutes={activity.timerMinutes} label={activity.label} /> : null}
 
       <button
         className="complete-button"

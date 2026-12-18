@@ -139,6 +139,7 @@ export default function StaffView({
   onDownloadDailyNote,
   onDownloadActivityCsv,
   onDownloadDailyEvidenceCsv,
+  onDownloadDailySupportCsv,
   onExportBackup,
   onImportBackup,
   importPreview,onCancelImport,onConfirmImport,
@@ -579,6 +580,7 @@ export default function StaffView({
         onDownloadDailyNote={onDownloadDailyNote}
         onDownloadActivityCsv={onDownloadActivityCsv}
         onDownloadDailyEvidenceCsv={onDownloadDailyEvidenceCsv}
+        onDownloadDailySupportCsv={onDownloadDailySupportCsv}
       />
     </ToolGroup>
 

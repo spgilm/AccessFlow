@@ -1,6 +1,8 @@
 /**
  * Student-facing transition and waiting supports.
  */
+import MemberScene from "../MemberScene.jsx";
+import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import TimerButton from "../../shared/TimerButton.jsx";
 
 export default function StudentTransitionPanel({
@@ -8,6 +10,8 @@ export default function StudentTransitionPanel({
   nextActivity,
   transitionSettings,
   onSupportRequest,
+  suspended=false,
+  displaySettings,
 }) {
   if (!transitionSettings?.showTransitionPanel) {
     return null;
@@ -32,10 +36,12 @@ export default function StudentTransitionPanel({
       <div className="transition-now-next">
         <article>
           <span>Now</span>
+          {currentActivity&&shouldShowVisuals(displaySettings)?<MemberScene className="af-transition-cue" label={currentActivity.label} visual={currentActivity.visual??currentActivity.emoji}/>:null}
           <strong>{currentActivity?.label ?? "No activity"}</strong>
         </article>
         <article>
           <span>Next</span>
+          {nextActivity&&shouldShowVisuals(displaySettings)?<MemberScene className="af-transition-cue" label={nextActivity.label} visual={nextActivity.visual??nextActivity.emoji}/>:null}
           <strong>{nextActivity?.label ?? "Finished"}</strong>
         </article>
       </div>
@@ -84,6 +90,7 @@ export default function StudentTransitionPanel({
       </div>
 
       <TimerButton
+        suspended={suspended}
         minutes={transitionSettings.defaultCountdownMinutes}
         label="Transition countdown"
       />

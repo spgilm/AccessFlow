@@ -3,7 +3,7 @@ import SupportChoiceGrid from "../../shared/SupportChoiceGrid.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {memberAccessPreferences} from "../../../utils/memberAccessPreferences.js";
 
-export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest,displaySettings }) {
+export default function StudentWaitingSupport({ communicationSupportSettings, onSupportRequest,displaySettings,suspended=false }) {
   const waiting = communicationSupportSettings?.waitingSupport ?? {};
   const reasons = waiting.reasons ?? [];
   const whileWaiting = waiting.whileWaiting ?? [];
@@ -15,7 +15,7 @@ export default function StudentWaitingSupport({ communicationSupportSettings, on
           <p className="eyebrow">Waiting</p>
           <h3 id="waiting-heading">I am waiting</h3>
         </div>
-        <TimerButton minutes={waiting.timerMinutes ?? 2} label="Wait timer" />
+        <TimerButton suspended={suspended} minutes={waiting.timerMinutes ?? 2} label="Wait timer" />
       </div>
 
       <div className="support-choice-group">

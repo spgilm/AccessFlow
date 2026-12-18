@@ -4,6 +4,8 @@
  * Keeps text-to-speech cleanup outside App.jsx. These helpers remove decorative
  * emoji/visual nodes so the browser reads meaningful labels instead of visual clutter.
  */
+import {memberSpeech,feedbackSpeechOwner} from "./memberSpeech.js";
+
 export function stripEmojiAndVisualNoise(text) {
   return String(text ?? "")
     .replace(/\p{Extended_Pictographic}/gu, "")
@@ -44,13 +46,6 @@ export function getReadableText(target) {
   return stripEmojiAndVisualNoise(ariaLabel).slice(0, 220);
 }
 
-export function speakText(text, rate = 0.9) {
-  if (!text || typeof window === "undefined" || !window.speechSynthesis) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+export function speakText(text, rate = 0.9, owner=feedbackSpeechOwner) {
+  return memberSpeech.speak(owner,text,{rate});
 }

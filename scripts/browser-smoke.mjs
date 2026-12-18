@@ -1123,6 +1123,35 @@ try {
   await poll(async()=>/(Start|Resume)$/.test(await timerAction()),"timer paused");
   assert.equal(await evaluate("document.querySelector('.inline-steps-panel .timer-button').classList.contains('is-running')"),false);
   console.log("PASS native timer visible and accessible actions");
+  await evaluate("document.querySelector('.inline-steps-panel .timer-button').click()");
+  await poll(async()=>/Pause$/.test(await timerAction()),"timer running before settings");
+  await openMemberSettings();
+  await poll(()=>evaluate("document.querySelector('.inline-steps-panel .timer-button').disabled&&!document.querySelector('.inline-steps-panel .timer-button').classList.contains('is-running')"),"timer paused in member settings");
+  const suspendedTimer=await timerAction();
+  await click(".af-member-settings-page button","Back to my activity");
+  await poll(()=>evaluate("!document.querySelector('.inline-steps-panel .timer-button').disabled"),"timer available after settings");
+  assert.equal(await timerAction(),suspendedTimer);
+  await click(".af-step-view-controls button","One step at a time");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"timer scope one-step presentation");
+  const timerIndex=await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>e.querySelector('.timer-button'))");
+  const visibleIndex=()=>evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)");
+  for(let n=0;n<3;n++){const current=await visibleIndex();if(current===timerIndex)break;await click(".af-step-view-controls button",current<timerIndex?"Next step":"Previous step");await poll(async()=>await visibleIndex()!==current,"move toward timer step");}
+  assert.equal(await visibleIndex(),timerIndex);
+  await poll(()=>evaluate("!document.querySelector('.inline-steps-panel .timer-button').disabled"),"visible step timer available");
+  await evaluate("document.querySelector('.inline-steps-panel .timer-button').click()");
+  await poll(async()=>/Pause$/.test(await timerAction()),"visible timer started");
+  const away=timerIndex===0?"Next step":"Previous step";
+  await click(".af-step-view-controls button",away);
+  await poll(()=>evaluate("document.querySelector('.inline-steps-panel .timer-button').disabled&&!document.querySelector('.inline-steps-panel .timer-button').classList.contains('is-running')"),"hidden step timer paused");
+  const hiddenTimer=await timerAction();
+  await click(".af-step-view-controls button",timerIndex===0?"Previous step":"Next step");
+  await poll(()=>evaluate("!document.querySelector('.inline-steps-panel .timer-button').disabled"),"timer step revisited");
+  assert.equal(await timerAction(),hiddenTimer);
+  await auditExpanded("member-timer-resume-explicit",".inline-steps-panel",4);
+  await click(".af-step-view-controls button","Show all steps");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"restore full steps after timer test");
+  console.log("PASS settings and hidden step suspend countdown without automatic restart");
+
   // Open once and resize while open, including landscape phone. Verify native
   // modal geometry, actual cell hit areas and no squished grid columns.
   await evaluate("document.querySelectorAll('.activity-card .emoji-picker-trigger')[1].click()");
@@ -1535,11 +1564,31 @@ try {
   await keyboardActivate(".documentation-panel button","Go to copy & downloads");
   assert.equal(await evaluate("document.activeElement.textContent"),"Copy-ready summary");
   await auditExpanded("staff-daily-note-missing-evidence",".documentation-panel",8);
+  const dateSupportDownload=await evaluate(`(async()=>{
+    const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;
+    let captured,filename;
+    try{
+      URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob)};
+      HTMLAnchorElement.prototype.click=function(){filename=this.download};
+      [...document.querySelectorAll('.documentation-panel button')].find(b=>b.textContent==='Download dated support CSV').click();
+      return {text:await captured.text(),filename};
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=anchorClick}
+  })()`);
+  assert.match(dateSupportDownload.filename,/^2000-01-05-.*-dated-support-events\.csv$/);
+  assert.equal(dateSupportDownload.text,'"selected_date","recording_time_utc","type","label","activity"');
+
   await setInput(".documentation-panel input[type=date]",reportDate);
   await poll(()=>evaluate("document.querySelector('.documentation-panel textarea[readonly]').value.includes("+JSON.stringify("Date: "+reportDate)+")"),"restore daily report date");
   await click(".af-staff-nav button","Reports");
   await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"return to dated handoff");
 
+  await evaluate("document.querySelector('.handoff-report-panel .weekly-report-details').open=false");
+  await keyboardActivate(".handoff-report-panel button","Read handoff report");
+  await poll(()=>evaluate("document.querySelector('.handoff-report-panel .weekly-report-details').open&&document.activeElement===document.querySelector('.handoff-report-panel .weekly-report-details summary')"),"handoff preview opened and focused");
+  await keyboardActivate(".handoff-report-panel button","Go to reviewer");
+  assert.ok(await evaluate("document.activeElement===document.querySelector('.af-handoff-reviewer')"));
+  assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Selected-date support events:/);
+  await auditExpanded("staff-handoff-review-shortcuts",".handoff-report-panel",4);
   await auditExpanded("handoff",".handoff-report-panel",1);
   await resize(390,844);
   const selectedResidentialMember=await evaluate("document.querySelector('.af-member-picker select').value");

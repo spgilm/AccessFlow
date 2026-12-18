@@ -4,23 +4,14 @@
  * Board buttons build a message in a sentence strip. The student can say the
  * whole message, clear it, or delete the last selected word/phrase.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import MemberIllustration,{MemberVisual} from "../MemberIllustration.jsx";
 import {aacMessageText,commitAacMessage} from "../../../utils/aacMessage.js";
 import {memberBoardChoices} from "../../../utils/memberExperience.js";
 import { shouldShowText, shouldShowVisuals } from "../../../data/displaySettings.js";
 import { choiceBoardCategories, getChoiceBoardCategoryLabel } from "../../../data/choiceBoardItems.js";
 
-function speakMessage(message) {
-  if (typeof window === "undefined" || !window.speechSynthesis || !message) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
-}
+import {memberSpeech} from "../../../utils/memberSpeech.js";
 
 export default function StudentChoiceBoard({
   boardItems,
@@ -28,7 +19,10 @@ export default function StudentChoiceBoard({
   displaySettings,
   onAddActivity,
   onSupportRequest,
+  suspended=false,
 }) {
+  const speechOwner=useRef(Symbol("AAC message"));
+  useEffect(()=>()=>{memberSpeech.stop(speechOwner.current);},[suspended]);
   const safeBoardItems = Array.isArray(boardItems) ? boardItems : [];
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
   const [activeCategory, setActiveCategory] = useState("core");
@@ -91,7 +85,7 @@ export default function StudentChoiceBoard({
   }
 
   function sayMessage() {
-    commitAacMessage(messageParts,speakMessage,onSupportRequest);
+    if(!suspended)commitAacMessage(messageParts,message=>memberSpeech.speak(speechOwner.current,message),onSupportRequest);
   }
 
   return (
@@ -155,7 +149,7 @@ export default function StudentChoiceBoard({
       )}
 
         <div className="aac-message-actions">
-          <button type="button" className="primary-wide-button" aria-label="Say message" onClick={sayMessage} disabled={!sentenceText}>
+          <button type="button" className="primary-wide-button" data-explicit-speech aria-label="Say message" onClick={sayMessage} disabled={!sentenceText}>
             {showVisuals?<MemberIllustration name="say"/>:null}<span>Say</span>
           </button>
           <button

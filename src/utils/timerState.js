@@ -16,6 +16,7 @@ export function timerTransition(state,action){
  switch(action.type){
   case "reset":return initialTimerState(action.duration);
   case "restart":return state.duration>0?{...state,remaining:state.duration,running:true}:state;
+  case "pause":return state.running?{...state,running:false}:state;
   case "toggle":
    if(!state.duration)return state;
    if(state.running)return {...state,running:false};
