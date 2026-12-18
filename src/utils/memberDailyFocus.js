@@ -1,8 +1,10 @@
+import { getFirstThenActivities } from "./activityHelpers.js";
+
 /** Read-only member-facing view of the selected day's activities, in original schedule order. */
 export function memberDailyFocus(activities){
  const rows=Array.isArray(activities)?activities:[];
- const remaining=rows.filter(row=>!row.completed);
- return {current:remaining[0]??null,next:remaining[1]??null,status:rows.length===0?"empty":remaining.length===0?"done":"ready"};
+ const {first,then,allDone}=getFirstThenActivities(rows,{nextIncomplete:true});
+ return {current:first,next:then,status:rows.length===0?"empty":allDone?"done":"ready"};
 }
 /** Only offer shortcuts to routes actually configured for the selected member. */
 export function memberFocusRoutes(tabs){
