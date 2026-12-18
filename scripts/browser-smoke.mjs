@@ -835,10 +835,13 @@ try {
   await poll(()=>evaluate("(()=>{const e=document.querySelector('.af-member-now-action [data-scene=library] img');return Boolean(e&&e.complete&&e.naturalWidth>0)})()"),"approved library artwork loaded");
   await auditExpanded("member-daily-focus",".af-member-daily-focus",3);
   assert.ok(await evaluate("document.querySelectorAll('.activity-main-button .af-activity-picture').length>=3"));
-  await auditExpanded("member-illustrated-schedule",".schedule-list",6);
   await resize(1440,900);
+  // No activity is pre-expanded on load (the Now card above already shows the current task,
+  // so auto-opening it a second time here just added height); the Now action is the explicit
+  // open step, so audit the populated/expanded schedule list after it rather than before.
   await evaluate("document.querySelector('.af-member-now-action').click()");
   await poll(()=>evaluate("document.activeElement.classList.contains('activity-main-button')"),"Now opens activity and focuses steps control");
+  await auditExpanded("member-illustrated-schedule",".schedule-list",6);
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.activity-card')].map(e=>e.classList.contains('is-complete')))"),beforeDailyFocus);
   await evaluate("document.querySelector('.activity-main-button[aria-pressed=true]')?.click()");
   await click(".af-member-focus-actions button","Help");

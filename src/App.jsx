@@ -99,9 +99,11 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     SCHEDULE_DATE_STORAGE_KEY,
     demoSeed?.date??getTodayDateKey()
   );
-  const [selectedActivityId, setSelectedActivityId] = useState(
-    initialProfiles.find(p=>p.id===(demoSeed?.scenario.memberId??initialProfiles[0]?.id))?.activities[0]?.id??null
-  );
+  // No activity starts pre-expanded: the "Now" card already shows and links to the current
+  // task, so auto-opening its full step breakdown underneath too (in "All my activities") was
+  // showing the same task twice and adding a lot of height to the very first screen a member
+  // sees. Opening it is one tap away, from either the Now card or its own activity card.
+  const [selectedActivityId, setSelectedActivityId] = useState(null);
   const [announcement, setAnnouncement] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const [exportStatus, setExportStatus] = useState("");
