@@ -6,6 +6,7 @@ import {captureHandoffReview,handoffReviewMatches,reviewedHandoffText} from "../
 import {unfinishedDraftSummary} from "../../../utils/workspaceReview.js";
 import {buildSafeFilename,downloadTextFile} from "../../../utils/exportHelpers.js";
 import {createId} from "../../../utils/formatters.js";
+import PrintTextReport from "../../shared/PrintTextReport.jsx";
 import HandoffReviewHistory from "./HandoffReviewHistory.jsx";
 /** Review a local exact report copy; do not write sign-off or modify source records. */
 export default function HandoffReportPanel({ handoffReport, onDownloadHandoffReport,profile,date,reviewContext,onOpenForms,onSaveReview }) {
@@ -45,6 +46,7 @@ export default function HandoffReportPanel({ handoffReport, onDownloadHandoffRep
         <div className="row-actions">
           <button type="button" className="secondary-button" onClick={()=>{if(preview.current){preview.current.open=true;preview.current.querySelector("summary")?.focus();}}}>Read handoff report</button>
           <button type="button" className="secondary-button" onClick={()=>reviewField.current?.focus()}>Go to reviewer</button>
+          <PrintTextReport text={handoffReport} label="Print handoff"/>
           <button type="button" className="secondary-button" onClick={onDownloadHandoffReport}>Download handoff</button>
         </div>
       </div>

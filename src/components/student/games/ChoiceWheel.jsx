@@ -13,7 +13,8 @@ export default function ChoiceWheel({suspended=false,visuals=true}) {
   const [rotation,setRotation]=useState(0);
   const [selected,setSelected]=useState(null);
   const [spinning,setSpinning]=useState(false);
-  const timer=useRef(null);
+  const timer=useRef(null),spinButton=useRef(null),recoverFocus=useRef(false);
+  useEffect(()=>{if(!spinning&&recoverFocus.current){recoverFocus.current=false;spinButton.current?.focus();}},[spinning]);
   const busy=useRef(false);
   const generation=useRef(0);
   const [method,setMethod]=useState(null);
@@ -82,8 +83,8 @@ export default function ChoiceWheel({suspended=false,visuals=true}) {
             <strong data-wheel-result-index={result?selected:undefined}>{result?result.label:"What will you pick?"}</strong>
             <p>{result?"You can use this idea or choose something else.":"Spin for a random idea or choose one below."}</p>
           </div>
-          <button type="button" className="primary-wide-button af-wheel-spin" disabled={suspended||spinning||!valid} onClick={spin}>{spinning?"Spinning…":"Spin the wheel"}</button>
-          {spinning?<button type="button" className="secondary-button" onClick={()=>{cancelSpin();setSpinning(false);clearResult();}}>Stop spin</button>:null}
+          <button type="button" ref={spinButton} className="primary-wide-button af-wheel-spin" disabled={suspended||spinning||!valid} onClick={spin}>{spinning?"Spinning…":"Spin the wheel"}</button>
+          {spinning?<button type="button" className="secondary-button" onClick={()=>{recoverFocus.current=true;cancelSpin();setSpinning(false);clearResult();}}>Stop spin</button>:null}
           {!valid?<p className="field-help">Give every choice a name before spinning.</p>:null}
           <ol className="af-wheel-legend" aria-label="Wheel choices">
             {choices.map((choice,index)=><li key={choice.id}><span style={{background:wheelColors[index],color:index===2||index===7?"#17212e":"#fff"}}>{index+1}</span><button type="button" className="af-wheel-direct-choice" disabled={suspended||spinning||!valid} onClick={()=>choose(index)} aria-label={"Choose "+(choice.label||"unnamed choice")}>{visuals&&wheelChoiceArt(choice.label)?<MemberIllustration name={wheelChoiceArt(choice.label)}/>:null}<span>{choice.label||"Unnamed choice"}</span></button></li>)}

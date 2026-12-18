@@ -92,3 +92,17 @@ test("daily note provenance distinguishes missing, saved blank, and unknown upda
   assert.equal(JSON.stringify(profile),before);
  }
 });
+
+test("note provenance receipt reconciles the selected-date narrative and handoff without changing existing CSV schemas",()=>{
+ const profile=fixture();
+ profile.documentationByDate[date]={updatedAt:"2026-12-18T10:11:12Z",observation:"Recorded"};
+ const p=projectDailyDocumentation(profile,date);
+ assert.equal(p.noteProvenanceCsv.split("\n")[0],'"date","profile","note_recorded","last_recorded_update_utc"');
+ assert.match(p.noteProvenanceCsv,/"yes","2026-12-18T10:11:12.000Z"/);
+ assert.ok(p.text.includes(p.noteUpdatedAt));
+ const handoff=buildHandoffReport({profile,activities:p.schedule.activities,scheduleRecorded:p.schedule.recorded,dailyNote:p.dailyNote,dailyEvidence:p,supportEvents:p.events});
+ assert.ok(handoff.includes(p.noteUpdatedAt));
+ const missing=projectDailyDocumentation(profile,"2000-01-05");
+ assert.match(missing.noteProvenanceCsv,/"no",""$/);
+ assert.match(missing.text,/No saved daily note/);
+});

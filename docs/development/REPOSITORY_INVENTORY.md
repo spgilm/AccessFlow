@@ -103,6 +103,10 @@ Complete source and supporting paths for the member Phase 3 candidate. Run `npm 
 
 - [`src/components/shared/IconSymbol.jsx`](../../src/components/shared/IconSymbol.jsx)
 
+### `src/components/shared/PrintTextReport.jsx`
+
+- [`src/components/shared/PrintTextReport.jsx`](../../src/components/shared/PrintTextReport.jsx)
+
 ### `src/components/shared/ProgressSummary.jsx`
 
 - [`src/components/shared/ProgressSummary.jsx`](../../src/components/shared/ProgressSummary.jsx)

@@ -11,3 +11,13 @@ test("coloring supports arbitrary colors and erase",()=>{const s=initialColor(),
 test("cafe order is bounded and undo is voluntary",()=>{let s=initialCafe();for(let i=0;i<8;i++)s=cafeAction(s,{type:"add",id:"cup"});assert.equal(s.order.length,4);assert.equal(cafeAction(s,{type:"undo"}).order.length,3);});
 test("cafe serves only a nonempty pretend order and resets",()=>{const s=initialCafe();assert.equal(cafeAction(s,{type:"serve"}),s);const n=cafeAction(cafeAction(s,{type:"add",id:"bread"}),{type:"serve"});assert.equal(n.served,true);assert.equal(cafeAction(n,{type:"undo"}),n);assert.deepEqual(cafeAction(n,{type:"reset"}),s);});
 test("music uses original individual notes and bounded history",()=>{let s=[];for(let i=0;i<20;i++)s=addNote(s,"C");assert.equal(s.length,8);assert.equal(addNote(s,"bad"),s);});
+
+test("a single revealed picture can be voluntarily closed without losing matches",()=>{
+ let s=puzzleAction(initialPuzzle(),{type:"flip",index:0});
+ s=puzzleAction(s,{type:"flip",index:5});
+ const open=puzzleAction(s,{type:"flip",index:1});
+ const closed=puzzleAction(open,{type:"close"});
+ assert.deepEqual(closed,s);
+ assert.deepEqual(open.open,[1]);
+ assert.deepEqual(closed.matched,[0,5]);
+});

@@ -2,6 +2,10 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
+## Phase 8 candidate (December 18, 2026)
+
+Voluntary card recovery, illustrated town activity choices, explicit wheel stop focus, synthetic hidden-document speech and game interruption coverage, same-date documentation navigation, exact report-print text, and separate note provenance CSV without modifying existing CSV schemas. Projection benchmark unchanged. Verification pending standard public GitHub Actions.
+
 ## Phase 7 validated on non-deploy branch (December 18, 2026)
 
 The choice wheel supports voluntary illustrated direct choices and random spins, explicit stop, and cancellation when suspended; unknown choices keep their own labels. Memory reveals clear on suspension without losing completed pairs, and picture names are available to screen readers and words-only users. Timed games and music suspend with settings/page visibility; music returns muted, and feedback speech stops when the page is hidden. Saved daily-note existence and actual last update time, or an explicit unavailable timestamp, are distinguished from the unsaved placeholder in the staff documentation, narrative and handoff. Prior CSV schemas and dated scope remain unchanged. All 15 worlds, eight games and 397 catalog concepts retained.

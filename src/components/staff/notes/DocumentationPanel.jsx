@@ -1,5 +1,7 @@
 /** Dated note editing and generated summary presentation. Explicit changes belong to the selected documentation date; summary is not proof of independence. */
 import {useRef} from "react";
+import PrintTextReport from "../../shared/PrintTextReport.jsx";
+import {buildSafeFilename,downloadTextFile} from "../../../utils/exportHelpers.js";
 
 const promptLevels = [
   "Not recorded",
@@ -36,7 +38,7 @@ export default function DocumentationPanel({
   onDownloadDailySupportCsv,
 }) {
   const {stats,dailyNote,scheduleState,scheduleLabel,supportText,breakdown,text}=projection;
-  const fields=useRef(null),exportHeading=useRef(null);
+  const fields=useRef(null),exportHeading=useRef(null),dateField=useRef(null);
 
   function updateField(field, value) {
     onUpdateDailyNote({
@@ -66,6 +68,7 @@ export default function DocumentationPanel({
         <label>
           Documentation date
           <input
+            ref={dateField}
             type="date"
             value={documentationDate}
             onChange={(event) => {if(event.target.value)onDocumentationDateChange(event.target.value);}}
@@ -166,6 +169,9 @@ export default function DocumentationPanel({
             <h3 ref={exportHeading} tabIndex={-1}>Copy-ready summary</h3>
           </div>
           <div className="row-actions">
+            <button type="button" className="secondary-button" onClick={()=>dateField.current?.focus()}>Back to documentation date</button>
+            <PrintTextReport text={text} label="Print daily note"/>
+            <button type="button" className="secondary-button" onClick={()=>downloadTextFile(buildSafeFilename(documentationDate+"-daily-note-provenance")+".csv",projection.noteProvenanceCsv,"text/csv")}>Download note provenance CSV</button>
             <button type="button" className="secondary-button" onClick={onCopyDailyNote}>
               Copy note
             </button>

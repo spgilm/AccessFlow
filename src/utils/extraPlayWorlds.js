@@ -34,7 +34,7 @@ export const initialPuzzle=()=>({open:[],matched:[]});
 /** Keep a mismatch open until explicit retry; matched cards cannot be reopened. */
 export function puzzleAction(s,a){
  if(a.type==="reset")return initialPuzzle();
- if(a.type==="close"&&s.open.length===2)return {...s,open:[]};
+ if(a.type==="close"&&s.open.length>0)return {...s,open:[]};
  if(a.type!=="flip"||!Number.isInteger(a.index)||a.index<0||a.index>=puzzleDeck.length||s.matched.includes(a.index)||s.open.includes(a.index)||s.open.length===2)return s;
  const open=[...s.open,a.index];
  return open.length===2&&puzzleDeck[open[0]]===puzzleDeck[open[1]]?{open:[],matched:[...s.matched,...open]}:{...s,open};

@@ -364,6 +364,9 @@ try {
   await evaluate("document.querySelectorAll('.af-pairs-board button')[0].click();document.querySelectorAll('.af-pairs-board button')[5].click()");
   await poll(()=>evaluate("document.querySelectorAll('.af-pairs-board button[data-matched=true]').length===2"),"picture pair matched");
   await auditExpanded("extra-play-pairs",".af-pairs",10);
+  await evaluate("document.querySelectorAll('.af-pairs-board button')[1].click()");
+  await keyboardActivate(".af-pairs button","Turn cards back");
+  assert.equal(await evaluate("document.querySelectorAll('.af-pairs-board button[data-revealed=true]').length"),2);
   await click(".af-world-back","Back");
   await click(".af-extra-world-picker button","Coloring studio");
   await click(".af-coloring .af-world-tiles button","Pink");
@@ -391,6 +394,10 @@ try {
   await auditExpanded("extra-play-town",".af-town",7);
   await evaluate("document.querySelector('.af-town').scrollIntoView({block:'start'})");
   await auditExpanded("extra-play-town-focused",".af-town",7);
+  assert.equal(await evaluate("document.querySelector('.af-town .af-world-actions button[aria-pressed=true] [data-art]').dataset.art"),"shoe");
+  await keyboardActivate(".af-town .af-world-actions button","Clear activity");
+  assert.equal(await evaluate("document.querySelector('.af-town [role=status]').textContent"),"Where shall we go?");
+  await auditExpanded("town-voluntary-clear",".af-town",8);
   await click(".af-world-back","Back");
   await click(".af-extra-world-picker button","Laundry room");
   await poll(()=>evaluate("document.querySelector('.af-laundry [role=status]')?.textContent==='Shirt: Dirty clothes'"),"laundry opens fresh");
@@ -564,6 +571,20 @@ try {
     await poll(()=>evaluate("!document.querySelector('.af-practice-speech button').disabled"),"reopened practice prompt available");
     assert.equal(await evaluate("window.__practiceSpeechProbe.spoken.length"),1);
     await auditExpanded("member-practice-optional-speech",".af-snack-practice",6);
+    await keyboardActivate(".af-practice-speech button","Read prompt");
+    await poll(()=>evaluate("window.__practiceSpeechProbe.spoken.length===2"),"second explicit read");
+    try{
+      await evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'))");
+      await poll(()=>evaluate("window.__practiceSpeechProbe.cancelled===2&&document.querySelector('.af-practice-speech button').disabled"),"synthetic hidden document cancels reading");
+    }finally{
+      await evaluate("delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'))");
+    }
+    await poll(()=>evaluate("!document.querySelector('.af-practice-speech button').disabled"),"visible restores control");
+    assert.equal(await evaluate("window.__practiceSpeechProbe.spoken.length"),2);
+    await keyboardActivate(".af-practice-speech button","Read prompt");
+    await poll(()=>evaluate("window.__practiceSpeechProbe.spoken.length===3"),"third explicit read");
+    await keyboardActivate(".af-practice-speech button","Stop reading");
+    await poll(()=>evaluate("window.__practiceSpeechProbe.cancelled===3"),"explicit speech stop");
     await click(".af-snack-choices button","Apple");
     await keyboardActivate(".af-snack-practice button","Skip this step");
     await click(".af-snack-practice button","Next step");
@@ -637,6 +658,11 @@ try {
   await delay(2200);
   assert.equal(await evaluate("document.querySelector('[data-wheel-result-index]')===null"),true);
   assert.equal(await evaluate("document.querySelector('.af-wheel-spin').disabled"),false);
+  await click(".af-wheel-spin","Spin the wheel");
+  await keyboardActivate(".af-choice-wheel button","Stop spin");
+  await poll(()=>evaluate("document.activeElement===document.querySelector('.af-wheel-spin')&&!document.querySelector('.af-wheel-spin').disabled"),"explicit wheel stop restores focus");
+  await delay(2200);
+  assert.equal(await evaluate("document.querySelector('[data-wheel-result-index]')===null"),true);
   console.log("PASS choice wheel animation, pointer alignment, reduced motion, add/reset");
   // Lightweight interaction checks for existing games, not a full game engine suite.
   await click(".game-picker-grid button","Tic Tac Toe");
@@ -659,6 +685,10 @@ try {
   await click(".af-member-settings-page button","Back to my activity");
   await poll(()=>evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length===12"),"memory reveal cleared");
   await auditExpanded("memory-resumed",".student-game-card",12);
+  await evaluate("document.querySelectorAll('.memory-grid button')[0].click()");
+  await keyboardActivate(".student-game-card button","Turn cards back");
+  await poll(()=>evaluate("document.querySelectorAll('.memory-grid button:not(:disabled)').length===12"),"explicit memory clear");
+  await auditExpanded("memory-voluntary-clear",".student-game-card",12);
   console.log("PASS Tic Tac Toe labels/reset and Memory Match reset during reveal");
   await click(".game-picker-grid button","Rock Paper Scissors");
   await click(".student-game-card button strong","Rock");
@@ -679,6 +709,14 @@ try {
     await openMemberSettings();
     await click(".af-member-settings-page button","Back to my activity");
     await poll(()=>evaluate("[...document.querySelectorAll('.student-game-card button')].some(b=>b.textContent.trim()==='Start'&&!b.disabled)"),game+" paused by settings");
+    await click(".student-game-card button","Start");
+    try{
+      await evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'))");
+      await poll(()=>evaluate("[...document.querySelectorAll('.student-game-card button')].some(b=>b.textContent.trim()==='Start')"),game+" paused when hidden");
+    }finally{
+      await evaluate("delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'))");
+    }
+    await poll(()=>evaluate("[...document.querySelectorAll('.student-game-card button')].some(b=>b.textContent.trim()==='Start'&&!b.disabled)"),game+" stays paused after visibility recovery");
     await click(".student-game-card button","Reset");
   }
   console.log("PASS representatives of all eight games including timed-game settings pause");
@@ -1346,6 +1384,14 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.first-then-main .visual-support,.detail-panel .emoji-picker-trigger,.detail-panel .timer-button').length"),0);
   assert.equal(await evaluate("document.querySelectorAll('.detail-panel .prompt-select-label select').length"),3);
   await auditExpanded("first-then-accessible",".first-then-workspace",5);
+  await click(".workflow-tabs button","Play");
+  await click(".game-picker-grid button","Memory Match");
+  await evaluate("document.querySelector('.memory-grid button').click()");
+  await poll(()=>evaluate("document.querySelector('.memory-grid button').classList.contains('is-shown')"),"words-only memory revealed");
+  assert.match(await evaluate("document.querySelector('.memory-grid button').textContent"),/^(Star|Heart|Sun|Moon|Music|Apple)$/);
+  await auditExpanded("memory-words-only",".student-game-card",12);
+  await click(".student-game-card button","Turn cards back");
+
   // Start the guided forms scenario, preserving sandbox isolation.
   await resize(1440,900);
   await chooseScenario("forms");
@@ -1653,6 +1699,24 @@ try {
   await keyboardActivate(".documentation-panel button","Go to copy & downloads");
   assert.equal(await evaluate("document.activeElement.textContent"),"Copy-ready summary");
   await auditExpanded("staff-daily-note-missing-evidence",".documentation-panel",8);
+  await keyboardActivate(".documentation-panel button","Back to documentation date");
+  assert.equal(await evaluate("document.activeElement===document.querySelector('.documentation-panel input[type=date]')"),true);
+  const printed=await evaluate(`(()=>{const original=window.print;let text;try{
+    window.print=()=>{text=document.querySelector('.af-text-report-print')?.textContent;};
+    [...document.querySelectorAll('.documentation-panel button')].find(b=>b.textContent==='Print daily note').click();
+    return {text,preview:document.querySelector('.documentation-panel textarea[readonly]').value};
+  }finally{window.print=original;window.dispatchEvent(new Event('afterprint'));}})()`);
+  assert.equal(printed.text,printed.preview);
+  assert.match(printed.text,/No saved daily note for this date/);
+  const noteReceipt=await evaluate(`(async()=>{const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;let captured;
+    try{URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob)};
+      HTMLAnchorElement.prototype.click=function(){};
+      [...document.querySelectorAll('.documentation-panel button')].find(b=>b.textContent==='Download note provenance CSV').click();
+      return await captured.text();
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=anchorClick;}
+  })()`);
+  assert.match(noteReceipt,/last_recorded_update_utc/);
+  assert.match(noteReceipt,/"2000-01-05",.*"no",""$/);
   const dateSupportDownload=await evaluate(`(async()=>{
     const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;
     let captured,filename;
@@ -1677,6 +1741,14 @@ try {
   await keyboardActivate(".handoff-report-panel button","Go to reviewer");
   assert.ok(await evaluate("document.activeElement===document.querySelector('.af-handoff-reviewer')"));
   assert.match(await evaluate("document.querySelector('.handoff-report-panel pre').textContent"),/Selected-date support events:/);
+  const printableHandoff=await evaluate(`(()=>{const original=window.print;const preview=document.querySelector('.handoff-report-panel .weekly-report-details pre').textContent;let printed;
+    try{window.print=()=>{printed=document.querySelector('.af-text-report-print')?.textContent};
+      [...document.querySelectorAll('.handoff-report-panel button')].find(b=>b.textContent==='Print handoff').click();
+      return {preview,printed};
+    }finally{window.print=original;window.dispatchEvent(new Event('afterprint'));}
+  })()`);
+  assert.equal(printableHandoff.printed,printableHandoff.preview);
+  assert.match(printableHandoff.printed,/Note evidence:/);
   await auditExpanded("staff-handoff-review-shortcuts",".handoff-report-panel",4);
   await auditExpanded("handoff",".handoff-report-panel",1);
   await resize(390,844);

@@ -569,6 +569,7 @@ function MemoryMatchGame({suspended=false,visuals=true}) {
         })}
       </div>
 
+      <button type="button" className="secondary-button" disabled={suspended} onClick={()=>{cancelReveal();setSelectedCardIds([]);setInterrupted(true);}}>Turn cards back</button>
       <button type="button" className="secondary-button" onClick={reset}>
         New cards
       </button>
