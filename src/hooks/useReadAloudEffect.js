@@ -16,14 +16,18 @@ export function useReadAloudEffect(textToSpeechEnabled,scope) {
     }
 
     function handleReadClick(event) {
+      if(document.visibilityState==="hidden")return;
       if(event.target.closest?.("[data-explicit-speech]"))return;
       const text = getReadableText(event.target);
       speakText(text, 0.9,owner.current);
     }
 
+    const stopWhenHidden=()=>{if(document.visibilityState==="hidden")memberSpeech.stop(owner.current);};
+    document.addEventListener("visibilitychange",stopWhenHidden);
     document.addEventListener("click", handleReadClick, true);
 
     return () => {
+      document.removeEventListener("visibilitychange",stopWhenHidden);
       document.removeEventListener("click", handleReadClick, true);
       memberSpeech.stop(owner.current);
     };

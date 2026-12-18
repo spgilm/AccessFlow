@@ -13,14 +13,15 @@ import TryAgainLaterQueuePanel from "./TryAgainLaterQueuePanel.jsx";
 import GoalSupportRecommendationsPanel from "./GoalSupportRecommendationsPanel.jsx";
 import ToolGroup from "../../shared/ToolGroup.jsx";
 
-export default function StaffReportsScreen({documentationDate,onDocumentationDateChange,selectedProfileId,selectedProfile,reviewContext,onSaveHandoffReview,handoffReport,onDownloadHandoffReport,weeklyProgressSummary,weeklyProgressReport,onDownloadWeeklyReport,lifeSkillsSettings,aboutMeProfile,supportEvents,activities,supportObservations,progressGoals,onOpenForms}){
+export default function StaffReportsScreen({documentationDate,onDocumentationDateChange,selectedProfileId,selectedProfile,reviewContext,onSaveHandoffReview,handoffReport,onDownloadHandoffReport,weeklyProgressSummary,weeklyProgressReport,onDownloadWeeklyReport,onDownloadWeeklyDailyCsv,onDownloadWeeklySupportCsv,onOpenNotes,lifeSkillsSettings,aboutMeProfile,supportEvents,activities,supportObservations,progressGoals,onOpenForms}){
  return (
  <section className="staff-tab-screen" aria-labelledby="staff-reports-heading">
     <div className="focus-header compact-focus-header">
       <p className="eyebrow">Reports</p>
-      <h2 id="staff-reports-heading">Patterns and handoffs</h2>
+      <h2 id="staff-reports-heading" tabIndex={-1}>Patterns and handoffs</h2>
       <p>Review weekly progress, support patterns, readiness, communication history, and handoff summaries.</p>
-      <button type="button" className="secondary-button" onClick={()=>{const heading=document.getElementById("weekly-progress-heading"); if(heading){heading.closest("details")?.setAttribute("open",""); heading.focus();}}}>Go to weekly progress</button>
+      <div className="row-actions"><button type="button" className="secondary-button" onClick={onOpenNotes}>Edit daily note for selected date</button>
+      <button type="button" className="secondary-button" onClick={()=>{const heading=document.getElementById("weekly-progress-heading"); if(heading){heading.closest("details")?.setAttribute("open",""); heading.focus();}}}>Go to weekly progress</button></div>
     </div>
 
     <ToolGroup staff
@@ -44,6 +45,8 @@ export default function StaffReportsScreen({documentationDate,onDocumentationDat
         summary={weeklyProgressSummary}
         report={weeklyProgressReport}
         onDownloadWeeklyReport={onDownloadWeeklyReport}
+        onDownloadWeeklyDailyCsv={onDownloadWeeklyDailyCsv}
+        onDownloadWeeklySupportCsv={onDownloadWeeklySupportCsv}
       />
 
       <CaregiverHandoffPanel
@@ -59,7 +62,7 @@ export default function StaffReportsScreen({documentationDate,onDocumentationDat
 
     <ToolGroup staff
       title="Communication and support patterns"
-      description="Communication history, activity support patterns, readiness, and recommendations"
+      description="All saved history and current activity context; not filtered by the handoff date"
     >
       <CommunicationHistoryPanel supportEvents={supportEvents} />
 

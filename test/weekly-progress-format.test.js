@@ -124,3 +124,29 @@ test("prompt CSV and summary use the same included rows with no phantom or later
   const empty=buildWeeklyPromptLevelCsv(buildWeeklyProgressSummary(null,"2026-12-17"));
   assert.equal(empty,'"Date","Activity","Step","Prompt Level"');
 });
+
+import {buildWeeklyDailyEvidenceCsv,buildWeeklySupportEventCsv} from "../src/utils/staffExportHelpers.js";
+import {projectDailyDocumentation} from "../src/utils/dailyDocumentation.js";
+test("weekly evidence CSV has only included days and exactly reconciles daily receipts",()=>{
+ const profile=sample(),summary=buildWeeklyProgressSummary(profile,"2026-12-17");
+ const rows=buildWeeklyDailyEvidenceCsv(summary).split("\n");
+ assert.equal(rows.length,5);
+ const sum=[0,0,0,0,0];
+ for(let i=0;i<summary.includedDateKeys.length;i++){
+  const date=summary.includedDateKeys[i],receipt=projectDailyDocumentation(profile,date).evidenceCsv.split("\n")[1];
+  assert.equal(rows[i+1],receipt.replace(',"Fictional member"',''));
+  const cells=rows[i+1].slice(1,-1).split('","');
+  [2,3,5,6,8].forEach((index,j)=>sum[j]+=Number(cells[index]));
+ }
+ assert.deepEqual(sum,[2,1,2,1,3]);
+ assert.doesNotMatch(rows.join("\n"),/2026-12-19|2026-12-13/);
+});
+test("weekly support CSV preserves explicit date precedence and exact selected event count",()=>{
+ const summary=buildWeeklyProgressSummary(sample(),"2026-12-17");
+ const rows=buildWeeklySupportEventCsv(summary).split("\n");
+ assert.equal(rows.length,1+summary.supportEvents.length);
+ assert.match(rows[1],/"2026-12-14","","","Declined",""/);
+ assert.match(rows[2],/"2026-12-17","2026-12-19T/);
+ assert.match(rows[3],/"2026-12-15","2026-12-15T/);
+ assert.doesNotMatch(rows.join("\n"),/"Later"|"Prior week"/);
+});

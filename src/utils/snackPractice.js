@@ -10,10 +10,14 @@ export const initialSnackPractice=()=>({step:0,food:null,drink:null});
 export function snackPracticeAction(state,action){
  if(action?.type==='reset')return initialSnackPractice();
  if(action?.type==='next')return {...state,step:Math.min(snackPracticeSteps.length,state.step+1)};
+ if(action?.type==='skip'){
+  const step=snackPracticeSteps[state.step];
+  return step?{...state,[step.id]:null,step:state.step+1}:state;
+ }
  if(action?.type==='back')return {...state,step:Math.max(0,state.step-1)};
  if(action?.type==='choose'){
   const step=snackPracticeSteps[state.step];
-  if(step?.options.some(option=>option.id===action.id))return {...state,[step.id]:action.id};
+  if(step?.options.some(option=>option.id===action.id))return {...state,[step.id]:state[step.id]===action.id?null:action.id};
  }
  return state;
 }

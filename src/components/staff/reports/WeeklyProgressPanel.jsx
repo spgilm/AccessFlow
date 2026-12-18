@@ -10,6 +10,7 @@ export default function WeeklyProgressPanel({
   summary,
   report,
   onDownloadWeeklyReport,
+  onDownloadWeeklyDailyCsv,onDownloadWeeklySupportCsv,
 }) {
   const supportEntries = Object.entries(summary.supportCounts);
   const promptEntries = Object.entries(summary.promptCounts);
@@ -26,9 +27,11 @@ export default function WeeklyProgressPanel({
           <p className="field-help">Saved schedule days: {summary.recordedDays}/{summary.includedDateKeys.length}. Later saved schedule days excluded: {summary.laterSavedDays}. Current saved records, not an as-of snapshot.</p>
         </div>
 
-        <button type="button" className="secondary-button" onClick={onDownloadWeeklyReport}>
-          Download weekly report
-        </button>
+        <div className="row-actions">
+          <button type="button" className="secondary-button" onClick={onDownloadWeeklyReport}>Download weekly report</button>
+          <button type="button" className="secondary-button" onClick={onDownloadWeeklyDailyCsv}>Download weekly daily-evidence CSV</button>
+          <button type="button" className="secondary-button" onClick={onDownloadWeeklySupportCsv}>Download weekly support CSV</button>
+        </div>
       </div>
 
       <div className="weekly-stat-grid">

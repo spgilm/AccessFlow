@@ -22,7 +22,12 @@ export default function StudentChoiceBoard({
   suspended=false,
 }) {
   const speechOwner=useRef(Symbol("AAC message"));
-  useEffect(()=>()=>{memberSpeech.stop(speechOwner.current);},[suspended]);
+  useEffect(()=>{
+    const stop=()=>memberSpeech.stop(speechOwner.current);
+    const hidden=()=>{if(document.visibilityState==="hidden")stop();};
+    document.addEventListener("visibilitychange",hidden);
+    return ()=>{document.removeEventListener("visibilitychange",hidden);stop();};
+  },[suspended]);
   const safeBoardItems = Array.isArray(boardItems) ? boardItems : [];
   const safeLibraryItems = Array.isArray(libraryItems) ? libraryItems : [];
   const [activeCategory, setActiveCategory] = useState("core");

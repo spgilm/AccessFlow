@@ -3,7 +3,8 @@
  *
  * Builds CSV/text payloads used by Staff Mode export actions.
  */
-import { getTodayDateKey } from "./documentationHelpers.js";
+import {recordDateKey} from "./datedReview.js";
+import { getTodayDateKey,recordingTimeUtc } from "./documentationHelpers.js";
 
 function csvEscape(value) {
   return `"${String(value ?? "").replace(/"/g, '""')}"`;
@@ -59,6 +60,30 @@ export function buildPromptLevelCsv(weekDateKeys, selectedProfile, getScheduleFo
 /** Export exactly the recorded prompt rows represented by the weekly summary. */
 export function buildWeeklyPromptLevelCsv(summary) {
   return buildPromptLevelCsv(summary.includedDateKeys, null, (_profile, date) => summary.activitiesByDate[date]);
+}
+
+/** Included day rows reconcile weekly and daily evidence without using editable fallback. */
+export function buildWeeklyDailyEvidenceCsv(summary){
+  const counts=new Map();
+  for(const event of summary.supportEvents){
+    const key=recordDateKey(event);counts.set(key,(counts.get(key)??0)+1);
+  }
+  return rowsToCsv([
+    ["date","schedule_state","activities","completed_activities","activity_percent","steps","completed_steps","step_percent","support_events"],
+    ...summary.dailyStats.filter(day=>day.included).map(day=>{
+      const s=day.stats;
+      return [day.dateKey,!day.recorded?"missing":s.totalActivities?"recorded":"empty",
+        s.totalActivities,s.completedActivities,s.totalActivities?s.activityPercent:"",
+        s.totalSteps,s.completedSteps,s.totalSteps?s.stepPercent:"",counts.get(day.dateKey)??0];
+    }),
+  ]);
+}
+/** Exact included support rows in saved order; explicit calendar scope and UTC recording time. */
+export function buildWeeklySupportEventCsv(summary){
+  return rowsToCsv([
+    ["selected_date","recording_time_utc","type","label","activity"],
+    ...summary.supportEvents.map(event=>[recordDateKey(event),recordingTimeUtc(event)??"",event.type??"",event.label||event.type||"Event",event.activityLabel??""]),
+  ]);
 }
 
 export function buildSingleProfileExportPayload(selectedProfile) {

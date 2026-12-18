@@ -6,6 +6,8 @@ import EmojiPickerButton from "../../shared/EmojiPickerButton.jsx";
 import TimerButton from "../../shared/TimerButton.jsx";
 import {taskRecoveryEvent} from "../../../utils/taskRecovery.js";
 import MemberIllustration from "../MemberIllustration.jsx";
+import {usePresentationSuspended} from "../../../hooks/usePresentationSuspended.js";
+import {isPresentationHidden} from "../../../utils/presentationVisibility.js";
 import {memberSpeech} from "../../../utils/memberSpeech.js";
 import MemberScene from "../MemberScene.jsx";
 
@@ -35,6 +37,7 @@ export default function StudentInlineSteps({
 }) {
   const [view,setView]=useState(null);
   const panelRef=useRef(null),boundaryFocus=useRef(null);
+  const speechBlocked=usePresentationSuspended(panelRef,suspended,activity?.id);
   const preferences=memberStepPreferences(displaySettings);
   const activeView=view?.activityId===activity?.id?view:null;
   const single=Boolean(activity&&(activeView?.single??preferences.single));
@@ -53,9 +56,9 @@ export default function StudentInlineSteps({
   const [speechStatus,setSpeechStatus]=useState("");
   const ownedSpeech=useRef(Symbol("step instructions"));
   function stopSpeech(){memberSpeech.stop(ownedSpeech.current);}
-  useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech,suspended]);
+  useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech,speechBlocked]);
   function speakStep(){
-    if(suspended)return;
+    if(speechBlocked||isPresentationHidden(panelRef.current))return;
     const text=stepSpeechText(activity?.steps?.[index]);
     const status={reading:"Reading step.",finished:"Finished reading.",interrupted:"Reading interrupted. You can repeat the step.",error:"Could not read this step. You can try again or ask for help."};
     if(!memberSpeech.speak(ownedSpeech.current,text,{onStatus:value=>setSpeechStatus(status[value])}))

@@ -534,6 +534,43 @@ try {
   await click(".af-practice-choices button","In a laundry basket");
   await poll(()=>evaluate("document.querySelector('.af-practice-question [role=status]').textContent.includes('keep dirty clothes together')"),"laundry practice feedback");
   await click(".af-practice-actions button","Stop practice");
+  // Optional practice speech: use an isolated synthetic engine, never audible output.
+  await openMemberSettings();
+  const spokenPref="(()=>[...document.querySelectorAll('.af-settings-options button')].find(b=>b.textContent.includes('Offer read step button')))()";
+  const wasSpoken=await evaluate(spokenPref+".getAttribute('aria-pressed')==='true'");
+  if(!wasSpoken)await evaluate(spokenPref+".click()");
+  await click(".af-member-settings-page button","Back to my activity");
+  await evaluate("document.querySelector('.af-member-practice').open=true");
+  await click(".af-practice-topics button","Plan a snack");
+  await poll(()=>evaluate("Boolean(document.querySelector('.af-practice-speech button:not([disabled])'))"),"optional prompt reader enabled");
+  await evaluate(`(()=>{const oldEngine=Object.getOwnPropertyDescriptor(window,"speechSynthesis"),oldUtterance=Object.getOwnPropertyDescriptor(window,"SpeechSynthesisUtterance");
+    const probe={spoken:[],cancelled:0,oldEngine,oldUtterance};
+    window.__practiceSpeechProbe=probe;
+    Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{speak:u=>probe.spoken.push(u.text),cancel:()=>probe.cancelled++}});
+    Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:class{constructor(text){this.text=text;}}});
+  })()`);
+  try{
+    await keyboardActivate(".af-practice-speech button","Read prompt");
+    await poll(()=>evaluate("window.__practiceSpeechProbe.spoken.length===1"),"explicit practice prompt spoken once");
+    assert.match(await evaluate("window.__practiceSpeechProbe.spoken[0]"),/Choose a snack.*Apple.*Bread/);
+    await evaluate("document.querySelector('.af-member-practice').open=false");
+    await poll(()=>evaluate("window.__practiceSpeechProbe.cancelled===1&&document.querySelector('.af-practice-speech button').disabled"),"closed disclosure cancels prompt");
+    await evaluate("document.querySelector('.af-member-practice').open=true");
+    await poll(()=>evaluate("!document.querySelector('.af-practice-speech button').disabled"),"reopened practice prompt available");
+    assert.equal(await evaluate("window.__practiceSpeechProbe.spoken.length"),1);
+    await auditExpanded("member-practice-optional-speech",".af-snack-practice",6);
+    await click(".af-snack-choices button","Apple");
+    await keyboardActivate(".af-snack-practice button","Skip this step");
+    await click(".af-snack-practice button","Next step");
+    assert.equal(await evaluate("document.querySelector('.af-snack-result dd').textContent"),"Not chosen");
+    await click(".af-snack-practice button","Stop practice");
+  }finally{
+    await evaluate(`(()=>{const p=window.__practiceSpeechProbe;
+      for(const [name,descriptor] of [["speechSynthesis",p.oldEngine],["SpeechSynthesisUtterance",p.oldUtterance]]){if(descriptor)Object.defineProperty(window,name,descriptor);else delete window[name];}
+      delete window.__practiceSpeechProbe;
+    })()`);
+  }
+  if(!wasSpoken){await openMemberSettings();await evaluate(spokenPref+".click()");await click(".af-member-settings-page button","Back to my activity");}
   await evaluate("document.querySelector('.af-member-practice').open=false");
   assert.equal(await evaluate("document.querySelectorAll('.game-picker-grid button .af-member-illustration svg').length"),8,"all game tiles have illustrations");
   await auditExpanded("member-game-navigation",".game-picker-grid",8);
@@ -887,6 +924,18 @@ try {
   await evaluate("Array.from(document.querySelectorAll('.student-help-screen details')).forEach(e=>e.open=true)");
   assert.equal(await evaluate("document.querySelectorAll('.decision-support-panel [aria-label=\\\"Other ways to respond\\\"] button').length"),3);
   await auditExpanded("member-decision-autonomy",".decision-support-panel",5);
+  const transitionTimer=".transition-support-panel .timer-button";
+  await poll(()=>evaluate("Boolean(document.querySelector("+JSON.stringify(transitionTimer)+")&&!document.querySelector("+JSON.stringify(transitionTimer)+").disabled)"),"open transition timer");
+  await evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").click()");
+  await poll(()=>evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").classList.contains('is-running')"),"transition timer starts");
+  await evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").closest('details').open=false");
+  await poll(()=>evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").disabled&&!document.querySelector("+JSON.stringify(transitionTimer)+").classList.contains('is-running')"),"closed transition disclosure pauses timer");
+  const transitionPaused=await evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").getAttribute('aria-label')");
+  await evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").closest('details').open=true");
+  await poll(()=>evaluate("!document.querySelector("+JSON.stringify(transitionTimer)+").disabled"),"transition timer available after disclosure opens");
+  assert.equal(await evaluate("document.querySelector("+JSON.stringify(transitionTimer)+").getAttribute('aria-label')"),transitionPaused);
+  await auditExpanded("member-transition-timer-disclosure",".transition-support-panel",5);
+
   await click(".workflow-tabs button","Calm");
   await poll(()=>evaluate("Boolean(document.querySelector('.regulation-pathway-panel'))"),"voluntary regulation panel");
   await auditExpanded("member-direct-calm",".calm-screen-panel",8);
@@ -1550,6 +1599,24 @@ try {
   assert.match(missingWeek,/No saved schedule/);
   assert.doesNotMatch(missingWeek,/0% complete/);
   await auditExpanded("staff-weekly-progress-no-records",".weekly-progress-panel",2);
+  const weeklyExport=await evaluate(`(async()=>{
+    const create=URL.createObjectURL,anchorClick=HTMLAnchorElement.prototype.click;
+    let captured,filename;
+    try{
+      URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob)};
+      HTMLAnchorElement.prototype.click=function(){filename=this.download};
+      [...document.querySelectorAll('.weekly-progress-panel button')].find(b=>b.textContent==='Download weekly daily-evidence CSV').click();
+      return {text:await captured.text(),filename};
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=anchorClick}
+  })()`);
+  assert.match(weeklyExport.filename,/through-2000-01-05-daily-evidence\.csv$/);
+  assert.deepEqual(weeklyExport.text.split("\n").slice(1),["2000-01-03","2000-01-04","2000-01-05"].map(day=>'"'+day+'","missing","0","0","","0","0","","0"'));
+  await keyboardActivate(".af-staff-content button","Edit daily note for selected date");
+  await poll(()=>evaluate("document.activeElement?.id==='staff-notes-heading'&&document.querySelector('.documentation-panel input[type=date]')?.value==='2000-01-05'"),"reports to same-date daily note with heading focus");
+  await keyboardActivate(".af-staff-content button","View reports for selected date");
+  await poll(()=>evaluate("document.activeElement?.id==='staff-reports-heading'&&document.querySelector('.weekly-progress-panel pre')?.textContent.includes('Records through: 2000-01-05')"),"daily note to same-date reports with heading focus");
+  await auditExpanded("staff-dated-workflow-shortcuts",".af-staff-content .focus-header",2);
+
   await setInput(".staff-tool-group-body input[type=date]",reportDate);
   await poll(()=>evaluate(`document.querySelector('.weekly-progress-panel pre')?.textContent.includes(${JSON.stringify("Records through: "+reportDate)})`),"restore selected report date");
   console.log("PASS weekly report cutoff and missing evidence without editable schedule fallback");

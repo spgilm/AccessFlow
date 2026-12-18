@@ -1,6 +1,6 @@
 /** Staff workspace composition root. Receives shared records and mutation callbacks from App. Owns route, fictional assignment/training state and quick-action preferences. Local roles are presentation choices, not server authorization. */
 import StaffReportsScreen from "./reports/StaffReportsScreen.jsx";
-import { useMemo,useState } from "react";
+import { useMemo,useState,useRef,useEffect } from "react";
 import {emptyTraining,normalizeTraining,sampleModule} from "../../utils/training.js";
 import StaffNavigation from "./StaffNavigation.jsx";
 import TrainingPanel from "./training/TrainingPanel.jsx";
@@ -165,6 +165,7 @@ export default function StaffView({
   onUpdateGoal,
   onDeleteGoal,
   onDownloadWeeklyReport,
+  onDownloadWeeklyDailyCsv,onDownloadWeeklySupportCsv,
   onUpdateTransitionSettings,
   onUpdateReinforcementSettings,
   onUpdateRegulationPlan,
@@ -234,6 +235,14 @@ export default function StaffView({
   const [landingPreferences,setLandingPreferences]=useLocalStorage("staff-landing-v1",defaultStaffLanding);
 /** Only fictional scenarios select a landing page; authenticated starts on dashboard. */
   const [activeStaffTab, setActiveStaffTab] = useState(()=>deploymentMode==="demo"?(demoSeed?.scenario.staffPage??resolveStaffLanding(landingPreferences,rolePermissions?.activeRole)):"dashboard");
+
+  const workflowFocus=useRef(null);
+  function navigateWorkflow(route,id){workflowFocus.current=id;setActiveStaffTab(route);}
+  useEffect(()=>{
+    const id=workflowFocus.current;if(!id)return;
+    const target=document.getElementById(id);if(!target)return;
+    workflowFocus.current=null;target.focus();
+  },[activeStaffTab]);
 
   return (
     <div className="staff-view af-staff-workspace">
@@ -561,8 +570,9 @@ export default function StaffView({
   <section className="staff-tab-screen" aria-labelledby="staff-notes-heading">
     <div className="focus-header compact-focus-header">
       <p className="eyebrow">Notes</p>
-      <h2 id="staff-notes-heading">Daily documentation</h2>
+      <h2 id="staff-notes-heading" tabIndex={-1}>Daily documentation</h2>
       <p>Write daily notes, capture session observations and review goals. Use Residential care or Forms & tracking for quantitative records.</p>
+      <button type="button" className="secondary-button" onClick={()=>navigateWorkflow("reports","staff-reports-heading")}>View reports for selected date</button>
     </div>
 
     <ToolGroup staff
@@ -630,7 +640,7 @@ export default function StaffView({
 {activeStaffTab === "bedchecks" ? <UnitBedChecks profiles={profiles} onSave={onSaveUnitNight} onSaveRoster={onSaveUnitRoster} onRecord={onRecordUnitCheck} initialDate={demoSeed?.bedCheckDate}/> : null}
 {activeStaffTab === "forms" ? (
   <section className="staff-tab-screen" aria-labelledby="staff-forms-heading">
-    <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading">Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>
+    <div className="focus-header"><p className="eyebrow">Daily work</p><h2 id="staff-forms-heading" tabIndex={-1}>Forms & tracking</h2><p>Record structured observations, measurements and event data.</p></div>
     <ToolGroup staff title="Conditional documentation forms" description="Complete or design a form" defaultOpen>
       <ConditionalFormsPanel key={selectedProfileId} profile={selectedProfile} onSaveSubmission={onSaveSubmission} onUpdateFormWorkspace={onUpdateFormWorkspace} reviewContext={reviewContext} />
     </ToolGroup>
@@ -651,13 +661,16 @@ export default function StaffView({
  weeklyProgressSummary={weeklyProgressSummary}
  weeklyProgressReport={weeklyProgressReport}
  onDownloadWeeklyReport={onDownloadWeeklyReport}
+ onDownloadWeeklyDailyCsv={onDownloadWeeklyDailyCsv}
+ onDownloadWeeklySupportCsv={onDownloadWeeklySupportCsv}
+ onOpenNotes={()=>navigateWorkflow("notes","staff-notes-heading")}
  lifeSkillsSettings={lifeSkillsSettings}
  aboutMeProfile={aboutMeProfile}
  supportEvents={supportEvents}
  activities={activities}
  supportObservations={supportObservations}
  progressGoals={progressGoals}
- onOpenForms={()=>setActiveStaffTab("forms")}
+ onOpenForms={()=>navigateWorkflow("forms","staff-forms-heading")}
 /> : null}
 
 {activeStaffTab === "save" ? (

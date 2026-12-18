@@ -409,3 +409,9 @@
 .af-shell .student-flow .af-transition-cue {display:block;width:clamp(3rem,12vw,5rem);max-width:100%;height:3.5rem;margin:.25rem auto;object-fit:contain}
 .af-shell .student-flow .af-transition-cue :is(img,svg) {width:100%;height:100%;object-fit:contain}
 .af-shell .student-flow .af-break-cue {width:2.5rem;height:2.5rem;flex:none;max-width:100%}
+
+/* Optional illustrated question context, with the same text in words-only mode. */
+.af-shell .student-flow .af-practice-prompt {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;min-width:0}
+.af-shell .student-flow .af-practice-prompt .af-member-illustration {width:4rem;height:4rem;flex:none}
+.af-shell .student-flow .af-practice-prompt p {flex:1 1 12rem;min-width:0;margin:0}
+.af-shell .student-flow .af-practice-speech {margin:.5rem 0;align-items:center}

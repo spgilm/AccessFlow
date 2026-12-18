@@ -525,6 +525,7 @@ const {
 
 const {
   handleDownloadWeeklyReport,
+  handleDownloadWeeklyDailyCsv,handleDownloadWeeklySupportCsv,
   handleDownloadHandoffReport,
   handleDownloadNormalizedExport,
   handleDownloadGoalCsv,
@@ -775,6 +776,8 @@ const {
           onUpdateGoal={handleUpdateGoal}
           onDeleteGoal={handleDeleteGoal}
           onDownloadWeeklyReport={handleDownloadWeeklyReport}
+          onDownloadWeeklyDailyCsv={handleDownloadWeeklyDailyCsv}
+          onDownloadWeeklySupportCsv={handleDownloadWeeklySupportCsv}
           onUpdateTransitionSettings={handleUpdateTransitionSettings}
           onUpdateReinforcementSettings={handleUpdateReinforcementSettings}
           onUpdateRegulationPlan={handleUpdateRegulationPlan}

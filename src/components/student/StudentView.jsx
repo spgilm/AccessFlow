@@ -695,7 +695,7 @@ useEffect(() => {
           </div>
 
           {displaySettings?.showMemberPlayLab!==false?<MemberPlayLab key={profile?.id} displaySettings={displaySettings}/>:null}
-          {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings}/>:null}
+          {displaySettings?.showMemberPractice!==false?<MemberPracticePanel key={profile?.id} displaySettings={displaySettings} suspended={settingsOpen}/>:null}
           <StudentGamesPanel key={profile?.id} displaySettings={displaySettings} suspended={settingsOpen}/>
         </section>
       ) : null}

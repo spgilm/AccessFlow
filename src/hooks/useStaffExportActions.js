@@ -12,6 +12,7 @@ import { buildNormalizedWorkspaceExport } from "../utils/normalizedExport.js";
 import {
   buildGoalCsv,
   buildWeeklyPromptLevelCsv,
+  buildWeeklyDailyEvidenceCsv,buildWeeklySupportEventCsv,
   buildSingleProfileExportPayload,
   buildSingleProfileFilename,
   buildSupportEventCsv,
@@ -38,6 +39,14 @@ export function useStaffExportActions({
     downloadTextFile(`${filename}.txt`, weeklyProgressReport, "text/plain");
     setCopyStatus("Weekly report downloaded.");
   }
+
+  function downloadWeeklyCsv(kind,content){
+    const filename=buildSafeFilename(`accessflow-weekly-${selectedProfile?.name??"profile"}-${weeklyProgressSummary.weekDateKeys[0]}-through-${weeklyProgressSummary.throughDate}-${kind}`);
+    downloadTextFile(filename+".csv",content,"text/csv");
+    setCopyStatus("Weekly CSV downloaded.");
+  }
+  function handleDownloadWeeklyDailyCsv(){downloadWeeklyCsv("daily-evidence",buildWeeklyDailyEvidenceCsv(weeklyProgressSummary));}
+  function handleDownloadWeeklySupportCsv(){downloadWeeklyCsv("support-events",buildWeeklySupportEventCsv(weeklyProgressSummary));}
 
   function handleDownloadHandoffReport() {
     downloadTextFile(
@@ -92,6 +101,7 @@ export function useStaffExportActions({
 
   return {
     handleDownloadWeeklyReport,
+    handleDownloadWeeklyDailyCsv,handleDownloadWeeklySupportCsv,
     handleDownloadHandoffReport,
     handleDownloadNormalizedExport,
     handleDownloadGoalCsv,

@@ -38,3 +38,14 @@ test('member step preferences are profile-scoped boolean changes only',()=>{
  assert.equal(updateMemberAccessPreference(spoken,'a','showSpokenStepInstructions',null),spoken);
  assert.equal(updateMemberAccessPreference(spoken,'a','singleStepByDefault',false)[0].displaySettings.singleStepByDefault,false);
 });
+test("snack skip clears an earlier choice and reselecting toggles it off without changing another step",()=>{
+ let state=snackPracticeAction(initialSnackPractice(),{type:"choose",id:"apple"});
+ state=snackPracticeAction(state,{type:"choose",id:"apple"});
+ assert.equal(state.food,null);
+ state=snackPracticeAction(state,{type:"choose",id:"bread"});
+ state=snackPracticeAction(state,{type:"next"});
+ state=snackPracticeAction(state,{type:"choose",id:"water"});
+ state=snackPracticeAction(state,{type:"skip"});
+ assert.deepEqual(state,{step:2,food:"bread",drink:null});
+ assert.equal(snackPracticeAction(state,{type:"skip"}),state);
+});
