@@ -2,9 +2,23 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 7 candidate (December 18, 2026)
+## Phase 7 validated on non-deploy branch (December 18, 2026)
 
-Non-deploying validation branch. Voluntary illustrated direct wheel choices, interrupted memory reveals, hidden-page and settings lifecycle cleanup for games and music, hidden-page feedback speech cleanup, and dated note save provenance in documentation and handoffs. Projection benchmark retains the original five-sample block and adds a second same-run block and raw samples; no timing threshold or speculative optimization. Verification pending standard GitHub Actions.
+The choice wheel supports voluntary illustrated direct choices and random spins, explicit stop, and cancellation when suspended; unknown choices keep their own labels. Memory reveals clear on suspension without losing completed pairs, and picture names are available to screen readers and words-only users. Timed games and music suspend with settings/page visibility; music returns muted, and feedback speech stops when the page is hidden. Saved daily-note existence and actual last update time, or an explicit unavailable timestamp, are distinguished from the unsaved placeholder in the staff documentation, narrative and handoff. Prior CSV schemas and dated scope remain unchanged. All 15 worlds, eight games and 397 catalog concepts retained.
+
+**Verified source:** `7e967b0b2a13f1bd2468ab4858b19907d17d8dc8`, [CI 50306007518](https://github.com/spgilm/AccessFlow/actions/runs/50306007518), job 155171817818, Node 22.23.5. 381 unit plus nine React render tests passed, zero failures/skips; every one of the 388 prior test names retained, two added. 954 unique populated geometry audits across six viewport sizes, zero panel/document overflow and offending controls; all 942 prior keys retained and 12 new keys for direct wheel choice and resumed memory. Twelve preset and 18 member-page audits and all three build modes passed. Documentation audit passed (44 docs, 472 inventory paths, 347 source modules); screenshot artifact upload skipped. Nine targeted local tests; no duplicate full local suite. Initial [CI 50305628788](https://github.com/spgilm/AccessFlow/actions/runs/50305628788) exposed a 320px rotated-wheel overflow; confined the rotor in a stage-sized wrapper without weakening the assertion. Corrective run fully passed.
+
+| Synthetic projection, 10,000 calls per sample (ms) | Direct median | Cached median |
+| --- | ---: | ---: |
+| Phase 6 | 18.204820 | 0.050616 |
+| Phase 7 initial CI, first block | 23.571606 | 0.080940 |
+| Phase 7 initial CI, repeat block | 23.188917 | 0.080930 |
+| Phase 7 successful CI, first block | 16.164557 | 0.053285 |
+| Phase 7 successful CI, repeat block | 15.392499 | 0.051935 |
+
+The original benchmark block is unchanged; the repeated five-sample block and raw samples are retained in both CI job logs. Initial direct sample 50.136 ms and cached 0.906 ms on first candidate; successful run initial 26.167 ms and 0.483 ms. Successful run repeat direct range 14.331–15.866 ms, cached 0.051718–0.052425 ms. Timing differs substantially across runners despite unchanged projection implementation; an initial-sample effect is visible, but JIT, CPU and scheduler contributions are not isolated. No speedup or regression attributed to code, no speculative optimization and no timing gate. Equality/checksum assertions retained.
+
+Collected heap sequence: 3966732, 4005032, 4013876, 4025220, 4032476 bytes (1.66% within run; end heap +0.053% vs Phase 6). Board route median 33.2/33.4 ms, Add 33.2/33.1 ms, frame-bound measure only. Clean demo entry 658.74 kB, member 200.93 kB, staff 340.41 kB, care 173.27 kB, CSS 239.27 kB; existing chunk warning remains. Browser verification uses synthetic inputs, not actual audible output, physical assistive devices or participant-led evaluation. No deployment, merge or paid service. Next: expand voluntary illustrated play and words-only alternatives, verify hidden-tab and explicit stop/recovery pathways more directly, simplify staff documentation navigation and consolidate provenance across printable/export views while preserving historical integrity.
 
 ## Phase 6 validated on non-deploy branch (December 18, 2026)
 
