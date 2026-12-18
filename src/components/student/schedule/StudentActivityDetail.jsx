@@ -14,6 +14,7 @@ export default function StudentActivityDetail({
   onUpdateStepVisual,
   onUpdateStepPrompt,
   onSupportRequest,
+  suspended=false,
 }) {
   if (!activity) {
     return (
@@ -48,7 +49,7 @@ export default function StudentActivityDetail({
       {shouldShowVisuals(displaySettings)?<div className="af-detail-picture"><MemberScene label={activity.label} visual={activity.visual??activity.emoji}/></div>:null}
       <p className="detail-summary">{activity.summary}</p>
 
-      <StudentInlineSteps activity={activity} displaySettings={displaySettings}
+      <StudentInlineSteps activity={activity} displaySettings={displaySettings} suspended={suspended}
         onToggleStep={onToggleStep} onUpdateStepVisual={onUpdateStepVisual} onUpdateStepPrompt={onUpdateStepPrompt} onSupportRequest={onSupportRequest}
         showPromptControls={displaySettings?.showPromptControls!==false}
         showStepNumbers={displaySettings?.showStepNumbers!==false}

@@ -1,0 +1,33 @@
+/** Read-only daily note projection. One selected date drives the staff preview,
+ * copied/downloaded narrative, activity details and one-row evidence receipt.
+ * Exports describe current saved records, not immutable historical snapshots.
+ */
+import {recordedSchedule,recordsForDay} from "./datedReview.js";
+import {getDailyNote,getCompletionStats,buildActivityBreakdown,buildDailyProgressNote,formatDailySupportEvents} from "./documentationHelpers.js";
+import {buildActivityCsv} from "./exportHelpers.js";
+import {rowsToCsv} from "./staffExportHelpers.js";
+
+/** Preserve the activity CSV's existing columns and zero-row behavior. The
+ * independent date receipt represents missing, empty and populated schedules. */
+export function projectDailyDocumentation(profile,date) {
+  const schedule=recordedSchedule(profile,date);
+  const activities=schedule.activities;
+  const events=recordsForDay(profile?.supportEvents,date);
+  const dailyNote={...getDailyNote(profile,date),date};
+  const stats=getCompletionStats(activities);
+  const scheduleState=!schedule.recorded?"missing":activities.length?"recorded":"empty";
+  const scheduleLabel={
+    missing:"No saved schedule for this date; undated legacy activities excluded",
+    empty:"Saved schedule contains no activities",
+    recorded:"Saved schedule for this date",
+  }[scheduleState];
+  const supportText=formatDailySupportEvents(events);
+  const text=buildDailyProgressNote(profile,activities,dailyNote,events,{stats,scheduleLabel,supportText});
+  const activityCsv=buildActivityCsv(profile,activities,dailyNote,{unavailablePercent:true});
+  const evidenceCsv=rowsToCsv([
+    ["date","profile","schedule_state","activities","completed_activities","activity_percent","steps","completed_steps","step_percent","support_events"],
+    [date,profile?.name??"Selected profile",scheduleState,stats.totalActivities,stats.completedActivities,
+      stats.totalActivities?stats.activityPercent:"",stats.totalSteps,stats.completedSteps,stats.totalSteps?stats.stepPercent:"",events.length],
+  ]);
+  return {date,schedule,events,dailyNote,stats,scheduleState,scheduleLabel,supportText,breakdown:buildActivityBreakdown(activities),text,activityCsv,evidenceCsv};
+}

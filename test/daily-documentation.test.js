@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {projectDailyDocumentation} from "../src/utils/dailyDocumentation.js";
+import {recordDateKey} from "../src/utils/datedReview.js";
+import {buildWeeklyProgressSummary} from "../src/utils/progressDashboard.js";
+
+const date="2026-12-17";
+const activity=(label,completed,steps)=>({label,completed,steps});
+const fixture=()=>({
+ name:'Demo, "Member"',
+ activities:[activity("Editable fallback",true,[])],
+ schedulesByDate:{
+  "2026-12-16":{activities:[]},
+  [date]:{activities:[activity("Library",true,[{label:"Choose a book",completed:true,promptLevel:"Verbal"},{label:"Return book",completed:false}]),activity("Rest",false,[])]},
+  "2026-12-18":{activities:[activity("Later",true,[])]}
+ },
+ documentationByDate:{[date]:{date:"2026-12-18",observation:"Fictional note"}},
+ supportEvents:[{date,label:"Declined",createdAt:"2026-12-18T12:00:00Z"},{date,label:"Asked for help"},{createdAt:"2026-12-17T12:00:00",label:"Legacy"},{date:"2026-12-18",label:"Later"},{createdAt:"invalid",label:"Invalid"},null]
+});
+test("dated daily note, activity CSV and receipt share a single saved schedule and event scope",()=>{
+ const profile=fixture(),before=JSON.stringify(profile),p=projectDailyDocumentation(profile,date);
+ assert.equal(p.dailyNote.date,date);
+ assert.equal(p.scheduleState,"recorded");
+ assert.deepEqual(p.stats,{totalActivities:2,completedActivities:1,totalSteps:2,completedSteps:1,activityPercent:50,stepPercent:50});
+ assert.deepEqual(p.events.map(e=>e.label),["Declined","Asked for help","Legacy"]);
+ assert.match(p.text,/1\/2 activities complete \(50%\)/);
+ assert.match(p.text,/1\/2 task-analysis steps complete \(50%\)/);
+ assert.match(p.text,/Recording time: 2026-12-18T12:00:00.000Z: Declined/);
+ assert.match(p.text,/Recording time: not available: Asked for help/);
+ assert.match(p.text,/Fictional note/);
+ assert.match(p.activityCsv,/"2026-12-17","Demo, ""Member""","Library","complete","1","2","50%"/);
+ assert.match(p.activityCsv,/"Rest","not complete","0","0",""/);
+ assert.match(p.evidenceCsv,/"2026-12-17","Demo, ""Member""","recorded","2","1","50","2","1","50","3"/);
+ assert.doesNotMatch(p.text+p.activityCsv,/Editable fallback|Later|Invalid/);
+ assert.equal(JSON.stringify(profile),before);
+});
+test("missing and saved-empty dates have distinct receipts and no invented percentages",()=>{
+ for(const [day,state] of [["2026-12-15","missing"],["2026-12-16","empty"]]){
+  const p=projectDailyDocumentation(fixture(),day);
+  assert.equal(p.scheduleState,state);
+  assert.equal(p.activityCsv.split("\n").length,1);
+  assert.match(p.evidenceCsv,new RegExp('"'+state+'","0","0","","0","0","","0"'));
+  assert.match(p.text,/no recorded activities/);
+  assert.match(p.text,/no recorded steps/);
+  assert.doesNotMatch(p.text,/0%|Editable fallback/);
+ }
+});
+test("date selection precedence and invalid times agree in daily and weekly reporting",()=>{
+ assert.equal(recordDateKey({date,createdAt:"invalid"}),date);
+ assert.equal(recordDateKey({createdAt:0}),recordDateKey({createdAt:new Date(0).toISOString()}));
+ for(const row of [null,{}, {createdAt:Infinity},{createdAt:1e50},{createdAt:"invalid"}])assert.equal(recordDateKey(row),null);
+ const profile=fixture();
+ assert.deepEqual(buildWeeklyProgressSummary(profile,date).supportEvents,projectDailyDocumentation(profile,date).events);
+});
+test("weekly counts safely preserve labels that coincide with object prototype keys",()=>{
+ const summary=buildWeeklyProgressSummary({schedulesByDate:{[date]:{activities:[activity("Example",false,[{promptLevel:"__proto__"},{promptLevel:"constructor"}])]}},supportEvents:[{date,label:"__proto__"},{date,label:"__proto__"},{date,label:"constructor"}]},date);
+ assert.equal(summary.supportCounts.__proto__,2);
+ assert.equal(summary.supportCounts.constructor,1);
+ assert.equal(summary.promptCounts.__proto__,1);
+ assert.equal(summary.promptCounts.constructor,1);
+ assert.equal(Object.getPrototypeOf(summary.supportCounts),Object.prototype);
+});

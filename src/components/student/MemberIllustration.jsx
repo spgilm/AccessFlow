@@ -4,6 +4,20 @@ import VisualSupport from "../shared/VisualSupport.jsx";
 import {memberVisualArt} from "../../utils/memberIllustration.js";
 // Original simple local pictograms. Decorative because controls retain meaningful text/accessible names.
 const art={
+ backpack:<><path d="M34 20q0-12 14-12t14 12" fill="none" strokeWidth="6"/><rect x="15" y="20" width="66" height="65" rx="18" fill="#8CBDF0"/><rect x="25" y="54" width="46" height="23" rx="8" fill="#D0E6FF"/><path d="M27 43h42M38 64h20" strokeWidth="4"/></>,
+ toothbrush:<><path d="M43 84V35q0-8 8-8t8 8v49" fill="#8BC7F4" strokeWidth="7"/><rect x="33" y="10" width="27" height="23" rx="5" fill="#E1EBFF"/><path d="M38 12v15m7-15v15m7-15v15" strokeWidth="2"/></>,
+ soap:<><rect x="14" y="43" width="68" height="34" rx="16" fill="#F2C1E1"/><path d="M28 54q5-5 15-5" stroke="white" strokeWidth="5"/><circle cx="62" cy="24" r="12" fill="#C5E6FF"/><circle cx="30" cy="30" r="8" fill="#DDF4FF"/></>,
+ shirt:<path d="m10 28 23-13 15 10 15-10 23 13-11 22-12-6v39H33V44l-12 6Z" fill="#98C7F1"/>,
+ pants:<path d="M25 13h46l8 72H55l-7-38-7 38H17z" fill="#8196D7"/>,
+ shoe:<><path d="M21 20h28v27q17 15 29 15 10 2 10 15H8V58q11-11 13-38Z" fill="#E6A7A1"/><path d="M9 69h77M44 45l15-6M51 53l15-6" strokeWidth="4"/></>,
+ sock:<path d="M32 10h31v45q0 10-10 16L31 84q-20 7-25-8-4-15 12-22l14-8z" fill="#B7D5F6"/>,
+ bowl:<><ellipse cx="48" cy="31" rx="36" ry="13" fill="#F8D483"/><path d="M12 31q5 42 36 46t36-46q-13 16-36 16T12 31Z" fill="#86C4F1"/><path d="M22 26q21-7 52 0" stroke="#C38742" strokeWidth="4"/></>,
+ sponge:<><rect x="12" y="23" width="72" height="50" rx="11" fill="#F4D66F"/><rect x="12" y="23" width="72" height="13" rx="5" fill="#83C59A"/>{[24,44,64].map(x=><circle key={x} cx={x} cy="54" r="4" fill="#CFAD4C" stroke="none"/>)}</>,
+ folder:<path d="M10 25h29l9 10h38v45H10z" fill="#F1CF79"/>,
+ door:<><rect x="24" y="11" width="48" height="75" rx="3" fill="#D3A67B"/><circle cx="58" cy="51" r="4" fill="#F6D982"/></>,
+ bottle:<><rect x="35" y="12" width="26" height="17" rx="5" fill="#8BC5F1"/><rect x="22" y="27" width="52" height="57" rx="11" fill="#DEEFFB"/><rect x="28" y="45" width="40" height="23" rx="4" fill="#9BD7B8"/></>,
+ towel:<><rect x="18" y="15" width="60" height="65" rx="8" fill="#C2C1F0"/><path d="M25 27h46M25 68h46" stroke="#796CC3" strokeWidth="5"/></>,
+ lunchbox:<><path d="M35 25V16h26v9" fill="none" strokeWidth="6"/><rect x="11" y="25" width="74" height="54" rx="10" fill="#A3D6BA"/><path d="M11 46h74" strokeWidth="4"/><rect x="41" y="42" width="14" height="10" rx="3" fill="#F8D773"/></>,
  calendar:<><rect x="13" y="19" width="70" height="64" rx="10" fill="#fff"/><path d="M13 38h70V28q0-9-10-9H23q-10 0-10 9z" fill="#F87570"/><path d="M31 12v17M65 12v17" strokeWidth="7"/>{[27,48,69].map(x=>[50,66].map(y=><rect key={x+":"+y} x={x-5} y={y-5} width="10" height="10" rx="2" fill="#82C7F5" stroke="none"/>))}<path d="m69 59 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#F8CE54" strokeWidth="1.5"/></>,
  talk:<><path d="M43 49Q43 32 63 32h9q16 0 16 17v11q0 15-17 15h-5l-10 9 1-12Q43 69 43 54z" fill="#D8F0FF"/><path d="M8 35Q8 16 32 16h15q24 0 24 21v10Q71 64 47 64H33L17 76l3-16Q8 55 8 40z" fill="#4D9EF0"/>{[27,40,53].map(x=><circle key={x} cx={x} cy="40" r="4" fill="white" stroke="none"/>)}</>,
  help:<><circle cx="48" cy="48" r="36" fill="#F9796F"/><path d="m22 23 12 13m28-1 13-12M23 74l13-13m26 0 13 13" stroke="#fff" strokeWidth="15"/><circle cx="48" cy="48" r="19" fill="#fff"/><circle cx="48" cy="48" r="36" fill="none"/></>,

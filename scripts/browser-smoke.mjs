@@ -1074,6 +1074,19 @@ try {
   for(let n=0;n<(boundaryDirection===1?2-movedIndex:movedIndex);n++)await keyboardActivate(".af-step-view-controls button",boundaryDirection===1?"Next step":"Previous step");
   await poll(()=>evaluate("document.activeElement?.classList.contains('step-button')&&Boolean(document.activeElement.closest('li:not([hidden])'))"),"focus moves to current step when navigation becomes disabled");
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
+  const undoIndex=await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)");
+  const currentStep=".inline-step-list li:not([hidden]) .step-button";
+  const beforeMark=await evaluate("document.querySelector('.inline-step-list li:not([hidden]) .step-button').getAttribute('aria-label')");
+  await evaluate("document.querySelector("+JSON.stringify(currentStep)+").focus()");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",text:"\r",unmodifiedText:"\r",windowsVirtualKeyCode:13});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await poll(()=>evaluate("document.querySelector("+JSON.stringify(currentStep)+").getAttribute('aria-label')!=="+JSON.stringify(beforeMark)),"explicit checklist toggle");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.inline-step-list > li')).findIndex(e=>!e.hidden)"),undoIndex);
+  assert.equal(await evaluate("document.activeElement===document.querySelector("+JSON.stringify(currentStep)+")"),true);
+  await evaluate("document.querySelector("+JSON.stringify(currentStep)+").click()");
+  await poll(()=>evaluate("document.querySelector("+JSON.stringify(currentStep)+").getAttribute('aria-label')==="+JSON.stringify(beforeMark)),"undo on same step");
+  assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
+  await auditExpanded("member-single-step-undo",".inline-steps-panel",4);
   await click(".af-step-view-controls button","Show all steps");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
   // Explicit member requests must not toggle checklist completion or change assistance selections.
@@ -1511,6 +1524,22 @@ try {
   await setInput(".staff-tool-group-body input[type=date]",reportDate);
   await poll(()=>evaluate(`document.querySelector('.weekly-progress-panel pre')?.textContent.includes(${JSON.stringify("Records through: "+reportDate)})`),"restore selected report date");
   console.log("PASS weekly report cutoff and missing evidence without editable schedule fallback");
+  await click(".af-staff-nav button","Daily notes");
+  await poll(()=>evaluate("Boolean(document.querySelector('.documentation-panel'))"),"daily note open");
+  await setInput(".documentation-panel input[type=date]","2000-01-05");
+  await poll(()=>evaluate("document.querySelector('.af-documentation-evidence')?.dataset.scheduleState==='missing'"),"missing daily evidence");
+  assert.match(await evaluate("document.querySelector('.documentation-panel textarea[readonly]').value"),/Date: 2000-01-05/);
+  assert.match(await evaluate("document.querySelector('.documentation-panel textarea[readonly]').value"),/no recorded activities/);
+  await keyboardActivate(".documentation-panel button","Go to note fields");
+  assert.ok(await evaluate("document.activeElement===document.querySelector('.documentation-form-grid select')"));
+  await keyboardActivate(".documentation-panel button","Go to copy & downloads");
+  assert.equal(await evaluate("document.activeElement.textContent"),"Copy-ready summary");
+  await auditExpanded("staff-daily-note-missing-evidence",".documentation-panel",8);
+  await setInput(".documentation-panel input[type=date]",reportDate);
+  await poll(()=>evaluate("document.querySelector('.documentation-panel textarea[readonly]').value.includes("+JSON.stringify("Date: "+reportDate)+")"),"restore daily report date");
+  await click(".af-staff-nav button","Reports");
+  await poll(()=>evaluate("Boolean(document.querySelector('.handoff-report-panel pre'))"),"return to dated handoff");
+
   await auditExpanded("handoff",".handoff-report-panel",1);
   await resize(390,844);
   const selectedResidentialMember=await evaluate("document.querySelector('.af-member-picker select').value");

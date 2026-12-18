@@ -11,7 +11,7 @@ const emojiChoices = [
   "🐶", "🐱", "🌳", "☀️", "🌙", "❤️", "👍", "👋", "➡️", "🔔",
 ];
 
-export default function EmojiPickerButton({visual,displayVisual,label,className="",fallback="⭐",onChange,disabled=false}){
+export default function EmojiPickerButton({visual,displayVisual,label,className="",fallback="⭐",onChange,disabled=false,renderVisual}){
   const [isOpen,setIsOpen]=useState(false);
   const [customEmoji,setCustomEmoji]=useState("");
   const pickerId=useId(),dialogRef=useRef(null),triggerRef=useRef(null);
@@ -37,7 +37,7 @@ export default function EmojiPickerButton({visual,displayVisual,label,className=
     <button ref={triggerRef} type="button" className="emoji-picker-trigger"
       onClick={()=>setIsOpen(true)} aria-label={"Change icon for "+label}
       aria-haspopup="dialog" aria-expanded={isOpen} aria-controls={isOpen?pickerId:undefined} disabled={disabled||!onChange}>
-      <VisualSupport visual={shownVisual} className="emoji-picker-visual" fallback={fallback}/>
+      {renderVisual?renderVisual(shownVisual):<VisualSupport visual={shownVisual} className="emoji-picker-visual" fallback={fallback}/>}
     </button>
     {isOpen?<dialog ref={dialogRef} className="emoji-picker-popover" id={pickerId}
       aria-labelledby={pickerId+"-title"} onCancel={event=>{event.preventDefault();closePicker();}}>

@@ -21,8 +21,9 @@ export const presentationScenarios=[
  {id:"training",title:"Staff training & assignments",memberId:"demo-jordan",mode:"staff",staffPage:"training",description:"Review the assigned knowledge check, pass history and renewal interval. Staff assignments show advisory training readiness."}
 ];
 const clone=value=>JSON.parse(JSON.stringify(value));
+const fictionalStepCues=Object.freeze({"Pack bag":"🎒","Choose a book":"📚","Return home":"🏠","Choose breakfast":"🥣","Prepare meal":"🍽️","Clean up":"🧽","Sort clothes":"👕","Load washer":"🧺","Put clothes away":"👕","Put bag away":"🎒","Make list":"📝","Find items":"🛒","Pay":"💵","Choose food":"🍽️","Choose meal":"🍽️"});
 function activity(id,label,emoji,steps,done=0){
- return {id,label,sourceText:label,summary:label,visual:{type:"emoji",value:emoji,altText:label},completed:done===steps.length,steps:steps.map((text,i)=>({id:id+"-step-"+(i+1),label:text,visual:{type:"emoji",value:emoji,altText:text},completed:i<done}))};
+ return {id,label,sourceText:label,summary:label,visual:{type:"emoji",value:emoji,altText:label},completed:done===steps.length,steps:steps.map((text,i)=>({id:id+"-step-"+(i+1),label:text,visual:{type:"emoji",value:fictionalStepCues[text]??emoji,altText:text},completed:i<done}))};
 }
 function profile(id,name,notes,date,now,activities,settings){
  const base=clone(createBlankProfile(name));

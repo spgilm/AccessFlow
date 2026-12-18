@@ -87,8 +87,7 @@ export default function StaffView({
   selectedProfileId,
   templates,
   activities,
-  datedSchedule,
-  datedEvents,
+  dailyDocumentation,
   activityBank,
   choiceBoardItems,
   visualLibrary,
@@ -139,6 +138,7 @@ export default function StaffView({
   onCopyDailyNote,
   onDownloadDailyNote,
   onDownloadActivityCsv,
+  onDownloadDailyEvidenceCsv,
   onExportBackup,
   onImportBackup,
   importPreview,onCancelImport,onConfirmImport,
@@ -569,19 +569,16 @@ export default function StaffView({
       description="Write, copy, and download the daily documentation note"
       defaultOpen
     >
-      {!datedSchedule.recorded?<p className="field-help">No saved schedule exists for this documentation date. Undated legacy activities are not included in this note.</p>:null}
       <DocumentationPanel
-        profile={selectedProfile}
-        activities={datedSchedule.activities}
+        projection={dailyDocumentation}
         documentationDate={documentationDate}
-        dailyNote={dailyNote}
-        supportEvents={datedEvents}
         copyStatus={copyStatus}
         onDocumentationDateChange={onDocumentationDateChange}
         onUpdateDailyNote={onUpdateDailyNote}
         onCopyDailyNote={onCopyDailyNote}
         onDownloadDailyNote={onDownloadDailyNote}
         onDownloadActivityCsv={onDownloadActivityCsv}
+        onDownloadDailyEvidenceCsv={onDownloadDailyEvidenceCsv}
       />
     </ToolGroup>
 

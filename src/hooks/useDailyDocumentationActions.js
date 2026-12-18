@@ -4,20 +4,16 @@
  * Groups daily-note copy/download/update handlers outside App.jsx.
  */
 import {
-  buildDailyProgressNote,
   createBlankDailyNote,
 } from "../utils/documentationHelpers.js";
 import {
-  buildActivityCsv,
   buildSafeFilename,
   downloadTextFile,
 } from "../utils/exportHelpers.js";
 
 export function useDailyDocumentationActions({
   selectedProfile,
-  activities,
-  dailyNote,
-  supportEvents,
+  dailyDocumentation,
   documentationDate,
   updateSelectedProfile,
   clearPortableStatuses,
@@ -45,7 +41,7 @@ export function useDailyDocumentationActions({
   }
 
   async function handleCopyDailyNote() {
-    const text = buildDailyProgressNote(selectedProfile, activities, dailyNote, supportEvents);
+    const text = dailyDocumentation.text;
 
     try {
       if (!navigator.clipboard) {
@@ -61,7 +57,7 @@ export function useDailyDocumentationActions({
 
   function handleDownloadDailyNote() {
     const filename = `${documentationDate}-${buildSafeFilename(selectedProfile?.name)}-accessflow-note.txt`;
-    const content = buildDailyProgressNote(selectedProfile, activities, dailyNote, supportEvents);
+    const content = dailyDocumentation.text;
 
     downloadTextFile(filename, content, "text/plain");
     setCopyStatus("Daily note downloaded.");
@@ -69,10 +65,16 @@ export function useDailyDocumentationActions({
 
   function handleDownloadActivityCsv() {
     const filename = `${documentationDate}-${buildSafeFilename(selectedProfile?.name)}-activity-summary.csv`;
-    const content = buildActivityCsv(selectedProfile, activities, dailyNote);
+    const content = dailyDocumentation.activityCsv;
 
     downloadTextFile(filename, content, "text/csv");
     setCopyStatus("Activity CSV downloaded.");
+  }
+
+  function handleDownloadDailyEvidenceCsv(){
+    const filename=`${documentationDate}-${buildSafeFilename(selectedProfile?.name)}-date-summary.csv`;
+    downloadTextFile(filename,dailyDocumentation.evidenceCsv,"text/csv");
+    setCopyStatus("Date summary CSV downloaded.");
   }
 
   return {
@@ -80,5 +82,6 @@ export function useDailyDocumentationActions({
     handleCopyDailyNote,
     handleDownloadDailyNote,
     handleDownloadActivityCsv,
+    handleDownloadDailyEvidenceCsv,
   };
 }

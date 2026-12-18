@@ -311,6 +311,7 @@ useEffect(() => {
               />
 
               <StudentActivityDetail
+                suspended={settingsOpen}
                 displaySettings={displaySettings}
                 activity={selectedActivity}
                 onClose={onCloseDetail}
@@ -365,6 +366,7 @@ useEffect(() => {
 
                         {isExpanded ? (
                           <StudentInlineSteps
+                            suspended={settingsOpen}
                             displaySettings={displaySettings}
                             activity={activity}
                             onToggleStep={onToggleStep}

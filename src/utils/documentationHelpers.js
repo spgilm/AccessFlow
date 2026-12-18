@@ -78,19 +78,31 @@ export function buildActivityBreakdown(activities) {
     .join("\n");
 }
 
-/** Generate narrative from supplied notes, activities and support events. */
-export function buildDailyProgressNote(profile, activities, dailyNote, supportEvents = []) {
-  const stats = getCompletionStats(activities);
+/** Label recording time explicitly; do not invent an occurrence time. */
+export function formatDailySupportEvents(events) {
+  if(!events.length)return "No support or choice events recorded.";
+  return events.map(event=>{
+    const raw=typeof event.createdAt==="string"?Date.parse(event.createdAt):event.createdAt;
+    const time=Number.isFinite(raw)&&Number.isFinite(new Date(raw).getTime())?new Date(raw).toISOString():"not available";
+    return `- Recording time: ${time}: ${event.label||event.type||"Event"}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`;
+  }).join("\n");
+}
+
+/** Generate narrative from supplied notes, activities and support events.
+ * Optional evidence explicitly distinguishes a missing saved schedule from an empty one. */
+export function buildDailyProgressNote(profile, activities, dailyNote, supportEvents = [], evidence = null) {
+  const stats = evidence?.stats??getCompletionStats(activities);
   const profileName = profile?.name ?? "Selected profile";
 
   return [
     `AccessFlow Daily Progress Note`,
     `Date: ${dailyNote.date}`,
     `Student/Client: ${profileName}`,
+    ...(evidence?[`Schedule evidence: ${evidence.scheduleLabel}.`, "Current saved records; checklist marks do not confirm independent performance. Recording times, when available, are UTC."]:[]),
     ``,
     `Completion Summary:`,
-    `${stats.completedActivities}/${stats.totalActivities} activities complete (${stats.activityPercent}%).`,
-    `${stats.completedSteps}/${stats.totalSteps} task-analysis steps complete (${stats.stepPercent}%).`,
+    `${stats.completedActivities}/${stats.totalActivities} activities complete (${stats.totalActivities===0&&evidence?"no recorded activities":stats.activityPercent+"%"}).`,
+    `${stats.completedSteps}/${stats.totalSteps} task-analysis steps complete (${stats.totalSteps===0&&evidence?"no recorded steps":stats.stepPercent+"%"}).`,
     ``,
     `Activity Breakdown:`,
     buildActivityBreakdown(activities),
@@ -99,11 +111,7 @@ export function buildDailyProgressNote(profile, activities, dailyNote, supportEv
     `Engagement/Participation: ${dailyNote.engagement || "Not recorded"}`,
     ``,
     `Student Support / Choice Events:`,
-    supportEvents.length === 0
-      ? "No support or choice events recorded."
-      : supportEvents
-          .map((event) => `- ${new Date(event.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}: ${event.label}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`)
-          .join("\n"),
+    evidence?.supportText??formatDailySupportEvents(supportEvents),
     ``,
     `Staff Observation:`,
     dailyNote.observation?.trim() || "No observation recorded.",

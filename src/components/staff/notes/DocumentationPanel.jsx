@@ -1,9 +1,5 @@
 /** Dated note editing and generated summary presentation. Explicit changes belong to the selected documentation date; summary is not proof of independence. */
-import {
-  buildActivityBreakdown,
-  buildDailyProgressNote,
-  getCompletionStats,
-} from "../../../utils/documentationHelpers.js";
+import {useRef} from "react";
 
 const promptLevels = [
   "Not recorded",
@@ -28,20 +24,18 @@ const engagementOptions = [
 ];
 
 export default function DocumentationPanel({
-  profile,
-  activities,
+  projection,
   documentationDate,
-  dailyNote,
-  supportEvents = [],
   copyStatus,
   onDocumentationDateChange,
   onUpdateDailyNote,
   onCopyDailyNote,
   onDownloadDailyNote,
   onDownloadActivityCsv,
+  onDownloadDailyEvidenceCsv,
 }) {
-  const stats = getCompletionStats(activities);
-  const progressNote = buildDailyProgressNote(profile, activities, dailyNote, supportEvents);
+  const {stats,dailyNote,scheduleState,scheduleLabel,supportText,breakdown,text}=projection;
+  const fields=useRef(null),exportHeading=useRef(null);
 
   function updateField(field, value) {
     onUpdateDailyNote({
@@ -57,16 +51,22 @@ export default function DocumentationPanel({
         <div>
           <p className="eyebrow">Documentation</p>
           <h2 id="documentation-heading">Daily progress note</h2>
+          <p className="field-help">Selected date: {documentationDate}</p>
+        </div>
+        <div className="row-actions">
+          <button type="button" className="secondary-button" onClick={()=>fields.current?.focus()}>Go to note fields</button>
+          <button type="button" className="secondary-button" onClick={()=>exportHeading.current?.focus()}>Go to copy &amp; downloads</button>
         </div>
       </div>
 
+      <p className="af-documentation-evidence" data-schedule-state={scheduleState} role="status">{scheduleLabel}. Checklist marks do not establish independent performance.</p>
       <div className="documentation-summary-grid">
         <label>
           Documentation date
           <input
             type="date"
             value={documentationDate}
-            onChange={(event) => onDocumentationDateChange(event.target.value)}
+            onChange={(event) => {if(event.target.value)onDocumentationDateChange(event.target.value);}}
           />
         </label>
 
@@ -75,7 +75,7 @@ export default function DocumentationPanel({
           <strong>
             {stats.completedActivities}/{stats.totalActivities}
           </strong>
-          <small>{stats.activityPercent}% complete</small>
+          <small>{stats.totalActivities?stats.activityPercent+"% complete":"No recorded activities"}</small>
         </div>
 
         <div className="documentation-stat-card">
@@ -83,30 +83,24 @@ export default function DocumentationPanel({
           <strong>
             {stats.completedSteps}/{stats.totalSteps}
           </strong>
-          <small>{stats.stepPercent}% complete</small>
+          <small>{stats.totalSteps?stats.stepPercent+"% complete":"No recorded steps"}</small>
         </div>
       </div>
 
       <details className="activity-breakdown-details">
         <summary>Activity completion breakdown</summary>
-        <pre>{buildActivityBreakdown(activities)}</pre>
+        <pre>{breakdown}</pre>
       </details>
 
       <details className="activity-breakdown-details">
-        <summary>Support events today</summary>
-        <pre>
-          {supportEvents.length === 0
-            ? "No support or choice events recorded."
-            : supportEvents
-                .map((event) => `- ${new Date(event.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}: ${event.label}${event.activityLabel ? ` during ${event.activityLabel}` : ""}`)
-                .join("\n")}
-        </pre>
+        <summary>Support events for selected date ({projection.events.length})</summary>
+        <pre>{supportText}</pre>
       </details>
 
       <div className="documentation-form-grid">
         <label>
           Prompt level used
-          <select
+          <select ref={fields}
             value={dailyNote.promptLevel}
             onChange={(event) => updateField("promptLevel", event.target.value)}
           >
@@ -167,7 +161,7 @@ export default function DocumentationPanel({
         <div className="editor-subheader">
           <div>
             <p className="eyebrow">Generated note</p>
-            <h3>Copy-ready summary</h3>
+            <h3 ref={exportHeading} tabIndex={-1}>Copy-ready summary</h3>
           </div>
           <div className="row-actions">
             <button type="button" className="secondary-button" onClick={onCopyDailyNote}>
@@ -179,16 +173,20 @@ export default function DocumentationPanel({
             <button type="button" className="secondary-button" onClick={onDownloadActivityCsv}>
               Download .csv
             </button>
+            <button type="button" className="secondary-button" onClick={onDownloadDailyEvidenceCsv}>
+              Download date summary CSV
+            </button>
           </div>
         </div>
 
+        <p className="field-help">The activity CSV keeps one row per recorded activity. The date summary CSV includes the date, schedule evidence state, totals and support event count even without activity rows.</p>
         {copyStatus ? (
           <p className="copy-status" role="status">
             {copyStatus}
           </p>
         ) : null}
 
-        <textarea readOnly rows="14" value={progressNote} aria-label="Generated daily progress note" />
+        <textarea readOnly rows="14" value={text} aria-label="Generated daily progress note" />
       </div>
     </section>
   );

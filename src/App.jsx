@@ -44,9 +44,10 @@ import { useTemplateActions } from "./hooks/useTemplateActions.js";
 import { useStaffSettingsActions } from "./hooks/useStaffSettingsActions.js";
 import { useFirstThenActions } from "./hooks/useFirstThenActions.js";
 
-import { getDailyNote, getTodayDateKey } from "./utils/documentationHelpers.js";
+import { getTodayDateKey } from "./utils/documentationHelpers.js";
 import { updateProfileScheduleForDate } from "./utils/scheduleDateHelpers.js";
-import {recordedSchedule,recordsForDay} from "./utils/datedReview.js";
+import {recordsForDay} from "./utils/datedReview.js";
+import {projectDailyDocumentation} from "./utils/dailyDocumentation.js";
 import { formatWeeklyProgressReport, buildWeeklyProgressSummary } from "./utils/progressDashboard.js";
 import { createId } from "./utils/formatters.js";
 import {appendCareScheduleRevision} from "./utils/careSchedule.js";
@@ -157,10 +158,11 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
     [activities, selectedActivityId]
   );
 
-  const dailyNote = useMemo(
-    () => getDailyNote(selectedProfile, documentationDate),
-    [selectedProfile, documentationDate]
+  const dailyDocumentation=useMemo(
+    ()=>projectDailyDocumentation(selectedProfile,documentationDate),
+    [selectedProfile,documentationDate]
   );
+  const {dailyNote,schedule:datedSchedule,events:datedEvents}=dailyDocumentation;
 
   const weeklyProgressSummary = useMemo(
     () => buildWeeklyProgressSummary(selectedProfile, documentationDate, progressGoals),
@@ -173,8 +175,6 @@ export default function App({initialSession=null,workspaceMembership=null,demoSe
   );
 
 /** Historical reports use the recorded day, not today's editable schedule. */
-  const datedSchedule=useMemo(()=>recordedSchedule(selectedProfile,documentationDate),[selectedProfile,documentationDate]);
-  const datedEvents=useMemo(()=>recordsForDay(supportEvents,documentationDate),[supportEvents,documentationDate]);
   const datedCheckIns=useMemo(()=>recordsForDay(checkIns,documentationDate),[checkIns,documentationDate]);
   const handoffReport = useMemo(
     () =>
@@ -347,11 +347,10 @@ function playStudentAudioFeedback(message) {
     handleCopyDailyNote,
     handleDownloadDailyNote,
     handleDownloadActivityCsv,
+    handleDownloadDailyEvidenceCsv,
   } = useDailyDocumentationActions({
     selectedProfile,
-    activities:datedSchedule.activities,
-    dailyNote,
-    supportEvents:datedEvents,
+    dailyDocumentation,
     documentationDate,
     updateSelectedProfile,
     clearPortableStatuses,
@@ -696,8 +695,7 @@ const {
           selectedProfileId={selectedProfile?.id ?? selectedProfileId}
           templates={templates}
           activities={activities}
-          datedSchedule={datedSchedule}
-          datedEvents={datedEvents}
+          dailyDocumentation={dailyDocumentation}
           activityBank={activityBank}
           choiceBoardItems={choiceBoardItems}
           visualLibrary={visualLibrary}
@@ -748,6 +746,7 @@ const {
           onCopyDailyNote={handleCopyDailyNote}
           onDownloadDailyNote={handleDownloadDailyNote}
           onDownloadActivityCsv={handleDownloadActivityCsv}
+          onDownloadDailyEvidenceCsv={handleDownloadDailyEvidenceCsv}
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
           importPreview={importPreview} onCancelImport={cancelImport} onConfirmImport={confirmImport}

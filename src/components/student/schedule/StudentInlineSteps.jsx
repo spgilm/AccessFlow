@@ -30,6 +30,7 @@ export default function StudentInlineSteps({
   showStepNumbers = true,
   showTimers = true,
   showHelp = true,
+  suspended = false,
 }) {
   const [view,setView]=useState(null);
   const panelRef=useRef(null),boundaryFocus=useRef(null);
@@ -53,8 +54,9 @@ export default function StudentInlineSteps({
   function stopSpeech(){
     if(ownedSpeech.current){ownedSpeech.current=null;globalThis.speechSynthesis?.cancel();}
   }
-  useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech]);
+  useEffect(()=>{setSpeechStatus("");return stopSpeech;},[activity?.id,activity?.steps?.[index]?.id,single,preferences.speech,suspended]);
   function speakStep(){
+    if(suspended)return;
     const text=stepSpeechText(activity?.steps?.[index]);
     if(!text||!globalThis.speechSynthesis||typeof globalThis.SpeechSynthesisUtterance!=="function"){setSpeechStatus("Spoken instructions are unavailable. You can read the step or ask for help.");return;}
     stopSpeech();
@@ -65,6 +67,12 @@ export default function StudentInlineSteps({
       utterance.onerror=()=>{if(ownedSpeech.current===utterance){ownedSpeech.current=null;setSpeechStatus("Could not read this step. You can try again or ask for help.");}};
       setSpeechStatus("Reading step.");globalThis.speechSynthesis.speak(utterance);
     }catch{ownedSpeech.current=null;setSpeechStatus("Spoken instructions are unavailable.");}
+  }
+  // Explicit checklist changes never select a new step, hide the button
+  // that the member just used, or prevent immediately undoing the mark.
+  function toggleStep(step){
+    if(single)setView({activityId:activity.id,single:true,stepId:step.id});
+    onToggleStep(activity.id,step.id);
   }
   function move(delta,button){
     const stepId=moveStepView(activity.steps,index,delta);
@@ -102,7 +110,7 @@ export default function StudentInlineSteps({
         </span>
       </div>
 
-      <p className="field-help">Choose Done when you finish a step. You can undo it. Checklist marks do not confirm independent performance.</p>
+      <p className="field-help">Mark a step done when you finish. Undo if needed. Use Next step when you are ready. Checklist marks do not confirm independent performance.</p>
       {totalSteps>1?<div className="af-step-view-controls" role="group" aria-label="How to show steps">
         <button type="button" className="secondary-button" aria-pressed={single} onClick={()=>setView({activityId:activity.id,single:!single,stepId:activity.steps[index]?.id})}>{single?"Show all steps":"One step at a time"}</button>
         {single?<><button type="button" className="secondary-button" disabled={index===0} onClick={event=>move(-1,event.currentTarget)}>Previous step</button><span aria-live="polite">Step {index+1} of {totalSteps}</span><button type="button" className="secondary-button" disabled={index===totalSteps-1} onClick={event=>move(1,event.currentTarget)}>Next step</button></>:null}
@@ -121,7 +129,7 @@ export default function StudentInlineSteps({
               {showStepNumbers ? <span className="step-number">{stepIndex + 1}</span> : null}
               {shouldShowVisuals(displaySettings) ? <EmojiPickerButton
                 visual={step.visual ?? step.emoji}
-                displayVisual={step.completed ? "✅" : undefined}
+                renderVisual={visual=><MemberScene label={step.label} visual={visual} className="emoji-picker-visual af-step-cue"/>}
                 label={step.label}
                 className="step-visual-picker"
                 onChange={(visual) => onUpdateStepVisual?.(activity.id, step.id, visual)}
@@ -129,7 +137,7 @@ export default function StudentInlineSteps({
               <button
                 type="button"
                 className="step-button"
-                onClick={() => onToggleStep(activity.id, step.id)}
+                onClick={() => toggleStep(step)}
                 aria-label={
                   step.completed
                     ? `Mark step ${stepIndex + 1}, ${step.label}, as not complete`

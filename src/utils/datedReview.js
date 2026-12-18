@@ -8,15 +8,17 @@ export function recordedSchedule(profile,date){
   const activities=profile?.schedulesByDate?.[date]?.activities;
   return {recorded:Array.isArray(activities),activities:Array.isArray(activities)?activities:[]};
 }
+/** Explicit date takes precedence; invalid or unavailable recording times never become dates. */
+export function recordDateKey(row){
+  if(!row)return null;
+  if(typeof row.date==="string"&&row.date)return row.date;
+  const t=typeof row.createdAt==="string"?Date.parse(row.createdAt):row.createdAt;
+  return Number.isFinite(t)&&Number.isFinite(new Date(t).getTime())?localDateKey(t):null;
+}
 /** Select by explicit date first, otherwise derive local calendar date from creation time. */
 export function recordsForDay(records,date){
   if(!date)return [];
-  return (Array.isArray(records)?records:[]).filter(row=>{
-    if(!row)return false;
-    if(typeof row.date==="string"&&row.date)return row.date===date;
-    const t=typeof row.createdAt==="string"?Date.parse(row.createdAt):row.createdAt;
-    return Number.isFinite(t)&&localDateKey(t)===date;
-  });
+  return (Array.isArray(records)?records:[]).filter(row=>recordDateKey(row)===date);
 }
 /** Count source groups within a configured reporting window. */
 export function careReviewCounts(rows,date,schedule){

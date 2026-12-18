@@ -399,3 +399,8 @@
 /* Practice plans and snack share touch targets, spacing and picture/text treatment. */
 .af-shell .student-flow .af-plan-result dd {display:flex;align-items:center;gap:.65rem;overflow-wrap:anywhere}
 .af-shell .student-flow .af-plan-result dd .af-member-illustration {width:2.6rem;height:2.6rem;flex:none}
+
+/* The same instructional cue is used in list and one-step presentation.
+   The edit control remains native and completion remains separate. */
+.af-shell .student-flow .emoji-picker-trigger .af-step-cue {width:100%;height:100%;min-width:0;max-width:100%;max-height:100%;overflow:hidden;aspect-ratio:auto}
+.af-shell .student-flow .emoji-picker-trigger .af-step-cue :is(svg,img) {width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}

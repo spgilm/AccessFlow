@@ -5,7 +5,7 @@
  * support/choice events, and profile goals.
  */
 import { getCompletionStats } from "./documentationHelpers.js";
-import { recordedSchedule } from "./datedReview.js";
+import { recordedSchedule, recordDateKey } from "./datedReview.js";
 
 /** Interpret a local calendar key without UTC conversion; preserve legacy fallback. */
 function parseDateKey(dateKey) {
@@ -36,36 +36,26 @@ export function getWeekDateKeys(anchorDateKey) {
 
 function getEventsForWeek(supportEvents, includedDateKeys) {
   const dateSet = new Set(includedDateKeys);
+  return (Array.isArray(supportEvents)?supportEvents:[]).filter(event=>dateSet.has(recordDateKey(event)));
+}
 
-  return (supportEvents ?? []).filter((event) => {
-    if (event.date) {
-      return dateSet.has(event.date);
-    }
-
-    if (!event.createdAt) {
-      return false;
-    }
-
-    return dateSet.has(toDateKey(new Date(event.createdAt)));
-  });
+/** Member labels are data, not object keys on a prototype. */
+function countBy(values) {
+  const counts=new Map();
+  for(const value of values)counts.set(value,(counts.get(value)??0)+1);
+  return Object.fromEntries(counts);
 }
 
 function summarizePromptLevels(activitiesByDate) {
-  const promptCounts = {};
-
-  Object.values(activitiesByDate).forEach((activities) => {
-    activities.forEach((activity) => {
-      activity.steps?.forEach((step) => {
-        if (!step.promptLevel) {
-          return;
-        }
-
-        promptCounts[step.promptLevel] = (promptCounts[step.promptLevel] ?? 0) + 1;
-      });
-    });
-  });
-
-  return promptCounts;
+  const levels=[];
+  for(const activities of Object.values(activitiesByDate)){
+    for(const activity of activities){
+      for(const step of activity.steps??[]){
+        if(step.promptLevel)levels.push(step.promptLevel);
+      }
+    }
+  }
+  return countBy(levels);
 }
 
 function summarizeGoals(goals, activitiesByDate, weekDateKeys) {
@@ -140,11 +130,7 @@ export function buildWeeklyProgressSummary(profile, anchorDateKey, goals = []) {
     { activities: 0, completedActivities: 0, steps: 0, completedSteps: 0 }
   );
   const supportEvents = getEventsForWeek(profile?.supportEvents ?? [], includedDateKeys);
-  const supportCounts = supportEvents.reduce((counts, event) => {
-    const label = event.label || event.type || "Event";
-    counts[label] = (counts[label] ?? 0) + 1;
-    return counts;
-  }, {});
+  const supportCounts = countBy(supportEvents.map(event=>event.label||event.type||"Event"));
   const promptCounts = summarizePromptLevels(activitiesByDate);
   const goalSummaries = summarizeGoals(goals, activitiesByDate, includedDateKeys);
 

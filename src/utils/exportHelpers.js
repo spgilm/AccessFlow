@@ -94,7 +94,7 @@ function csvEscape(value) {
 }
 
 /** Build CSV from supplied profile, activities and note. */
-export function buildActivityCsv(profile, activities, dailyNote) {
+export function buildActivityCsv(profile, activities, dailyNote, {unavailablePercent=false}={}) {
   const rows = [
     [
       "date",
@@ -121,7 +121,7 @@ export function buildActivityCsv(profile, activities, dailyNote) {
       activity.completed ? "complete" : "not complete",
       completedSteps,
       totalSteps,
-      `${stepPercent}%`,
+      totalSteps===0&&unavailablePercent?"":`${stepPercent}%`,
       dailyNote.promptLevel || "Not recorded",
       dailyNote.engagement || "Not recorded",
     ]);

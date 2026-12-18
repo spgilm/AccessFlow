@@ -1,7 +1,7 @@
 name: AccessFlow verification
 on:
   push:
-    branches: [main, validation/accessflow-phase-1, validation/accessflow-phase-2, validation/accessflow-phase-3]
+    branches: [main, validation/accessflow-phase-1, validation/accessflow-phase-2, validation/accessflow-phase-3, validation/accessflow-phase-4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5'
       # Validate current docs before building. The inventory is heuristic; legacy comments remain a review backlog.
       - run: npm test
       - run: npm run docs:audit
