@@ -53,6 +53,8 @@ Common student actions:
 2. Tap an activity to open its steps.
 3. Tap steps as they are completed.
 4. Use **Add to schedule** to add an approved activity.
+
+By default, an activity's steps open **one step at a time** (with Previous step / Next step controls) rather than showing every step at once — this keeps the screen from feeling overwhelming. **Show all steps** switches to the full list, and **One step at a time** switches back; staff can also change the default per member in Member Display Settings ("Prefer one step at a time").
 5. Use Help or Calm if something is hard.
 
 ### Add

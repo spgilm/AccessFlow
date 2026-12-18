@@ -26,7 +26,10 @@ export const defaultDisplaySettings = {
   showWords: true,
   showProgress: true,
   showStepNumbers: true,
-  singleStepByDefault: false,
+  // Defaults to one step at a time, not the full list, so a new/unconfigured
+  // member isn't shown every step of a task at once. Staff can switch this
+  // back to "Show all steps" per member in Member Display Settings.
+  singleStepByDefault: true,
   showSpokenStepInstructions: false,
   showPromptControls: true,
   showTimers: true,

@@ -857,8 +857,8 @@ try {
   await evaluate("document.querySelectorAll('.activity-main-button')[1].click()");
   await poll(()=>evaluate("document.querySelectorAll('.inline-steps-panel .step-button').length===3"),"expanded guided library task");
   const beforeStepView=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))");
-  await click(".af-step-view-controls button","One step at a time");
-  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"one visible task step");
+  // One step at a time is now the member-friendly default (fewer things on screen at once), so the task opens already in single-step view.
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"one visible task step by default");
   await auditExpanded("member-single-step",".af-step-view-controls",3);
   await auditExpanded("member-single-step-panel",".inline-steps-panel",4);
   assert.ok(await evaluate("Boolean(document.querySelector('.af-step-picture-art'))"));
@@ -873,6 +873,10 @@ try {
   assert.equal(await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))"),beforeStepView);
   await click(".af-step-view-controls button","Show all steps");
   await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored");
+  await click(".af-step-view-controls button","One step at a time");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===1"),"single-step view can be re-enabled");
+  await click(".af-step-view-controls button","Show all steps");
+  await poll(()=>evaluate("document.querySelectorAll('.inline-step-list > li:not([hidden])').length===3"),"all task steps restored for subsequent layout checks");
   // Explicit member requests must not toggle checklist completion or change assistance selections.
   const beforeTaskRequest=await evaluate("JSON.stringify([...document.querySelectorAll('.inline-steps-panel .step-state,.inline-steps-panel select')].map(e=>e.tagName==='SELECT'?e.value:e.textContent))");
   await click(".af-task-recovery button","Try later");
