@@ -20,6 +20,7 @@
   margin: .75rem auto 0;
   isolation: isolate;
 }
+.af-wheel-disk { position:absolute; inset:0; overflow:hidden; }
 .af-wheel-rotor {
   position: absolute;
   inset: 0;

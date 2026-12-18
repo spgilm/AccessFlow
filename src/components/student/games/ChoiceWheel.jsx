@@ -51,6 +51,7 @@ export default function ChoiceWheel({suspended=false,visuals=true}) {
       <div className="af-wheel-layout">
         <div className="af-wheel-stage" aria-hidden="true">
           <div className="af-wheel-pointer"/>
+          <div className="af-wheel-disk">
           <div className={"af-wheel-rotor"+(spinning?" is-spinning":"")} style={{transform:"rotate("+rotation+"deg)","--af-spin-duration":wheelDuration+"ms"}}>
             <svg viewBox="0 0 320 320" className="af-wheel-svg" xmlns="http://www.w3.org/2000/svg">
               <circle cx="160" cy="160" r="154" fill="#172d43"/>
@@ -71,6 +72,7 @@ export default function ChoiceWheel({suspended=false,visuals=true}) {
               <circle cx="160" cy="160" r="27" fill="#fff" stroke="#172d43" strokeWidth="5"/>
               <path d="M160 143 L164 155 L177 160 L164 165 L160 177 L156 165 L143 160 L156 155 Z" fill="#172d43"/>
             </svg>
+          </div>
           </div>
         </div>
         <div className="af-wheel-controls">
