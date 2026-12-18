@@ -94,3 +94,12 @@ export function memberTimedStepDrafts(labels,timers){
   return text?[{label:text,timerMinutes:memberActivityTimerMinutes(Array.isArray(timers)?timers[index]:null)}]:[];
  });
 }
+
+/** Keep the selected draft step after removal; if it was removed, select its
+ * successor or the last surviving step. This changes only the local cursor. */
+export function memberStepIndexAfterRemoval(selectedIndex,removedIndex,length){
+ if(length<=1)return 0;
+ const selected=Math.max(0,Math.min(length-1,selectedIndex));
+ if(removedIndex<0||removedIndex>=length)return selected;
+ return Math.min(length-2,selected-(removedIndex<selected?1:0));
+}

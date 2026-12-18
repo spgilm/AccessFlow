@@ -259,3 +259,17 @@ test("additional preparation routines match their illustrated previews",async()=
   assert.ok(a.steps.every(s=>!s.completed&&s.visual?.value));
  }
 });
+
+import {memberStepIndexAfterRemoval} from "../src/utils/activityHelpers.js";
+test("removing a draft step preserves the selected surviving row or selects its successor",()=>{
+ for(let length=2;length<=8;length++){
+  const rows=Array.from({length},(_,i)=>"step-"+i);
+  for(let selected=0;selected<length;selected++)for(let removed=0;removed<length;removed++){
+   const remaining=rows.filter((_,i)=>i!==removed);
+   const expected=selected===removed?rows[selected+1]??rows[selected-1]:rows[selected];
+   assert.equal(remaining[memberStepIndexAfterRemoval(selected,removed,length)],expected);
+  }
+ }
+ assert.equal(memberStepIndexAfterRemoval(0,0,1),0);
+ assert.equal(memberStepIndexAfterRemoval(2,-1,4),2);
+});

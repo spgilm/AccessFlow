@@ -1,7 +1,7 @@
 /** Member-authored activity form. Local task entry and generation feedback are distinct from the parent-owned schedule update. */
 import { useEffect,useRef,useState } from "react";
 import {previewTaskSteps,suggestedTaskNames,memberStarterTasks} from "../../../services/taskGenerator.js";
-import {memberTimedStepDrafts} from "../../../utils/activityHelpers.js";
+import {memberTimedStepDrafts,memberStepIndexAfterRemoval} from "../../../utils/activityHelpers.js";
 import MemberScene from "../MemberScene.jsx";
 import {shouldShowVisuals} from "../../../data/displaySettings.js";
 import {getSpeechRecognitionConstructor} from "../../../utils/speechRecognition.js";
@@ -43,6 +43,7 @@ export default function StudentMakeActivity({
   }
 
   function removeCustomStep(index) {
+    setReorderIndex(memberStepIndexAfterRemoval(selectedStepIndex,index,customSteps.length));
     setStepTimers(rows=>rows.filter((_,i)=>i!==index));
     setCustomSteps((currentSteps) =>
       currentSteps.filter((_, stepIndex) => stepIndex !== index)

@@ -1,10 +1,13 @@
 name: AccessFlow verification
 on:
   push:
-    branches: [main, member-first-practice-accessibility]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: accessflow-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

@@ -832,6 +832,11 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.student-made-step-row input')[0].value"),"Choose my snack");
   assert.equal(await evaluate("document.querySelectorAll('.af-step-timer-draft select')[0].value"),"5");
   await auditExpanded("member-task-reorder",".af-step-reorder",4);
+  await click(".af-step-reorder button","Move later");
+  await click(".student-made-step-row .small-danger-button","Remove");
+  assert.equal(await evaluate("document.querySelector('.af-step-reorder select').value"),"0");
+  assert.equal(await evaluate("document.querySelector('.student-made-step-row input').value"),"Choose my snack");
+  assert.equal(await evaluate("document.querySelector('.af-step-timer-draft select').value"),"5");
   await click(".af-schedule-custom summary","Make my own activity");
   for(const [width,height] of [[390,844],[768,1024],[1080,1872],[1440,900]]){
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
