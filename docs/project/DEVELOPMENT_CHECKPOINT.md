@@ -2,9 +2,27 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 5 candidate (December 18, 2026)
+## Phase 5 validated on non-deploy branch (December 18, 2026)
 
-Pending public standard GitHub Actions verification. Optional timers pause when Settings suspends their route or a one-step row becomes hidden; returning to the activity does not automatically start them. Profile and dated task presentation state is isolated. Break, waiting and transition timers use the same guard; expiry never changes member completion or care records. Speech uses one transient owner-aware browser controller for AAC, explicit step reading, click-to-read and feedback. Replacing speech cannot be undone by stale cleanup or callbacks. Step and AAC speech stop on leaving their context; no speech or draft is persisted. Actual audible output and physical assistive devices remain unverified. Transition and break instructions respect member illustration preferences and keep text labels. The daily note adds a selected-date support event CSV with explicit UTC recording timestamps (blank when unavailable), and handoff uses the same scope and counts, labeling its limited event excerpt. Previous all-date export and exact historical review snapshots remain. Staff can jump to the report and reviewer with keyboard focus. No merge, deploy, paid services or duplicate local full suite.
+Optional timers pause when Settings suspends their route or a one-step row becomes hidden; returning to the activity does not automatically start them. Profile and dated task presentation state is isolated. Break, waiting and transition timers use the same guard; expiry never changes member completion or care records. Speech uses one transient owner-aware browser controller for AAC, explicit step reading, click-to-read and feedback. Replacing speech cannot be undone by stale cleanup or callbacks. Step and AAC speech stop on leaving their context; no speech or draft is persisted. Actual audible output and physical assistive devices remain unverified. Transition and break instructions respect member illustration preferences and keep text labels. The daily note adds a selected-date support event CSV with explicit UTC recording timestamps (blank when unavailable), and handoff uses the same scope and counts, labeling its limited event excerpt. Previous all-date export and exact historical review snapshots remain. Staff can jump to the report and reviewer with keyboard focus. No merge, deploy, paid services or duplicate local full suite.
+
+**Verified source:** `9c0a7f1cc44c72c1f2762bf877f459d5acd3c6f4`, [CI 50298592354](https://github.com/spgilm/AccessFlow/actions/runs/50298592354), job 155146566689, Node 22.23.5. 374 unit and nine React render tests passed with zero failures/skips. Compared by name: all 378 Phase 4 names retained; five added. All 912 Phase 4 populated audit keys retained, 12 added; 924 unique populated audits with zero overflow or offending controls at six viewport sizes. Also passed 12 preset and 18 member-page audits, all 15 worlds, eight game samples and 397 ordered catalog concepts. Browser tests exercise suspension and explicit timer resume, handoff shortcuts and actual dated support CSV Blob bytes. Speech owner cancellation and stale callbacks are tested using synthetic engines, not actual audible output. Documentation audit: 44 docs, 468 paths, 344 source modules, no missing/stale paths or headers. Workspace admission, fixture demo and clean demo builds passed. Screenshot artifact upload skipped; no duplicate full local test, 12 lightweight targeted tests also passed.
+
+| Measurement (same CI procedure, Node 22.23.5) | Phase 4 | Phase 5 |
+| --- | ---: | ---: |
+| Board route median first/repeat, ms | 33.3 / 33.2 | 33.2 / 33.2 |
+| Add route median first/repeat, ms | 33.2 / 33.2 | 33.2 / 33.2 |
+| Collected heap initial, bytes | 3,937,812 | 3,963,700 |
+| Collected heap after 28 pairs, bytes | 4,006,516 | 4,029,372 |
+| Within-run retained heap growth | 1.74% | 1.66% |
+| Synthetic direct/cached projection median, ms | 12.835769 / 0.049145 | 12.608724 / 0.047582 |
+| Clean demo entry, kB | 655.58 | 656.96 |
+| Member chunk, kB | 195.93 | 196.42 |
+| Staff chunk, kB | 338.34 | 339.13 |
+| Care chunk, kB | 173.27 | 173.27 |
+| CSS, kB | 238.45 | 238.79 |
+
+Collected heap sequence: 3963700, 3999244, 4010412, 4021808, 4029372 bytes. End heap is 0.57% higher and within-run growth is slightly lower, not evidence of no leaks. Frame-bound route medians and projection samples remain broadly stable; existing >500 kB entry warning remains. Headless viewport simulation is not physical switch, real screen-reader, actual participant, audible-output or formal accessibility verification. No deploy, merge, live member data, new paid services or production compliance claim. Next: improve accessible participant practice and task transitions, refine staff daily/report workflow links and dated export reconciliation, extend timer/speech checks to additional support contexts and continue controlled profiling. Keep one public standard CI run per candidate.
 
 ## Phase 4 validated on non-deploy branch (December 18, 2026)
 
