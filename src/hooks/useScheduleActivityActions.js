@@ -165,31 +165,22 @@ function handleToggleActivityComplete(activityId) {
   /** Toggle an identified step and derive activity completion using the established rule. */
 function handleToggleStep(activityId, stepId) {
     const currentActivity = activities.find((activity) => activity.id === activityId);
-    const updatedStepsForSelectedActivity = currentActivity?.steps.map((step) =>
-      step.id === stepId ? { ...step, completed: !step.completed } : step
-    );
-    const willCompleteSelectedActivity =
-      currentActivity &&
-      selectedActivityId === activityId &&
-      updatedStepsForSelectedActivity.length > 0 &&
-      updatedStepsForSelectedActivity.every((step) => step.completed);
+    // Reuse the preview only while the scheduled row is still the same snapshot.
+    function toggleStep(activity) {
+      const steps = activity.steps.map((step) =>
+        step.id === stepId ? { ...step, completed: !step.completed } : step
+      );
+      const next = { ...activity, steps };
+      return { ...next, completed: areAllStepsComplete(next) };
+    }
+
+    const preview = currentActivity && toggleStep(currentActivity);
+    const willCompleteSelectedActivity = selectedActivityId === activityId && preview?.completed;
 
     updateSelectedProfileActivities((currentActivities) =>
-      updateActivityById(currentActivities, activityId, (activity) => {
-        const updatedSteps = activity.steps.map((step) =>
-          step.id === stepId ? { ...step, completed: !step.completed } : step
-        );
-
-        const updatedActivity = {
-          ...activity,
-          steps: updatedSteps,
-        };
-
-        return {
-          ...updatedActivity,
-          completed: areAllStepsComplete(updatedActivity),
-        };
-      })
+      updateActivityById(currentActivities, activityId, (activity) =>
+        activity === currentActivity ? preview : toggleStep(activity)
+      )
     );
 
     if (willCompleteSelectedActivity) {
