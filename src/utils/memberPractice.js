@@ -156,6 +156,21 @@ export const practiceTopics=Object.freeze([
     "hint": "Think about what you enjoy.",
     "explain": "You can choose an activity you enjoy or decide to rest.",
     "shortPrompt": "Free time. What would you like to do?"
+  },
+  {
+    "id": "safety",
+    "title": "Staying safe",
+    "symbol": "🚨",
+    "prompt": "You feel unsafe and need help right away. What could you do?",
+    "choices": [
+      "Call for help or tell a trusted person",
+      "Keep it a secret",
+      "Wait and do nothing"
+    ],
+    "answer": 0,
+    "hint": "Think of someone who could help you right now.",
+    "explain": "Calling for help or telling someone you trust is a safe choice.",
+    "shortPrompt": "You feel unsafe. What helps?"
   }
 ].map(t=>Object.freeze({...t,choices:Object.freeze(t.choices)})));
 /** Return source-indexed answers; reduced mode preserves the useful answer and a retry option. */
