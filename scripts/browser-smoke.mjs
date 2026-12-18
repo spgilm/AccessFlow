@@ -1347,7 +1347,7 @@ try {
   await setPreference("Text and visual display","iconsOnly");
   await setPreference("Visual preference","labelsOnly");
   await setPreference("Touch size","extraLarge");
-  for(const label of ["Use larger Member Mode text","Give Member Mode controls more space"]){
+  for(const label of ["Use larger Member Mode text","Give Member Mode controls more space","Show Play tab"]){
     await poll(()=>evaluate(`(()=>{const input=[...document.querySelectorAll(".af-staff-content label")].find(e=>e.textContent.trim()===${JSON.stringify(label)})?.querySelector("input[type=checkbox]");if(!input||!input.getClientRects().length)return false;if(!input.checked)input.click();return true})()`),"enable "+label);
   }
   await poll(()=>evaluate(`(()=>{
@@ -1384,6 +1384,8 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.first-then-main .visual-support,.detail-panel .emoji-picker-trigger,.detail-panel .timer-button').length"),0);
   assert.equal(await evaluate("document.querySelectorAll('.detail-panel .prompt-select-label select').length"),3);
   await auditExpanded("first-then-accessible",".first-then-workspace",5);
+  // The "independence" scenario's seeded profile sets showGamesTab:false, so Play
+  // is enabled above via staff settings before this member-side click is reachable.
   await click(".workflow-tabs button","Play");
   await click(".game-picker-grid button","Memory Match");
   await evaluate("document.querySelector('.memory-grid button').click()");
