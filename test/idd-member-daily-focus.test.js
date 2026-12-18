@@ -22,3 +22,50 @@ test("member shortcuts respect custom routes, board-only and first-then-only acc
  assert.equal(shouldShowText({visualPreference:"labelsOnly",showWords:false,textDisplay:"iconsOnly"}),true);
  assert.equal(shouldShowVisuals({visualPreference:"labelsOnly",showWords:false,textDisplay:"iconsOnly"}),false);
 });
+import { getFirstThenActivities } from "../src/utils/activityHelpers.js";
+test("schedule projections preserve both historical successor policies for every six-row completion mask", () => {
+  for (let count = 0; count <= 6; count++) {
+    for (let mask = 0; mask < 2 ** count; mask++) {
+      const rows = Object.freeze(Array.from({length: count}, (_, i) =>
+        Object.freeze({id: String(i), completed: Boolean(mask & (1 << i))})));
+      const firstIndex = rows.findIndex(row => !row.completed);
+      const remaining = rows.filter(row => !row.completed);
+      assert.deepEqual(getFirstThenActivities(rows), {
+        first: remaining[0] ?? null,
+        then: firstIndex < 0 ? null : rows[firstIndex + 1] ?? null,
+        allDone: count > 0 && remaining.length === 0
+      });
+      const focus = memberDailyFocus(rows);
+      assert.deepEqual(focus, {
+        current: remaining[0] ?? null,
+        next: remaining[1] ?? null,
+        status: count === 0 ? "empty" : remaining.length === 0 ? "done" : "ready"
+      });
+      assert.strictEqual(focus.current, remaining[0] ?? null);
+      assert.strictEqual(focus.next, remaining[1] ?? null);
+    }
+  }
+  assert.deepEqual(memberDailyFocus(null), {current: null, next: null, status: "empty"});
+});
+
+import { useScheduleActivityActions } from "../src/hooks/useScheduleActivityActions.js";
+
+test("step completion reuses the preview but applies queued changes to the latest row", () => {
+  const row = {id:"a", steps:[{id:"s",label:"Pack",completed:false}],completed:false};
+  let update, selected="a";
+  const actions = useScheduleActivityActions({
+    activities:[row], selectedActivityId:selected,
+    setSelectedActivityId:value=>{selected=value;},
+    updateSelectedProfileActivities:fn=>{update=fn;},
+    clearPortableStatuses(){}, setAnnouncement(){}, playStudentAudioFeedback(){}
+  });
+  actions.handleToggleStep("a","s");
+  assert.equal(selected,null);
+  assert.equal(update([row])[0].completed,true);
+  const newer = {...row,steps:[...row.steps,{id:"extra",completed:false}]};
+  const [result] = update([newer]);
+  assert.equal(result.completed,false);
+  assert.equal(result.steps[0].completed,true);
+  assert.equal(result.steps[1],newer.steps[1]);
+  assert.equal(row.steps[0].completed,false);
+});

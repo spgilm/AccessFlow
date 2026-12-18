@@ -33,8 +33,11 @@ export function areAllStepsComplete(activity) {
   return activity.steps.length > 0 && activity.steps.every((step) => step.completed);
 }
 
-/** Select First/Then projection. */
-export function getFirstThenActivities(activities) {
+/** Select the first unfinished row and its successor without modifying the schedule.
+ * The First/Then view deliberately shows the immediate following row, even if completed.
+ * The daily focus view instead previews the next unfinished row.
+ */
+export function getFirstThenActivities(activities, { nextIncomplete = false } = {}) {
   const firstIndex = activities.findIndex((activity) => !activity.completed);
 
   if (firstIndex === -1) {
@@ -45,9 +48,16 @@ export function getFirstThenActivities(activities) {
     };
   }
 
+  let nextIndex = firstIndex + 1;
+  if (nextIncomplete) {
+    while (nextIndex < activities.length && activities[nextIndex].completed) {
+      nextIndex += 1;
+    }
+  }
+
   return {
     first: activities[firstIndex] ?? null,
-    then: activities[firstIndex + 1] ?? null,
+    then: activities[nextIndex] ?? null,
     allDone: false,
   };
 }
