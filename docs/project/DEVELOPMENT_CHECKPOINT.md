@@ -2,9 +2,27 @@
 
 **Last verified main CI:** `71c01ea860c9a1bc5a814278c58d1753491e1895`, [49871048267](https://github.com/spgilm/AccessFlow/actions/runs/49871048267), job 153681042667. 342 passing tests, 762 populated geometry audits, zero failures/skips. Clean demo entry 651.07 kB, member 184.29 kB, staff 336.37 kB, care 168.05 kB, CSS 232.39 kB. Route medians approximately 33 ms. Node v22.23.5 synthetic projection 18.335821 ms direct / 0.062814 ms cached. Collected heap 3429036, 3468932, 3473820, 3494180, 3498316 bytes after 0, 7, 14, 21, 28 pairs. Historical `4c0d687` verification remains [CI 49859436627](https://github.com/spgilm/AccessFlow/actions/runs/49859436627).
 
-## Phase 6 candidate (December 18, 2026)
+## Phase 6 validated on non-deploy branch (December 18, 2026)
 
-Pending standard public GitHub Actions verification. Existing practice quizzes get illustrated question context without providing answer hints; snack choices can be explicitly skipped or cleared. Optional practice prompt reading respects the spoken-step preference, uses the owner-aware speech controller, and stops on hidden disclosures, context changes and route exit. Native disclosure and page visibility listeners suspend local timers; reopening requires an explicit restart/resume and no expiry changes records. Staff daily notes and reports link directly to each other without altering member/date scope, with heading focus. Weekly daily-evidence and support-event CSVs use the same included dates and event rows as the weekly report; missing/empty days remain distinct, later days excluded, blank recording times explicit, and all-date patterns remain labeled separately. Existing exports and history retained. No deployment, merge, expenditure, duplicate full local regression, physical participant or audible-output verification.
+Existing practice quizzes get illustrated question context without providing answer hints; snack choices can be explicitly skipped or cleared. Optional practice prompt reading respects the spoken-step preference, uses the owner-aware speech controller, and stops on hidden disclosures, context changes and route exit. Native disclosure and page visibility listeners suspend local timers; reopening requires an explicit restart/resume and no expiry changes records. Staff daily notes and reports link directly to each other without altering member/date scope, with heading focus. Weekly daily-evidence and support-event CSVs use the same included dates and event rows as the weekly report; missing/empty days remain distinct, later days excluded, blank recording times explicit, and all-date patterns remain labeled separately. Existing exports and history retained. No deployment, merge, expenditure, duplicate full local regression, physical participant or audible-output verification.
+
+**Verified source:** `974063dc4ad59ed92d09dadccb98f3a6543a38da`, [CI 50300708552](https://github.com/spgilm/AccessFlow/actions/runs/50300708552), job 155153719120, Node 22.23.5. 379 unit and nine React render tests passed, zero failures/skips. Compared by name with Phase 5: all 383 retained; five added. All 924 prior populated browser audit keys retained, 18 added; 942 unique populated audits, six viewport sizes, zero panel/document overflow and zero offending controls. Browser exercises synthetic speech cancellation while a practice disclosure is closed, explicit snack skip, transition timer suspension and explicit resume, weekly daily-evidence CSV actual Blob bytes, and dated staff navigation/heading focus. All 15 worlds, eight game samples and 397 ordered catalog concepts retained. Twelve preset and 18 member-page audits and all three build modes passed. Documentation audit: 44 docs, 472 paths, 347 source modules, no missing/stale paths or headers. Screenshot artifact upload skipped. Sixteen targeted local tests passed; no duplicate local full browser/build suite.
+
+| Measurement (same CI procedure, Node 22.23.5) | Phase 5 | Phase 6 |
+| --- | ---: | ---: |
+| Board route median first/repeat, ms | 33.2 / 33.2 | 33.2 / 33.2 |
+| Add route median first/repeat, ms | 33.2 / 33.2 | 33.2 / 33.2 |
+| Collected heap initial, bytes | 3,963,700 | 3,965,092 |
+| Collected heap after 28 pairs, bytes | 4,029,372 | 4,030,340 |
+| Within-run retained heap growth | 1.66% | 1.65% |
+| Synthetic direct/cached projection median, ms | 12.608724 / 0.047582 | 18.204820 / 0.050616 |
+| Clean demo entry, kB | 656.96 | 658.34 |
+| Member chunk, kB | 196.42 | 199.05 |
+| Staff chunk, kB | 339.13 | 340.33 |
+| Care chunk, kB | 173.27 | 173.27 |
+| CSS, kB | 238.79 | 239.16 |
+
+Collected heap sequence: 3965092, 4003392, 4012268, 4023560, 4030340 bytes. End heap grew 0.024% between candidates. Frame-bound route medians unchanged. Direct projection sample is 44.4% slower, cached 6.4% slower; projection code unchanged, so one-run variability prevents attribution. Repeat consistently before optimizing. Entry chunk warning remains; actual performance, physical devices, participant-led accessibility and audible-output checks remain unverified. No deployment, merge, paid services or production compliance claim. Next: enhance accessible member play interactions and visual choice cues, extend suspension/explicit exit coverage to remaining timed games and support tools, simplify dated workflows and report provenance, prioritize measured performance and keep a single public CI run per candidate.
 
 ## Phase 5 validated on non-deploy branch (December 18, 2026)
 
